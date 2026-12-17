@@ -1,0 +1,112 @@
+{
+  "schema": "ag-source-materialization/1",
+  "sourceCommit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+  "inventorySha256": "729f59a42230dcd81c708e8d14bb1f274b949dc8f7e2f7aa83903b1923feab68",
+  "links": {
+    ".agents/notes/implemented/CLAUDE.md": {
+      "canonicalSha256": "a54ff182c7e8acf56acfd6e4b9c3ff41e2c41a31c9b211b2deb9df75d9a478f9",
+      "gitOid": "47dc3e3d863cfb5727b87d785d09abf9743c0a72",
+      "canonicalBase64": "QUdFTlRTLm1k",
+      "target": "AGENTS.md"
+    },
+    ".claude/skills": {
+      "canonicalSha256": "3c74c93317f015d16370349a76529b6f8332c808bdd589e7640eeba6a1b1b874",
+      "gitOid": "2b7a412b8fa0fb7e985b0793321bd4e698f2b6cd",
+      "canonicalBase64": "Li4vLmFnZW50cy9za2lsbHM=",
+      "target": "../.agents/skills"
+    },
+    "CLAUDE.md": {
+      "canonicalSha256": "a54ff182c7e8acf56acfd6e4b9c3ff41e2c41a31c9b211b2deb9df75d9a478f9",
+      "gitOid": "47dc3e3d863cfb5727b87d785d09abf9743c0a72",
+      "canonicalBase64": "QUdFTlRTLm1k",
+      "target": "AGENTS.md"
+    },
+    "apps/cli/tests/profiles/acp/cordis.yml": {
+      "canonicalSha256": "e66c4cb7a6f5869ab070c7784114815b12e8366ed2a401d969312892aa39a3be",
+      "gitOid": "8a6e191c8e97ad8f581569c74f922c60aa5797c0",
+      "canonicalBase64": "Li4vLi4vLi4vLi4vLi4vc25hcHNob3RzL2FjcC9lc2NhbGF0aW9uLWFwcHJvdmVkL2NvcmRpcy55bWw=",
+      "target": "../../../../../snapshots/acp/escalation-approved/cordis.yml"
+    },
+    "apps/desktop/.env.linux.example": {
+      "canonicalSha256": "fa22edcad80a54fdb4e5fccf6549d79bd1dfbe1f8595f551362f685b4f333661",
+      "gitOid": "64b66d8fe94eeae54c1ccfad4a144abdf28067af",
+      "canonicalBase64": "Y29uZmlnL2xpbnV4LXBhY2thZ2luZy90ZXN0LmVudi5leGFtcGxl",
+      "target": "config/linux-packaging/test.env.example"
+    },
+    "packages/CLAUDE.md": {
+      "canonicalSha256": "a54ff182c7e8acf56acfd6e4b9c3ff41e2c41a31c9b211b2deb9df75d9a478f9",
+      "gitOid": "47dc3e3d863cfb5727b87d785d09abf9743c0a72",
+      "canonicalBase64": "QUdFTlRTLm1k",
+      "target": "AGENTS.md"
+    },
+    "snapshots/acp/escalation-approved/system-prompt.expected.md": {
+      "canonicalSha256": "12640ae132cdc6b4f4d4a2074392fa61e246af096304f1336dc6398af3fc7fae",
+      "gitOid": "bb85c10476f74cedd0285da78a06cdd6246ae8f9",
+      "canonicalBase64": "Li4vLi4vc2Vzc2lvbi90ZXh0LXR1cm4vc3lzdGVtLXByb21wdC5leHBlY3RlZC5tZA==",
+      "target": "../../session/text-turn/system-prompt.expected.md"
+    },
+    "snapshots/acp/escalation-approved/tool-schemas.expected.json": {
+      "canonicalSha256": "f61e294422587e3bc65fbeb68ad03e9723083055ff0310ecc7e1f5bb9f522d3e",
+      "gitOid": "c77f354b59928be0fc5371c4a14aee8e85a10a25",
+      "canonicalBase64": "Li4vLi4vc2Vzc2lvbi90ZXh0LXR1cm4vdG9vbC1zY2hlbWFzLmV4cGVjdGVkLmpzb24=",
+      "target": "../../session/text-turn/tool-schemas.expected.json"
+    },
+    "snapshots/sdk/account-provider-signout/system-prompt.expected.md": {
+      "canonicalSha256": "9d1983b66ed868d1f880f974d2f631390fbdc69b52e92d4d0b0dce95c9d686b8",
+      "gitOid": "4ca0dd39b2abbfbf8d5bbb8ba56efdc36a0621f7",
+      "canonicalBase64": "Li4vdGV4dC10dXJuL3N5c3RlbS1wcm9tcHQuZXhwZWN0ZWQubWQ=",
+      "target": "../text-turn/system-prompt.expected.md"
+    },
+    "snapshots/sdk/account-provider-signout/tool-schemas.expected.json": {
+      "canonicalSha256": "f61e294422587e3bc65fbeb68ad03e9723083055ff0310ecc7e1f5bb9f522d3e",
+      "gitOid": "c77f354b59928be0fc5371c4a14aee8e85a10a25",
+      "canonicalBase64": "Li4vLi4vc2Vzc2lvbi90ZXh0LXR1cm4vdG9vbC1zY2hlbWFzLmV4cGVjdGVkLmpzb24=",
+      "target": "../../session/text-turn/tool-schemas.expected.json"
+    },
+    "snapshots/session/agent-instructions/workspace/AGENTS.md": {
+      "canonicalSha256": "b991fee549d4d6f3644cb0d8756871ff7815e848d0057166119ec7b349fd4bdb",
+      "gitOid": "83624c92b714a954e3b43d12785ceb222f3f4828",
+      "canonicalBase64": "QUdFTlRTLmNhbm9uaWNhbC5tZA==",
+      "target": "AGENTS.canonical.md"
+    },
+    "snapshots/session/agent-instructions/workspace/nested/AGENTS.md": {
+      "canonicalSha256": "b991fee549d4d6f3644cb0d8756871ff7815e848d0057166119ec7b349fd4bdb",
+      "gitOid": "83624c92b714a954e3b43d12785ceb222f3f4828",
+      "canonicalBase64": "QUdFTlRTLmNhbm9uaWNhbC5tZA==",
+      "target": "AGENTS.canonical.md"
+    },
+    "vendor/CLAUDE.md": {
+      "canonicalSha256": "a54ff182c7e8acf56acfd6e4b9c3ff41e2c41a31c9b211b2deb9df75d9a478f9",
+      "gitOid": "47dc3e3d863cfb5727b87d785d09abf9743c0a72",
+      "canonicalBase64": "QUdFTlRTLm1k",
+      "target": "AGENTS.md"
+    }
+  },
+  "commands": {
+    "apps/desktop/cli/dsh.cmd": {
+      "canonicalSha256": "5f017fef14b7b311414ecaffe272714ab470f9dabc9720687b5e676fcd5115b8",
+      "gitOid": "73af33537af9d5220784917ed361caf8ab3c9b03",
+      "canonicalBase64": "QGVjaG8gb2ZmCnNldGxvY2FsIERpc2FibGVEZWxheWVkRXhwYW5zaW9uCnNldCAiRUxFQ1RST05fUlVOX0FTX05PREU9MSIKIiV+ZHAwLi5cLi5cLi5cLi5cRGVlcFNlZWsgSGFybmVzcy5leGUiIC0tZXhwb3NlLWludGVybmFscyAiJX5kcDAuLlwuLlwuLlxhcHAuYXNhclxkc2hcbm9kZV9tb2R1bGVzXEBkZWVwc2Vlay1haVxkc2gtZGVza3RvcC1ob3N0XGxpYlxjbGkuanMiICUqCmV4aXQgL2IgJWVycm9ybGV2ZWwlCg==",
+      "checkoutSha256": "c6c38be7f9f66a7bfb96d5ac9490618f9713df5ffb552cb7e66b831affb20ab9"
+    },
+    "apps/desktop/scripts/node-bin/node.cmd": {
+      "canonicalSha256": "87c0df5f93e9816831ae158eee0523c4106c8972a55d3e0f5ad4003cfef26273",
+      "gitOid": "da28a16afcfe3c8226c8429e5c3266631453f9d5",
+      "canonicalBase64": "QGVjaG8gb2ZmCnNldCBFTEVDVFJPTl9SVU5fQVNfTk9ERT0xCiIlRFNIX0RFU0tUT1BfTk9ERV9FWEVDVVRBQkxFJSIgLS1leHBvc2UtaW50ZXJuYWxzICUqCg==",
+      "checkoutSha256": "0baac634c95bba109b062675291ee2dd1dfa59fb3fe975b56bc4e05debdfafa9"
+    },
+    "apps/desktop/scripts/windows-sign.cmd": {
+      "canonicalSha256": "df215c0f05ae3fb039abe96639125c83919b9b24bdf9cc5592fb7b07f0396177",
+      "gitOid": "8afed8833e44c8a9ba2634b8e3e4d30bb205f8eb",
+      "canonicalBase64": "QGVjaG8gb2ZmCnNldGxvY2FsIERpc2FibGVEZWxheWVkRXhwYW5zaW9uCnNldCAic2lnblRvb2w9JURTSF9ERVNLVE9QX1dJTkRPV1NfU0lHTlRPT0wlIgpzZXQgImNlcnRpZmljYXRlRmlsZT0lRFNIX0RFU0tUT1BfV0lORE9XU19DRVJfRklMRSUiCnNldCAidG9rZW5QaW49JURTSF9ERVNLVE9QX1dJTkRPV1NfVE9LRU5fUElOJSIKc2V0ICJrZXlDb250YWluZXI9JURTSF9ERVNLVE9QX1dJTkRPV1NfS0VZX0NPTlRBSU5FUiUiCnNldCAidGFyZ2V0RmlsZT0lRFNIX0RFU0tUT1BfV0lORE9XU19TSUdOX1RBUkdFVCUiCnNldCAiYXBwZW5kU2lnbmF0dXJlPSIKaWYgIiVEU0hfREVTS1RPUF9XSU5ET1dTX1NJR05fQVBQRU5EJSI9PSIxIiBzZXQgImFwcGVuZFNpZ25hdHVyZT0vYXMiCnNldCAiRFNIX0RFU0tUT1BfV0lORE9XU19TSUdOVE9PTD0iCnNldCAiRFNIX0RFU0tUT1BfV0lORE9XU19DRVJfRklMRT0iCnNldCAiRFNIX0RFU0tUT1BfV0lORE9XU19UT0tFTl9QSU49IgpzZXQgIkRTSF9ERVNLVE9QX1dJTkRPV1NfS0VZX0NPTlRBSU5FUj0iCnNldCAiRFNIX0RFU0tUT1BfV0lORE9XU19TSUdOX1RBUkdFVD0iCnNldCAiRFNIX0RFU0tUT1BfV0lORE9XU19TSUdOX0FQUEVORD0iCnNldCAic2lnblRvb2w9IiAmIHNldCAiY2VydGlmaWNhdGVGaWxlPSIgJiBzZXQgInRva2VuUGluPSIgJiBzZXQgImtleUNvbnRhaW5lcj0iICYgc2V0ICJ0YXJnZXRGaWxlPSIgJiBzZXQgImFwcGVuZFNpZ25hdHVyZT0iICYgIiVzaWduVG9vbCUiIHNpZ24gL3YgL2ZkIHNoYTI1NiAvZiAiJWNlcnRpZmljYXRlRmlsZSUiIC9rYyAiW3t7JXRva2VuUGluJX19XT0la2V5Q29udGFpbmVyJSIgL2NzcCAiZVRva2VuIEJhc2UgQ3J5cHRvZ3JhcGhpYyBQcm92aWRlciIgJWFwcGVuZFNpZ25hdHVyZSUgIiV0YXJnZXRGaWxlJSIKZXhpdCAvYiAlZXJyb3JsZXZlbCUK",
+      "checkoutSha256": "3c3b0cf4651a71ce70aeb75faec7e92884b8878869b86175bb10bab3fd9d1fd1"
+    }
+  },
+  "attributes": {
+    ".gitattributes": {
+      "canonicalSha256": "a0c27dbdfb920b020cb136fbd17c21172d4838586093a637518c9a3cd6421701",
+      "gitOid": "9586113bf631665a2836a57d62e8b08eb989168d"
+    }
+  },
+  "policy": "Exact canonical identity is unchanged. Checkout changes only the pinned cmd LF bytes to CRLF. Placeholders always fail. Neither scope grants build admission."
+}

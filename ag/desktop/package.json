@@ -1,0 +1,28 @@
+{
+  "name": "ag-desktop-source-port",
+  "version": "0.8.0",
+  "private": true,
+  "type": "module",
+  "description": "AG-owned source port; exact-source runtime integration remains withheld",
+  "packageManager": "pnpm@11.28.5",
+  "engines": {
+    "node": ">=26.13.1"
+  },
+  "scripts": {
+    "build": "node tools/hold.mjs",
+    "dev": "node tools/hold.mjs",
+    "start": "node tools/hold.mjs",
+    "test": "node tools/hold.mjs",
+    "package:win": "node tools/hold.mjs",
+    "package:mac": "node tools/hold.mjs",
+    "build:shell": "node tools/build-entry-shell.mjs",
+    "start:shell": "electron entry-shell/main.mjs",
+    "start:shell:managed": "electron entry-shell/main.mjs --ag-edition=managed",
+    "test:entry": "node --test --test-concurrency=1 tests/entry-shell.test.mjs"
+  },
+  "main": "entry-shell/main.mjs",
+  "exports": {
+    ".": "./entry-shell/index.mjs",
+    "./package.json": "./package.json"
+  }
+}

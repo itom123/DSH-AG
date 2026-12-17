@@ -1,0 +1,193 @@
+{
+  "sourceCommit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+  "sourcePackages": [
+    "@deepseek-ai/cordis",
+    "@deepseek-ai/dsh",
+    "@deepseek-ai/dsh-agent-instructions",
+    "@deepseek-ai/dsh-agent-preset",
+    "@deepseek-ai/dsh-api-session-controller",
+    "@deepseek-ai/dsh-app-boot",
+    "@deepseek-ai/dsh-atomic-write",
+    "@deepseek-ai/dsh-base",
+    "@deepseek-ai/dsh-client-shortcuts",
+    "@deepseek-ai/dsh-client-ui-primitives",
+    "@deepseek-ai/dsh-client-ui-theme",
+    "@deepseek-ai/dsh-cmdline",
+    "@deepseek-ai/dsh-compaction-basic",
+    "@deepseek-ai/dsh-config-editor",
+    "@deepseek-ai/dsh-credentials-local",
+    "@deepseek-ai/dsh-desktop",
+    "@deepseek-ai/dsh-experimental-auto-review",
+    "@deepseek-ai/dsh-experimental-client-ui-cot-translation",
+    "@deepseek-ai/dsh-experimental-cot-translation-bundle",
+    "@deepseek-ai/dsh-experimental-translator",
+    "@deepseek-ai/dsh-host-authentication-desktop",
+    "@deepseek-ai/dsh-http-proxy",
+    "@deepseek-ai/dsh-launch-environment",
+    "@deepseek-ai/dsh-llm",
+    "@deepseek-ai/dsh-llm-pi-ai",
+    "@deepseek-ai/dsh-mcp-client",
+    "@deepseek-ai/dsh-official-bundles",
+    "@deepseek-ai/dsh-scope",
+    "@deepseek-ai/dsh-sdk-client",
+    "@deepseek-ai/dsh-sdk-protocol",
+    "@deepseek-ai/dsh-session",
+    "@deepseek-ai/dsh-session-auto-resume",
+    "@deepseek-ai/dsh-session-data",
+    "@deepseek-ai/dsh-session-store",
+    "@deepseek-ai/dsh-settings",
+    "@deepseek-ai/dsh-shared-texture",
+    "@deepseek-ai/dsh-skill-filesystem",
+    "@deepseek-ai/dsh-text-to-speech",
+    "@deepseek-ai/dsh-tools",
+    "@deepseek-ai/dsh-util-file-drag",
+    "@deepseek-ai/dsh-util-values",
+    "@deepseek-ai/dsh-util-workspace-path",
+    "@deepseek-ai/dsh-web",
+    "@deepseek-ai/dsh-web-app",
+    "@deepseek-ai/schemastery"
+  ],
+  "toolchain": {
+    "pnpm": {
+      "requested": "11.28.5",
+      "section": "toolchain",
+      "basis": "latest exact source packageManager"
+    },
+    "smol-toml": {
+      "requested": "1.9.1",
+      "section": "dependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "yaml": {
+      "requested": "2.9.1",
+      "section": "dependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "@electron/asar": {
+      "requested": "4.3.4",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "@electron/fuses": {
+      "requested": "2.1.3",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "@fontsource-variable/noto-sans-sc": {
+      "requested": "5.3.1",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "@types/node": {
+      "requested": "24.10.1",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "@vitejs/plugin-vue": {
+      "requested": "6.1.1",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "beautiful-mermaid": {
+      "requested": "1.1.3",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "chart.js": {
+      "requested": "4.6.3",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "electron": {
+      "requested": "45.7.0",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "esbuild": {
+      "requested": "0.28.2",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "extract-zip": {
+      "requested": "2.0.1",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "marked": {
+      "requested": "18.4.1",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "node-api-headers": {
+      "requested": "1.9.0",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "papaparse": {
+      "requested": "5.5.3",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "playwright": {
+      "requested": "1.66.0",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "playwright-core": {
+      "requested": "1.66.0",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "png-to-ico": {
+      "requested": "3.0.2",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "prettier": {
+      "requested": "3.10.2",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "resedit": {
+      "requested": "3.1.1",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "tar": {
+      "requested": "7.5.24",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "typescript": {
+      "requested": "5.9.3",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "vite": {
+      "requested": "8.4.2",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "vue": {
+      "requested": "3.5.47",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "vue-tsc": {
+      "requested": "3.4.1",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "zod": {
+      "requested": "4.6.6",
+      "section": "devDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    },
+    "node-win-x64": {
+      "requested": "26.13.1",
+      "section": "optionalDependencies",
+      "basis": "historical manifest; requires latest-source review"
+    }
+  },
+  "policy": "All source packages and their workspace dependencies must come from the exact commit. Toolchain requests are not an install manifest. No npm rc.4 substitution."
+}

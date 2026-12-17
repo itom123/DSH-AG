@@ -1,0 +1,16 @@
+{
+  "name": "@getag/desktop-entry-shell",
+  "version": "0.8.0",
+  "private": true,
+  "type": "module",
+  "main": "main.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "start": "electron .",
+    "build": "node ../tools/build-entry-shell.mjs",
+    "test": "node --test --test-concurrency=1 ../tests/entry-shell.test.mjs"
+  }
+}

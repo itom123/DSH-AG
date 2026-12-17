@@ -1,0 +1,62 @@
+/* Keep native system indicators in Windows forced colors mode. */
+@media (forced-colors: none) {
+  :is(.ag-settings, .command-editor, .memory-editor, .layout-library, dialog.act) input[type='checkbox'] {
+    appearance: none;
+    width: var(--ag-vi-icon);
+    height: var(--ag-vi-icon);
+    margin: 0;
+    padding: 0;
+    cursor: pointer;
+    border-radius: 0;
+    box-sizing: border-box;
+    flex: none;
+    border: 1px solid var(--ag-vi-edge);
+    display: grid;
+    place-items: center;
+    background: var(--ag-vi-paper);
+    color: var(--ag-vi-on-action);
+  }
+  :is(.ag-settings, .command-editor, .memory-editor, .layout-library, dialog.act)
+    input[type='checkbox']:is(:checked, :indeterminate) {
+    background: var(--ag-vi-action);
+    border-color: var(--ag-vi-action);
+  }
+  :is(.ag-settings, .command-editor, .memory-editor, .layout-library, dialog.act)
+    input[type='checkbox']:enabled:hover {
+    border-color: var(--ag-vi-ink);
+    box-shadow: 0 0 0 1px var(--ag-vi-ink);
+  }
+  :is(.ag-settings, .command-editor, .memory-editor, .layout-library, dialog.act)
+    input[type='checkbox']:checked:not(:indeterminate)::after {
+    content: '';
+    display: block;
+    width: 8px;
+    height: 4px;
+    border-left: 2px solid;
+    border-bottom: 2px solid;
+    transform: translateY(-1px) rotate(-45deg);
+  }
+  :is(.ag-settings, .command-editor, .memory-editor, .layout-library, dialog.act)
+    input[type='checkbox']:indeterminate::after {
+    content: '';
+    width: 8px;
+    height: 2px;
+    background: currentColor;
+  }
+  :is(.ag-settings, .command-editor, .memory-editor, .layout-library, dialog.act)
+    input[type='checkbox']:disabled {
+    border-color: var(--ag-vi-disabled);
+    opacity: 1;
+    cursor: default;
+  }
+  :is(.ag-settings, .command-editor, .memory-editor, .layout-library, dialog.act)
+    input[type='checkbox']:disabled:is(:checked, :indeterminate) {
+    background: var(--ag-vi-disabled);
+    color: var(--ag-vi-paper);
+  }
+  :is(.ag-settings, .command-editor, .memory-editor, .layout-library, dialog.act)
+    input[type='checkbox']:focus-visible {
+    outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
+    outline-offset: var(--ag-vi-focus-offset);
+  }
+}

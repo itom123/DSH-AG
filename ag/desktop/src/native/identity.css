@@ -1,0 +1,897 @@
+/* Keep the upstream text size and font preference controls effective. */
+html:root {
+  --dsh-font-family-text-default: var(--ag-font);
+  --dsh-font-family-code-default: var(--ag-font);
+  --dsw-radius-xs: 0px;
+  --dsw-radius-sm: 0px;
+  --dsw-radius-md: 0px;
+  --dsw-radius-lg: 0px;
+  --dsw-radius-xl: 0px;
+  --dsw-radius-panel: 0px;
+}
+/* DSH resolves aliases and composite font shorthands on body. Match its
+   dark selectors as well as light so the result is independent of sheet order.
+   Leave document previews, syntax highlighting and provider art to the host. */
+html:root body,
+html:root body[data-ds-dark-theme] {
+  --dsw-alias-label-primary: var(--ag-vi-ink);
+  --dsw-alias-label-primary-foreground: var(--ag-vi-on-action);
+  --dsw-alias-label-secondary: var(--ag-vi-quiet);
+  --dsw-alias-label-tertiary: var(--ag-vi-quiet);
+  --dsw-alias-label-caption: var(--ag-vi-quiet);
+  --dsw-alias-label-dimmed: var(--ag-vi-disabled);
+  --dsw-alias-bg-base: var(--ag-vi-paper);
+  --dsw-alias-bg-layer-1: var(--ag-vi-paper);
+  --dsw-alias-bg-layer-2: var(--ag-vi-plane);
+  --dsw-alias-bg-layer-3: var(--ag-vi-paper);
+  --dsw-alias-bg-module-platform: var(--ag-vi-paper);
+  --dsw-alias-bg-multi-select: var(--ag-vi-chosen);
+  --dsw-specific-sidebar-fill: var(--ag-vi-paper);
+  --dsw-specific-sidebar-nav-item-active: var(--ag-vi-chosen);
+  --dsw-specific-sidebar-nav-item-active-accent: var(--ag-vi-chosen);
+  --dsw-specific-input-major: var(--ag-vi-paper);
+  --dsw-specific-selector: var(--ag-vi-plane);
+  --dsw-specific-bubble: var(--ag-vi-plane);
+  --dsw-specific-bubble-highlight: var(--ag-vi-chosen);
+  --dsw-alias-border-l1: var(--ag-vi-rule);
+  --dsw-alias-border-l2: var(--ag-vi-rule);
+  --dsw-alias-border-l3: var(--ag-vi-edge);
+  --dsw-alias-border-l4: var(--ag-vi-edge);
+  --dsw-alias-border-selected: var(--ag-vi-ink);
+  --dsw-alias-brand-primary: var(--ag-vi-action);
+  --dsw-alias-brand-text: var(--ag-vi-ink);
+  --dsw-alias-button-primary-fill: var(--ag-vi-action);
+  --dsw-alias-button-primary-hover: var(--ag-vi-action-over);
+  --dsw-alias-button-primary-dimmed: var(--ag-vi-plane);
+  --dsw-alias-button-elevated-fill: var(--ag-vi-paper);
+  --dsw-alias-button-floating-fill: var(--ag-vi-paper);
+  --dsw-alias-button-floating-hover: var(--ag-vi-over);
+  --dsw-alias-button-info-fill: var(--ag-vi-action);
+  --dsw-alias-button-info-hover: var(--ag-vi-action-over);
+  --dsw-alias-button-ghost-active-border: var(--ag-vi-ink);
+  --dsw-alias-button-ghost-active-fill: var(--ag-vi-chosen);
+  --dsw-alias-button-ghost-active-hover: var(--ag-vi-over);
+  --dsw-alias-interactive-bg-hover: var(--ag-vi-over);
+  --dsw-alias-interactive-bg-hover-solid: var(--ag-vi-over);
+  --dsw-alias-interactive-bg-active: var(--ag-vi-press);
+  --dsw-alias-interactive-bg-hover-danger: var(--ag-vi-bad-paper);
+  --dsw-alias-switch-thumb: var(--ag-vi-paper);
+  --dsw-alias-link: var(--ag-vi-link);
+  --dsw-alias-state-business-primary: var(--ag-vi-ink);
+  --dsw-alias-state-business-tertiary: var(--ag-vi-chosen);
+  --dsw-alias-state-error-primary: var(--ag-vi-fail);
+  --dsw-alias-state-error-secondary: var(--ag-vi-fail);
+  --dsw-alias-state-success-primary: var(--ag-vi-ok);
+  --dsw-alias-state-success-secondary: var(--ag-vi-ok);
+  --dsw-alias-state-success-tertiary: var(--ag-vi-good-paper);
+  --dsw-alias-state-warn-label: var(--ag-vi-warn);
+  --dsw-alias-state-warn-primary: var(--ag-vi-warn);
+  --dsw-alias-state-warn-secondary: var(--ag-vi-warn);
+  --dsw-alias-state-warn-tertiary: var(--ag-vi-warn-paper);
+  --dsw-alias-chart-system: var(--ag-vi-system);
+  --dsw-alias-chart-tools: var(--ag-vi-tools);
+  --dsw-alias-chart-messages: var(--ag-vi-messages);
+  --dsw-menu-surface-fill: var(--ag-vi-paper);
+  --dsw-alias-menu-group-header-fill: var(--ag-vi-paper);
+  --dsw-alias-menu-icon: var(--ag-vi-ink);
+  --dsw-specific-menu: var(--ag-vi-paper);
+  --dsw-alias-tooltip-bg: var(--ag-vi-action);
+  --dsw-alias-tooltip-label: var(--ag-vi-on-action);
+  --dsw-alias-tooltip-key-bg: var(--ag-vi-action-over);
+  --dsw-alias-toast-bg: var(--ag-vi-paper);
+  --dsw-alias-toast-label: var(--ag-vi-ink);
+  --dsw-alias-toast-action: var(--ag-vi-link);
+  --dsw-focus-ring-width: var(--ag-vi-focus-width);
+  --dsw-focus-ring-color: var(--ag-vi-focus);
+  --dsw-font-markdown-base: var(--ag-vi-body-type);
+  --dsw-font-markdown-base-line-height: var(--ag-vi-body-line);
+  --dsw-font-markdown-base-strong: 600 var(--ag-vi-body-size)/var(--ag-vi-body-line) var(--ag-vi-font);
+  --dsw-font-markdown-base-strong-line-height: var(--ag-vi-body-line);
+  --dsw-font-markdown-base-italic: italic var(--ag-vi-body-type);
+  --dsw-font-markdown-base-italic-line-height: var(--ag-vi-body-line);
+  --dsw-font-markdown-base-strong-italic: italic var(--dsw-font-markdown-base-strong);
+  --dsw-font-markdown-base-strong-italic-line-height: var(--ag-vi-body-line);
+  font-variant-numeric: tabular-nums;
+}
+/* Other DSH colour badges have their own fills. Keep this foreground local. */
+body [data-ag-composer-action] {
+  --dsw-alias-label-on-color: var(--ag-vi-on-action);
+}
+body [data-ag-composer-action]:enabled:active {
+  transition: none;
+}
+body :is([data-composer-card], [data-search-field], [data-plugin-config], .ag-settings, .ag-group-popover)
+  :is(input, textarea, [contenteditable='true']) {
+  caret-color: var(--ag-vi-cursor);
+}
+body :is([data-composer-card], [data-search-field], [data-plugin-config], .ag-settings, .ag-group-popover)
+  :is(input, textarea, [contenteditable='true'])::selection {
+  background: var(--ag-vi-select-bg);
+  color: var(--ag-vi-select-ink);
+}
+body :is(.ag-settings, .ag-group-popover, [data-detail-document]) a[href] {
+  color: var(--ag-vi-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+body :is(.ag-settings, .ag-group-popover, [data-detail-document]) a[href]:visited {
+  color: var(--ag-vi-visited);
+}
+/* Match the higher-specificity platform sheet. Keep system window buttons,
+   drag regions, sidebar sizing and native menu positioning unchanged. */
+html:root[data-platform='darwin'] body,
+html:root[data-platform='darwin'] body[data-ds-dark-theme] {
+  --dsw-specific-menu: var(--ag-vi-paper);
+  --dsw-specific-sidebar-glass-fill: var(--ag-vi-paper);
+  --dsw-specific-sidebar-glass-hover: var(--ag-vi-over);
+  --dsw-specific-sidebar-glass-collapsed-fill: var(--ag-vi-paper);
+  --dsw-specific-sidebar-glass-collapsed-hover: var(--ag-vi-over);
+  --dsw-specific-sidebar-tint: var(--ag-vi-paper);
+  --dsw-specific-sidebar-wash-top: transparent;
+  --dsw-specific-sidebar-wash-bottom: transparent;
+}
+html body:not([data-ds-dark-theme]) {
+  color-scheme: light;
+}
+html body[data-ds-dark-theme] {
+  color-scheme: dark;
+}
+@media (forced-colors: active) {
+  html body:not([data-ds-dark-theme]),
+  html body[data-ds-dark-theme] {
+    color-scheme: light dark;
+  }
+}
+/* DSH's 60px logo row starts at y=6. Match both 28px pane switches
+   to the conversation bar's y=25 centre. Leave the platform title strip,
+   drawer animation, button hit boxes and sidebar resizing to DSH. */
+html:not([data-platform='darwin']):not([data-windows-titlebar])
+  [data-slot='sidebar']
+  > div
+  > [data-window-drag]:has(> [data-sidebar-toggle]):has(.ag-section-title) {
+  height: 38px;
+  padding: 0 4px 0 8px;
+  margin-bottom: 6px;
+}
+html:not([data-platform='darwin']):not([data-windows-titlebar])
+  [data-slot='sidebar']
+  > div
+  > [data-window-drag]:has(> [data-sidebar-toggle]:only-child) {
+  margin-block: -11px 7px;
+}
+.ag-section {
+  width: var(--ag-marker-size);
+  height: var(--ag-marker-size);
+  flex: none;
+  display: inline-flex;
+}
+.ag-section-title {
+  font: 600 14px/22px var(--dsw-font-family);
+}
+.ag-hero {
+  display: inline-flex;
+  align-items: center;
+  gap: 15px;
+  font: 600 30px/38px var(--ag-font);
+  color: var(--ag-ink);
+  white-space: nowrap;
+}
+.ag-copy {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+/* Scope to the built-in welcome headline. A review's own title has no
+   preview badge and stays visible. No generated class names or DOM edits. */
+span:has(> [data-slot='conversation.hero.brand.mark'] > .ag-hero) {
+  width: auto;
+  height: auto;
+  display: inline-flex;
+  align-items: center;
+}
+span:has(> [data-slot='conversation.hero.brand.mark'] > .ag-hero) + span:has(> span + span) {
+  display: none;
+}
+/* The official new-session slot survives platform and user key remapping. */
+body [data-slot='sidebar.session.action'] button[aria-label]:not(:has(.ag-section)) {
+  background: var(--ag-vi-action);
+  color: var(--ag-vi-on-action);
+  border-radius: 0;
+  font: var(--ag-vi-control-type);
+  min-height: var(--ag-vi-common-hit);
+}
+body [data-slot='sidebar.session.action'] button[aria-label]:not(:has(.ag-section)):enabled:hover {
+  background: var(--ag-vi-action-over);
+}
+body [data-slot='sidebar.session.action'] button[aria-label]:not(:has(.ag-section)):enabled:active {
+  background: var(--ag-vi-action-press);
+}
+/* Keep DSH's editable node and its IME selection. Paint the frame only. */
+body [data-plugin] div:has(> div > div > [contenteditable='true'][role='textbox']) {
+  border-radius: 0;
+  outline: 1px solid var(--ag-vi-edge);
+  outline-offset: -1px;
+  box-shadow: none;
+}
+body [data-plugin] div:has(> div > div > [contenteditable='true'][role='textbox']:focus-visible) {
+  outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
+  outline-offset: var(--ag-vi-focus-offset);
+  box-shadow: inset 0 0 0 1px var(--ag-vi-ink), 0 0 0 var(--ag-vi-focus-offset) var(--ag-vi-paper-edge);
+}
+
+/* Product-owned surfaces. Keep the native preference and focus modality. */
+:where(.ag-launcher, .ag-settings, .ag-composer, .ag-progress, .ag-group-popover) {
+  font: var(--ag-vi-body-type);
+  color: var(--ag-vi-ink);
+  font-variant-numeric: tabular-nums;
+}
+:is(.ag-launcher, .ag-settings, .ag-composer, .ag-progress, .ag-group-popover) button {
+  appearance: none;
+  cursor: pointer;
+  color: inherit;
+  background: none;
+  font: var(--ag-vi-control-type);
+  border: 1px solid transparent;
+  border-radius: 0;
+  min-height: var(--ag-vi-common-hit);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  padding: 3px 7px;
+  white-space: nowrap;
+}
+:is(.ag-launcher, .ag-settings, .ag-composer, .ag-progress, .ag-group-popover)
+  button:where(:enabled:not([aria-disabled='true'])):hover {
+  background: var(--ag-vi-over);
+  color: var(--ag-vi-ink);
+  transition: background-color var(--ag-vi-hover);
+}
+:is(.ag-launcher, .ag-settings, .ag-composer, .ag-progress, .ag-group-popover)
+  button:where(:enabled:not([aria-disabled='true'])):active {
+  background: var(--ag-vi-press);
+  border-color: var(--ag-vi-ink);
+  transition: none;
+}
+:is(.ag-launcher, .ag-settings, .ag-composer, .ag-progress, .ag-group-popover)
+  :is(button, input, select, textarea):focus-visible {
+  outline: var(--ag-vi-focus-width) solid var(--dsw-focus-ring-color, var(--ag-vi-focus));
+  outline-offset: var(--ag-vi-focus-offset);
+  box-shadow: 0 0 0 var(--ag-vi-focus-offset) var(--ag-vi-paper-edge);
+}
+/* The Environment switch stays keyboard-focusable while aria-disabled.
+   Keep the existing dimmed switch artwork. Text uses the opaque label role. */
+:is(.ag-launcher, .ag-settings, .ag-composer, .ag-progress, .ag-group-popover)
+  button:is(:disabled, [aria-disabled='true']) {
+  opacity: 0.56;
+  cursor: default;
+}
+:is(.ag-launcher, .ag-settings, .ag-composer, .ag-progress, .ag-group-popover)
+  :is(button:not([role='switch']), input:not([type='checkbox']), select, textarea):is(:disabled, [aria-disabled='true']) {
+  color: var(--ag-vi-disabled);
+  background-color: var(--ag-vi-plane);
+  opacity: 1;
+  cursor: default;
+}
+:is(.ag-settings, .ag-group-popover) :is(input, textarea)::placeholder {
+  color: var(--ag-vi-quiet);
+  opacity: 1;
+}
+:is(.ag-settings, .ag-group-popover) [role='alert'] {
+  color: var(--ag-vi-fail);
+  overflow-wrap: anywhere;
+}
+.ag-launcher {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  width: 100%;
+  flex: 1;
+  border-top: 1px solid var(--ag-line);
+  padding-top: 7px;
+}
+.ag-launcher .ag-account {
+  min-width: 0;
+  flex: 1;
+  gap: 10px;
+  text-align: left;
+  justify-content: flex-start;
+  padding: 6px 5px;
+}
+.ag-avatar {
+  display: grid;
+  place-items: center;
+  border: 1px solid currentColor;
+  box-sizing: border-box;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  font: var(--ag-vi-question-type);
+}
+.ag-account-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  font: var(--ag-vi-control-type);
+}
+.ag-launcher[data-lines='2']:not(.rail) .ag-avatar {
+  width: 44px;
+  height: 44px;
+}
+.ag-account-label > span > span {
+  min-width: 0;
+  flex-shrink: 0;
+}
+.ag-account-label bdi {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ag-settings .ag-privacy {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  cursor: pointer;
+  font: var(--ag-vi-control-type);
+}
+.ag-settings .ag-privacy input {
+  accent-color: var(--ag-vi-action);
+  width: var(--ag-vi-icon);
+  height: var(--ag-vi-icon);
+  cursor: pointer;
+}
+.ag-account-label strong,
+.ag-cut {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ag-account-label > span {
+  font: var(--ag-vi-hint-type);
+  color: var(--ag-secondary);
+  display: flex;
+  gap: 6px;
+  white-space: nowrap;
+}
+.ag-account-label bdi {
+  color: var(--ag-ink);
+  font-family: var(--ag-vi-mono);
+  font-variant-numeric: tabular-nums;
+}
+.ag-launcher.rail {
+  flex-direction: column;
+  align-items: center;
+}
+.ag-launcher.rail .ag-avatar {
+  width: 26px;
+  height: 26px;
+  font: var(--ag-vi-control-type);
+}
+.ag-launcher.rail .ag-account {
+  padding: 3px 0;
+  justify-content: center;
+}
+.ag-settings {
+  max-height: 100%;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  padding: 0 16px 24px;
+  box-sizing: border-box;
+  container-type: inline-size;
+}
+.ag-settings h2,
+.ag-group-popover h2 {
+  font: var(--ag-vi-section-type);
+  margin: 0;
+}
+.ag-settings h3 {
+  font: var(--ag-vi-question-type);
+  margin: 0;
+}
+.ag-settings p,
+.ag-group-popover p {
+  margin: 4px 0 0;
+  color: var(--ag-secondary);
+  font: var(--ag-vi-hint-type);
+  overflow-wrap: anywhere;
+}
+.ag-settings :is(.ag-who, .ag-foot, .ag-line),
+.ag-group-popover header,
+.ag-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.ag-settings .ag-who {
+  padding: 16px 0;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--ag-line);
+}
+.ag-who > div,
+.ag-foot > div,
+.ag-foot > p,
+.ag-line h3,
+.ag-group-popover h2 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ag-settings :is(button, select),
+.ag-group-popover :is(button, select) {
+  border: 1px solid var(--ag-vi-edge);
+  box-sizing: border-box;
+  padding: 4px 10px;
+  font: var(--ag-vi-control-type);
+  min-height: var(--ag-field-height);
+  border-radius: 0;
+}
+:is(.ag-settings, .ag-group-popover) :is(button, select):where(:enabled:not([aria-disabled='true'])):hover {
+  border-color: var(--ag-ink);
+}
+:is(.ag-settings, .ag-group-popover) button.ag-primary:where(:enabled:not([aria-disabled='true'])) {
+  background: var(--ag-vi-action);
+  color: var(--ag-vi-on-action);
+  border-color: var(--ag-vi-action);
+}
+:is(.ag-settings, .ag-group-popover) button.ag-primary:where(:enabled:not([aria-disabled='true'])):hover {
+  background: var(--ag-vi-action-over);
+}
+:is(.ag-settings, .ag-group-popover) button.ag-primary:where(:enabled:not([aria-disabled='true'])):active {
+  background: var(--ag-vi-action-press);
+}
+.ag-controls {
+  justify-content: flex-end;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.ag-selector .ag-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.ag-settings .ag-foot > button:last-child,
+.ag-settings .ag-line > button,
+.ag-settings .ag-who > button {
+  min-inline-size: 116px;
+}
+.ag-director .ag-controls button {
+  width: calc(50% - 6px);
+}
+.ag-fields {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0 4px;
+}
+.ag-fields label {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  font: var(--ag-vi-hint-type);
+  color: var(--ag-secondary);
+}
+.ag-fields select {
+  width: 100%;
+  height: var(--ag-field-height);
+  color: var(--ag-ink);
+  background: var(--ag-paper);
+  font: var(--ag-vi-control-type);
+  min-width: 0;
+  max-width: 100%;
+  text-overflow: ellipsis;
+}
+.ag-usage,
+.ag-foot {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ag-line);
+}
+.ag-usage .ag-line strong {
+  font: var(--ag-vi-amount-type);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.ag-usage .ag-device-heading {
+  border-top: 1px solid var(--ag-line);
+  margin-top: 16px;
+  padding-top: 14px;
+}
+.ag-usage dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 32px;
+  margin: 14px 0 10px;
+}
+.ag-usage dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  justify-content: space-between;
+}
+@container (width >= 470px) {
+  .ag-usage dl > div:nth-child(odd) {
+    position: relative;
+  }
+  .ag-usage dl > div:nth-child(odd)::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    right: -16px;
+    border-right: 1px solid var(--ag-line);
+  }
+}
+.ag-usage dt {
+  color: var(--ag-secondary);
+  font: var(--ag-vi-hint-type);
+}
+.ag-usage dd {
+  font: var(--ag-vi-control-weight) var(--ag-vi-control-size)/var(--ag-vi-control-line) var(--ag-vi-mono);
+  font-variant-numeric: tabular-nums;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ag-window progress,
+.ag-progress progress {
+  accent-color: var(--ag-vi-run);
+  height: 6px;
+  width: 100%;
+  display: block;
+}
+.ag-window progress {
+  margin: 6px 0 10px;
+}
+.ag-settings [role='status'],
+.ag-group-popover [role='status'] {
+  color: var(--ag-vi-ink);
+  margin-top: 8px;
+}
+.ag-group-popover {
+  border: 1px solid var(--ag-ink);
+  padding: 24px;
+  color: var(--ag-ink);
+  background: var(--ag-paper);
+  width: min(520px, 85vw);
+  margin: auto;
+  max-height: 82vh;
+  overflow: auto;
+}
+.ag-group-popover::backdrop {
+  background: var(--ag-vi-overlay);
+}
+.ag-group-popover header button {
+  min-width: var(--ag-vi-common-hit);
+  padding: 4px;
+  border-color: transparent;
+}
+.ag-composer {
+  display: flex;
+  gap: 1px;
+  align-items: center;
+  min-width: 0;
+  color: var(--ag-secondary);
+  white-space: nowrap;
+}
+.ag-composer > button,
+.ag-progress > button {
+  font: var(--ag-vi-control-type);
+  min-width: var(--ag-vi-compact-hit);
+  min-height: var(--ag-vi-compact-hit);
+  padding: 2px 5px;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.ag-composer > button:first-child {
+  flex-shrink: 1;
+}
+.ag-composer .ag-cut {
+  max-width: 112px;
+}
+.ag-composer button.ag-route-attention,
+.ag-group-popover p.ag-route-note {
+  background: var(--ag-vi-warn-paper);
+  color: var(--ag-vi-warn);
+  border-inline-start: 2px solid currentColor;
+}
+.ag-group-popover p.ag-route-note {
+  padding: 8px 12px;
+  white-space: normal;
+}
+.ag-composer .ag-live {
+  color: var(--ag-vi-ongoing);
+}
+.ag-progress {
+  container: ag-run / inline-size;
+  white-space: nowrap;
+  box-sizing: border-box;
+  width: min(var(--dsh-composer-card-max-width, 880px), calc(100% - 32px));
+  margin: 4px auto 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: var(--ag-vi-control-type);
+  font-variant-numeric: tabular-nums;
+  padding: 5px 8px;
+  border-top: 1px solid var(--ag-line);
+  border-bottom: 1px solid var(--ag-line);
+}
+.ag-progress progress {
+  flex: 1;
+  min-width: 40px;
+}
+@container ag-run (max-width:445px) {
+  .ag-progress .ag-delegates {
+    display: none;
+  }
+}
+@container ag-run (max-width:340px) {
+  .ag-progress > span {
+    display: none;
+  }
+}
+@container ag-run (max-width:250px) {
+  .ag-progress > progress {
+    display: none;
+  }
+  .ag-progress button:last-child {
+    margin-left: auto;
+  }
+}
+@container ag-run (max-width:195px) {
+  .ag-progress button:first-child span {
+    display: none;
+  }
+}
+.ag-progress.ag-warning {
+  border-left: 2px solid var(--ag-vi-warn);
+  flex-wrap: wrap;
+}
+.ag-progress > small {
+  order: 1;
+  flex-basis: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: var(--ag-vi-hint-size);
+  line-height: var(--ag-vi-hint-line);
+  color: var(--ag-vi-ink);
+}
+.ag-island {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 0;
+  height: 0;
+  white-space: normal;
+}
+@container (width<470px) {
+  .ag-settings .ag-fields,
+  .ag-usage dl,
+  .ag-settings .ag-controls {
+    grid-template-columns: 1fr;
+  }
+  .ag-foot,
+  .ag-settings .ag-who,
+  .ag-settings .ag-line {
+    flex-wrap: wrap;
+  }
+  .ag-settings .ag-who > div,
+  .ag-settings .ag-line h3 {
+    flex-basis: 148px;
+  }
+}
+@container (width<470px) {
+  .ag-director .ag-controls button {
+    width: 100%;
+  }
+}
+@media (width<520px) {
+  .ag-group-popover .ag-fields,
+  .ag-group-popover .ag-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.ag-director section {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--ag-line);
+}
+.ag-director .ag-fields {
+  margin-block: 16px;
+}
+.ag-director .ag-fields small,
+.ag-settings [role='status'] {
+  font: var(--ag-vi-hint-type);
+}
+.ag-director code {
+  font: var(--ag-vi-code-type);
+  border: 1px solid var(--ag-line);
+  padding: 0 4px;
+  color: var(--ag-ink);
+}
+
+/* The account and the installation share the same two-column rhythm.
+   Service keys are references only. Never truncate the editable remark. */
+.ag-settings .ag-account-pages,
+.ag-settings .ag-device-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0 0;
+}
+.ag-settings .ag-account-pages {
+  gap: 0;
+  border-bottom: 1px solid var(--ag-line);
+  margin-bottom: 4px;
+}
+.ag-settings .ag-account-pages button {
+  background: transparent;
+  font: var(--ag-vi-control-type);
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--ag-secondary);
+}
+.ag-settings .ag-account-pages button[aria-pressed='true'] {
+  color: var(--ag-ink);
+  border-bottom-color: var(--ag-ink);
+  font-weight: 600;
+}
+.ag-settings .ag-account-pages button:enabled:hover:not(:active) {
+  background: var(--ag-vi-over);
+}
+/* The desktop settings slot owns the available height. A long key list
+   scrolls independently of both the tabs and the two save controls. */
+.ag-settings:has(.ag-device) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-bottom: 8px;
+}
+.ag-settings:has(.ag-device) > :is(h2, .ag-account-pages) {
+  flex: none;
+}
+.ag-device {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding-top: 12px;
+}
+.ag-device-list {
+  min-height: 0;
+  overflow: auto;
+  /* Reserve space inside the scroll clip for both the ring and its gap. */
+  padding: 4px;
+  margin: -4px -4px 0;
+  scroll-padding-block: 8px;
+}
+.ag-device-list:focus-visible {
+  outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
+  outline-offset: -2px;
+}
+.ag-device :is(.ag-device-actions, [role='alert']) {
+  flex: none;
+}
+.ag-device .ag-line .ag-origin {
+  margin-top: 0;
+  color: var(--ag-secondary);
+}
+@media (max-height: 640px) {
+  .ag-settings:has(.ag-device) .ag-account-pages {
+    margin-top: 8px;
+  }
+  .ag-device {
+    padding-top: 6px;
+  }
+  .ag-device .ag-identifiers {
+    margin-top: 8px;
+  }
+  .ag-device .ag-dev-keys {
+    margin-bottom: 8px;
+  }
+  .ag-settings .ag-device .ag-key-head {
+    margin-top: 12px;
+  }
+  .ag-settings .ag-device .ag-device-actions {
+    margin-top: 8px;
+  }
+}
+.ag-device .ag-origin,
+.ag-key-head > span {
+  font: var(--ag-vi-hint-type);
+  color: var(--ag-secondary);
+}
+.ag-device .ag-origin::before {
+  content: '';
+  display: inline-block;
+  width: var(--ag-vi-status-square);
+  height: var(--ag-vi-status-square);
+  margin-right: 8px;
+  background: var(--ag-vi-connect);
+}
+.ag-fields input[type='text'] {
+  width: 100%;
+  min-width: 0;
+  height: var(--ag-field-height);
+  padding: 4px 10px;
+  box-sizing: border-box;
+  border-radius: 0;
+  border: 1px solid var(--ag-vi-edge);
+  font: var(--ag-vi-control-type);
+  color: var(--ag-ink);
+  background: var(--ag-paper);
+}
+.ag-fields input[readonly] {
+  font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size)/var(--ag-vi-hint-line) var(--ag-vi-mono);
+  background: var(--ag-surface);
+  user-select: text;
+}
+/* An invalid field keeps its inner error edge when the outer focus ring
+   appears, even when a field type or a hover state also sets a border. */
+:is(.ag-settings, .ag-group-popover) :is(input, select, textarea)[aria-invalid='true'] {
+  border-color: var(--ag-vi-fail);
+  background-color: var(--ag-vi-bad-paper);
+}
+.ag-settings .ag-key-head {
+  margin-top: 22px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--ag-ink);
+}
+.ag-dev-keys {
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.ag-dev-keys label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding: 6px 0;
+  box-sizing: border-box;
+  cursor: pointer;
+  border-bottom: 1px solid var(--ag-line);
+}
+.ag-dev-keys label:hover {
+  background: var(--ag-vi-over);
+}
+.ag-dev-keys label > span {
+  min-width: 0;
+  flex: 1;
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+  font: var(--ag-vi-body-type);
+}
+.ag-dev-keys label > span > span {
+  font: var(--ag-vi-hint-type);
+  color: var(--ag-secondary);
+}
+.ag-dev-keys input {
+  accent-color: var(--ag-ink);
+  height: 16px;
+  width: 16px;
+  margin: 0 6px 0 0;
+  cursor: pointer;
+}
+/* Leave room for all 32 characters, the inset and the control border.
+   Match the two action columns whenever the actual text width allows. */
+.ag-settings .ag-identifiers {
+  font: var(--ag-vi-hint-type);
+  font-family: var(--ag-vi-mono);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(32ch + 24px)), 1fr));
+}
+@media (forced-colors: active) {
+  .ag-settings .ag-account-pages button[aria-pressed='true'] {
+    text-decoration: underline 2px;
+    text-underline-offset: 3px;
+  }
+  :is(.ag-launcher, .ag-settings, .ag-composer, .ag-progress, .ag-group-popover)
+    button[role='switch']:is(:disabled, [aria-disabled='true']) {
+    opacity: 1;
+    color: GrayText;
+  }
+}

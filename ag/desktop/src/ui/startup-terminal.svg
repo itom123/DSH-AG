@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 14" width="112" height="14" shape-rendering="crispEdges">
+  <title>AG startup sequence</title>
+  <!-- Eight 14-unit seats. Each step is two units high. Frame six is the still. -->
+  <path d="M0 11h5v2H0z"/>
+  <path transform="translate(14)" d="M0 11h3v2H0z"/>
+  <path transform="translate(28)" d="M0 11h5v2H0z M6 1h3v2H6z M6 11h3v2H6z"/>
+  <path transform="translate(42)" d="M0 11h5v2H0z M6 1h3v2H6z M6 11h3v2H6z M8 3h3v2H8z M8 9h3v2H8z"/>
+  <path transform="translate(56)" d="M0 11h5v2H0z M6 1h3v2H6z M6 11h3v2H6z M8 3h3v2H8z M8 9h3v2H8z M10 5h3v4H10z"/>
+  <path transform="translate(70)" d="M0 11h5v2H0z M6 1h3v2H6z M6 11h3v2H6z M8 3h3v2H8z M8 9h3v2H8z M10 5h3v4H10z M12 6h2v2H12z"/>
+  <path transform="translate(84)" d="M0 11h3v2H0z M6 1h3v2H6z M6 11h3v2H6z M8 3h3v2H8z M8 9h3v2H8z M10 5h3v4H10z M12 6h2v2H12z"/>
+  <path transform="translate(98)" d="M0 11h5v2H0z M6 1h3v2H6z M6 11h3v2H6z M8 3h3v2H8z M8 9h3v2H8z M10 5h3v4H10z M12 6h2v2H12z"/>
+</svg>

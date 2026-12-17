@@ -1,0 +1,16 @@
+{
+  "sourceCommit": "9e7a0955611d0ce6ad198b8b750cbb90ee1d120b",
+  "sourceTree": "50ec9a28326696d59225d524c65c8470f795f14d",
+  "fork": "https://github.com/itom123/DSH-AG.git",
+  "official": "https://github.com/deepseek-ai/deepseek-harness.git",
+  "branch": "master",
+  "versionLabelOnly": "0.3.0-rc.4",
+  "npmSubstitutionAllowed": false,
+  "historicalRuntimeCommit": "bb6cdc38265d7e445b9ae6e18ff025cc918a9b87",
+  "piAiVersion": "1.10.0",
+  "officialPiAiPatch": "patches/@earendil-works__pi-ai@1.10.0.patch",
+  "officialPiAiPatchLockHash": "ea28b0076c337ea67a1d01770a0b0721856143f595eb6ce3db9ea5699bb899da",
+  "runtimeStatus": "unbuilt; exact-source package closure and platform parity required",
+  "stockDistribution": "official-source-workspace-with-declared-lock-and-patches",
+  "piAiIdentityPolicy": "The official declared source-workspace patch belongs to this pin. Raw npm is a different identity. No AG-authored upstream or dependency rewrite is permitted."
+}

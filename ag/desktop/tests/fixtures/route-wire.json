@@ -1,0 +1,670 @@
+{
+  "schema": "ag-route-v1-fixtures",
+  "scope": "Synthetic contract only. Opaque illustrative test digests and arbitrary numbers. No model, account, authority, provider or pricing claim.",
+  "now": "2026-12-16T18:40:30.000Z",
+  "later": "2026-12-16T18:41:30.000Z",
+  "positive": {
+    "personal": {
+      "object": "list",
+      "ag_catalog": {
+        "version": 1,
+        "route_version": 1,
+        "mode": "personal",
+        "user_id": 303,
+        "key_id": 404,
+        "device_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "group_id": 101,
+        "group_name": "Fixture",
+        "group_platform": "openai",
+        "max_reasoning_effort": "",
+        "availability": "configured_not_live_verified",
+        "revision": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "observed_at": "2026-12-16T18:40:30.000Z",
+        "valid_until": "2026-12-16T18:41:00.000Z"
+      },
+      "data": [
+        {
+          "id": "gpt-6.3-astra",
+          "object": "model",
+          "owned_by": "openai",
+          "vendor_id": "openai",
+          "vendor_name": "OpenAI",
+          "supported_endpoints": [
+            "/v1/chat/completions"
+          ],
+          "supports_image_generation": false,
+          "output_modalities": [
+            "text"
+          ],
+          "pricing": {
+            "status": "effective",
+            "currency": "USD",
+            "rates": [
+              {
+                "kind": "input",
+                "unit": "million_tokens",
+                "amount": "1"
+              },
+              {
+                "kind": "output",
+                "unit": "million_tokens",
+                "amount": "2"
+              }
+            ]
+          },
+          "supports_tools": true,
+          "supports_streaming": true,
+          "supports_vision": true,
+          "supports_reasoning": true,
+          "input_modalities": [
+            "text",
+            "image"
+          ],
+          "context_window": 262144,
+          "max_context_window": 262144,
+          "max_output_tokens": 65536,
+          "reasoning_efforts": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "default_reasoning_effort": "medium",
+          "ag_route_v1": {
+            "version": 1,
+            "mode": "personal",
+            "group_id": 101,
+            "model_id": "gpt-6.3-astra",
+            "endpoint": "/v1/chat/completions",
+            "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "route_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "source_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+            "observed_at": "2026-12-16T18:00:00.000Z",
+            "valid_until": "2026-12-17T18:00:00.000Z",
+            "limits": {
+              "context": 262144,
+              "input": 240000,
+              "output": 65536,
+              "shared": true
+            },
+            "reasoning": {
+              "mode": "effort",
+              "efforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "default": "medium"
+            },
+            "streaming": "yes",
+            "tools": "yes",
+            "vision": "yes",
+            "files": "no",
+            "image_generation": "na"
+          }
+        }
+      ]
+    },
+    "managed": {
+      "object": "list",
+      "ag_catalog": {
+        "version": 1,
+        "route_version": 1,
+        "mode": "managed",
+        "employee_id": "11111111-2222-4333-8444-555555555555",
+        "device_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "group_id": 202,
+        "group_name": "Fixture",
+        "group_platform": "composite",
+        "max_reasoning_effort": "",
+        "availability": "configured_not_live_verified",
+        "revision": "3333333333333333333333333333333333333333333333333333333333333333",
+        "observed_at": "2026-12-16T18:40:30.000Z",
+        "valid_until": "2026-12-16T18:41:00.000Z"
+      },
+      "data": [
+        {
+          "id": "claude-sonnet-5-5",
+          "object": "model",
+          "owned_by": "managed",
+          "vendor_id": "anthropic",
+          "vendor_name": "Anthropic",
+          "supported_endpoints": [
+            "/v1/chat/completions"
+          ],
+          "supports_image_generation": false,
+          "output_modalities": [
+            "text"
+          ],
+          "pricing": {
+            "status": "hidden",
+            "currency": "USD",
+            "rates": []
+          },
+          "supports_tools": true,
+          "supports_streaming": true,
+          "supports_vision": true,
+          "supports_reasoning": true,
+          "input_modalities": [
+            "text",
+            "image"
+          ],
+          "context_window": 262144,
+          "max_context_window": 262144,
+          "max_output_tokens": 65536,
+          "reasoning_efforts": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "default_reasoning_effort": "medium",
+          "ag_route_v1": {
+            "version": 1,
+            "mode": "managed",
+            "group_id": 202,
+            "model_id": "claude-sonnet-5-5",
+            "endpoint": "/v1/chat/completions",
+            "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "route_digest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "source_digest": "2222222222222222222222222222222222222222222222222222222222222222",
+            "observed_at": "2026-12-16T18:00:00.000Z",
+            "valid_until": "2026-12-17T18:00:00.000Z",
+            "limits": {
+              "context": 262144,
+              "input": 240000,
+              "output": 65536,
+              "shared": true
+            },
+            "reasoning": {
+              "mode": "adaptive",
+              "efforts": [
+                "low",
+                "medium",
+                "high"
+              ],
+              "default": "medium"
+            },
+            "streaming": "yes",
+            "tools": "yes",
+            "vision": "yes",
+            "files": "no",
+            "image_generation": "na"
+          }
+        }
+      ]
+    },
+    "independent": {
+      "object": "list",
+      "ag_catalog": {
+        "version": 1,
+        "route_version": 1,
+        "mode": "personal",
+        "user_id": 303,
+        "key_id": 404,
+        "device_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "group_id": 101,
+        "group_name": "Fixture",
+        "group_platform": "openai",
+        "max_reasoning_effort": "",
+        "availability": "configured_not_live_verified",
+        "revision": "6666666666666666666666666666666666666666666666666666666666666666",
+        "observed_at": "2026-12-16T18:40:30.000Z",
+        "valid_until": "2026-12-16T18:41:00.000Z"
+      },
+      "data": [
+        {
+          "id": "gpt-6.1-sol",
+          "object": "model",
+          "owned_by": "openai",
+          "vendor_id": "openai",
+          "vendor_name": "OpenAI",
+          "supported_endpoints": [
+            "/v1/chat/completions"
+          ],
+          "supports_image_generation": false,
+          "output_modalities": [
+            "text"
+          ],
+          "pricing": {
+            "status": "effective",
+            "currency": "USD",
+            "rates": [
+              {
+                "kind": "input",
+                "unit": "million_tokens",
+                "amount": "1"
+              },
+              {
+                "kind": "output",
+                "unit": "million_tokens",
+                "amount": "2"
+              }
+            ]
+          },
+          "supports_tools": false,
+          "supports_streaming": true,
+          "supports_vision": false,
+          "supports_reasoning": false,
+          "input_modalities": [
+            "text"
+          ],
+          "context_window": 2048,
+          "max_context_window": 2048,
+          "max_output_tokens": 172032,
+          "reasoning_efforts": [],
+          "ag_route_v1": {
+            "version": 1,
+            "mode": "personal",
+            "group_id": 101,
+            "model_id": "gpt-6.1-sol",
+            "endpoint": "/v1/chat/completions",
+            "revision": "3333333333333333333333333333333333333333333333333333333333333333",
+            "route_digest": "4444444444444444444444444444444444444444444444444444444444444444",
+            "source_digest": "5555555555555555555555555555555555555555555555555555555555555555",
+            "observed_at": "2026-12-16T18:00:00.000Z",
+            "valid_until": "2026-12-17T18:00:00.000Z",
+            "limits": {
+              "context": 2048,
+              "input": 2048,
+              "output": 172032,
+              "shared": false
+            },
+            "reasoning": {
+              "mode": "none",
+              "efforts": [],
+              "default": ""
+            },
+            "streaming": "yes",
+            "tools": "no",
+            "vision": "no",
+            "files": "no",
+            "image_generation": "na"
+          }
+        }
+      ]
+    },
+    "image": {
+      "object": "list",
+      "ag_catalog": {
+        "version": 1,
+        "route_version": 1,
+        "mode": "personal",
+        "user_id": 303,
+        "key_id": 404,
+        "device_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "group_id": 101,
+        "group_name": "Fixture",
+        "group_platform": "openai",
+        "max_reasoning_effort": "",
+        "availability": "configured_not_live_verified",
+        "revision": "9999999999999999999999999999999999999999999999999999999999999999",
+        "observed_at": "2026-12-16T18:40:30.000Z",
+        "valid_until": "2026-12-16T18:41:00.000Z"
+      },
+      "data": [
+        {
+          "id": "gpt-image-2",
+          "object": "model",
+          "owned_by": "openai",
+          "vendor_id": "openai",
+          "vendor_name": "OpenAI",
+          "supported_endpoints": [
+            "/v1/images/generations"
+          ],
+          "supports_image_generation": true,
+          "output_modalities": [
+            "image"
+          ],
+          "pricing": {
+            "status": "variable",
+            "currency": "USD",
+            "rates": []
+          },
+          "ag_route_v1": {
+            "version": 1,
+            "mode": "personal",
+            "group_id": 101,
+            "model_id": "gpt-image-2",
+            "endpoint": "/v1/images/generations",
+            "revision": "5555555555555555555555555555555555555555555555555555555555555555",
+            "route_digest": "7777777777777777777777777777777777777777777777777777777777777777",
+            "source_digest": "8888888888888888888888888888888888888888888888888888888888888888",
+            "observed_at": "2026-12-16T18:00:00.000Z",
+            "valid_until": "2026-12-17T18:00:00.000Z",
+            "limits": null,
+            "reasoning": {
+              "mode": "na",
+              "efforts": [],
+              "default": ""
+            },
+            "streaming": "na",
+            "tools": "na",
+            "vision": "na",
+            "files": "na",
+            "image_generation": "yes",
+            "image": {
+              "options": [
+                {
+                  "size": "1024x1024",
+                  "quality": "high"
+                },
+                {
+                  "size": "1536x1024",
+                  "quality": "low"
+                }
+              ],
+              "max_images": 1
+            }
+          }
+        }
+      ]
+    }
+  },
+  "refresh": {
+    "object": "list",
+    "ag_catalog": {
+      "version": 1,
+      "route_version": 1,
+      "mode": "personal",
+      "user_id": 303,
+      "key_id": 404,
+      "device_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "group_id": 101,
+      "group_name": "Fixture",
+      "group_platform": "openai",
+      "max_reasoning_effort": "",
+      "availability": "configured_not_live_verified",
+      "revision": "8888888888888888888888888888888888888888888888888888888888888888",
+      "observed_at": "2026-12-16T18:41:30.000Z",
+      "valid_until": "2026-12-16T18:42:00.000Z"
+    },
+    "data": [
+      {
+        "id": "gpt-6.3-astra",
+        "object": "model",
+        "owned_by": "openai",
+        "vendor_id": "openai",
+        "vendor_name": "OpenAI",
+        "supported_endpoints": [
+          "/v1/chat/completions"
+        ],
+        "supports_image_generation": false,
+        "output_modalities": [
+          "text"
+        ],
+        "pricing": {
+          "status": "effective",
+          "currency": "USD",
+          "rates": [
+            {
+              "kind": "input",
+              "unit": "million_tokens",
+              "amount": "1"
+            },
+            {
+              "kind": "output",
+              "unit": "million_tokens",
+              "amount": "2"
+            }
+          ]
+        },
+        "supports_tools": true,
+        "supports_streaming": true,
+        "supports_vision": true,
+        "supports_reasoning": true,
+        "input_modalities": [
+          "text",
+          "image"
+        ],
+        "context_window": 262144,
+        "max_context_window": 262144,
+        "max_output_tokens": 65536,
+        "reasoning_efforts": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "default_reasoning_effort": "medium",
+        "ag_route_v1": {
+          "version": 1,
+          "mode": "personal",
+          "group_id": 101,
+          "model_id": "gpt-6.3-astra",
+          "endpoint": "/v1/chat/completions",
+          "revision": "9999999999999999999999999999999999999999999999999999999999999999",
+          "route_digest": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "source_digest": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+          "observed_at": "2026-12-16T18:00:00.000Z",
+          "valid_until": "2026-12-17T18:00:00.000Z",
+          "limits": {
+            "context": 262144,
+            "input": 240000,
+            "output": 65536,
+            "shared": true
+          },
+          "reasoning": {
+            "mode": "effort",
+            "efforts": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "default": "medium"
+          },
+          "streaming": "yes",
+          "tools": "yes",
+          "vision": "yes",
+          "files": "no",
+          "image_generation": "na"
+        }
+      }
+    ]
+  },
+  "negative": [
+    {
+      "id": "no protocol",
+      "base": "personal",
+      "path": "ag_catalog.route_version",
+      "remove": true
+    },
+    {
+      "id": "no route",
+      "base": "personal",
+      "path": "data.0.ag_route_v1",
+      "remove": true
+    },
+    {
+      "id": "unrecognised version",
+      "base": "personal",
+      "path": "data.0.ag_route_v1.version",
+      "value": 2
+    },
+    {
+      "id": "wrong group",
+      "base": "personal",
+      "path": "data.0.ag_route_v1.group_id",
+      "value": 202
+    },
+    {
+      "id": "wrong mode",
+      "base": "personal",
+      "path": "data.0.ag_route_v1.mode",
+      "value": "managed"
+    },
+    {
+      "id": "alias borrowed",
+      "base": "personal",
+      "path": "data.0.ag_route_v1.model_id",
+      "value": "gpt-6.2-sol"
+    },
+    {
+      "id": "wrong endpoint",
+      "base": "personal",
+      "path": "data.0.ag_route_v1.endpoint",
+      "value": "/v1/images/generations"
+    },
+    {
+      "id": "stale evidence",
+      "base": "personal",
+      "path": "data.0.ag_route_v1.valid_until",
+      "value": "2026-12-16T18:40:30.000Z"
+    },
+    {
+      "id": "future observation",
+      "base": "personal",
+      "path": "data.0.ag_route_v1.observed_at",
+      "value": "2026-12-16T18:41:30.000Z"
+    },
+    {
+      "id": "unknown source",
+      "base": "personal",
+      "path": "data.0.ag_route_v1.source_digest",
+      "remove": true
+    },
+    {
+      "id": "bad revision",
+      "base": "personal",
+      "path": "data.0.ag_route_v1.revision",
+      "value": "x"
+    },
+    {
+      "id": "incomplete limits",
+      "base": "personal",
+      "path": "data.0.ag_route_v1.limits.input",
+      "remove": true
+    },
+    {
+      "id": "unknown shared",
+      "base": "personal",
+      "path": "data.0.ag_route_v1.limits.shared",
+      "remove": true
+    },
+    {
+      "id": "shared overflow",
+      "base": "personal",
+      "path": "data.0.ag_route_v1.limits.output",
+      "value": 262145
+    },
+    {
+      "id": "unsupported inference",
+      "base": "personal",
+      "path": "data.0.ag_route_v1.tools",
+      "value": "na"
+    },
+    {
+      "id": "missing files",
+      "base": "personal",
+      "path": "data.0.ag_route_v1.files",
+      "remove": true
+    },
+    {
+      "id": "reasoning default absent",
+      "base": "personal",
+      "path": "data.0.ag_route_v1.reasoning.default",
+      "remove": true
+    },
+    {
+      "id": "unsupported default",
+      "base": "personal",
+      "path": "data.0.ag_route_v1.reasoning.default",
+      "value": "max"
+    },
+    {
+      "id": "contradictory visibility",
+      "base": "personal",
+      "path": "data.0.supports_vision",
+      "value": false
+    },
+    {
+      "id": "dual context mismatch",
+      "base": "personal",
+      "path": "data.0.max_context_window",
+      "value": 262143
+    },
+    {
+      "id": "output omitted",
+      "base": "personal",
+      "path": "data.0.max_output_tokens",
+      "remove": true
+    },
+    {
+      "id": "quote expired",
+      "base": "personal",
+      "path": "ag_catalog.valid_until",
+      "value": "2026-12-16T18:40:30.000Z"
+    },
+    {
+      "id": "unknown capability",
+      "base": "personal",
+      "path": "data.0.ag_route_v1.stream_audio",
+      "value": "yes"
+    },
+    {
+      "id": "output-only",
+      "base": "personal",
+      "path": "data.0.ag_route_v1.limits",
+      "value": {
+        "output": 65536
+      }
+    },
+    {
+      "id": "window-only",
+      "base": "personal",
+      "path": "data.0.ag_route_v1.limits",
+      "value": {
+        "context": 262144
+      }
+    },
+    {
+      "id": "mixed shape",
+      "base": "personal",
+      "path": "data.0.ag_route_v1.image",
+      "value": {
+        "options": [],
+        "max_images": 1
+      }
+    },
+    {
+      "id": "unsupported image combination",
+      "base": "image",
+      "path": "data.0.ag_route_v1.image.options.0.quality",
+      "value": "standard"
+    },
+    {
+      "id": "missing image options",
+      "base": "image",
+      "path": "data.0.ag_route_v1.image.options",
+      "value": null
+    },
+    {
+      "id": "image token claim",
+      "base": "image",
+      "path": "data.0.ag_route_v1.limits",
+      "value": {
+        "input": 1,
+        "context": 2,
+        "output": 1,
+        "shared": true
+      }
+    }
+  ],
+  "requestControls": {
+    "validShared": {
+      "input": 196608,
+      "output": 65536
+    },
+    "invalidShared": {
+      "input": 196609,
+      "output": 65536
+    },
+    "validIndependent": {
+      "input": 2048,
+      "output": 172032
+    },
+    "invalidImagePair": {
+      "size": "1024x1024",
+      "quality": "low"
+    },
+    "oldRevisionAtLater": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "validRevisionAtLater": "9999999999999999999999999999999999999999999999999999999999999999"
+  }
+}

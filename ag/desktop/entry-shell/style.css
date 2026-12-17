@@ -1,0 +1,11 @@
+:root { color-scheme: light dark; font: 16px/1.6 system-ui, sans-serif; }
+body { margin: 0; background: light-dark(#fff, #000); color: light-dark(#111, #eee); }
+main { max-width: 48rem; margin: 0 auto; padding: 2rem; }
+.brand { font-size: 1.5rem; font-weight: 600; letter-spacing: -.06em; }
+h1 { font-size: 1.65rem; line-height: 1.25; }
+h2 { font-size: 1rem; margin-top: 2rem; }
+li { padding: .3rem 0; }
+summary { cursor: pointer; }
+#status { font-weight: 600; }
+#source { overflow-wrap: anywhere; font-family: monospace; }
+@media (max-width: 640px) { main { padding: 1rem; } }
