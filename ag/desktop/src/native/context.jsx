@@ -464,7 +464,14 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
     const [syncing, setSyncing] = useState(false)
     const [syncResult, setSyncResult] = useState(null)
     const request = useRef(false)
-    const blocked = employee?.notice(p, directory)
+    const assigned = employee && p?.groups.length === 1 ? p.groups[0] : undefined
+    let blocked = employee?.notice(p, directory)
+    if (employee && !assigned && !blocked) blocked = tr('无法读取模型目录，请刷新后重试。')
+    let route
+    if (employee) {
+      if (!blocked && assigned) route = { group: assigned.groupId }
+    } else if (p) route = sessionRoute(p, directory.current)
+    const grant = route && p.groups.find(g => g.groupId === route.group)
     const refresh = async () => {
       if (request.current) return
       request.current = true
@@ -487,8 +494,6 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
         setSyncing(false)
       }
     }
-    const route = employee ? { group: p.groups[0].groupId } : p && sessionRoute(p, directory.current)
-    const grant = route && p.groups.find(g => g.groupId === route.group)
     const checkQuote =
       grant?.quoteIssue &&
       grant.needsVerification &&

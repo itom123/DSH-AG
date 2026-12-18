@@ -2240,7 +2240,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         '../src/native/instructions.mjs': '8cd4f5e955b44a0baa2ad09a85765f18d2fac3c9a6ca24f13528ba5c70cc1c9a',
         '../src/native/recovery.mjs': '4c13a13b499b5ce0c4d83ad4cb01de53c689619c8ebccec1c71320e20edfdd74',
         '../src/native/recovery.jsx': '694588851e086dbcf6d7234dbf71a09a2bba27da6e98ca78cb08c24383474053',
-        '../src/native/context.jsx': '763364aac9d840e7a964d1435651b3d1d0e734c53d6cf24ca066cf6c784ec58f',
+        '../src/native/context.jsx': '510855b4e935e309cf5d1d9b7efb21de76a98f6d1f3a5bdccaff140ee3390eb5',
         '../src/native/library.jsx': '9b60b0b7861082051ce38154b80b8f640a95c1a4153f1d91a7115209fdd98756',
         '../src/main/harness.ts': 'ab2d0005d8fedc0d7c2cfdb29a9fda5104b2cfeb9529ccb5eabc0c6cf06d8aad',
         '../src/main/native-services.mjs': '744b23ee1b4b1d1a820074095d137d53b2c227491c13a91347aa41035f088972',

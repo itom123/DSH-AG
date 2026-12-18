@@ -1,17 +1,12 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { runInNewContext } from 'node:vm'
 import { build } from 'esbuild'
-import * as Vue from 'vue'
-import { compileScript, parse } from 'vue/compiler-sfc'
-import { renderToString } from 'vue/server-renderer'
 
 // Mount the real extension factory against synthetic slots, hook cells and an
 // isolated preload. No installed DSH sources, browser, account or Host.
 const src = new URL('../src/', import.meta.url)
-const source = (file: string) => readFileSync(new URL(file, src), 'utf8')
 const native = await build({
   stdin: {
     contents: "import './identity.mjs'",
@@ -72,9 +67,6 @@ function fixture(employee = true) {
       calls.push('refresh:' + args.length)
       return { result: refresh }
     },
-    async session() {
-      return { result: { templates: [{ name: 'Personal' }] } }
-    },
     onRun: () => () => {},
     save: async () => {
       calls.push('save')
@@ -87,11 +79,19 @@ function fixture(employee = true) {
     addEventListener() {},
     removeEventListener() {}
   }
+  const attributes = new Map<string, string>()
+  const documentEvents = new EventTarget()
   const sandbox = {
     window,
-    Set, // Vue checks prop constructors across the two synthetic VM contexts.
+    Set,
     document: {
-      documentElement: {},
+      documentElement: {
+        getAttribute: (name: string) => attributes.get(name) ?? null,
+        setAttribute: (name: string, value: string) => attributes.set(name, value),
+        removeAttribute: (name: string) => attributes.delete(name)
+      },
+      addEventListener: documentEvents.addEventListener.bind(documentEvents),
+      removeEventListener: documentEvents.removeEventListener.bind(documentEvents),
       querySelector: () => (slots.has('ag-context') ? {} : null),
       defaultView: { getComputedStyle: () => ({ getPropertyValue: () => '#111' }) }
     },
@@ -208,7 +208,6 @@ test('the preload edition gates personal registrations before any profile read c
   for (const slot of [
     'settings.launcher',
     'ag-account',
-    'ag-director',
     'models',
     'ag-tools',
     'ag-instructions',
@@ -219,9 +218,8 @@ test('the preload edition gates personal registrations before any profile read c
     assert.ok(!staff.slots.has(slot), slot)
   }
   for (const slot of [
-    'ag-studio',
     'conversation.composer',
-    'ag-steps',
+    'ag-studio',
     'ag-cancel',
     'ag-recovery',
     'ag-context',
@@ -236,25 +234,29 @@ test('the preload edition gates personal registrations before any profile read c
 
 test('a late read or old publication cannot replace the assignment, restore a rate or select a fallback', async () => {
   const f = fixture()
-  const studio = f.render('ag-studio')
+  const draw = f.render('ag-context')
   f.publish(profile(3))
   f.boot({ employee: false })
   await new Promise(resolve => setImmediate(resolve))
-  assert.equal(elements(studio(), 'button').length, 1)
-  assert.equal(elements(studio(), 'button')[0].props.disabled, false)
+  assert.equal(draw().props['data-ag-context'], '')
+  assert.equal(elements(f.render('ag-studio')(), 'button').length, 0)
   f.directory.current.provider = 'ag-8'
-  assert.equal(elements(studio(), 'button')[0].props.disabled, true)
-  assert.match(f.calls.at(-1)!, /无权/)
+  assert.match(text(draw()), /无权/)
+  assert.deepEqual(
+    elements(draw(), 'button').map(node => node.props.className),
+    ['ag-sync-models']
+  )
   f.directory.current.provider = 'ag-7'
   f.publish({ ...profile(4), catalogs: { 7: [rows[1]] } })
   f.publish(profile(3))
-  assert.match(text(f.render('ag-context')()), /原模型已不在/)
+  assert.match(text(draw()), /原模型已不在/)
   assert.equal(f.directory.current.model, 'claude-haiku-5-5')
   f.publish({ ...profile(5), groups: [group, { ...group, groupId: 8 }] })
-  assert.match(text(f.render('ag-context')()), /无权/)
+  assert.match(text(draw()), /无权/)
   f.publish({ ...profile(6), groups: [{ ...group, groupId: 8 }], catalogs: { 8: rows } })
-  assert.match(text(f.render('ag-context')()), /无权/)
-  assert.equal(f.calls.length, 1)
+  assert.match(text(draw()), /无权/)
+  assert.deepEqual(f.directory.current, { provider: 'ag-7', model: 'claude-haiku-5-5' })
+  assert.deepEqual(f.calls, [])
   f.dispose()
 })
 
@@ -310,100 +312,93 @@ test('quote expiry keeps image choices, rejects old draft edits and syncs withou
   f.dispose()
 })
 
-test('stale, paused, unlinked and ambiguous catalogues withhold choices and account actions', () => {
+test('initial and blocked catalogues withhold choices, rates and account actions', async () => {
   const f = fixture()
   const draw = f.render('ag-context')
-  f.publish({ ...profile(1), groups: [{ ...group, stale: true }] })
-  assert.match(text(draw()), /分组授权已变化/)
-  f.publish({ ...profile(2), groups: [{ ...group, paused: true }] })
-  assert.match(text(draw()), /已暂停/)
-  f.publish({ ...profile(3), groups: [{ ...group, linked: false }] })
-  assert.match(text(draw()), /无权/)
-  f.publish({ ...profile(4), catalogs: { 7: [rows[0], rows[0]] } })
-  assert.match(text(draw()), /无法读取/)
-  f.publish({ ...profile(5), employee: false })
-  assert.match(text(draw()), /无权/)
-  assert.equal(elements(draw(), 'button').length, 1)
-  assert.equal(text(draw()).includes(price), false)
+  assert.match(text(draw()), /正在读取/)
+  assert.equal(elements(draw(), 'button').length, 0)
+  const cases = [
+    [{ ...profile(1), groups: [{ ...group, stale: true }] }, /分组授权已变化/],
+    [{ ...profile(2), groups: [{ ...group, paused: true }] }, /已暂停/],
+    [{ ...profile(3), groups: [{ ...group, linked: false }] }, /无权/],
+    [{ ...profile(4), catalogs: { 7: [rows[0], rows[0]] } }, /无法读取/],
+    [{ ...profile(5), employee: false }, /无权/],
+    [{ ...profile(6), catalogs: {} }, /没有可用模型/]
+  ] as const
+  for (const [publication, warning] of cases) {
+    f.publish(publication)
+    const tree = draw()
+    assert.match(text(tree), warning)
+    assert.equal(tree.props.role, 'status')
+    assert.doesNotMatch(text(tree), /USD/)
+    assert.deepEqual(
+      elements(tree, 'button').map(node => node.props.className),
+      ['ag-sync-models']
+    )
+  }
   assert.deepEqual(f.calls, [])
+  f.refreshWith({ ...profile(7), groups: [] })
+  await elements(draw(), 'button')[0].props.onClick()
+  assert.match(text(draw()), /无权/)
+  assert.match(text(draw()), /同步失败，重试/)
+  f.refreshWith(profile(8))
+  await elements(draw(), 'button')[0].props.onClick()
+  assert.equal(draw().props['data-ag-context'], '')
+  assert.deepEqual(f.calls, ['refresh:0', 'refresh:0'])
   f.dispose()
 })
 
-// Compile this SFC only, substituting its child components. The native
-// island still supplies its actual props, change callbacks and disposers.
-async function canvas() {
-  const filename = 'CommandCanvas.vue'
-  const { descriptor } = parse(source('ui/' + filename), { filename })
-  const script = compileScript(descriptor, { id: 'employee', inlineTemplate: true })
-  const out = await build({
-    stdin: { contents: script.content, loader: 'ts', resolveDir: fileURLToPath(new URL('ui/', src)) },
-    bundle: true,
-    packages: 'external',
-    external: ['*.vue'],
-    write: false,
-    format: 'cjs'
-  })
-  const module = { exports: {} as any }
-  runInNewContext(out.outputFiles[0].text, {
-    module,
-    Set,
-    innerWidth: 1100,
-    crypto: { randomUUID: () => 'one' },
-    require(name: string) {
-      if (name === 'vue' || name === '@vue/runtime-dom') return Vue
-      if (name === '@brand/agMark') return {}
-      assert.ok(name.endsWith('.vue'), name)
-      return () => Vue.h('div', name)
-    }
-  })
-  return module.exports.default
-}
-
-test('open canvas receives expiry and prices without adopting a different group or a personal template', async () => {
+test('open chat context withdraws expired prices and will not dispatch from an old or foreign assignment', async () => {
   const f = fixture()
   f.publish(profile())
-  const studio = f.render('ag-studio')
-  await elements(studio(), 'button')[0].props.onClick()
-  const { options } = elements(studio()).find(n => n.props.options).props
-  const script = source('native/studio.mjs')
-  let draw!: () => any
-  const editor = runInNewContext(script.slice(script.indexOf('export function editor(') + 7) + '\neditor', {
-    ...Vue,
-    h: (component: any, props: any) => ({ component, props }),
-    CommandCanvas: await canvas(),
-    tr: (value: string) => value,
-    mount: (_: unknown, _css: string, render: () => any) => {
-      draw = render
-      return () => {}
+  const draw = f.render('ag-context')
+  elements(draw(), 'button')[0].props.onClick()
+  const form = () => {
+    const child = elements(draw()).find(node => node.props.model)
+    return child?.type(child.props)
+  }
+  function assertNoPersonalControls(tree: ReturnType<typeof form>) {
+    assert.doesNotMatch(text(tree), /我的布局|模型分组|交响协作|账户余额|Personal|子智能体|恢复默认/)
+    assert.equal(elements(tree, 'input').length, 0)
+    for (const node of elements(tree)) {
+      for (const handler of ['onCatalog', 'onStore', 'onRemoveTemplate', 'onSave'])
+        assert.equal(node.props[handler], undefined, handler)
+      assert.equal(node.props.templates, undefined)
     }
-  })
-  const dispose = editor({}, '', options)
-  const html = () => renderToString(Vue.h(draw().component, draw().props))
-  const old = draw().props
-  assert.equal(old.templates.length, 0)
-  assert.equal(old.onCatalog, undefined)
-  assert.equal(old.onStore, undefined)
-  assert.equal(old.onRemoveTemplate, undefined)
-  const first = await html()
-  assert.ok(first.includes(price))
-  assert.match(first, /GraphPermissions.vue/)
-  assert.doesNotMatch(first, /我的布局|模型分组|交响协作|账户余额|Personal/)
+  }
+  const opened = form()
+  assert.ok(text(opened).includes(price))
+  assertNoPersonalControls(opened)
+  const effort = () => elements(form(), 'select')[0]
+  effort().props.onChange({ target: { value: 'high' } })
+  const submit = () => elements(form(), 'form')[0].props.onSubmit
+  const old = submit()
   f.publish({ ...profile(2), catalogs: { 7: [{ ...rows[0], priceText: '0 USD / request' }] } })
-  const updated = await html()
-  assert.match(updated, /费率已更新/)
-  assert.ok(!updated.includes(price))
-  await old.onSave({ nodes: [{ wallet: 7, model: 'claude-haiku-5-5' }] }, true)
-  await draw().props.onSave({ nodes: [{ wallet: 8, model: 'claude-haiku-5-5' }] }, true)
-  assert.deepEqual(f.calls, [])
+  f.publish(profile(1))
+  assert.match(text(form()), /费率已更新/)
+  assert.ok(!text(form()).includes(price))
+  await old({ preventDefault() {} })
+  const beforeDenial = submit()
   f.expire()
-  const stale = await html()
-  assert.doesNotMatch(stale, /已过期/)
-  assert.match(stale, /claude-haiku-5-5/)
-  assert.doesNotMatch(stale, /USD/)
+  assert.doesNotMatch(text(form()), /USD/)
+  assert.match(text(form()), /当前所选模型 · Shared/)
+  assert.equal(f.directory.current.model, 'claude-haiku-5-5')
+  f.publish({ ...profile(3), groups: [{ ...group, groupId: 8 }], catalogs: { 8: rows } })
+  assert.equal(form(), undefined)
+  const blocked = draw()
+  assert.match(text(blocked), /无权/)
+  assertNoPersonalControls(blocked)
+  assert.deepEqual(
+    elements(blocked, 'button').map(node => node.props.className),
+    ['ag-sync-models']
+  )
+  await beforeDenial({ preventDefault() {} })
+  assert.deepEqual(f.calls, [])
   f.refreshWith({ ...profile(4), groups: [{ ...group, validUntil: 3000 }] })
-  await draw().props.onRefreshModels(8)
+  await elements(draw(), 'button')[0].props.onClick()
   assert.deepEqual(f.calls, ['refresh:0'])
-  assert.ok((await html()).includes(price))
-  dispose()
+  elements(draw(), 'button')[0].props.onClick()
+  assert.ok(text(form()).includes(price))
+  assert.equal(elements(f.render('ag-studio')(), 'button').length, 0)
   f.dispose()
 })

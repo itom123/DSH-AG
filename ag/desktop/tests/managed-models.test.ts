@@ -56,36 +56,39 @@ test('a managed installation withdraws personal model routes, the stock Models p
   // The managed search entry is in place before AG registers any route.
   const launch = host.slice(host.indexOf('async function launch('))
   const entry = launch.indexOf('await ctx.plugin(managedWeb).await()')
-  assert.ok(entry > 0 && entry < launch.indexOf('await ctx.plugin(orchestra('))
+  const gateway = launch.indexOf('await ctx.plugin(gateway(')
+  assert.notEqual(entry, -1)
+  assert.notEqual(gateway, -1)
+  assert.ok(entry < gateway)
 })
 
 test('Models lists the limits and thinking levels the Host registers for each connected group', async () => {
   const { modelLimits } = await import(runtime('presets.mjs').href)
   const catalog: Model[] = [
     {
-      id: 'ag-gpt',
+      id: 'gpt-6-luna',
       images: true,
       context: 400000,
       efforts: ['low', 'medium', 'high'],
       defaultEffort: 'medium'
     },
-    { id: 'ag-claude', images: false, context: 200000, cap: 64000 },
-    { id: 'ag-mini', images: false, context: 16384, efforts: ['off', 'high'], defaultEffort: 'off' },
+    { id: 'claude-sonnet-5-5', images: false, context: 200000, cap: 64000 },
+    { id: 'gpt-5.6-luna', images: false, context: 16384, efforts: ['off', 'high'], defaultEffort: 'off' },
     {
-      id: 'ag-ref',
+      id: 'claude-opus-5-5',
       images: false,
       context: 131072,
       contextSource: 'reference',
       effortSource: 'reference',
       efforts: ['high']
     },
-    { id: 'ag-unsized', images: false },
+    { id: 'deepseek-flash', images: false },
     // Hidden by the shared model policy, like in the native picker.
     { id: 'codex-auto-review', images: false, context: 32768 },
     { id: 'gpt-6-sol-high', images: false, context: 400000 }
   ]
   // A personal context cap from the context card narrows the same row.
-  const tuned = tuneModels(3, catalog, { '3/ag-gpt': { cap: 128000 } })
+  const tuned = tuneModels(3, catalog, { '3/gpt-6-luna': { cap: 128000 } })
   const profile = {
     groups: [
       { groupId: 3, group: 'Studio', linked: true, paused: false },
@@ -95,14 +98,14 @@ test('Models lists the limits and thinking levels the Host registers for each co
     catalogs: { 3: tuned, 9: [] },
     defaultGroup: 3,
     selected: 3,
-    model: 'ag-claude',
-    preferred: { 3: 'ag-mini' }
+    model: 'claude-sonnet-5-5',
+    preferred: { 3: 'gpt-5.6-luna' }
   }
   const [studio, night, later] = groupModels(profile)
   const rows: (Record<string, unknown> & { id: string; isDefault: boolean })[] = studio.models
   assert.deepEqual(
     rows.map(m => m.id),
-    ['ag-gpt', 'ag-claude', 'ag-mini', 'ag-ref', 'ag-unsized']
+    ['gpt-6-luna', 'claude-sonnet-5-5', 'gpt-5.6-luna', 'claude-opus-5-5', 'deepseek-flash']
   )
   for (const row of studio.models) {
     const registered = modelLimits(tuned.find(m => m.id === row.id))
@@ -117,22 +120,22 @@ test('Models lists the limits and thinking levels the Host registers for each co
     assert.equal(row.defaultEffort, source.defaultEffort)
   }
   const byId = Object.fromEntries(rows.map(m => [m.id, m]))
-  assert.equal(byId['ag-gpt'].window, 128000)
-  assert.equal(byId['ag-gpt'].capped, true)
-  assert.equal(byId['ag-gpt'].capacity, 400000)
-  assert.equal(byId['ag-gpt'].images, true)
-  assert.equal(byId['ag-claude'].window, 64000)
-  assert.equal(byId['ag-claude'].capped, true)
-  assert.equal(byId['ag-mini'].output, 4096)
-  assert.equal(byId['ag-ref'].capacityReference, true)
-  assert.equal(byId['ag-ref'].effortReference, true)
-  assert.equal(byId['ag-unsized'].capacity, undefined)
-  assert.equal(byId['ag-unsized'].window, 32768)
-  assert.equal(byId['ag-unsized'].capped, false)
+  assert.equal(byId['gpt-6-luna'].window, 128000)
+  assert.equal(byId['gpt-6-luna'].capped, true)
+  assert.equal(byId['gpt-6-luna'].capacity, 400000)
+  assert.equal(byId['gpt-6-luna'].images, true)
+  assert.equal(byId['claude-sonnet-5-5'].window, 64000)
+  assert.equal(byId['claude-sonnet-5-5'].capped, true)
+  assert.equal(byId['gpt-5.6-luna'].output, 12288) // 16K window minus the 4K input allowance.
+  assert.equal(byId['claude-opus-5-5'].capacityReference, true)
+  assert.equal(byId['claude-opus-5-5'].effortReference, true)
+  assert.equal(byId['deepseek-flash'].capacity, undefined)
+  assert.equal(byId['deepseek-flash'].window, 32768)
+  assert.equal(byId['deepseek-flash'].capped, false)
   // The new-session default follows the account's preferred model.
   assert.deepEqual(
     rows.filter(m => m.isDefault).map(m => m.id),
-    ['ag-mini']
+    ['gpt-5.6-luna']
   )
   assert.equal(studio.isDefault, true)
   assert.deepEqual([night.loaded, night.paused, night.models.length, night.isDefault], [true, true, 0, false])

@@ -74,7 +74,7 @@ async function fixture(t: TestContext) {
           return hooks.approve(review)
         }
       },
-      { ...request, group, workspace, requester: 'graph-child' },
+      { ...request, group, workspace, requester: 'subagent' },
       gate.signal,
       {
         valid: async (_signal, delivery) => {

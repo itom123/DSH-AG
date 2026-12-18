@@ -11,7 +11,7 @@ import { ManagedDesktop } from '../src/main/managed/desktop.ts'
 import { EmployeeBench, employeeNamespace, employeeOperations } from '../src/main/managed/bench.ts'
 import type { EmployeeRoute } from '../src/main/managed/route.ts'
 import { Product } from '../src/main/product.ts'
-import { employeeCatalog, nativeGroups, type HostConfig } from '../src/main/native.ts'
+import { employeeCatalog, nativeGroups, type HostConfig, type NativeConfig } from '../src/main/native.ts'
 import { acceptsAction, acceptsInput, type DeviceAction, type EmployeeView } from '../src/managed-desktop.ts'
 import { desktopIdentity } from '../src/branding.ts'
 import { admissionLink, admissionKey, admissionText } from '../src/native/admission-store.mjs'
@@ -336,21 +336,35 @@ test('personal identity, group eligibility and admission link remain intact, man
     { groupId: 1, group: 'a', keyId: 11 },
     { groupId: 2, group: 'b', keyId: 12 }
   ]
-  let stale = 0
+  let withdrawn = 0
+  let unverified = 0
+  const connection: Pick<
+    NativeConfig['connection'],
+    'wallets' | 'catalogGuard' | 'catalogStatus' | 'paused'
+  > = {
+    wallets: () => allowed,
+    catalogGuard:
+      (id, checkRevision = true) =>
+      () =>
+        id !== withdrawn && (!checkRevision || id !== unverified),
+    catalogStatus: id => ({ needsVerification: id === unverified }),
+    paused: () => false
+  }
   const config = {
-    connection: {
-      session: { account: allowed[0], wallets: allowed.slice(1) },
-      wallets: () => allowed,
-      catalogGuard: (id: number) => () => id !== stale
-    },
+    connection,
     group: 1,
     model: 'm',
     groups: [1, 2, 3].map(id => ({ id, models: [{ id: 'm' }] }))
   } as unknown as HostConfig
   assert.equal(nativeGroups(config).size, 2)
-  stale = 2
+  unverified = 2
+  const waiting = nativeGroups(config)
+  assert.equal(waiting.size, 2)
+  assert.equal(waiting.get('/ag-2/v1/chat/completions')?.current(), false)
+  unverified = 0
+  withdrawn = 2
   assert.equal(nativeGroups(config).size, 1)
-  stale = 1
+  withdrawn = 1
   assert.throws(() => nativeGroups(config))
   assert.ok(acceptsInput(1, 'signIn', PIN))
   assert.ok(!acceptsInput(1, 'signIn', '０１２３４５６７'))
