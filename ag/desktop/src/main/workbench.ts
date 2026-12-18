@@ -2566,9 +2566,13 @@ export class Workbench {
     clearTimeout(this.#retireTimer)
     this.#closing = true
     // Quit keeps a recoverable receipt. Detach before legacy cancellation.
+    const acceptedStop = !!this.#discarding || this.#delivery.cancelling
+    const quitDeadline = this.#delivery.beginQuit()
     const stopDelivery = () => this.#delivery.close(false)
     const delivery = this.#track(
-      this.#discarding ? this.#discarding.then(stopDelivery, stopDelivery) : stopDelivery()
+      this.#discarding
+        ? Promise.race([this.#discarding.then(stopDelivery, stopDelivery), quitDeadline])
+        : stopDelivery()
     )
     this.#renewal?.stop.abort()
     if (this.#saveDraft) {
@@ -2603,11 +2607,14 @@ export class Workbench {
       const timer = new AbortController()
       await Promise.race([
         Promise.all(this.#late),
-        sleep(left, undefined, { signal: timer.signal, ref: false }).catch(() => undefined)
+        acceptedStop
+          ? quitDeadline
+          : sleep(left, undefined, { signal: timer.signal, ref: false }).catch(() => undefined)
       ])
       timer.abort()
+      if (acceptedStop) break
     }
-    // Exact delivery Stop has its own retry budget, independent of legacy exchanges.
+    // Accepted delivery Stop and its local marker have one Quit window.
     await delivery
     this.#closed = true
     // Turn cancellation and verified worker cleanup are independent outcomes.

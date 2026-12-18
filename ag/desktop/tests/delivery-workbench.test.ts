@@ -1595,6 +1595,52 @@ test('review failed renewal write and offline cancellation use one sign-out budg
   assert.equal(env.liveKeys(), 0)
 })
 
+test('Quit bounds an unanswered Stop and restart cancels the durable exact receipt', async t => {
+  const request = 400
+  const env = await setup(t, { ...shortTiming, request, attempts: 3 })
+  const { ag, bench, disk } = env
+  // Stop after prepare has reached AG; neither prepare nor cancel can reply.
+  const prepared = gate(),
+    prepareReply = gate(),
+    cancelling = gate(),
+    cancelHold = gate()
+  ag.plan.prepare = [{ after: prepared.open, answer: prepareReply.promise }]
+  ag.plan.cancel = [{ hold: cancelHold.promise }]
+  const login = bench.action({ type: 'login' })
+  try {
+    await prepared.promise
+    const original = (await disk()).delivery!
+    ag.arrive.cancel = body => {
+      cancelling.open()
+      return body.delivery_id === original.id && body.delivery_secret === original.secret
+        ? undefined
+        : 'wrong proof'
+    }
+    await bench.action({ type: 'cancelLogin' })
+    const start = performance.now()
+    await bench.close()
+    const elapsed = performance.now() - start
+    assert.ok(elapsed <= request + 150, `Quit took ${elapsed} ms for a ${request} ms request budget`)
+    const marker = (await disk()).delivery!
+    assert.equal(ag.calls.cancel, 1)
+    await cancelling.promise
+    await login
+    assert.equal(marker.stage, 'cancelling')
+    assert.equal(marker.id, original.id)
+    assert.equal(marker.secret, original.secret)
+    assert.equal(ag.receipts.get(original.id)?.phase, 'pending')
+    const before = ag.paths.length
+    await env.start()
+    assert.deepEqual(ag.paths.slice(before), ['/api/v1/desktop/delivery/v1/cancel'])
+    assert.equal(ag.receipts.get(original.id)?.phase, 'cancelled')
+    assert.ok(!(await disk()).delivery)
+    assert.equal(ag.calls.ack, 0)
+  } finally {
+    prepareReply.open()
+    cancelHold.open()
+  }
+})
+
 test('review registers Discard before publishing a working choice to a closing shell', async t => {
   const { env, held } = await cutBeforeSeal(t, true, 'prepare')
   const bench = await env.start()

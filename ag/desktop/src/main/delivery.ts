@@ -189,6 +189,9 @@ export class DeliveryController {
   #trusted?: DeliveryRecord
   #review?: { ticket: string; record: DeliveryRecord; receipt?: DeliveryReceipt }
   #shutdown = new AbortController()
+  #quitting = new AbortController()
+  #quitTransport = new AbortController()
+  #quitDeadline?: Promise<void>
 
   constructor(options: DeliveryOptions) {
     if (!/^https?:\/\/[^/?#\s]+$/.test(options.origin)) throw new DeliveryProblem('protocol')
@@ -202,6 +205,10 @@ export class DeliveryController {
 
   get busy() {
     return this.#run !== undefined
+  }
+
+  get cancelling() {
+    return this.#run?.cancellation !== undefined
   }
 
   get cancellationUnconfirmed() {
@@ -393,9 +400,34 @@ export class DeliveryController {
     }
   }
 
-  // Application exit stops ordinary delivery without requesting a cancel.
-  // An already accepted cancellation still owns its result.
+  // Start before any already accepted discard finishes its disk inspection.
+  // The in-flight request may finish; no transport retry starts after Quit.
+  beginQuit() {
+    if (!this.#quitDeadline) {
+      this.#quitting.abort()
+      const deadline = AbortSignal.timeout(this.#timing.request)
+      this.#quitDeadline = new Promise(resolve => {
+        deadline.addEventListener(
+          'abort',
+          () => {
+            this.#quitTransport.abort()
+            resolve()
+          },
+          { once: true }
+        )
+      })
+    }
+    return this.#quitDeadline
+  }
+
+  // Ordinary Quit never issues a cancel. Give an already accepted Stop one
+  // request window to confirm or leave its durable cancelling marker.
   async close(seal = true) {
+    const deadline = this.beginQuit()
+    const drain = this.#drain(seal)
+    await Promise.race([drain, deadline])
+  }
+  async #drain(seal: boolean) {
     this.#shutdown.abort()
     const run = this.#run
     if (run) {
@@ -409,6 +441,7 @@ export class DeliveryController {
     // leaves the approved handoff recoverable, including a lost ACK.
     await run?.cancellation
     await this.#writes
+    if (this.#quitTransport.signal.aborted) return
     const marker = this.#unsavedCancel
     if (marker) {
       try {
@@ -499,7 +532,10 @@ export class DeliveryController {
   // be written, so a late step can never revive the attempt on disk.
   async #save(run: Run, record: DeliveryRecord) {
     const job = this.#writes.then(async () => {
-      if ((run.cancelled || run.closed) && record.stage !== 'cancelling')
+      if (
+        this.#quitTransport.signal.aborted ||
+        ((run.cancelled || run.closed) && record.stage !== 'cancelling')
+      )
         throw new Halt('cancelled', 'cancel')
       await this.#store.save(structuredClone(record))
       run.record = parseRecord(record, this.origin)
@@ -516,7 +552,7 @@ export class DeliveryController {
     this.#trusted = undefined
     const job = this.#writes.then(async () => {
       const record = run.record
-      if (!record) return
+      if (!record || this.#quitTransport.signal.aborted) return
       await this.#store.clear(structuredClone(record), cancellationConfirmed)
       run.record = undefined
     })
@@ -776,18 +812,22 @@ export class DeliveryController {
       (run.record.stage === 'cancelling' && !this.#unsavedCancel) || this.#markCancel(run, marker, 2),
       this.#sendCancel(run)
     ])
-    if (!saved && !confirmed && !(await this.#markCancel(run, marker, 1))) {
+    if (
+      !saved &&
+      (!confirmed || this.#quitTransport.signal.aborted) &&
+      !(await this.#markCancel(run, marker, 1))
+    ) {
       this.#unsavedCancel = marker
       return 'unconfirmed'
     }
     this.#unsavedCancel = undefined
-    if (!confirmed) return 'pending'
+    if (!confirmed || this.#quitTransport.signal.aborted) return 'pending'
     // AG closed it. A failed clear can only find a terminal receipt later.
     await this.#forget(run, true).catch(() => undefined)
     return 'cancelled'
   }
   async #markCancel(run: Run, marker: DeliveryRecord, attempts: number) {
-    for (let i = 0; i < attempts; i++) {
+    for (let i = 0; i < attempts && !this.#quitTransport.signal.aborted; i++) {
       try {
         await this.#save(run, marker)
         return true
@@ -803,9 +843,16 @@ export class DeliveryController {
     // The accepted Stop owns a transport budget separate from both the
     // ordinary run abort and application shutdown, including retry pauses.
     const pauses = Array.from({ length: attempts - 1 }, (_, i) => pauseFor(this.#timing, i))
-    const signal = AbortSignal.timeout(attempts * request + pauses.reduce((total, delay) => total + delay, 0))
+    const signal = AbortSignal.any([
+      this.#quitTransport.signal,
+      AbortSignal.timeout(attempts * request + pauses.reduce((total, delay) => total + delay, 0))
+    ])
+    const backoff = AbortSignal.any([signal, this.#quitting.signal])
     for (let attempt = 0; attempt < attempts; attempt++) {
-      if (attempt) await sleep(pauses[attempt - 1], undefined, { signal }).catch(() => undefined)
+      if (attempt) {
+        await sleep(pauses[attempt - 1], undefined, { signal: backoff }).catch(() => undefined)
+        if (backoff.aborted) break
+      }
       if (signal.aborted) break
       const reply = await deliveryPost(this.origin, 'cancel', body, signal, request)
       if (reply.kind === 'ok') {
