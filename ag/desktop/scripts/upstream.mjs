@@ -1,6 +1,5 @@
-// The Desktop shell is private to upstream's monorepo. Consume the small set
-// of MIT modules we use at the same commit as our published npm dependencies.
-// A clean build verifies both the source archive and each selected input.
+// Validate a development snapshot independently of the released package graph.
+// A shared package version does not identify a Git snapshot.
 import { createHash } from 'node:crypto'
 import { readFile, mkdir, writeFile, stat, realpath } from 'node:fs/promises'
 import { join, resolve, dirname } from 'node:path'
@@ -16,9 +15,23 @@ export const source = path => {
   return join(base, path)
 }
 export async function ready() {
+  if (pin.release.startsWith('snapshot-'))
+    throw Error('DSH development snapshot requires an exact-source dependency build and reviewed runtime policy')
   const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
   if ('dsh-v' + manifest.dependencies['@deepseek-ai/dsh'] !== pin.release)
     throw Error('Mismatched DSH releases')
+  return materialize()
+}
+
+// Allow source verification without granting runtime or packaging approval.
+export async function verifySnapshot() {
+  if (!/^[a-f0-9]{40}$/.test(pin.ref) || pin.release !== 'snapshot-' + pin.ref)
+    throw Error('Expected an exact DSH development snapshot')
+  await materialize()
+  return { ref: pin.ref, files: Object.keys(pin.files).length }
+}
+
+async function materialize() {
   await mkdir(base, { recursive: true })
   if ((await realpath(base)) !== base) throw Error('Unexpected upstream directory')
   const missing = new Set()
