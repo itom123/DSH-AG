@@ -14,7 +14,10 @@ function icon(name: string) {
   svg.setAttribute('stroke-width', String(strikeStroke))
   svg.setAttribute('stroke-linecap', 'square')
   svg.setAttribute('stroke-miterlimit', String(strikeMiter))
-  for (const [commands, solid] of [[glyph.d, false], [glyph.f, true]] as const) {
+  for (const [commands, solid] of [
+    [glyph.d, false],
+    [glyph.f, true]
+  ] as const) {
     if (!commands) continue
     const path = document.createElementNS(ns, 'path')
     path.setAttribute('d', commands)

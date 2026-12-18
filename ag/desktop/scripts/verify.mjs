@@ -33,7 +33,11 @@ if (args.includes('--managed')) {
   ]) {
     const path = join(output, base)
     const fuses = await getCurrentFuseWire(join(path, product))
-    for (const flag of [F.RunAsNode, F.EnableNodeOptionsEnvironmentVariable, F.EnableNodeCliInspectArguments]) {
+    for (const flag of [
+      F.RunAsNode,
+      F.EnableNodeOptionsEnvironmentVariable,
+      F.EnableNodeCliInspectArguments
+    ]) {
       assert.equal(fuses[flag], FuseState.DISABLE)
     }
     for (const flag of [
@@ -48,7 +52,9 @@ if (args.includes('--managed')) {
     const harness = extractFile(asar, 'main/harness.cjs')
     assert.ok(main.equals(readFileSync(join(root, 'dist/main', review ? 'review.mjs' : 'index.mjs'))))
     assert.ok(harness.equals(readFileSync(join(root, 'dist/main/harness.cjs'))))
-    assert.ok(extractFile(asar, 'main/decision.cjs').equals(readFileSync(join(root, 'dist/main/decision.cjs'))))
+    assert.ok(
+      extractFile(asar, 'main/decision.cjs').equals(readFileSync(join(root, 'dist/main/decision.cjs')))
+    )
     const text = main.toString()
     verifyReviewBridge(text, harness)
     verifyRuntimeInputs(join(path, 'resources/runtime'), root)
@@ -247,7 +253,11 @@ if (args.includes('--managed')) {
   assert.equal(layout.environment, 'packaged-isolated')
   for (const key of ['app', 'server', 'fixtures']) assert.equal(layout[key], packaged[key])
   assert.ok(
-    layout.keyboardAndReload && layout.running && layout.switchedTask && layout.inlineOrPanel && layout.revoked
+    layout.keyboardAndReload &&
+      layout.running &&
+      layout.switchedTask &&
+      layout.inlineOrPanel &&
+      layout.revoked
   )
   assert.deepEqual(layout.aborted, ['escape', 'blur', 'lostpointercapture', 'pointercancel'])
   assert.deepEqual(layout.actions, [
@@ -310,7 +320,10 @@ if (args.includes('--managed')) {
   for (const packagedApp of ['Local/app', 'Windows/AG Desktop']) {
     const archive = join(output, packagedApp, 'resources/app.asar')
     for (const item of ['index.html', ...entries])
-      assert.ok(extractFile(archive, join('ui', item)).equals(readFileSync(join(root, 'dist/ui', item))), item)
+      assert.ok(
+        extractFile(archive, join('ui', item)).equals(readFileSync(join(root, 'dist/ui', item))),
+        item
+      )
   }
   for (const name of [
     'command-execution',
@@ -397,7 +410,9 @@ if (args.includes('--managed')) {
   assert.ok(limited.revocationAccepted && limited.retiredDeviceStatus === 401)
   assert.ok(limited.attempts >= 1 && limited.attempts <= 2 && limited.attempts === limited.ledger.requests)
   assert.deepEqual(limited.statuses, Array(limited.attempts).fill(200))
-  assert.ok(limited.ledger.matchedByModel && limited.ledger.matchedByDay && limited.ledger.balanceDeltaMatches)
+  assert.ok(
+    limited.ledger.matchedByModel && limited.ledger.matchedByDay && limited.ledger.balanceDeltaMatches
+  )
   const auth = receipt('permissions')
   for (const name of [
     'noWebSession',

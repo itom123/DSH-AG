@@ -8,9 +8,24 @@ const editions = Object.freeze({
   managed: { name: 'AG Desktop Managed', id: 'org.getag.desktop.managed', entry: 'ag-desktop-managed' }
 })
 const methods = [
-  'authenticatePeer', 'assertCompiledInputs', 'recover', 'clock', 'activity', 'reserve', 'openDownload',
-  'assertLease', 'collectApp', 'collectPackage', 'waitForDeliberateExit', 'armExit', 'install', 'restart',
-  'writeReceipt', 'readReceipt', 'cleanup', 'osVersion'
+  'authenticatePeer',
+  'assertCompiledInputs',
+  'recover',
+  'clock',
+  'activity',
+  'reserve',
+  'openDownload',
+  'assertLease',
+  'collectApp',
+  'collectPackage',
+  'waitForDeliberateExit',
+  'armExit',
+  'install',
+  'restart',
+  'writeReceipt',
+  'readReceipt',
+  'cleanup',
+  'osVersion'
 ]
 const positive = n => Number.isSafeInteger(n) && n > 0
 const freeze = value => {
@@ -52,9 +67,18 @@ export async function createMacNativeHost(context, services) {
   for (const key of ['deepStrict', 'hardenedRuntime', 'signatureValid', 'notarized', 'systemAccepted'])
     assert.equal(current[key], true, key)
   assert.equal(current.signer, 'Developer ID Application')
-  const host = freeze({ platform: 'darwin', arch: 'arm64', edition, channel: 'stable',
-    version: current.version, build: current.build, installId: current.installId,
-    osVersion: await services.osVersion(), trust: { teamId: policy.teamId }, current })
+  const host = freeze({
+    platform: 'darwin',
+    arch: 'arm64',
+    edition,
+    channel: 'stable',
+    version: current.version,
+    build: current.build,
+    installId: current.installId,
+    osVersion: await services.osVersion(),
+    trust: { teamId: policy.teamId },
+    current
+  })
   const clock = () => {
     const time = services.clock()
     assert.ok(positive(time), 'Untrusted clock')
@@ -62,7 +86,9 @@ export async function createMacNativeHost(context, services) {
   }
   clock()
   return Object.freeze({
-    host, clock, journal: services.journal,
+    host,
+    clock,
+    journal: services.journal,
     activity: () => services.activity(),
     reserve: target => services.reserve(target),
     openDownload: target => services.openDownload(target),
@@ -77,8 +103,11 @@ export async function createMacNativeHost(context, services) {
       assert.equal(observation.pkg.bytes, after.bytes)
       assert.equal(after.sha256, target.sha256)
       assert.equal(after.bytes, target.size)
-      return { lease: after, evidence: freeze({ ...observation,
-        pkg: { ...observation.pkg, sameArtifact: true } }), space: await services.reserve(target) }
+      return {
+        lease: after,
+        evidence: freeze({ ...observation, pkg: { ...observation.pkg, sameArtifact: true } }),
+        space: await services.reserve(target)
+      }
     },
     armExit: intent => services.armExit({ parentPid, intent }),
     waitForDeliberateExit: signal => services.waitForDeliberateExit({ parentPid, signal }),

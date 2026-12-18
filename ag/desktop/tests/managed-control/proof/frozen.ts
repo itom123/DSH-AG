@@ -31,9 +31,16 @@ export const SHA256_BRACES = '44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310
 
 export type Auth = 'none' | 'proof' | 'hgd1' | 'hga1'
 /** WIRE.md device table: method, path after B/device, authorization, accepted JSON key sets (null = empty GET bytes). */
-export const DEVICE_TABLE: ReadonlyArray<readonly [method: 'GET' | 'POST', path: string, auth: Auth, bodies: string[][] | null]> = [
+export const DEVICE_TABLE: ReadonlyArray<
+  readonly [method: 'GET' | 'POST', path: string, auth: Auth, bodies: string[][] | null]
+> = [
   ['POST', '/challenge', 'none', [['device_id']]],
-  ['POST', '/pair-start', 'proof', [['invitation', 'public_key', 'client_protocol', 'alias', 'hostname', 'os', 'app_version']]],
+  [
+    'POST',
+    '/pair-start',
+    'proof',
+    [['invitation', 'public_key', 'client_protocol', 'alias', 'hostname', 'os', 'app_version']]
+  ],
   ['POST', '/pair-status', 'proof', [['request_id', 'poll_token']]],
   ['POST', '/pair-redeem', 'proof', [['request_id', 'poll_token']]],
   ['POST', '/pin-set', 'hgd1', [['pin'], ['pin', 'request_id', 'poll_token']]],

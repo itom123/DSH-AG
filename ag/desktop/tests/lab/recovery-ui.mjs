@@ -109,12 +109,15 @@ const SEND = ['发送消息', 'Send message']
 const COMPOSER = '[contenteditable="true"][role="textbox"]:not([inert] *)'
 
 const ADVICE = {
-  plugins: '插件或其设置导致启动失败。请暂停插件，在“插件”页排查。若重置后仍失败，请检查本账户 DSH 主目录中的 cordis.patch.yml。',
-  profile: '无法读取工作台插件设置。请先暂停插件。若重置后仍失败，请检查本账户 DSH 主目录中的 cordis.patch.yml。',
+  plugins:
+    '插件或其设置导致启动失败。请暂停插件，在“插件”页排查。若重置后仍失败，请检查本账户 DSH 主目录中的 cordis.patch.yml。',
+  profile:
+    '无法读取工作台插件设置。请先暂停插件。若重置后仍失败，请检查本账户 DSH 主目录中的 cordis.patch.yml。',
   storage: '无法读写本机工作台数据。请检查磁盘剩余空间和用户文件夹权限后重新打开。',
   exited: '本地引擎意外停止。请重新打开。如反复出现，请暂停插件重新打开。',
   retried: '暂停插件后仍无法打开，问题可能不在插件。请更新或重新安装 AG_>，会话和设置保存在独立位置。',
-  retriedProfile: '暂停插件后仍无法读取设置。可重置工作台插件设置。若仍失败，请检查本账户 DSH 主目录中的 cordis.patch.yml。'
+  retriedProfile:
+    '暂停插件后仍无法读取设置。可重置工作台插件设置。若仍失败，请检查本账户 DSH 主目录中的 cordis.patch.yml。'
 }
 const CONSENT_DETAIL =
   'AG 会将工作台“设置”和“插件”页共用的配置文件（如有）在原目录重命名为备份，恢复默认插件组合，再尝试正常启动。已安装的插件、会话、任务和 AG 设置都会保留。\n\n本账户 DSH 主目录中的手写配置仍可能生效。已链接的技能和 MCP 服务器保留各自的开关设置，已启用的仍可能运行。若启动再次失败，请暂停插件并检查该主目录中的 cordis.patch.yml。'

@@ -92,7 +92,7 @@ function fixture(employee = true) {
     Set, // Vue checks prop constructors across the two synthetic VM contexts.
     document: {
       documentElement: {},
-      querySelector: () => slots.has('ag-context') ? {} : null,
+      querySelector: () => (slots.has('ag-context') ? {} : null),
       defaultView: { getComputedStyle: () => ({ getPropertyValue: () => '#111' }) }
     },
     Date: class extends Date {
@@ -133,7 +133,11 @@ function fixture(employee = true) {
     notify: () => calls.push('notice'),
     focus() {}
   }
-  const directory = { current: { provider: 'ag-7', model: 'claude-haiku-5-5' }, routable: true, status: 'ready' }
+  const directory = {
+    current: { provider: 'ag-7', model: 'claude-haiku-5-5' },
+    routable: true,
+    status: 'ready'
+  }
   const models = {
     store: { getSnapshot: () => directory, subscribe: () => () => {} },
     select: async (route: any) => {
@@ -160,15 +164,17 @@ function fixture(employee = true) {
       }
     }
   }
-  extension.factory((name: string) => (name === 'react' ? React : { Tooltip: 'tooltip' })).apply({
-    ...scope,
-    on: () => () => {},
-    provide() {},
-    effect: (fn: () => void) => disposers.push(fn()),
-    inject: (names: string[], fn: (s: unknown) => void) => {
-      if (names.includes('conversation')) fn(scope)
-    }
-  })
+  extension
+    .factory((name: string) => (name === 'react' ? React : { Tooltip: 'tooltip' }))
+    .apply({
+      ...scope,
+      on: () => () => {},
+      provide() {},
+      effect: (fn: () => void) => disposers.push(fn()),
+      inject: (names: string[], fn: (s: unknown) => void) => {
+        if (names.includes('conversation')) fn(scope)
+      }
+    })
   function render(slot: string) {
     state = []
     const draw = () => {
@@ -295,7 +301,9 @@ test('quote expiry keeps image choices, rejects old draft edits and syncs withou
   assert.equal(elements(picture(), 'select').length, 2)
   elements(dock, 'select')[0].props.onChange({ currentTarget: { value: 'gpt-image-2' } })
   f.refreshWith({ ...profile(2), groups: [{ ...group, validUntil: 3000, generation: undefined }] })
-  await elements(f.render('ag-context')(), 'button').find(b => b.props.className === 'ag-sync-models').props.onClick()
+  await elements(f.render('ag-context')(), 'button')
+    .find(b => b.props.className === 'ag-sync-models')
+    .props.onClick()
   assert.match(text(picture()), /未授权/)
   assert.equal(elements(picture(), 'button').length, 0)
   assert.deepEqual(f.calls, ['notice', 'refresh:0'])

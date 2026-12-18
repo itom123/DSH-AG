@@ -7,7 +7,9 @@ import { group, model, open, text, tool, type Route } from './stock-loop-fixture
 const load = (name: string) => import(name)
 const destination: Route = { ...group, models: [{ id: model, context: 65536, maxOutput: 32768 }] }
 const previous = (maxOutput: number): Route => ({
-  ...group, provider: 'ag-2', models: [{ id: model, context: 262144, maxOutput }]
+  ...group,
+  provider: 'ag-2',
+  models: [{ id: model, context: 262144, maxOutput }]
 })
 
 // The same public id belongs to two different paying groups. Two genuine
@@ -25,7 +27,10 @@ async function answered(t: TestContext, limit: number, hot = false) {
   for (const marker of ['first', 'last']) {
     assert.deepEqual(await a.send('user', marker + 'x'.repeat(75000)), { kind: 'completed' })
   }
-  assert.deepEqual(a.calls.map(c => c.provider), ['ag-2', 'ag-2', 'ag-2'])
+  assert.deepEqual(
+    a.calls.map(c => c.provider),
+    ['ag-2', 'ag-2', 'ag-2']
+  )
   assert.equal(a.summaries.length, 0)
   assert.deepEqual(a.effects, [1])
   const tokens = a.ctx.tokenMeter.measure(a.agent.session).totalTokens
@@ -52,8 +57,10 @@ for (const change of ['stable', 'new group', 'lowered', 'withdrawn', 'truncated'
     a.replies.push(text('new reply'))
     const result = await a.send()
     assert.equal(a.measurements[0], 'ag-1')
-    assert.deepEqual(a.summaries.map(s => [s.provider, s.model, s.maxTokens]),
-      [['ag-2', model, change === 'new group' ? 4096 : 512]])
+    assert.deepEqual(
+      a.summaries.map(s => [s.provider, s.model, s.maxTokens]),
+      [['ag-2', model, change === 'new group' ? 4096 : 512]]
+    )
     assert.equal(a.submitted.length, change === 'stable' || change === 'truncated' ? 1 : 0)
     assert.equal(a.events('compaction/start').length, 1)
     assert.equal(a.events('compaction/end').length, 1)
@@ -67,8 +74,14 @@ for (const change of ['stable', 'new group', 'lowered', 'withdrawn', 'truncated'
     } else {
       assert.equal(result.kind, 'error')
       assert.equal(result.error.code, 'MODEL_SWITCH_COMPACTION_FAILED')
-      assert.match(result.error.message, change === 'truncated' ? /incomplete checkpoint/
-        : change === 'withdrawn' ? /could not be verified/ : /summary exceeds/)
+      assert.match(
+        result.error.message,
+        change === 'truncated'
+          ? /incomplete checkpoint/
+          : change === 'withdrawn'
+            ? /could not be verified/
+            : /summary exceeds/
+      )
       assert.equal(a.events('compaction/summary').length, 0)
       assert.deepEqual(a.agent.session.surface.nodes, history)
       assert.deepEqual(a.events('assistant/message'), attempts)
@@ -80,10 +93,14 @@ for (const change of ['stable', 'new group', 'lowered', 'withdrawn', 'truncated'
   })
 }
 
-for (const [before, after] of [[262144, 8192], [8192, 262144]]) {
+for (const [before, after] of [
+  [262144, 8192],
+  [8192, 262144]
+]) {
   test('stock same-model window change prepares one fresh next request from ' + before, async t => {
     const route = (cap: number) => ({
-      ...group, models: [{ id: model, context: 262144, maxOutput: 65536, cap }]
+      ...group,
+      models: [{ id: model, context: 262144, maxOutput: 65536, cap }]
     })
     const a = await open(t, true, [route(before)])
     a.replies.push(text('remembered'), text('continued'))
@@ -94,7 +111,10 @@ for (const [before, after] of [[262144, 8192], [8192, 262144]]) {
     assert.equal(old.config.maxTokens, before === 8192 ? 4096 : 65536)
     assert.equal(old.adapterDefaults.maxTokens, true)
     assert.deepEqual(await a.send(), { kind: 'completed' })
-    assert.deepEqual(a.calls.map(c => c.maxTokens), [old.config.maxTokens, after === 8192 ? 4096 : 65536])
+    assert.deepEqual(
+      a.calls.map(c => c.maxTokens),
+      [old.config.maxTokens, after === 8192 ? 4096 : 65536]
+    )
     assert.match(JSON.stringify(a.calls[1].messages), /remembered/)
     assert.equal(a.events('assistant/message').length, 2)
     assert.equal(a.events('model/selection').length, 0)
@@ -112,11 +132,16 @@ for (const guarded of [false, true]) {
     await a.send('user', 'input'.repeat(12000))
     await a.send()
     const output = 'abcdefgh'.repeat(2500)
-    assert.ok(a.ctx.tokenMeter.estimateMessage({ role: 'user', content: [{ type: 'text', text: output }] }) > 4096)
+    assert.ok(
+      a.ctx.tokenMeter.estimateMessage({ role: 'user', content: [{ type: 'text', text: output }] }) > 4096
+    )
     a.summaryReplies.push(text(output))
     const result = await a.ctx.compaction.compactNow(a.agent, new AbortController().signal)
     assert.ok(result)
-    assert.deepEqual(a.submitted.map(s => [s.provider, s.model, s.maxTokens]), [['ag-1', model, 65536]])
+    assert.deepEqual(
+      a.submitted.map(s => [s.provider, s.model, s.maxTokens]),
+      [['ag-1', model, 65536]]
+    )
     assert.equal(a.events('compaction/summary')[0].data.summary[0].text, output)
     assert.equal(a.events('compaction/end').length, 1)
     assert.deepEqual(a.effects, [1])
@@ -129,15 +154,23 @@ test('SDK and Host summary ceilings use each declared route and the locked adapt
   const { compaction, modelLimits, summaryConfig } = await load('../runtime/presets.mjs')
   const { buildBaseOptions } = await load('../node_modules/@earendil-works/pi-ai/dist/api/simple-options.js')
   for (const [limit, cap, expected] of [
-    [1, undefined, 1], [128, undefined, 128], [512, undefined, 512], [4097, undefined, 4097],
-    [32768, undefined, 32768], [131072, undefined, 65536], [131072, 8192, 4096],
-    [131072, 32768, 28672], [0, undefined, 4096], [undefined, undefined, 4096]
+    [1, undefined, 1],
+    [128, undefined, 128],
+    [512, undefined, 512],
+    [4097, undefined, 4097],
+    [32768, undefined, 32768],
+    [131072, undefined, 65536],
+    [131072, 8192, 4096],
+    [131072, 32768, 28672],
+    [0, undefined, 4096],
+    [undefined, undefined, 4096]
   ] as const) {
     const row = { id: model, context: 262144, maxOutput: limit, cap }
     const limits = modelLimits(row)
     const sdk = compaction(limits.maxTokens, row).config
     const host = summaryConfig([{ ...group, models: [row] }, previous(256)])
-    const actual = host.modelPolicies.find((p: any) => p.provider === group.provider)?.maxTokens ?? host.maxTokens
+    const actual =
+      host.modelPolicies.find((p: any) => p.provider === group.provider)?.maxTokens ?? host.maxTokens
     assert.equal(actual, expected)
     assert.equal(sdk.maxTokens, expected)
     assert.equal(host.modelPolicies.find((p: any) => p.provider === 'ag-2').maxTokens, 256)

@@ -97,7 +97,9 @@ test('a changed quote at either side of approval never reaches the metered opera
   }
   await assert.rejects(f.run(), rejects('catalogChanged'))
   f.hooks.approve = () => true
-  f.hooks.refresh = () => { f.connection.catalogVersion++ }
+  f.hooks.refresh = () => {
+    f.connection.catalogVersion++
+  }
   await assert.rejects(f.run(), rejects('catalogChanged'))
   assert.deepEqual(f.events, ['quote', 'approve', 'quote', 'approve', 'refresh'])
   assert.deepEqual(await readdir(f.workspace), [])
@@ -118,14 +120,18 @@ test('one approved image can finish after idle expiry without another quote, dis
 
 test('real image permission withdrawal still blocks publication of a returned response', async t => {
   const f = await fixture(t)
-  f.hooks.submit = () => { f.connection.authorized = false }
+  f.hooks.submit = () => {
+    f.connection.authorized = false
+  }
   await assert.rejects(f.run(), rejects('expired'))
   assert.deepEqual(await readdir(f.workspace), [])
 })
 
 test('a gated device or changed workspace permission blocks publication after submission', async t => {
   const f = await fixture(t)
-  f.hooks.submit = () => { f.hooks.valid = () => false }
+  f.hooks.submit = () => {
+    f.hooks.valid = () => false
+  }
   await assert.rejects(f.run(), rejects('changed'))
   f.hooks.valid = () => true
   f.hooks.submit = () => f.gate.abort()
@@ -147,7 +153,9 @@ test('Host delivery reviews remain bound to the original agent, choice, policy a
     const path = resolve('synthetic')
     let registered = path
     let preset = 'workspace-write'
-    let source!: { get(name: string, actor: object): { execute(args: object, call: object): Promise<unknown> } }
+    let source!: {
+      get(name: string, actor: object): { execute(args: object, call: object): Promise<unknown> }
+    }
     const ctx = {
       on() {},
       agents,

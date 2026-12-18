@@ -21,7 +21,9 @@ function assignment(rows: Model[] = [row]) {
     groupId,
     group: 'Group',
     catalogVersion: 1,
-    get routeRevision() { return String(this.catalogVersion) },
+    get routeRevision() {
+      return String(this.catalogVersion)
+    },
     deadline: 100,
     now: 1,
     reviewGuard() {
@@ -35,7 +37,7 @@ function assignment(rows: Model[] = [row]) {
     wallets: () => [{ groupId, group: 'Group' }],
     models: async () => assert.fail('refreshable graph lookup'),
     reviewedModels: (): Model[] => route.rows,
-    imageAccess: (id: number) => id === groupId ? ['picture'] : undefined,
+    imageAccess: (id: number) => (id === groupId ? ['picture'] : undefined),
     refreshCatalog: async () => {},
     syncCatalog: async () => {}
   }
@@ -79,10 +81,14 @@ function bridge(t: TestContext, models: Model[] = [row]) {
   const sent: Message[] = []
   const listeners = new Set<(id: number) => void>()
   let exits = 0
-  config.onExit = () => { exits++ }
+  config.onExit = () => {
+    exits++
+  }
   config.watchCatalog = listener => {
     listeners.add(listener)
-    return () => { listeners.delete(listener) }
+    return () => {
+      listeners.delete(listener)
+    }
   }
   const change = (rows = [row]) => {
     route.rows = rows
@@ -96,16 +102,28 @@ function bridge(t: TestContext, models: Model[] = [row]) {
     product: () => ({
       employee: true,
       catalogSequence: route.catalogVersion,
-      groups: [{
-        groupId, group: route.group, linked: true, stale: !route.rows.length, validUntil: route.deadline
-      }],
+      groups: [
+        {
+          groupId,
+          group: route.group,
+          linked: true,
+          stale: !route.rows.length,
+          validUntil: route.deadline
+        }
+      ],
       catalogs: { [groupId]: route.rows }
     }),
     nativeSettings: async () => ({
       graph: {
         ...(models.length > 1 ? { separate: true } : {}),
         nodes: models.map((m, i) => ({
-          id: i ? 'a' + i : 'a', label: 'a', instruction: 'work', model: m.id, wallet: groupId, x: 0, y: 0
+          id: i ? 'a' + i : 'a',
+          label: 'a',
+          instruction: 'work',
+          model: m.id,
+          wallet: groupId,
+          x: 0,
+          y: 0
         })),
         links: []
       }
@@ -156,7 +174,16 @@ function bridge(t: TestContext, models: Model[] = [row]) {
     })
   }
   return {
-    ...f, bench, profiles, product, listeners, sent, change, receive, acknowledge, exits: () => exits
+    ...f,
+    bench,
+    profiles,
+    product,
+    listeners,
+    sent,
+    change,
+    receive,
+    acknowledge,
+    exits: () => exits
   }
 }
 
@@ -190,7 +217,7 @@ test('only a live signed acknowledgement publishes and opens dispatch, including
   assert.equal(f.catalog.current(), false)
   assert.equal(f.listeners.size, 0)
   assert.equal(f.profiles.length, 2)
-  assert.ok('error' in await f.product.request('profile'))
+  assert.ok('error' in (await f.product.request('profile')))
 })
 
 test('a guessed receipt fails closed and retires the affected workspace', async t => {
@@ -210,26 +237,46 @@ test('renewed terms publish without enabling legacy execution', async t => {
   await turn()
   assert.equal(f.profiles.length, 1)
   assert.equal((f.profiles[0] as { groups: Message[] }).groups[0].validUntil, 200)
-  assert.equal(f.sent.some(m => m.type === 'ag:stage'), false)
+  assert.equal(
+    f.sent.some(m => m.type === 'ag:stage'),
+    false
+  )
 })
 
 test('renderer cannot supply a scope, offline gate, credential or personal operation', async t => {
   const f = bridge(t)
   let reads = 0
-  f.route.refreshCatalog = async () => { reads++ }
-  f.route.syncCatalog = async () => { reads++ }
+  f.route.refreshCatalog = async () => {
+    reads++
+  }
+  f.route.syncCatalog = async () => {
+    reads++
+  }
   for (const op of [
-    'offline', 'connect', 'default', 'tuning', 'tools', 'localImport', 'localSources', 'environment',
-    'renewImages', 'chooseRenewal', 'logout', 'archive', 'sidebarUsage', 'employee:input', 'ag:action'
+    'offline',
+    'connect',
+    'default',
+    'tuning',
+    'tools',
+    'localImport',
+    'localSources',
+    'environment',
+    'renewImages',
+    'chooseRenewal',
+    'logout',
+    'archive',
+    'sidebarUsage',
+    'employee:input',
+    'ag:action'
   ])
-    assert.ok('error' in await f.product.request(op, { group: groupId }), op)
+    assert.ok('error' in (await f.product.request(op, { group: groupId })), op)
   for (const value of [undefined, {}, groupId, { group: groupId }, { group: 32 }])
-    assert.ok('error' in await f.product.request('refreshModels', value))
-  assert.ok('error' in await f.product.request('profile', { group: groupId }))
-  assert.ok('error' in await f.product.request('verifyModels', { group: groupId }))
-  assert.ok('error' in await f.product.request('rememberModel', { group: groupId, keyId: 1 }))
+    assert.ok('error' in (await f.product.request('refreshModels', value)))
+  assert.ok('error' in (await f.product.request('profile', { group: groupId })))
+  assert.ok('error' in (await f.product.request('verifyModels', { group: groupId })))
+  assert.ok('error' in (await f.product.request('rememberModel', { group: groupId, keyId: 1 })))
   assert.equal(reads, 0)
-  assert.ok('result' in await f.product.request('refreshModels'))
+  assert.ok('result' in (await f.product.request('refreshModels')))
   assert.equal(reads, 1)
   assert.deepEqual(await f.product.request('unsent', { id: 'a' }), { result: '' })
 })
@@ -239,7 +286,9 @@ test('lazy streams attribute concurrent calls only to their own local POST and c
   const f = assignment()
   const origin = 'http://127.0.0.1:9'
   const dispatch = employeeDispatch(origin, (kind: string, value: unknown) =>
-    createHmac('sha256', f.initial.catalogKey).update(JSON.stringify([kind, value])).digest('hex')
+    createHmac('sha256', f.initial.catalogKey)
+      .update(JSON.stringify([kind, value]))
+      .digest('hex')
   )
   const original = async (_url: string, init: RequestInit) => {
     const headers = new Headers(init.headers)
@@ -252,16 +301,18 @@ test('lazy streams attribute concurrent calls only to their own local POST and c
   const id = '00000000-0000-4000-8000-000000000001'
   const unbind = f.catalog.bindStage(id, selected => selected === model)
   const call = (path = '/v1/chat/completions') => local.fetch(origin + path, { method: 'POST' })
-  const stream = (stage: string) => dispatch.stream(
-    { group: groupId, stage, version: f.initial.revision, model, current: () => true },
-    async function* () {
-      await turn()
-      assert.equal(await call('/unrelated'), null)
-      yield await call()
-      await assert.rejects(call(), /MANAGED_MODEL_UNAVAILABLE/)
-    }
-  )
-  const a = stream(id), b = stream('-')
+  const stream = (stage: string) =>
+    dispatch.stream(
+      { group: groupId, stage, version: f.initial.revision, model, current: () => true },
+      async function* () {
+        await turn()
+        assert.equal(await call('/unrelated'), null)
+        yield await call()
+        await assert.rejects(call(), /MANAGED_MODEL_UNAVAILABLE/)
+      }
+    )
+  const a = stream(id),
+    b = stream('-')
   const [graph, chat] = await Promise.all([a.next(), b.next()])
   const first = f.catalog.claim([graph.value], model)
   const other = f.catalog.claim([chat.value], model)
@@ -311,7 +362,7 @@ test('Host accepts only its signed replacements and withdrawals, with no automat
   const session = { id: 's' }
   const noop = () => {}
   const inert: any = new Proxy(noop, {
-    get: (_, key) => key === 'then' ? undefined : inert,
+    get: (_, key) => (key === 'then' ? undefined : inert),
     apply: () => inert
   })
   const ctx = new Proxy(
@@ -365,9 +416,10 @@ test('Host accepts only its signed replacements and withdrawals, with no automat
   const stream = (args = options) => hooks.get('llm/stream')!(args, next)
   assert.equal(stream(), 'sent')
   assert.throws(() => stream({ ...options, provider: 'ag-32' }))
-  const lazy = () => hooks.get('llm/stream')!(options, async function* () {
-    yield await fetch('http://127.0.0.1:9/v1/chat/completions', { method: 'POST' })
-  }) as AsyncGenerator<Response>
+  const lazy = () =>
+    hooks.get('llm/stream')!(options, async function* () {
+      yield await fetch('http://127.0.0.1:9/v1/chat/completions', { method: 'POST' })
+    }) as AsyncGenerator<Response>
   const crossing = lazy()
   const added = { ...row, id: 'extra-model' }
   f.route.catalogVersion++
@@ -379,16 +431,27 @@ test('Host accepts only its signed replacements and withdrawals, with no automat
   assert.equal(f.catalog.admitted(), true)
   const { provider, version } = update.message.record
   update.accept({
-    provider, version, receipt: createHmac('sha256', f.initial.catalogKey)
-      .update(JSON.stringify(['accepted', update.message.tag])).digest('hex')
+    provider,
+    version,
+    receipt: createHmac('sha256', f.initial.catalogKey)
+      .update(JSON.stringify(['accepted', update.message.tag]))
+      .digest('hex')
   })
   assert.equal((await crossing.next()).value.status, 200)
   assert.equal(posts, 1)
   const obsolete = lazy()
   Object.defineProperty(f.route, 'routeRevision', { get: () => String(f.route.catalogVersion) })
-  assert.equal(await hooks.get('agent/request-error')!({
-    provider: 'ag-31', agent: { session }, failure: { code: 'RATE_LIMIT', status: 429, providerRetryAfterMs: 5 }
-  }, next), undefined)
+  assert.equal(
+    await hooks.get('agent/request-error')!(
+      {
+        provider: 'ag-31',
+        agent: { session },
+        failure: { code: 'RATE_LIMIT', status: 429, providerRetryAfterMs: 5 }
+      },
+      next
+    ),
+    undefined
+  )
   f.route.catalogVersion++
   f.route.rows = [{ ...row, label: 'New' }]
   const message = f.catalog.prepare().message

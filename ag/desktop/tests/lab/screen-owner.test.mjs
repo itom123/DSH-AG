@@ -118,19 +118,28 @@ test('both platform plans, the ordinary suite and exact isolated CLI', () => {
 test('screen driver force reports failure without sending a signal, even after late drain', async () => {
   let signals = 0
   const child = Object.assign(new EventEmitter(), {
-    pid: 7, killed: false, exitCode: null, signalCode: null, stdio: [],
-    kill() { signals++ }
+    pid: 7,
+    killed: false,
+    exitCode: null,
+    signalCode: null,
+    stdio: [],
+    kill() {
+      signals++
+    }
   })
   const owner = ownPipes(child, {
-    failed: noop, exited: noop, retire: noop, cooperativeOnly: true,
-    clock: {setTimeout:()=>1, clearTimeout:noop}
+    failed: noop,
+    exited: noop,
+    retire: noop,
+    cooperativeOnly: true,
+    clock: { setTimeout: () => 1, clearTimeout: noop }
   })
   const closing = owner.force()
   child.exitCode = 0
-  child.emit('exit',0,null)
-  child.emit('close',0,null)
-  await assert.rejects(closing,/cooperative shutdown unconfirmed/)
-  assert.equal(signals,0)
+  child.emit('exit', 0, null)
+  child.emit('close', 0, null)
+  await assert.rejects(closing, /cooperative shutdown unconfirmed/)
+  assert.equal(signals, 0)
 })
 
 function simulation(platform, fault, phase) {
@@ -241,7 +250,7 @@ function simulation(platform, fault, phase) {
         if (bad === 'priorExit') end(main, 0)
         return {
           process: () => main,
-          evaluate: async fn => (bad === 'noAck' ? false : bad==='lateAck'?ack.promise:fn(shell)),
+          evaluate: async fn => (bad === 'noAck' ? false : bad === 'lateAck' ? ack.promise : fn(shell)),
           async close() {
             closes++
             if (bad === 'closeReject') throw Error('refused close')
@@ -287,11 +296,11 @@ function simulation(platform, fault, phase) {
     await profile.launch(() => electron.launch(), state)
     const closed = profile.close()
     assert.equal(profile.close(), closed)
-    if(bad==='lateAck') {
+    if (bad === 'lateAck') {
       await Promise.resolve()
-      assert.equal(pending.size,1)
+      assert.equal(pending.size, 1)
       for (const fire of pending) fire()
-      await assert.rejects(closed,/shutdown unconfirmed/)
+      await assert.rejects(closed, /shutdown unconfirmed/)
       ack.resolve(true)
     }
     await closed
@@ -309,9 +318,9 @@ function simulation(platform, fault, phase) {
         await assert.rejects(profile.close())
         assert.throws(() => checkShutdown('mark', launches))
         assert.equal(launches.filter(x => x.shutdown).length, phase - 1)
-        if(fault==='lateAck') {
-          assert.equal(pending.size,0)
-          assert.equal(closes,phase-1)
+        if (fault === 'lateAck') {
+          assert.equal(pending.size, 0)
+          assert.equal(closes, phase - 1)
         }
         if (fault === 'preloginHost') assert.equal(hosts, 0)
       } else {
@@ -349,7 +358,7 @@ for (const platform of ['win32', 'darwin'])
         await simulation(platform, reason, phase)()
         rejected++
       }
-      for (const reason of ['closeReject', 'closeRefused', 'noQuit', 'lostNetwork','lateAck'])
+      for (const reason of ['closeReject', 'closeRefused', 'noQuit', 'lostNetwork', 'lateAck'])
         await simulation(platform, reason, phase)()
     }
     assert.equal(rejected, 22)

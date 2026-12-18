@@ -32,7 +32,10 @@ export async function searchFixture(t: TestContext, ctx: any, file: string, serv
   const hooks = registerHooks({
     resolve(name, context, next) {
       if (name === 'undici' && context.parentURL?.includes('/dsh-web-fetch-http/'))
-        return { url: 'data:text/javascript,export const fetch=(...args)=>globalThis.fetch(...args)', shortCircuit: true }
+        return {
+          url: 'data:text/javascript,export const fetch=(...args)=>globalThis.fetch(...args)',
+          shortCircuit: true
+        }
       return next(name, context)
     }
   })
@@ -45,7 +48,9 @@ export async function searchFixture(t: TestContext, ctx: any, file: string, serv
     if (headers.has('authorization') || headers.has('cookie') || url.search || url.hash) unexpected++
     if (servers.some(id => url.href === source(id)) && init.method === 'GET') {
       pages.push(url.href)
-      return new Response('Synthetic source passage ' + url.pathname, { headers: { 'Content-Type': 'text/plain' } })
+      return new Response('Synthetic source passage ' + url.pathname, {
+        headers: { 'Content-Type': 'text/plain' }
+      })
     }
     const server = servers.find(id => url.href === 'https://' + id + '.fixture.invalid/mcp')
     if (!server) {
@@ -56,28 +61,59 @@ export async function searchFixture(t: TestContext, ctx: any, file: string, serv
     const { method, id, params } = JSON.parse(String(init.body))
     if (id === undefined) return new Response(null, { status: 202 })
     const reply = (result: object) => Response.json({ jsonrpc: '2.0', id, result })
-    if (method === 'server/discover') return Response.json({
-      jsonrpc: '2.0', id, error: { code: -32601, message: 'Method not found' }
-    })
-    if (method === 'initialize') return reply({
-      protocolVersion: params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: server, version: '1' }
-    })
+    if (method === 'server/discover')
+      return Response.json({
+        jsonrpc: '2.0',
+        id,
+        error: { code: -32601, message: 'Method not found' }
+      })
+    if (method === 'initialize')
+      return reply({
+        protocolVersion: params.protocolVersion,
+        capabilities: { tools: {} },
+        serverInfo: { name: server, version: '1' }
+      })
     const shape = shapes[server]
-    if (method === 'tools/list') return reply({ tools: [
-      { name: tool(server), description: 'Search the fixture', inputSchema: {
-        type: 'object', properties: { query: { type: 'string' },
-          [shape.count]: { type: server === 'alpha' || server === 'beta' ? 'number' : 'integer', minimum: 1, maximum: shape.max },
-          type: { type: 'string' } }, required: ['query'] } },
-      { name: 'web_fetch_exa', description: 'Fetch the fixture', inputSchema: {
-        type: 'object', properties: { url: { type: 'string' } }, required: ['url'] } }
-    ] })
+    if (method === 'tools/list')
+      return reply({
+        tools: [
+          {
+            name: tool(server),
+            description: 'Search the fixture',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                query: { type: 'string' },
+                [shape.count]: {
+                  type: server === 'alpha' || server === 'beta' ? 'number' : 'integer',
+                  minimum: 1,
+                  maximum: shape.max
+                },
+                type: { type: 'string' }
+              },
+              required: ['query']
+            }
+          },
+          {
+            name: 'web_fetch_exa',
+            description: 'Fetch the fixture',
+            inputSchema: {
+              type: 'object',
+              properties: { url: { type: 'string' } },
+              required: ['url']
+            }
+          }
+        ]
+      })
     if (method === 'tools/call') {
       queries.push({ server, name: params.name, args: params.arguments })
       const query = params.arguments.query
       if (server === 'opensearch') {
         // MCP text containing JSON, not the provider's separate HTTP API.
-        const rows = [{ title: '公开示例', link: source(server) },
-          { title: 'discarded', link: 'file:///not-a-web-source' }]
+        const rows = [
+          { title: '公开示例', link: source(server) },
+          { title: 'discarded', link: 'file:///not-a-web-source' }
+        ]
         const text = JSON.stringify({ search_result: query === 'empty' ? [] : rows })
         if (query === 'protocol') return reply({ isError: 'false', content: [{ type: 'text', text }] })
         return reply({ isError: query === 'refuse', content: [{ type: 'text', text }] })
@@ -86,14 +122,31 @@ export async function searchFixture(t: TestContext, ctx: any, file: string, serv
         return reply({ isError: true, content: [{ type: 'text', text: 'untrusted error text' }] })
       // Exercise only the documented input contract, no invented REST shape.
       if (server === 'qianfan') return reply({ content: [{ type: 'text', text: 'Synthetic MCP answer' }] })
-      const text = params.arguments.query === 'empty' ? 'No results found. Please try a different query.' : server === 'alpha'
-        ? [
-          'Title: Fixture Alpha', 'URL: ' + source(server), 'Published: 2026-01-01', 'Author: Fixture',
-          'Highlights:', 'First highlight', 'Second highlight', '', '---', '',
-          'Title: Another Alpha', 'URL: ' + source(server) + '-two', 'Published: 2026-01-02',
-          'Author: Example', 'Text: Second excerpt', 'Final sentence'
-        ].join('\n')
-        : JSON.stringify({ results: [{ title: 'Fixture Beta', url: source(server), text: 'Sample excerpt' }] })
+      const text =
+        params.arguments.query === 'empty'
+          ? 'No results found. Please try a different query.'
+          : server === 'alpha'
+            ? [
+                'Title: Fixture Alpha',
+                'URL: ' + source(server),
+                'Published: 2026-01-01',
+                'Author: Fixture',
+                'Highlights:',
+                'First highlight',
+                'Second highlight',
+                '',
+                '---',
+                '',
+                'Title: Another Alpha',
+                'URL: ' + source(server) + '-two',
+                'Published: 2026-01-02',
+                'Author: Example',
+                'Text: Second excerpt',
+                'Final sentence'
+              ].join('\n')
+            : JSON.stringify({
+                results: [{ title: 'Fixture Beta', url: source(server), text: 'Sample excerpt' }]
+              })
       return reply({ content: [{ type: 'text', text }] })
     }
     unexpected++
@@ -122,8 +175,10 @@ export async function searchFixture(t: TestContext, ctx: any, file: string, serv
     assert.ok(condition())
   }
   const profile = await readFile(file, 'utf8').catch(() => '')
-  const entries = composeEntries([[{ insert: [{ id: 'web', name: '@deepseek-ai/dsh-web' }] }],
-    profile ? loadOverlayPatches('dsh', file) : []])
+  const entries = composeEntries([
+    [{ insert: [{ id: 'web', name: '@deepseek-ai/dsh-web' }] }],
+    profile ? loadOverlayPatches('dsh', file) : []
+  ])
   ctx.provide('approval', { request: async () => 'denied' })
   for (const name of ['dsh-tools', 'dsh-tool-registry-native']) await plug(await load('@deepseek-ai/' + name))
   await plug(await load('@deepseek-ai/dsh-web'), { fetchProvider: 'http', ...entries[0].config })
@@ -134,9 +189,12 @@ export async function searchFixture(t: TestContext, ctx: any, file: string, serv
   const web = ctx.get('web')
   const manager = ctx.get('mcpManager')
   const tools = ctx.get('tools')
-  const links = servers.map(name => manager.register(name, {
-    transport: 'streamable-http', url: 'https://' + name + '.fixture.invalid/mcp'
-  }))
+  const links = servers.map(name =>
+    manager.register(name, {
+      transport: 'streamable-http',
+      url: 'https://' + name + '.fixture.invalid/mcp'
+    })
+  )
   const listed = () => web.listProviders().search.map((p: any) => p.id)
   await wait(() => servers.every(id => listed().includes(choice(id))))
   assert.ok(!listed().some((id: string) => id.includes('web_fetch_exa')))

@@ -154,7 +154,10 @@ export const ISSUES: Readonly<Record<ManagedErrorCode, IssueSemantics>> = {
     409,
     'none',
     {},
-    { title: 'Pairing needs an update', body: 'Update AG Desktop and ask the administrator to check the AG Web version.' },
+    {
+      title: 'Pairing needs an update',
+      body: 'Update AG Desktop and ask the administrator to check the AG Web version.'
+    },
     { title: '配对需要更新', body: '请更新 AG Desktop，并请管理员检查 AG Web 版本。' }
   ),
   MANAGED_DEVICE_REVOKED: S(
@@ -314,8 +317,10 @@ const sameKeys = (value: Record<string, unknown>, keys: readonly string[]) => {
 // The public error catalogue is also the status oracle. Gateway masking can retain
 // the upstream failure status, but it never confers any lifecycle authority.
 function supported(status: number, code: ManagedErrorCode): boolean {
-  return status === ISSUES[code].status ||
+  return (
+    status === ISSUES[code].status ||
     (code === 'MANAGED_ACCESS_UNAVAILABLE' && Number.isInteger(status) && status >= 400 && status <= 599)
+  )
 }
 
 /** Accept only one typed code in a single decoded object. Neither a string containing
@@ -333,17 +338,34 @@ export function wireIssue(status: number, value: unknown): ManagedIssue | null {
   const nested = Object.hasOwn(value, 'error')
   if (flat === nested) return null
   const body = flat ? value : value.error
-  if (!isRecord(body) || !Object.hasOwn(body, 'code') || !Object.hasOwn(body, 'message') ||
-      typeof body.message !== 'string' || !isManagedErrorCode(body.code) || !supported(status, body.code))
+  if (
+    !isRecord(body) ||
+    !Object.hasOwn(body, 'code') ||
+    !Object.hasOwn(body, 'message') ||
+    typeof body.message !== 'string' ||
+    !isManagedErrorCode(body.code) ||
+    !supported(status, body.code)
+  )
     return null
   if (flat) {
     return issueFor(body.code, 'managed', sameKeys(body, ['code', 'message']) && body.message === body.code)
   }
-  if (!Object.hasOwn(body, 'type') || typeof body.type !== 'string' || !body.type.trim() ||
-      Object.hasOwn(body, 'reason') || Object.hasOwn(body, 'error')) return null
-  return issueFor(body.code, 'gateway', sameKeys(value, ['error']) &&
-    sameKeys(body, ['code', 'type', 'message']) && body.message === body.code &&
-    (body.type === 'permission_error' || body.type === 'managed_error'))
+  if (
+    !Object.hasOwn(body, 'type') ||
+    typeof body.type !== 'string' ||
+    !body.type.trim() ||
+    Object.hasOwn(body, 'reason') ||
+    Object.hasOwn(body, 'error')
+  )
+    return null
+  return issueFor(
+    body.code,
+    'gateway',
+    sameKeys(value, ['error']) &&
+      sameKeys(body, ['code', 'type', 'message']) &&
+      body.message === body.code &&
+      (body.type === 'permission_error' || body.type === 'managed_error')
+  )
 }
 
 /** Presentation only. Raw text is parsed once. The middleware reason and status
@@ -359,8 +381,13 @@ export function managedIssue(status: number, body: unknown): ManagedIssue {
   if (isRecord(value)) {
     if (Object.hasOwn(value, 'code') && Object.hasOwn(value, 'error'))
       return issueFor('MANAGED_ACCESS_UNAVAILABLE', 'managed', false)
-    if (typeof value.code === 'number' && value.code === status && typeof value.message === 'string' &&
-        isManagedErrorCode(value.reason) && supported(status, value.reason)) {
+    if (
+      typeof value.code === 'number' &&
+      value.code === status &&
+      typeof value.message === 'string' &&
+      isManagedErrorCode(value.reason) &&
+      supported(status, value.reason)
+    ) {
       return issueFor(value.reason, 'envelope', false)
     }
   }

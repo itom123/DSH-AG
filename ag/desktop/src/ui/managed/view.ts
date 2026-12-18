@@ -86,7 +86,12 @@ function allowanceRows(value: DeviceAllowance, now: number, locale: Locale) {
   const age = now - value.observedAtMs
   if (!(age >= -30000 && age < 180000) || value.currency !== 'USD') return { rows, message: t('quotaOld') }
   const local = new Intl.DateTimeFormat(locale === 'zh' ? 'zh-CN' : 'en-GB', {
-    year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', timeZoneName: 'short'
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZoneName: 'short'
   })
   const date = (label: string, at?: number) => {
     if (at !== undefined && Number.isFinite(new Date(at).getTime()))
@@ -98,11 +103,16 @@ function allowanceRows(value: DeviceAllowance, now: number, locale: Locale) {
   date(t('expires'), value.expiresAtMs)
   for (const w of value.windows) {
     const span = t(w.name)
-    rows.push({ label: span, value: usd(w.used) + ' / ' + usd(w.limit) + ' · ' + t('left') + ' ' + usd(w.remaining) })
+    rows.push({
+      label: span,
+      value: usd(w.used) + ' / ' + usd(w.limit) + ' · ' + t('left') + ' ' + usd(w.remaining)
+    })
     date(span + ' · ' + t('resets'), w.resetsAtMs)
   }
   date(t('observed'), value.observedAtMs)
-  const review = value.keyMode === 'dedicated' && value.issuedAtMs !== undefined &&
+  const review =
+    value.keyMode === 'dedicated' &&
+    value.issuedAtMs !== undefined &&
     value.observedAtMs - value.issuedAtMs > 30 * 86400000
   return { rows, message: review ? t('reviewKey') : '' }
 }
@@ -292,7 +302,13 @@ const hints: Partial<Record<Step, Label>> = {
 }
 
 /** now is a ticking estimate of server time in ms, never permission to enter or resume a session. */
-export function deviceView(s: DeviceStatus, locale: Locale, now: number, quota?: QuotaSnapshot | null, allowance?: DeviceAllowance) {
+export function deviceView(
+  s: DeviceStatus,
+  locale: Locale,
+  now: number,
+  quota?: QuotaSnapshot | null,
+  allowance?: DeviceAllowance
+) {
   const t = translate(locale)
   const step = stepFor(s)
   const pairing = step === 'pairing'
@@ -357,6 +373,10 @@ export function deviceView(s: DeviceStatus, locale: Locale, now: number, quota?:
     identity: active
       ? [display(s.employee?.name, 200), display(s.device?.alias, 80)].filter(Boolean).join(' · ')
       : '',
-    quota: active ? (allowance ? allowanceRows(allowance, now, locale) : quotaRows(s, quota, now, locale)) : null
+    quota: active
+      ? allowance
+        ? allowanceRows(allowance, now, locale)
+        : quotaRows(s, quota, now, locale)
+      : null
   }
 }

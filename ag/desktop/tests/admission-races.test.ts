@@ -9,8 +9,9 @@ const ui = '../scripts/workbench-ui.mjs'
 const native = '../src/native/admission.mjs'
 const storage = '../src/native/admission-store.mjs'
 const { admitOnce, continueOnce } = await import(ui)
-const { admissionLedger, admittedSince, commandAdmission, handoffOnce, reconcileAdmissions } =
-  await import(native)
+const { admissionLedger, admittedSince, commandAdmission, handoffOnce, reconcileAdmissions } = await import(
+  native
+)
 const { persistAdmissions } = await import(storage)
 const sha = (s: string) => createHash('sha256').update(s).digest('hex')
 const parts = (text: string) => [{ type: 'text', text }]
@@ -96,7 +97,21 @@ function fixture(raw = 'same', original = raw.trim(), extra = {}) {
       notify: (notice: string) => notices.push(notice),
       history
     })
-  return { requestId, ledger, area, saved, current, input, change, entry, calls, session, send, notices, mount }
+  return {
+    requestId,
+    ledger,
+    area,
+    saved,
+    current,
+    input,
+    change,
+    entry,
+    calls,
+    session,
+    send,
+    notices,
+    mount
+  }
 }
 
 async function waitFor(check: () => boolean) {

@@ -30,7 +30,9 @@ function releaseText(root = document.documentElement) {
   if (agMode === 'development') line.push(zh ? '开发构建' : 'Development')
   if (agMode === 'review') line.push(zh ? '验收构建' : 'Review')
   line.push(agVersion || (zh ? '版本未知' : 'Version unavailable'))
-  line.push(agBuild ? (zh ? '构建标识 ' : 'Build ID ') + agBuild : zh ? '构建标识未知' : 'Build ID unavailable')
+  line.push(
+    agBuild ? (zh ? '构建标识 ' : 'Build ID ') + agBuild : zh ? '构建标识未知' : 'Build ID unavailable'
+  )
   return line.join(' · ')
 }
 
@@ -38,29 +40,51 @@ export function generalSettings(source) {
   const start = source.indexOf('const UNLOCK_CLICKS_REQUIRED=5;function CurrentVersionRow(')
   const end = source.indexOf('var DeveloperToolsRow_module_css_default=', start)
   assert.ok(start > 0 && end > start && source.slice(start, end).includes('const version=`0.3.0-rc.4`;'))
-  source = replace(source, source.slice(start, end),
-    releaseText + '\n' + AGUpdateRow + '\nfunction CurrentVersionRow(){' +
-    'return(0,react_jsx_runtime.jsx)(AGUpdateRow,{})}')
+  source = replace(
+    source,
+    source.slice(start, end),
+    releaseText +
+      '\n' +
+      AGUpdateRow +
+      '\nfunction CurrentVersionRow(){' +
+      'return(0,react_jsx_runtime.jsx)(AGUpdateRow,{})}'
+  )
   source = replace(source, 'const carrier=globalThis.dshDesktop;', 'const carrier=void 0;')
   // Retain the local reload action and dismissal. The upstream service and
   // page revisions are implementation details, not Desktop update channels.
-  const transitions = 'children:(0,react_jsx_runtime.jsxs)(`div`,{className:HostReleasePrompt_module_css_default.transitions,'
+  const transitions =
+    'children:(0,react_jsx_runtime.jsxs)(`div`,{className:HostReleasePrompt_module_css_default.transitions,'
   const notice = source.indexOf(transitions)
   const last = source.indexOf('})}const zh={', notice)
   assert.ok(notice > 0 && last > notice && source.slice(notice, last).endsWith('done:false})]})'))
   source = replace(source, source.slice(notice, last), 'children:null')
-  source = replace(source, '"general.group.updates":`Version and updates`', '"general.group.updates":`AG_> version and updates`')
-  source = replace(source, '"general.group.updates":`版本与更新`', '"general.group.updates":`AG_> 版本与更新`')
+  source = replace(
+    source,
+    '"general.group.updates":`Version and updates`',
+    '"general.group.updates":`AG_> version and updates`'
+  )
+  source = replace(
+    source,
+    '"general.group.updates":`版本与更新`',
+    '"general.group.updates":`AG_> 版本与更新`'
+  )
   const data = 'function DataGroup({renderSlot}){return renderSlot(`settings.general.group.data.item`,{})}'
-  source = replace(source, data,
+  source = replace(
+    source,
+    data,
     'function DataGroup({renderSlot,agImport}){return(0,react_jsx_runtime.jsxs)(react_jsx_runtime.Fragment,{children:[' +
-    'renderSlot(`settings.general.group.data.item`,{}),agImport?.()&&(0,react_jsx_runtime.jsx)("p",{' +
-    'className:DeveloperToolsRow_module_css_default.description,children:document.documentElement.dataset.agLocale==="zh"?' +
-    '"可手动选择本机的 DeepSeek 对话导出文件。导入会在所选工作区创建会话，请先核对来源和内容。":' +
-    '"Choose a local DeepSeek chat export to import. Check its source and contents first. Importing creates sessions in the selected workspace."})]})}')
+      'renderSlot(`settings.general.group.data.item`,{}),agImport?.()&&(0,react_jsx_runtime.jsx)("p",{' +
+      'className:DeveloperToolsRow_module_css_default.description,children:document.documentElement.dataset.agLocale==="zh"?' +
+      '"可手动选择本机的 DeepSeek 对话导出文件。导入会在所选工作区创建会话，请先核对来源和内容。":' +
+      '"Choose a local DeepSeek chat export to import. Check its source and contents first. Importing creates sessions in the selected workspace."})]})}'
+  )
   const slot = 'id:`data`,order:50,label:()=>t(`general.group.data`),'
-  return replace(source, slot, slot +
-    'inject:()=>({agImport:()=>ctx.slots.entries("settings.general.group.data.item").some(e=>e.options.id==="deepseek-chat-import")}),')
+  return replace(
+    source,
+    slot,
+    slot +
+      'inject:()=>({agImport:()=>ctx.slots.entries("settings.general.group.data.item").some(e=>e.options.id==="deepseek-chat-import")}),'
+  )
 }
 
 // Only the saved Always allow choice is removed. The denied list uses the
@@ -260,15 +284,26 @@ export function chatClient(source) {
   // Leave the native compaction and truncation events in charge of their own rows.
   for (const [before, after] of [
     ['"message.compaction.running":`正在压缩…`', '"message.compaction.running":`正在整理上下文…`'],
-    ['"message.maxTokens.hint":`回答被截断，已有输出保留在对话中。发送“继续”可让模型接着输出。`',
-      '"message.maxTokens.hint":`本轮有一步达到了单次输出上限。已有内容会保留。请先核对工具结果，继续生成可能产生费用。`'],
-    ['"message.maxTokens.hint":`The reply was cut off; earlier output is preserved in the conversation. Send "continue" to let the model resume.`',
-      '"message.maxTokens.hint":`One step reached its output limit. Earlier output is preserved. Check any tool results before continuing. Further requests may incur charges.`'],
+    [
+      '"message.maxTokens.hint":`回答被截断，已有输出保留在对话中。发送“继续”可让模型接着输出。`',
+      '"message.maxTokens.hint":`本轮有一步达到了单次输出上限。已有内容会保留。请先核对工具结果，继续生成可能产生费用。`'
+    ],
+    [
+      '"message.maxTokens.hint":`The reply was cut off; earlier output is preserved in the conversation. Send "continue" to let the model resume.`',
+      '"message.maxTokens.hint":`One step reached its output limit. Earlier output is preserved. Check any tool results before continuing. Further requests may incur charges.`'
+    ],
     ['"chat.deepDiving":`Deep diving`', '"chat.deepDiving":`Algorithmic Gobling`'],
-    ['"chat.deepDivingFor":`Deep diving for {duration} ···`', '"chat.deepDivingFor":`Algorithmic Gobling for {duration} ···`'],
+    [
+      '"chat.deepDivingFor":`Deep diving for {duration} ···`',
+      '"chat.deepDivingFor":`Algorithmic Gobling for {duration} ···`'
+    ],
     ['"chat.deepDiving":`深度求索中`', '"chat.deepDiving":`算法哥布林工作中`'],
-    ['"chat.deepDivingFor":`深度求索中，用时 {duration} ···`', '"chat.deepDivingFor":`算法哥布林工作中，用时 {duration} ···`']
-  ]) source = replace(source, before, after)
+    [
+      '"chat.deepDivingFor":`深度求索中，用时 {duration} ···`',
+      '"chat.deepDivingFor":`算法哥布林工作中，用时 {duration} ···`'
+    ]
+  ])
+    source = replace(source, before, after)
   source = replace(chatMedia(source, replace), '{turns} turns {steps} steps', 'Turns {turns} · Steps {steps}')
   for (const [lang, copy] of Object.entries(usageCopy)) {
     const start = 'const ' + lang + '={'
@@ -285,7 +320,9 @@ export function chatClient(source) {
   const auth = (personal, employee) =>
     '...(globalThis.__AG_PRODUCT__?.employee===true?' +
     JSON.stringify({ 'message.failure.auth': employee }) +
-    ':{' + personal + '})'
+    ':{' +
+    personal +
+    '})'
   for (const [before, after] of [
     // DSH deliberately strips AUTH details. A local pause and other 401/403
     // refusals look identical here. Keep the projection and change only its label.
@@ -508,7 +545,12 @@ export function verifyClients(target, paths) {
     required.delete(file)
     const text = readFileSync(file, 'utf8')
     const ag = file.startsWith(agDir + sep)
-    const rel = ag ? 'ag-ui/client.js' : file.slice(vendor.length + 1).split(sep).join('/')
+    const rel = ag
+      ? 'ag-ui/client.js'
+      : file
+          .slice(vendor.length + 1)
+          .split(sep)
+          .join('/')
     if (rel === example) {
       parseClient(text, file)
       continue
@@ -544,12 +586,17 @@ export function mcpCallbackCopy(source) {
   for (const [before, after] of [
     ['<title>DSH</title>', '<title>AG_></title>'],
     ['已收到授权。可以关闭此页，回到 DSH 查看连接结果。', '已收到授权。请关闭此页，返回 AG_> 确认连接状态。'],
-    ['Authorization received. You can close this page and check the connection in DSH.',
-      'Authorization received. Close this page and return to AG_> to check the connection status.'],
+    [
+      'Authorization received. You can close this page and check the connection in DSH.',
+      'Authorization received. Close this page and return to AG_> to check the connection status.'
+    ],
     ['授权未完成。请回到 DSH 重试。', '授权未完成。请返回 AG_> 查看连接状态，按需重试。'],
-    ['Authorization was not completed. Return to DSH to try again.',
-      'Authorization was not completed. Return to AG_> to check the connection status and try again if needed.']
-  ]) source = replace(source, before, after)
+    [
+      'Authorization was not completed. Return to DSH to try again.',
+      'Authorization was not completed. Return to AG_> to check the connection status and try again if needed.'
+    ]
+  ])
+    source = replace(source, before, after)
   return source
 }
 
@@ -573,19 +620,11 @@ export function uiCopy(source, target, stage = false) {
   // Verify the Host projections on staging and inventory. Presentation
   // receipts still describe client.js only.
   apply(
-    [
-      'dsh-mcp-client',
-      '2b75e7f32dd32674cc634eaadd62d51a2686c38eafc5cf9504089472cb39cd5b',
-      mcpCallbackCopy
-    ],
+    ['dsh-mcp-client', '2b75e7f32dd32674cc634eaadd62d51a2686c38eafc5cf9504089472cb39cd5b', mcpCallbackCopy],
     'index.js'
   )
   apply(
-    [
-      'dsh-mcp-account',
-      'd1bc7aeac8c84bf4c6eac4c19dcc1c3cf1e9f83c6d5e02d0ca91faecf1e1e18c',
-      source => source
-    ],
+    ['dsh-mcp-account', 'd1bc7aeac8c84bf4c6eac4c19dcc1c3cf1e9f83c6d5e02d0ca91faecf1e1e18c', source => source],
     'index.js'
   )
   apply(

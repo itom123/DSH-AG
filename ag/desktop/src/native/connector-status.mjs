@@ -5,8 +5,11 @@ import { tr } from '../i18n.ts'
 export function registrationConflict(row, name) {
   if (typeof name !== 'string' || !name.startsWith('@deepseek-ai/dsh-')) return false
   const server = name.slice('@deepseek-ai/dsh-'.length)
-  return row?.fiberPhase === 'failed' && typeof row.diagnostic === 'string' &&
+  return (
+    row?.fiberPhase === 'failed' &&
+    typeof row.diagnostic === 'string' &&
     row.diagnostic.includes('mcp-manager: server "' + server + '" is already configured or registered')
+  )
 }
 
 // One renderer, one Host connection. No polling, account identifiers or persistence.

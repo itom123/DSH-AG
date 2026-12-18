@@ -43,14 +43,7 @@ export {
   readSession,
   readTicket
 } from './contract.ts'
-export type {
-  DeviceOperation,
-  HttpMethod,
-  Policy,
-  SafeCode,
-  SessionGrant,
-  Ticket
-} from './contract.ts'
+export type { DeviceOperation, HttpMethod, Policy, SafeCode, SessionGrant, Ticket } from './contract.ts'
 
 export {
   catalogueView,

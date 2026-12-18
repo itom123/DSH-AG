@@ -850,8 +850,7 @@ for (const kind of ['storage', 'full', 'prompt']) {
     editor.draft = 'original'
     r.mount(Monitor)
     if (kind === 'storage') ledger.durable = async () => 'failed'
-    if (kind === 'full')
-      for (let i = 0; i < 64; i++) ledger.settle('other' + i, unconfirmed, 'unknown')
+    if (kind === 'full') for (let i = 0; i < 64; i++) ledger.settle('other' + i, unconfirmed, 'unknown')
     if (kind === 'prompt') ledger.settle('T', unconfirmed, 'unknown')
     const target = chat(host())
     const result = await admitOnce(
@@ -870,7 +869,10 @@ for (const kind of ['storage', 'full', 'prompt']) {
     editor.draftRev++
     editor.draft = '/ag changed'
     editor.phase = 'claimed'
-    press(tree, kind === 'storage' ? '不保存记录，直接发送' : kind === 'full' ? '不追踪，直接发送' : '作为新消息发送')
+    press(
+      tree,
+      kind === 'storage' ? '不保存记录，直接发送' : kind === 'full' ? '不追踪，直接发送' : '作为新消息发送'
+    )
     assert.deepEqual(submitted, [])
     assert.deepEqual(target.requests, [])
     assert.equal(ledger.snapshot('T').review, undefined)

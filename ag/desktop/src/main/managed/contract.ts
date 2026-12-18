@@ -6,9 +6,16 @@
 // rules. Readers copy allowlisted fields only, so unknown or private server fields can never propagate.
 
 import {
-  BASE_PATH, CAPABILITIES_PATH, CLIENT_PROTOCOL as PROTOCOL, DEVICE_ROUTES as ROUTES,
-  EMPLOYEE_FORBIDDEN_FIELDS as FORBIDDEN_FIELDS, GATEWAY_ROUTES as GATEWAY,
-  MANAGED_ERROR_CODES as MANAGED_CODES, LIMITS, type ManagedCode, type Method as HttpMethod
+  BASE_PATH,
+  CAPABILITIES_PATH,
+  CLIENT_PROTOCOL as PROTOCOL,
+  DEVICE_ROUTES as ROUTES,
+  EMPLOYEE_FORBIDDEN_FIELDS as FORBIDDEN_FIELDS,
+  GATEWAY_ROUTES as GATEWAY,
+  MANAGED_ERROR_CODES as MANAGED_CODES,
+  LIMITS,
+  type ManagedCode,
+  type Method as HttpMethod
 } from './proof/wire.ts'
 export { CAPABILITIES_PATH, PROTOCOL, MANAGED_CODES }
 export type { ManagedCode, HttpMethod }
@@ -28,19 +35,35 @@ export const GATEWAY_ROUTES = Object.values(GATEWAY).map(r => r.method + ' ' + r
 
 // Derive methods and credential classes from the table used by proof itself.
 export type DeviceOperation =
-  | 'challenge' | 'pair-start' | 'pair-status' | 'pair-redeem'
-  | 'pin-set' | 'pin-signin' | 'pin-reset' | 'refresh'
-  | 'lock' | 'signout' | 'disconnect' | 'heartbeat' | 'policy' | 'quota' | 'models' | 'allowance' | 'binding'
+  | 'challenge'
+  | 'pair-start'
+  | 'pair-status'
+  | 'pair-redeem'
+  | 'pin-set'
+  | 'pin-signin'
+  | 'pin-reset'
+  | 'refresh'
+  | 'lock'
+  | 'signout'
+  | 'disconnect'
+  | 'heartbeat'
+  | 'policy'
+  | 'quota'
+  | 'models'
+  | 'allowance'
+  | 'binding'
 
 type DeviceRoute = { method: HttpMethod; auth: 'device' | 'access' | 'none' }
 export const DEVICE_ROUTES = Object.freeze(
-  Object.fromEntries(Object.values(ROUTES).map(route => [
-    route.path.slice(DEVICE_PATH.length + 1),
-    Object.freeze({
-      method: route.method,
-      auth: route.bearer === 'hgd1' ? 'device' : route.bearer === 'hga1' ? 'access' : 'none'
-    })
-  ]))
+  Object.fromEntries(
+    Object.values(ROUTES).map(route => [
+      route.path.slice(DEVICE_PATH.length + 1),
+      Object.freeze({
+        method: route.method,
+        auth: route.bearer === 'hgd1' ? 'device' : route.bearer === 'hga1' ? 'access' : 'none'
+      })
+    ])
+  )
 ) as Readonly<Record<DeviceOperation, DeviceRoute>>
 
 /** Client-side outcomes. They never carry server text. */

@@ -105,7 +105,12 @@ function picker() {
 const group = { groupId: 1, linked: true, group: 'Studio' }
 const row = { id: 'alpha', label: 'Shared', priceText: 'USD 0.000000018 / image · 1024 × 1024' }
 const second = { id: 'beta', label: 'Shared', priceText: 'USD 0 / request' }
-const initial = { groups: [group], catalogs: { 1: [row, second] }, defaultGroup: 1, preferred: { 1: 'alpha' } }
+const initial = {
+  groups: [group],
+  catalogs: { 1: [row, second] },
+  defaultGroup: 1,
+  preferred: { 1: 'alpha' }
+}
 
 test('VI-00110: identical labels keep distinct IDs and exact rate units, with no implicit dispatch', () => {
   const render = picker()
@@ -165,7 +170,10 @@ test('preview disclosure stays in its session and the DSH pending request owns b
     compilerOptions: { target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.React, jsxFactory: 'h' }
   })
   const install = runInNewContext(outputText + '\ninstallApproval', {
-    approvalText, tr: (key: string) => key, onLanguageChange: null, language: null
+    approvalText,
+    tr: (key: string) => key,
+    onLanguageChange: null,
+    language: null
   })
   let card: any, decision: any, toggle: any
   const cells: unknown[] = []
@@ -191,8 +199,13 @@ test('preview disclosure stays in its session and the DSH pending request owns b
   const raw = JSON.stringify({ file_path: 'note.txt', content: 'First line\nSecond line' })
   const answers: string[] = []
   const pending = {
-    sessionId: 'one', key: 'same', callId: 'first', toolName: 'write', reason: raw,
-    answerable: false, answer: (value: string) => answers.push(value)
+    sessionId: 'one',
+    key: 'same',
+    callId: 'first',
+    toolName: 'write',
+    reason: raw,
+    answerable: false,
+    answer: (value: string) => answers.push(value)
   }
   const draw = (matched: typeof pending) => {
     index = 0

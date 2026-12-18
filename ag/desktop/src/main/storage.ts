@@ -262,13 +262,18 @@ export class LocalStore {
     return live => {
       const current = () => live() && active()
       const records: RecordStamps = new Map()
-      return mcpRecords(current, async () => {
-        const snapshot = await this.#snapshot<McpBook>(key, {}, validMcpBook)
-        if (!current() || (records.has(key) && records.get(key) !== snapshot.stamp)) throw new Problem('storage')
-        records.set(key, snapshot.stamp)
-        await snapshot.renew?.({ records, current })
-        return snapshot.data
-      }, book => this.#write(key, book, { records, current }))
+      return mcpRecords(
+        current,
+        async () => {
+          const snapshot = await this.#snapshot<McpBook>(key, {}, validMcpBook)
+          if (!current() || (records.has(key) && records.get(key) !== snapshot.stamp))
+            throw new Problem('storage')
+          records.set(key, snapshot.stamp)
+          await snapshot.renew?.({ records, current })
+          return snapshot.data
+        },
+        book => this.#write(key, book, { records, current })
+      )
     }
   }
   #known?: string
@@ -389,16 +394,24 @@ export class LocalStore {
   // The employee UUID belongs to one service. Preserve legacy DSH homes
   // in place. Trust only the protected enrolment or a current, authenticated
   // direct replacement. Never guess from nearby directories or names.
-  async employeeHistory(employeeId: string, previous?: { deviceId: string; groupId: number }, recovery?: {
-    current(): boolean
-    locator(): Promise<string | undefined>
-    conflict(): void
-  }) {
+  async employeeHistory(
+    employeeId: string,
+    previous?: { deviceId: string; groupId: number },
+    recovery?: {
+      current(): boolean
+      locator(): Promise<string | undefined>
+      conflict(): void
+    }
+  ) {
     if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(employeeId)) throw new Problem('storage')
     const scope = checksum(JSON.stringify(['managed', this.#origin, employeeId.toLowerCase()]))
     const key = 'employee-' + scope
-    const saved = await this.#read<string | undefined>(key, undefined, this.#cache(),
-      value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value))
+    const saved = await this.#read<string | undefined>(
+      key,
+      undefined,
+      this.#cache(),
+      value => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
+    )
     if (!previous && !recovery) return saved ?? scope
     const exists = async (path: string, directory = false) => {
       try {
@@ -420,11 +433,15 @@ export class LocalStore {
       let proof = false
       for (const kind of ['folder', 'models', 'client']) {
         const name = kind + '-' + owner
-        if (!await exists(join(this.#dir, name))) continue
+        if (!(await exists(join(this.#dir, name)))) continue
         if (verify) {
           const record = await this.#snapshot(name, undefined, value =>
-            kind === 'client' ? validClientRecord(value) :
-              kind === 'models' ? !!savedModels(value) : typeof value === 'string' && isAbsolute(value))
+            kind === 'client'
+              ? validClientRecord(value)
+              : kind === 'models'
+                ? !!savedModels(value)
+                : typeof value === 'string' && isAbsolute(value)
+          )
           if (!record.stamp) throw new Problem('storage')
         }
         proof = true
@@ -432,19 +449,31 @@ export class LocalStore {
       let path = this.#employeeHome
       for (const part of ['', id, 'harness', 'employee']) {
         if (part) path = join(path, part)
-        if (!await exists(path, true)) return proof
+        if (!(await exists(path, true))) return proof
       }
       if (verify && !proof) throw new Problem('storage')
       return true
     }
-    if (saved || await inspect(scope, false)) {
+    if (saved || (await inspect(scope, false))) {
       // An allowance request must not delay or replace an established
       // workspace. A distinct, populated address merits a warning only.
       const primary = saved ?? scope
-      if (recovery) void recovery.locator().then(async id => {
-        if (id && id !== primary && recovery.current() && await inspect(id, false) && recovery.current())
-          recovery.conflict()
-      }).catch(() => { if (recovery.current()) recovery.conflict() })
+      if (recovery)
+        void recovery
+          .locator()
+          .then(async id => {
+            if (
+              id &&
+              id !== primary &&
+              recovery.current() &&
+              (await inspect(id, false)) &&
+              recovery.current()
+            )
+              recovery.conflict()
+          })
+          .catch(() => {
+            if (recovery.current()) recovery.conflict()
+          })
       return primary
     }
     let legacy: string | undefined
@@ -459,7 +488,7 @@ export class LocalStore {
       if (legacy === undefined) return scope
     }
     if (!legacy || legacy === scope) throw new Problem('storage')
-    if (!await inspect(legacy, !!recovery)) return scope
+    if (!(await inspect(legacy, !!recovery))) return scope
     if (recovery && !recovery.current()) throw new Problem('expired')
     if (await inspect(scope, false)) {
       if (recovery?.current()) recovery.conflict()
@@ -525,7 +554,9 @@ export class LocalStore {
     return record.data
   }
   saveNative(
-    owner: string, session: string, prefs: Pick<SessionPreferences, 'graph' | 'memory'>,
+    owner: string,
+    session: string,
+    prefs: Pick<SessionPreferences, 'graph' | 'memory'>,
     current?: () => boolean
   ) {
     return this.#write('native-' + checksum(owner + '\n' + session), prefs, { current })

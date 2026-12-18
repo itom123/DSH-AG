@@ -276,11 +276,7 @@ export const files = {
 function mask(drawing, weight = 1.8) {
   const strike = !!drawing.id
   const grid = strike ? strikeGrid : 24
-  const [stroke, solid] = strike
-    ? [drawing.d, drawing.f]
-    : Array.isArray(drawing)
-      ? drawing
-      : [drawing, '']
+  const [stroke, solid] = strike ? [drawing.d, drawing.f] : Array.isArray(drawing) ? drawing : [drawing, '']
   const svg =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${grid} ${grid}">` +
     (stroke

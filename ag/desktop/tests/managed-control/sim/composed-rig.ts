@@ -198,8 +198,10 @@ export async function pair(
   employeeId: string,
   os: 'windows' | 'macos' = 'windows'
 ) {
-  const invitation = w.server.invite(employeeId, rig.controller.canReplace
-    ? rig.store.record?.enrolment.deviceId : undefined)
+  const invitation = w.server.invite(
+    employeeId,
+    rig.controller.canReplace ? rig.store.record?.enrolment.deviceId : undefined
+  )
   const started = rig.keep(
     await rig.controller.startPairing({
       invitation,

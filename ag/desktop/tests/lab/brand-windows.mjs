@@ -110,12 +110,10 @@ try {
   writeFileSync(join(payload, 'sample.txt'), 'Test payload')
   const sha256 = createHash('sha256').update('Test payload').digest('hex')
   writeFileSync(remove, installerPlan([{ name: 'sample.txt', sha256 }]).include)
-  assert.deepEqual([...plate.matchAll(/<path d="([^"]+)"/g)].map(m => m[1]), [
-    AG_MARK_A,
-    AG_MARK_G,
-    'M210 76H265V99H210Z',
-    'M272 6H310L354 50V54L310 98H272L318 52Z'
-  ])
+  assert.deepEqual(
+    [...plate.matchAll(/<path d="([^"]+)"/g)].map(m => m[1]),
+    [AG_MARK_A, AG_MARK_G, 'M210 76H265V99H210Z', 'M272 6H310L354 50V54L310 98H272L318 52Z']
+  )
   const art = await strikeArt(dir)
   const wizard = join(dir, 'ag-strike.bmp')
   assert.deepEqual(art, ['/DAGWIZARD=' + wizard, '/DAGHEADER=' + join(dir, 'ag-header.bmp')])

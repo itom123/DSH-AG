@@ -19,27 +19,45 @@ if (!base || !within || isAbsolute(within) || within === '..' || within.startsWi
 const codec: CryptoStore = {
   isAsyncEncryptionAvailable: async () => true,
   encryptStringAsync: async text => Buffer.from(text).reverse(),
-  decryptStringAsync: async bytes => ({ result: Buffer.from(bytes).reverse().toString(), shouldReEncrypt: false })
+  decryptStringAsync: async bytes => ({
+    result: Buffer.from(bytes).reverse().toString(),
+    shouldReEncrypt: false
+  })
 }
 const origin = 'https://service.invalid'
-const prefs = { graph: { retired: 'opaque Graph bytes', future: { untouched: true } },
-  memory: { enabled: true, instructions: 'saved', entries: [] }, unknownP91: ['retain'] }
+const prefs = {
+  graph: { retired: 'opaque Graph bytes', future: { untouched: true } },
+  memory: { enabled: true, instructions: 'saved', entries: [] },
+  unknownP91: ['retain']
+}
 async function fixture() {
   await mkdir(base!, { recursive: true })
   return mkdtemp(join(base!, 'case-'))
 }
 const gate = () => {
   let release!: () => void
-  const waiting = new Promise<void>(r => { release = r })
+  const waiting = new Promise<void>(r => {
+    release = r
+  })
   return { release, waiting }
 }
 
 test('P91 Windows and Mac Personal/Employee identities remain exact and distinct', () => {
   for (const platform of ['win32', 'darwin']) {
-    assert.deepEqual(desktopIdentity(false), { internal: 'AG Desktop', display: 'AG_>', id: 'org.getag.desktop' }, platform)
-    assert.deepEqual(desktopIdentity(false, true), {
-      internal: 'AG Desktop Managed', display: 'AG_>', id: 'org.getag.desktop.managed'
-    }, platform)
+    assert.deepEqual(
+      desktopIdentity(false),
+      { internal: 'AG Desktop', display: 'AG_>', id: 'org.getag.desktop' },
+      platform
+    )
+    assert.deepEqual(
+      desktopIdentity(false, true),
+      {
+        internal: 'AG Desktop Managed',
+        display: 'AG_>',
+        id: 'org.getag.desktop.managed'
+      },
+      platform
+    )
   }
 })
 
@@ -49,12 +67,21 @@ test('stale decryption neither returns settings nor rotates their ciphertext', a
   await original.saveNative('100', 's1', prefs as never)
   const file = join(root, 'local', checksum(origin), 'native-' + checksum('100\ns1'))
   const before = await readFile(file)
-  let current = true, writes = 0
-  const began = gate(), resume = gate()
-  const store = new LocalStore(root, origin, { ...codec,
-    encryptStringAsync: async text => { writes++; return codec.encryptStringAsync(text) },
-    decryptStringAsync: async bytes => { began.release(); await resume.waiting
-      return { ...(await codec.decryptStringAsync(bytes)), shouldReEncrypt: true } }
+  let current = true,
+    writes = 0
+  const began = gate(),
+    resume = gate()
+  const store = new LocalStore(root, origin, {
+    ...codec,
+    encryptStringAsync: async text => {
+      writes++
+      return codec.encryptStringAsync(text)
+    },
+    decryptStringAsync: async bytes => {
+      began.release()
+      await resume.waiting
+      return { ...(await codec.decryptStringAsync(bytes)), shouldReEncrypt: true }
+    }
   })
   const pending = store.native('100', 's1', () => current)
   await began.waiting
@@ -72,11 +99,22 @@ test('account invalidated during encryption cannot publish; legacy unscoped read
   const file = join(root, 'local', checksum(origin), 'native-' + checksum('100\ns1'))
   const before = await readFile(file)
   let current = true
-  const began = gate(), resume = gate()
-  const next = new LocalStore(root, origin, { ...codec, encryptStringAsync: async text => {
-    began.release(); await resume.waiting; return codec.encryptStringAsync(text)
-  } })
-  const pending = next.saveNative('100', 's1', { memory: { enabled: true, instructions: 'new', entries: [] } }, () => current)
+  const began = gate(),
+    resume = gate()
+  const next = new LocalStore(root, origin, {
+    ...codec,
+    encryptStringAsync: async text => {
+      began.release()
+      await resume.waiting
+      return codec.encryptStringAsync(text)
+    }
+  })
+  const pending = next.saveNative(
+    '100',
+    's1',
+    { memory: { enabled: true, instructions: 'new', entries: [] } },
+    () => current
+  )
   await began.waiting
   current = false
   resume.release()
@@ -92,8 +130,15 @@ test('failed encryption is retryable and keeps peer site, owner, settings and un
   const peer = new LocalStore(root, 'https://peer.invalid', codec)
   await old.saveNative('100', 's1', prefs as never)
   await old.saveNative('200', 's1', { memory: { enabled: false, instructions: 'peer owner', entries: [] } })
-  await peer.saveNative('100', 's1', { memory: { enabled: false, instructions: 'peer service', entries: [] } })
-  const failed = new LocalStore(root, origin, { ...codec, encryptStringAsync: async () => { throw Error('interrupted') } })
+  await peer.saveNative('100', 's1', {
+    memory: { enabled: false, instructions: 'peer service', entries: [] }
+  })
+  const failed = new LocalStore(root, origin, {
+    ...codec,
+    encryptStringAsync: async () => {
+      throw Error('interrupted')
+    }
+  })
   await assert.rejects(failed.saveNative('100', 's1', {}))
   assert.deepEqual(await old.native('100', 's1'), prefs)
   const retained = await old.native('100', 's1')
@@ -111,10 +156,20 @@ async function personal(root: string) {
   await store.saveNative(session.owner, 's1', prefs as never)
   // Init loads a synthetic saved grant. Every HTTP call is rejected in memory;
   // no socket is created and no live service or credential participates.
-  const bench = new Workbench({ origin, store,
-    runtime: { node: 'unused', worker: 'unused', scratch: root }, notify() {}, theme: () => false,
-    open: async () => { throw Error('unexpected browser') }, folder: async () => undefined,
-    files: async () => [], exportPath: async () => undefined, renderPDF: async () => Buffer.alloc(0), reveal: async () => {}
+  const bench = new Workbench({
+    origin,
+    store,
+    runtime: { node: 'unused', worker: 'unused', scratch: root },
+    notify() {},
+    theme: () => false,
+    open: async () => {
+      throw Error('unexpected browser')
+    },
+    folder: async () => undefined,
+    files: async () => [],
+    exportPath: async () => undefined,
+    renderPDF: async () => Buffer.alloc(0),
+    reveal: async () => {}
   } satisfies Host)
   await bench.init()
   return { store, bench, session }
@@ -134,9 +189,15 @@ test('Personal keeps Graph inert on read and edit; memory update preserves opaqu
 test('Personal close while native settings decrypt denies old view', async t => {
   t.mock.method(globalThis, 'fetch', async () => new Response('{}', { status: 503 }))
   const { store, bench } = await personal(await fixture())
-  const began = gate(), resume = gate()
+  const began = gate(),
+    resume = gate()
   const read = store.native.bind(store)
-  store.native = async (...args) => { const data = await read(...args); began.release(); await resume.waiting; return data }
+  store.native = async (...args) => {
+    const data = await read(...args)
+    began.release()
+    await resume.waiting
+    return data
+  }
   const pending = bench.nativeSettings('s1')
   await began.waiting
   const closing = bench.close()
@@ -146,13 +207,36 @@ test('Personal close while native settings decrypt denies old view', async t => 
 })
 
 test('Employee denies retired Graph before reading and rechecks current grant after a delayed read', async () => {
-  let live = true, reads = 0
-  const began = gate(), resume = gate()
-  const route = { groupId: 31, signal: new AbortController().signal, history: () => 'fixture-history',
-    check: () => { if (!live) throw Error('expired') } }
-  const store = { native: async () => { reads++; began.release(); await resume.waiting; return prefs } }
-  const bench = new EmployeeBench(route as never, {} as never, store as never,
-    { node: '', worker: '', scratch: '' }, '', '', () => {}, () => {})
+  let live = true,
+    reads = 0
+  const began = gate(),
+    resume = gate()
+  const route = {
+    groupId: 31,
+    signal: new AbortController().signal,
+    history: () => 'fixture-history',
+    check: () => {
+      if (!live) throw Error('expired')
+    }
+  }
+  const store = {
+    native: async () => {
+      reads++
+      began.release()
+      await resume.waiting
+      return prefs
+    }
+  }
+  const bench = new EmployeeBench(
+    route as never,
+    {} as never,
+    store as never,
+    { node: '', worker: '', scratch: '' },
+    '',
+    '',
+    () => {},
+    () => {}
+  )
   await assert.rejects(bench.nativeSettings('s1', { graph: undefined }))
   assert.equal(reads, 0)
   const pending = bench.nativeSettings('s1')
@@ -171,8 +255,15 @@ test('Employee history maps to an exact legacy home in place; unknown DSH files 
   const home = join(root, 'employees', legacy, 'harness', 'employee')
   await mkdir(home, { recursive: true })
   // Category sentinels are opaque, not representations of DSH schemas.
-  const names = ['sessions-context-forks', 'projects-drafts-attachments', 'permissions-credential-refs',
-    'settings-models', 'plugins-skills-connectors-mcp', 'memory-pending-tasks', 'retired-graph']
+  const names = [
+    'sessions-context-forks',
+    'projects-drafts-attachments',
+    'permissions-credential-refs',
+    'settings-models',
+    'plugins-skills-connectors-mcp',
+    'memory-pending-tasks',
+    'retired-graph'
+  ]
   const before = []
   for (const name of names) {
     const file = join(home, name + '.fixture')

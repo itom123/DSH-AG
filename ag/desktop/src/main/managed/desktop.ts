@@ -13,11 +13,24 @@ import {
 } from './index.ts'
 import { collectClientState } from './bench.ts'
 import { EmployeeRoute } from './route.ts'
-import { adoptedCatalogue, employeeCatalogue, sameCatalogue, stillPermitted, type EmployeeCatalogue } from './catalogue.ts'
+import {
+  adoptedCatalogue,
+  employeeCatalogue,
+  sameCatalogue,
+  stillPermitted,
+  type EmployeeCatalogue
+} from './catalogue.ts'
 import { isPlainObject, PRESENCE_CUTOFF_MS } from './contract.ts'
 import type { Scope } from './stream/index.ts'
 import { sameBinding } from './stream/models.ts'
-import { observe, remember, savedModels, visibleMemory, type Remember, type SavedModels } from '../model-memory.ts'
+import {
+  observe,
+  remember,
+  savedModels,
+  visibleMemory,
+  type Remember,
+  type SavedModels
+} from '../model-memory.ts'
 import type { LocalStore } from '../storage.ts'
 import { allowance, type Allowance } from './allowance.ts'
 import { workspace } from '../files.ts'
@@ -153,19 +166,26 @@ export class ManagedDesktop {
       busy: this.#pending?.op ?? null,
       canReplace: this.lifecycle.canReplace,
       quota: q && now >= q.fetchedAt && now - q.fetchedAt < 180000 ? q : null,
-      ...(active?.allowance && now >= active.allowance.observedAtMs - 30000 &&
+      ...(active?.allowance &&
+        now >= active.allowance.observedAtMs - 30000 &&
         now - active.allowance.observedAtMs < 180000 && { allowance: structuredClone(active.allowance) }),
       models: retained?.models.map(m => m.id) ?? [],
-      ...(retained ? { catalog: {
-        groupName: retained.presentation.groupName,
-        models: catalogue ? structuredClone(catalogue.presentation.models) :
-          retained.models.map(({ id, label, vendor, vendorId }) => ({ id, label, vendor, vendorId }))
-      } } : {}),
+      ...(retained
+        ? {
+            catalog: {
+              groupName: retained.presentation.groupName,
+              models: catalogue
+                ? structuredClone(catalogue.presentation.models)
+                : retained.models.map(({ id, label, vendor, vendorId }) => ({ id, label, vendor, vendorId }))
+            }
+          }
+        : {}),
       folder: !!active?.folder,
       selected: active?.model ?? active?.saved?.selected,
       routeActive: !!active?.route,
       workspace: active?.visible === true,
-      problem: this.#historyUnavailable || active?.blocked || active?.historyConflict ? 'history' : this.#problem
+      problem:
+        this.#historyUnavailable || active?.blocked || active?.historyConflict ? 'history' : this.#problem
     }
   }
   #live(s: Session) {
@@ -181,9 +201,13 @@ export class ManagedDesktop {
   }
   #fresh(c: EmployeeCatalogue) {
     const { now, tick, limit } = this.lifecycle.catalogueClock()
-    return tick < Math.min(limit, c.deadline) && now < c.validUntil &&
-      now >= c.observed - 30_000 && now < c.observed + PRESENCE_CUTOFF_MS &&
+    return (
+      tick < Math.min(limit, c.deadline) &&
+      now < c.validUntil &&
+      now >= c.observed - 30_000 &&
+      now < c.observed + PRESENCE_CUTOFF_MS &&
       (c.metadataTime === undefined || now >= c.metadataTime - 30_000)
+    )
   }
   #currentCatalogue(s: Session) {
     const c = s.catalogue
@@ -262,35 +286,45 @@ export class ManagedDesktop {
     // Use only the initial signed allowance of this authenticated session.
     // Later balance updates cannot switch a mounted workspace or its owner.
     let locator: string | undefined
-    const opening = this.#quota(s, value => { locator = value })
+    const opening = this.#quota(s, value => {
+      locator = value
+    })
     if (store) {
-      s.restoring = this.#drain.then(async () => {
-        if (!this.#live(s)) return
-        const key = await store.employeeHistory(binding.employeeId, undefined, {
-          current: () => this.#live(s),
-          locator: async () => { await opening; return locator },
-          conflict: () => {
-            if (!this.#live(s)) return
-            s.historyConflict = true
+      s.restoring = this.#drain
+        .then(async () => {
+          if (!this.#live(s)) return
+          const key = await store.employeeHistory(binding.employeeId, undefined, {
+            current: () => this.#live(s),
+            locator: async () => {
+              await opening
+              return locator
+            },
+            conflict: () => {
+              if (!this.#live(s)) return
+              s.historyConflict = true
+              this.#publish()
+            }
+          })
+          if (!this.#live(s)) return
+          const [data, folder] = await Promise.all([store.modelMemory(key), store.last(key)])
+          if (!this.#live(s)) return
+          s.history = key
+          s.persisted = s.saved = savedModels(data)
+          if (folder) {
+            const verified = await workspace(folder).catch(() => undefined)
+            if (this.#live(s) && !s.folder) s.folder = verified
+          }
+        })
+        .catch(() => {
+          if (this.#live(s)) {
+            s.blocked = true
+            this.#problem = 'history'
             this.#publish()
           }
         })
-        if (!this.#live(s)) return
-        const [data, folder] = await Promise.all([store.modelMemory(key), store.last(key)])
-        if (!this.#live(s)) return
-        s.history = key
-        s.persisted = s.saved = savedModels(data)
-        if (folder) {
-          const verified = await workspace(folder).catch(() => undefined)
-          if (this.#live(s) && !s.folder) s.folder = verified
-        }
-      }).catch(() => {
-        if (this.#live(s)) {
-          s.blocked = true
-          this.#problem = 'history'
-          this.#publish()
-        }
-      }).finally(() => { s.restoring = undefined })
+        .finally(() => {
+          s.restoring = undefined
+        })
     }
     void this.#load(s)
   }
@@ -319,8 +353,9 @@ export class ManagedDesktop {
     return this.#save(s, current, arg)
   }
   #sync(s: Session) {
-    return s.syncing ??= this.#load(s, false, true)
-      .finally(() => { s.syncing = undefined })
+    return (s.syncing ??= this.#load(s, false, true).finally(() => {
+      s.syncing = undefined
+    }))
   }
   #load(s: Session, force = false, sync = false): Promise<boolean> {
     if (!this.#live(s) || s.blocked) return Promise.resolve(false)
@@ -337,38 +372,56 @@ export class ManagedDesktop {
     const signal = AbortSignal.any([s.abort.signal, stop.signal])
     const owns = () => !signal.aborted && sequence === s.sequence && this.#live(s)
     const group = safeLabel(this.lifecycle.status().group?.name ?? s.view.groupName) || 'AG_>'
-    const result = employeeCatalogue(this.client, { ...s.scope, signal, language }, {
-      groupName: group,
-      extended: this.#extended,
-      firstRead,
-      onExtension: () => {
-        // Even a malformed extension prevents a later silent downgrade.
-        if (owns()) this.#extended = true
-      },
-      onDevice: flat => {
-        const now = this.lifecycle.displayTime()
-        if (!owns() || flat.observedAtMs < (s.observed ?? 0) ||
-            !(now >= flat.observedAtMs - 30_000 && now < flat.observedAtMs + PRESENCE_CUTOFF_MS))
-          throw Error()
-        s.observed = flat.observedAtMs
-        // A signed restriction takes effect before waiting for the second GET.
-        if (s.catalogue && !stillPermitted(s.catalogue, flat)) {
-          this.#withdraw(s)
-          this.#publish()
+    const result = employeeCatalogue(
+      this.client,
+      { ...s.scope, signal, language },
+      {
+        groupName: group,
+        extended: this.#extended,
+        firstRead,
+        onExtension: () => {
+          // Even a malformed extension prevents a later silent downgrade.
+          if (owns()) this.#extended = true
+        },
+        onDevice: flat => {
+          const now = this.lifecycle.displayTime()
+          if (
+            !owns() ||
+            flat.observedAtMs < (s.observed ?? 0) ||
+            !(now >= flat.observedAtMs - 30_000 && now < flat.observedAtMs + PRESENCE_CUTOFF_MS)
+          )
+            throw Error()
+          s.observed = flat.observedAtMs
+          // A signed restriction takes effect before waiting for the second GET.
+          if (s.catalogue && !stillPermitted(s.catalogue, flat)) {
+            this.#withdraw(s)
+            this.#publish()
+          }
         }
       }
-    })
+    )
       .then(c => {
         if (!owns()) return false
-        if (!sameBinding(s.binding, c.choices.binding) || (!this.#fresh(c) && !(firstRead && c.revision)) ||
-            c.observed < (s.observed ?? 0) || (c.metadataTime ?? 0) < (s.metadataTime ?? 0)) throw Error()
-        if (s.saved && !sync) c = adoptedCatalogue(c, {
-          models: s.saved.known?.map(id => ({ id })) ?? s.saved.models, images: s.saved.images
-        })
+        if (
+          !sameBinding(s.binding, c.choices.binding) ||
+          (!this.#fresh(c) && !(firstRead && c.revision)) ||
+          c.observed < (s.observed ?? 0) ||
+          (c.metadataTime ?? 0) < (s.metadataTime ?? 0)
+        )
+          throw Error()
+        if (s.saved && !sync)
+          c = adoptedCatalogue(c, {
+            models: s.saved.known?.map(id => ({ id })) ?? s.saved.models,
+            images: s.saved.images
+          })
         const previous = s.catalogue
         const changed = !previous || !sameCatalogue(previous, c)
-        const addition = previous && sameCatalogue(previous,
-          adoptedCatalogue(c, { models: previous.models, images: previous.choices.images }))
+        const addition =
+          previous &&
+          sameCatalogue(
+            previous,
+            adoptedCatalogue(c, { models: previous.models, images: previous.choices.images })
+          )
         s.expiry?.()
         s.observed = c.observed
         s.metadataTime = c.metadataTime
@@ -376,12 +429,19 @@ export class ManagedDesktop {
         s.saved = observe(s.saved, c.models, c.choices.images)
         void this.#save(s, () => this.#live(s)).catch(() => {})
         const clock = this.lifecycle.catalogueClock()
-        const remaining = Math.min(c.deadline - clock.tick, c.validUntil - clock.now, clock.limit - clock.tick)
-        s.expiry = remaining <= 0 ? undefined : this.lifecycle.onCatalogueExpiry(remaining, () => {
-          if (s.catalogue !== c || !this.#live(s)) return
-          s.connection?.catalogChanged(true)
-          this.#publish()
-        })
+        const remaining = Math.min(
+          c.deadline - clock.tick,
+          c.validUntil - clock.now,
+          clock.limit - clock.tick
+        )
+        s.expiry =
+          remaining <= 0
+            ? undefined
+            : this.lifecycle.onCatalogueExpiry(remaining, () => {
+                if (s.catalogue !== c || !this.#live(s)) return
+                s.connection?.catalogChanged(true)
+                this.#publish()
+              })
         if (this.#problem === 'catalogue') this.#problem = null
         if (changed) {
           ++this.#generation
@@ -420,20 +480,28 @@ export class ManagedDesktop {
     if (!this.#live(s)) return
     if (this.lifecycle.deviceKeys) {
       s.quota = null
-      return (s.reading ??= this.lifecycle.readDevice('allowance', s.abort.signal).then(result => {
-        if (!this.#live(s)) return
-        const value = result.ok && sameBinding(result.binding, s.binding) && allowance(result.json, s.binding)
-        const now = this.lifecycle.displayTime()
-        if (value && value.observedAtMs <= now + 30000 && now - value.observedAtMs < 180000 &&
-            (!s.allowance || value.observedAtMs >= s.allowance.observedAtMs)) {
-          s.allowance = value
-          if (result.ok && isPlainObject(result.json) && typeof result.json.history_locator_v1 === 'string')
-            locate?.(result.json.history_locator_v1)
-        }
-      }).finally(() => {
-        s.reading = undefined
-        if (this.#live(s)) this.#publish()
-      }))
+      return (s.reading ??= this.lifecycle
+        .readDevice('allowance', s.abort.signal)
+        .then(result => {
+          if (!this.#live(s)) return
+          const value =
+            result.ok && sameBinding(result.binding, s.binding) && allowance(result.json, s.binding)
+          const now = this.lifecycle.displayTime()
+          if (
+            value &&
+            value.observedAtMs <= now + 30000 &&
+            now - value.observedAtMs < 180000 &&
+            (!s.allowance || value.observedAtMs >= s.allowance.observedAtMs)
+          ) {
+            s.allowance = value
+            if (result.ok && isPlainObject(result.json) && typeof result.json.history_locator_v1 === 'string')
+              locate?.(result.json.history_locator_v1)
+          }
+        })
+        .finally(() => {
+          s.reading = undefined
+          if (this.#live(s)) this.#publish()
+        }))
     }
     s.allowance = undefined
     if (!this.client.wire.quotaAdvertised()) {
@@ -481,8 +549,12 @@ export class ManagedDesktop {
     if (s.catalogue && !this.#currentCatalogue(s)) await this.#load(s)
     const c = this.#currentCatalogue(s)
     if (!s.folder || !c?.models.some(m => m.id === model)) return
-    if (c.revision && !(s.route && model === s.model) &&
-        !modelOptions(c.models, 'tools').options.some(m => m.id === model)) throw new Problem('model')
+    if (
+      c.revision &&
+      !(s.route && model === s.model) &&
+      !modelOptions(c.models, 'tools').options.some(m => m.id === model)
+    )
+      throw new Problem('model')
     if (s.route && model !== s.model) {
       // A removed selection stays visibly unselected. Only a deliberate new
       // choice can replace it, and never while the old route is delivering.
@@ -500,12 +572,16 @@ export class ManagedDesktop {
       s.binding,
       {
         history: s.history,
-        read: () => this.#live(s) && s.route === route ? this.#currentCatalogue(s) : undefined,
-        retained: () => this.#live(s) && s.route === route ? s.catalogue : undefined,
-        memory: () => s.saved && s.catalogue && this.#live(s) ? visibleMemory(s.saved) : undefined,
+        read: () => (this.#live(s) && s.route === route ? this.#currentCatalogue(s) : undefined),
+        retained: () => (this.#live(s) && s.route === route ? s.catalogue : undefined),
+        memory: () => (s.saved && s.catalogue && this.#live(s) ? visibleMemory(s.saved) : undefined),
         remember: (arg, current) => this.#remember(s, arg, current),
-        sync: async () => { if (!await this.#sync(s)) throw new Problem('model') },
-        refresh: async () => { if (!await this.#load(s)) throw new Problem('model') },
+        sync: async () => {
+          if (!(await this.#sync(s))) throw new Problem('model')
+        },
+        refresh: async () => {
+          if (!(await this.#load(s))) throw new Problem('model')
+        },
         fresh: approved => this.#fresh(approved)
       }
     ))

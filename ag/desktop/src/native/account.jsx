@@ -67,11 +67,12 @@ function employeeCatalog(api, read, publish, subscribe, current) {
     function expire() {
       if (profile !== current()) return
       const remaining = validUntil - Date.now()
-      if (remaining <= 0) publish({
-        ...profile,
-        groups: [{ ...grant, needsVerification: true }],
-        catalogs: { [id]: rows.map(row => ({ ...row, pricing: undefined, priceText: undefined })) }
-      })
+      if (remaining <= 0)
+        publish({
+          ...profile,
+          groups: [{ ...grant, needsVerification: true }],
+          catalogs: { [id]: rows.map(row => ({ ...row, pricing: undefined, priceText: undefined })) }
+        })
       else timer = setTimeout(expire, Math.min(remaining, 2147483647))
     }
     if (validUntil != null) expire()
@@ -186,8 +187,7 @@ export function sidebarUsage(p) {
   const plan =
     [p.defaultGroup, p.selected]
       .map(id => recent.find(([key, u]) => Number(key) === id && u.kind !== 'balance'))
-      .find(Boolean) ??
-    recent.find(([, u]) => u.kind !== 'balance')
+      .find(Boolean) ?? recent.find(([, u]) => u.kind !== 'balance')
   return [account, plan].filter(Boolean).map(([id, u]) => {
     const group = p.groups.find(g => g.groupId === Number(id))
     const title = u.kind === 'balance' ? '' : u.plan || group?.group || ''
@@ -237,19 +237,26 @@ export function account(React, api, read, onProfile) {
   }
   const syncing = new Map()
   const catalog = {
-    subscribe, current: () => latest,
+    subscribe,
+    current: () => latest,
     sync(group, active = () => true) {
       if (!syncing.has(group)) {
         const start = latest
         // A linked wallet can be absent from this session's loaded catalogues.
         // Only a direct user action may load it. An empty array is already loaded.
         const grant = group === undefined ? undefined : start?.groups.find(g => g.groupId === group)
-        const load = grant?.linked && !grant.paused && !grant.stale && !grant.needsVerification &&
+        const load =
+          grant?.linked &&
+          !grant.paused &&
+          !grant.stale &&
+          !grant.needsVerification &&
           !Object.hasOwn(start.catalogs, group)
-        const pending = read(load ? api.connect(group) : api.refreshModels(group)).then(snapshot => {
-          if (active() && start === latest) publish(snapshot)
-          return latest
-        }).finally(() => syncing.delete(group))
+        const pending = read(load ? api.connect(group) : api.refreshModels(group))
+          .then(snapshot => {
+            if (active() && start === latest) publish(snapshot)
+            return latest
+          })
+          .finally(() => syncing.delete(group))
         syncing.set(group, pending)
       }
       return syncing.get(group)
@@ -373,8 +380,9 @@ export function account(React, api, read, onProfile) {
       group === session?.group
         ? session?.model
         : ((session ? profile.modelMemory?.[group]?.selected : profile.preferred?.[group]) ??
-            profile.modelMemory?.[group]?.selected ?? profile.preferred?.[group] ??
-            (profile.selected === group ? profile.model : undefined))
+          profile.modelMemory?.[group]?.selected ??
+          profile.preferred?.[group] ??
+          (profile.selected === group ? profile.model : undefined))
     const propose = (profile, group) => {
       if (group === session?.group && session?.withdrawn) return ''
       const prior = previous(profile, group)
@@ -398,19 +406,26 @@ export function account(React, api, read, onProfile) {
       const stale = expired(selected)
       const available = selected?.linked && !selected.paused && !stale
       const { options: models, retained } = modelOptions(
-        available ? profile.catalogs[group] : [], 'tools', choice.model || choice.retained || undefined, language()
+        available ? profile.catalogs[group] : [],
+        'tools',
+        choice.model || choice.retained || undefined,
+        language()
       )
       const entry = models.find(m => m.id === choice.model)
       return { selected, group, models, model: entry?.id ?? '', entry, stale, profile, retained }
     }
     const { selected, group, models, model, entry, stale, retained } = resolve(p)
-    const label = m => m.detail ? m.name + ' · ' + m.detail : m.name
+    const label = m => (m.detail ? m.name + ' · ' + m.detail : m.name)
     const unavailable = stale || selected?.paused
     // A stale publication may have already removed the whole catalogue.
     // Keep the original ID as text only, never as an option value or quote.
     const prior = selected?.linked && (choice.model || choice.retained || previous(p, group))
     const contextLabel = retained ? label(retained) : prior || undefined
-    const warning = selected?.paused ? tr('分组已暂停') : stale ? tr('分组授权已变化，请核对分组和模型。') : ''
+    const warning = selected?.paused
+      ? tr('分组已暂停')
+      : stale
+        ? tr('分组授权已变化，请核对分组和模型。')
+        : ''
     const live = useRef(null)
     React.useLayoutEffect(() => {
       const entry = { choice, unsubscribe: null }
@@ -429,7 +444,12 @@ export function account(React, api, read, onProfile) {
     }
     // Drop withdrawn choices before the browser can paint option zero. Even
     // if the group comes back, picking a replacement is an explicit action.
-    const recoverable = selected?.needsVerification && !stale && selected.linked && !selected.paused && p.modelMemory?.[group]?.models?.some(m => m.id === choice.model)
+    const recoverable =
+      selected?.needsVerification &&
+      !stale &&
+      selected.linked &&
+      !selected.paused &&
+      p.modelMemory?.[group]?.models?.some(m => m.id === choice.model)
     if (group !== choice.group || (choice.model && !model && !recoverable)) {
       choose({ group, model, retained: group === choice.group ? choice.model : undefined })
       say('')
@@ -442,10 +462,18 @@ export function account(React, api, read, onProfile) {
       const current = () => {
         if (live.current !== action || !isOpen()) return
         const next = resolve(latest)
-        if (next.group === group && next.model === model &&
-            (!model || ((next.selected?.needsVerification || selected.needsVerification || next.entry?.priceText === entry.priceText) &&
+        if (
+          next.group === group &&
+          next.model === model &&
+          (!model ||
+            ((next.selected?.needsVerification ||
+              selected.needsVerification ||
+              next.entry?.priceText === entry.priceText) &&
               next.entry?.vendorId === entry.vendorId &&
-              next.entry?.context === entry.context && next.entry?.cap === entry.cap))) return next
+              next.entry?.context === entry.context &&
+              next.entry?.cap === entry.cap))
+        )
+          return next
         pick({ group: next.group, model: '', retained: next.group === group ? model : undefined })
       }
       // Lock synchronously, including a second click before the busy render.
@@ -531,7 +559,8 @@ export function account(React, api, read, onProfile) {
               {!selected && <option value="">—</option>}
               {selected && !models.length && (
                 <option value="" disabled>
-                  {contextLabel ?? (selected.linked && p.catalogs[group] ? tr('没有可选模型') : tr('请先载入模型'))}
+                  {contextLabel ??
+                    (selected.linked && p.catalogs[group] ? tr('没有可选模型') : tr('请先载入模型'))}
                 </option>
               )}
               {!!models.length && !model && (
@@ -543,7 +572,8 @@ export function account(React, api, read, onProfile) {
                 <optgroup label={section.name || tr('其他模型')} key={section.key}>
                   {section.models.map(m => (
                     <option value={m.id} key={m.id}>
-                      {p.modelMemory?.[group]?.favourites?.includes(m.id) ? '★ ' : ''}{label(m)}
+                      {p.modelMemory?.[group]?.favourites?.includes(m.id) ? '★ ' : ''}
+                      {label(m)}
                     </option>
                   ))}
                 </optgroup>
@@ -556,8 +586,12 @@ export function account(React, api, read, onProfile) {
         )}
         {entry && (
           <div className="ag-unit-price" role="note">
-            <bdi className="ag-choice-label" title={entry.id}>{label(entry)}</bdi>
-            {api.rememberModel && <Favourite React={React} api={api} profile={p} group={group} model={entry.id} />}
+            <bdi className="ag-choice-label" title={entry.id}>
+              {label(entry)}
+            </bdi>
+            {api.rememberModel && (
+              <Favourite React={React} api={api} profile={p} group={group} model={entry.id} />
+            )}
             {entry.priceText && !unquoted(selected) ? (
               <>
                 {entry.vendor && <bdi>{entry.vendor}</bdi>}
@@ -570,7 +604,9 @@ export function account(React, api, read, onProfile) {
           </div>
         )}
         {retained && !warning && (
-          <p className="ag-route-note" role="status"><bdi>{label(retained)}</bdi> · {retained.reason}</p>
+          <p className="ag-route-note" role="status">
+            <bdi>{label(retained)}</bdi> · {retained.reason}
+          </p>
         )}
         {warning && (group !== session?.group || warning !== session?.guidance) && (
           <p className="ag-route-note" role="status">
@@ -814,7 +850,9 @@ export function account(React, api, read, onProfile) {
               </button>
             )}
             <div className="ag-who">
-              <span className="ag-avatar" aria-hidden="true">{Array.from(p.name)[0]?.toUpperCase()}</span>
+              <span className="ag-avatar" aria-hidden="true">
+                {Array.from(p.name)[0]?.toUpperCase()}
+              </span>
               <div>
                 <strong>{p.name}</strong>
                 <p>

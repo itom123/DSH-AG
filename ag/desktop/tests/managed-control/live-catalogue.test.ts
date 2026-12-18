@@ -20,12 +20,20 @@ const model = 'fixture-chat-alias'
 const picture = { model: 'fixture-image-alias', size: '1024x1024', prompt: 'synthetic' } as const
 const hidden = { status: 'hidden', currency: 'USD', rates: [] }
 const chat = {
-  id: model, object: 'model', owned_by: 'managed', display_name: 'Work',
-  supported_endpoints: ['/v1/chat/completions'], supports_streaming: true,
-  supports_tools: true, supports_vision: false, supports_reasoning: true,
-  reasoning_efforts: ['low', 'medium'], max_output_tokens: 2048,
+  id: model,
+  object: 'model',
+  owned_by: 'managed',
+  display_name: 'Work',
+  supported_endpoints: ['/v1/chat/completions'],
+  supports_streaming: true,
+  supports_tools: true,
+  supports_vision: false,
+  supports_reasoning: true,
+  reasoning_efforts: ['low', 'medium'],
+  max_output_tokens: 2048,
   pricing: {
-    status: 'effective', currency: 'USD',
+    status: 'effective',
+    currency: 'USD',
     rates: [
       { kind: 'input', unit: 'million_tokens', amount: '1.25' },
       { kind: 'output', unit: 'million_tokens', amount: '2.5' }
@@ -33,12 +41,20 @@ const chat = {
   }
 }
 const media = {
-  id: picture.model, object: 'model', owned_by: 'managed',
+  id: picture.model,
+  object: 'model',
+  owned_by: 'managed',
   supported_endpoints: ['/v1/images/generations'],
-  supports_image_generation: true, output_modalities: ['image'], pricing: hidden
+  supports_image_generation: true,
+  output_modalities: ['image'],
+  pricing: hidden
 }
 
-async function setup(t: TestContext, crossing = false, store?: ConstructorParameters<typeof ManagedDesktop>[0]['store']) {
+async function setup(
+  t: TestContext,
+  crossing = false,
+  store?: ConstructorParameters<typeof ManagedDesktop>[0]['store']
+) {
   const w = world()
   w.clock.wall = Date.now() - 10_000 // Pairing advances the simulated wall by ten seconds.
   const d = device(w, 'desktop')
@@ -57,7 +73,9 @@ async function setup(t: TestContext, crossing = false, store?: ConstructorParame
     choose: async () => '/synthetic',
     hide() {},
     close: async () => {},
-    show: async connection => { route = connection }
+    show: async connection => {
+      route = connection
+    }
   })
   t.after(() => app.dispose())
   if (crossing) {
@@ -72,29 +90,49 @@ async function setup(t: TestContext, crossing = false, store?: ConstructorParame
       return {
         object: 'list',
         ag_catalog: {
-          mode: 'managed', version: 1, group_name: 'Team', group_platform: 'composite',
-          employee_id: b.employeeId, device_id: b.deviceId, group_id: b.groupId,
-          revision: 'a'.repeat(64), availability: 'configured_not_live_verified',
+          mode: 'managed',
+          version: 1,
+          group_name: 'Team',
+          group_platform: 'composite',
+          employee_id: b.employeeId,
+          device_id: b.deviceId,
+          group_id: b.groupId,
+          revision: 'a'.repeat(64),
+          availability: 'configured_not_live_verified',
           observed_at: new Date(now).toISOString(),
-          valid_until: new Date(now + 1).toISOString(), max_reasoning_effort: 'medium'
+          valid_until: new Date(now + 1).toISOString(),
+          max_reasoning_effort: 'medium'
         },
         data: [chat, media]
       }
     })
   }
-  await enrolAndSignIn(w, {
-    ...d, controller: app.lifecycle, phase: () => app.snapshot().status.phase
-  }, w.server.addEmployee())
+  await enrolAndSignIn(
+    w,
+    {
+      ...d,
+      controller: app.lifecycle,
+      phase: () => app.snapshot().status.phase
+    },
+    w.server.addEmployee()
+  )
   const binding = app.lifecycle.binding()!
   const reply = (header = {}, data: unknown[] = [chat, media]) => ({
     object: 'list',
     ag_catalog: {
-      mode: 'managed', version: 1, group_name: 'Team', group_platform: 'composite',
-      employee_id: binding.employeeId, device_id: binding.deviceId, group_id: binding.groupId,
-      revision: 'a'.repeat(64), availability: 'configured_not_live_verified',
+      mode: 'managed',
+      version: 1,
+      group_name: 'Team',
+      group_platform: 'composite',
+      employee_id: binding.employeeId,
+      device_id: binding.deviceId,
+      group_id: binding.groupId,
+      revision: 'a'.repeat(64),
+      availability: 'configured_not_live_verified',
       observed_at: new Date(w.clock.now()).toISOString(),
       valid_until: new Date(w.clock.now() + 60_000).toISOString(),
-      max_reasoning_effort: 'medium', ...header
+      max_reasoning_effort: 'medium',
+      ...header
     },
     data
   })
@@ -107,7 +145,17 @@ async function setup(t: TestContext, crossing = false, store?: ConstructorParame
     assert.ok(app.snapshot().workspace)
     return route
   }
-  return { w, app, binding, next, open, reply, chinese: () => { language = 'zh' } }
+  return {
+    w,
+    app,
+    binding,
+    next,
+    open,
+    reply,
+    chinese: () => {
+      language = 'zh'
+    }
+  }
 }
 
 test('first managed GET crossing UTC minute retains only display, no idle polling and explicit discovery', async t => {
@@ -217,7 +265,9 @@ test('employee preferences survive a failed write, late Sync and overlapping edi
   assert.equal(writes, before + 3)
   assert.equal(w.net.log.length, traffic)
   let release!: () => void
-  wait = new Promise<void>(resolve => { release = resolve })
+  wait = new Promise<void>(resolve => {
+    release = resolve
+  })
   const set = route.rememberModel({ ...choice, effort: 'low' })
   const adjust = route.rememberModel({ ...choice, effort: 'medium' })
   await settle()
@@ -229,7 +279,9 @@ test('employee preferences survive a failed write, late Sync and overlapping edi
   assert.deepEqual(disk?.preferences, [{ id: model, effort: 'medium' }])
   assert.deepEqual(disk?.favourites, [model])
   assert.equal(disk?.models[0]?.label, 'Updated')
-  wait = new Promise<void>(resolve => { release = resolve })
+  wait = new Promise<void>(resolve => {
+    release = resolve
+  })
   const stale = assert.rejects(route.rememberModel({ ...choice, favourite: false }))
   await settle()
   await app.action(app.snapshot().generation, 'lock')
@@ -246,46 +298,94 @@ test('three approved employee stages verify only when needed across two time win
   const route = await open()
   const approved = route.reviewGuard('run')
   const pending = route.reviewGuard()
-  const checked = () => { if (!approved()) throw new Problem('catalogChanged') }
-  const flow = commandPlan({
-    nodes: ['a', 'b', 'c'].map(id => ({ id, label: id, instruction: 'work', model, wallet: route.groupId, x: 0, y: 0 })),
-    links: [{ from: 'a', to: 'b' }, { from: 'b', to: 'c' }]
-  }, route.wallets())
+  const checked = () => {
+    if (!approved()) throw new Problem('catalogChanged')
+  }
+  const flow = commandPlan(
+    {
+      nodes: ['a', 'b', 'c'].map(id => ({
+        id,
+        label: id,
+        instruction: 'work',
+        model,
+        wallet: route.groupId,
+        x: 0,
+        y: 0
+      })),
+      links: [
+        { from: 'a', to: 'b' },
+        { from: 'b', to: 'c' }
+      ]
+    },
+    route.wallets()
+  )
   const since = w.server.gatewayCalls.length
   const stages: string[] = []
-  const result = await runGraph({
-    connection: route, signal: route.signal, model: route.rows[0]!, blocks: [],
-    runtime: { node: '', worker: '', scratch: '' }, delta() {}, phase() {}
-  }, flow, [], async () => {}, async stage => {
-    assert.equal(stage.model.id, model)
-    stages.push(stage.stageLabel!)
-    if (stages.length < 3) await w.clock.advance(75_000)
-    return { answer: 'step ' + stages.length, drafts: [] }
-  }, {
-    images: false, reviewed: checked, prepare: async () => {
-      if (route.needsVerification) {
-        next({ revision: (stages.length === 1 ? 'b' : 'c').repeat(64), group_name: 'Renamed' }, [media, chat])
-        await Promise.all([route.verifyCatalog(), route.verifyCatalog()])
+  const result = await runGraph(
+    {
+      connection: route,
+      signal: route.signal,
+      model: route.rows[0]!,
+      blocks: [],
+      runtime: { node: '', worker: '', scratch: '' },
+      delta() {},
+      phase() {}
+    },
+    flow,
+    [],
+    async () => {},
+    async stage => {
+      assert.equal(stage.model.id, model)
+      stages.push(stage.stageLabel!)
+      if (stages.length < 3) await w.clock.advance(75_000)
+      return { answer: 'step ' + stages.length, drafts: [] }
+    },
+    {
+      images: false,
+      reviewed: checked,
+      prepare: async () => {
+        if (route.needsVerification) {
+          next({ revision: (stages.length === 1 ? 'b' : 'c').repeat(64), group_name: 'Renamed' }, [
+            media,
+            chat
+          ])
+          await Promise.all([route.verifyCatalog(), route.verifyCatalog()])
+        }
+        checked()
       }
-      checked()
     }
-  })
+  )
   assert.equal(result.answer, 'step 3')
   assert.deepEqual(stages, ['a', 'b', 'c'])
   assert.equal(pending(), false)
   assert.equal(approved(), true)
-  assert.deepEqual(w.server.gatewayCalls.slice(since).map(c => c.path), ['/v1/models', '/v1/models'])
+  assert.deepEqual(
+    w.server.gatewayCalls.slice(since).map(c => c.path),
+    ['/v1/models', '/v1/models']
+  )
 })
 
 test('intersects signed rows with exact flat IDs, endpoint, ceiling and negative caps', async t => {
   const { w, reply, binding } = await setup(t)
   const flat = {
-    binding, groupId: binding.groupId, chatModels: [model], imageModels: [picture.model],
-    observedAt: new Date(w.clock.now()).toISOString(), observedAtMs: w.clock.now(),
+    binding,
+    groupId: binding.groupId,
+    chatModels: [model],
+    imageModels: [picture.model],
+    observedAt: new Date(w.clock.now()).toISOString(),
+    observedAtMs: w.clock.now(),
     maxReasoningEffort: 'low' as const
   }
-  const c = projectEmployeeCatalog(reply({}, [chat, media, { ...chat, id: 'other' }]), flat, performance.now(), 0)
-  assert.deepEqual(c.models.map(m => m.id), [model])
+  const c = projectEmployeeCatalog(
+    reply({}, [chat, media, { ...chat, id: 'other' }]),
+    flat,
+    performance.now(),
+    0
+  )
+  assert.deepEqual(
+    c.models.map(m => m.id),
+    [model]
+  )
   assert.deepEqual(c.choices.chat[0]?.efforts, ['low'])
   assert.deepEqual(c.choices.images, [picture.model])
   assert.match(c.presentation.models[0]?.priceText ?? '', /1\.25 USD/)
@@ -294,15 +394,28 @@ test('intersects signed rows with exact flat IDs, endpoint, ceiling and negative
     assert.deepEqual(disabled.models, [])
   }
   assert.ok(!JSON.stringify(c.models).includes('pricing'))
-  const submit = (extra = {}) => prepare('chat', new TextEncoder().encode(JSON.stringify({
-    model, stream: true, messages: [{ role: 'user', content: 'hello' }], ...extra
-  })), c.choices)
+  const submit = (extra = {}) =>
+    prepare(
+      'chat',
+      new TextEncoder().encode(
+        JSON.stringify({
+          model,
+          stream: true,
+          messages: [{ role: 'user', content: 'hello' }],
+          ...extra
+        })
+      ),
+      c.choices
+    )
   assert.equal(submit({ reasoning_effort: 'low' }).model, model)
   for (const extra of [
-    { model: picture.model }, { model: 'other' }, { reasoning_effort: 'medium' },
+    { model: picture.model },
+    { model: 'other' },
+    { reasoning_effort: 'medium' },
     { max_completion_tokens: 2049 },
     { messages: [{ role: 'user', content: [{ type: 'image_url' }] }] }
-  ]) assert.throws(() => submit(extra))
+  ])
+    assert.throws(() => submit(extra))
   assert.equal(acceptsAction(1, 'catalog', String(binding.groupId)), false)
 })
 
@@ -340,7 +453,8 @@ test('picker requests coalesce, send only a signed bodyless GET and retain the s
   assert.equal(route.group, '工作组')
   assert.equal(versions.length, 1)
   const view = JSON.stringify(app.snapshot().catalog)
-  for (const field of ['employee_id', 'device_id', 'revision', 'images', 'rates']) assert.ok(!view.includes(field))
+  for (const field of ['employee_id', 'device_id', 'revision', 'images', 'rates'])
+    assert.ok(!view.includes(field))
 })
 
 test('a same-authority employee rename revalidates without replacing the workspace', async t => {
@@ -363,8 +477,12 @@ test('scope mismatch, malformed disclosures, empty list and downgrade all withdr
   const { app, next, open } = await setup(t)
   const route = await open()
   for (const header of [
-    { employee_id: 'other' }, { device_id: '0'.repeat(32) }, { group_id: -1 },
-    { group_platform: 'other' }, { mode: 'personal' }, { key_id: 1 }
+    { employee_id: 'other' },
+    { device_id: '0'.repeat(32) },
+    { group_id: -1 },
+    { group_platform: 'other' },
+    { mode: 'personal' },
+    { key_id: 1 }
   ]) {
     next(header)
     await assert.rejects(route.refreshCatalog())
@@ -415,7 +533,8 @@ test('a narrower device list gates the old route before the metadata GET returns
 
 function tiered(one = '1.75', two = '4.5', four = '7.25'): ModelPricing {
   return {
-    status: 'effective', currency: 'USD',
+    status: 'effective',
+    currency: 'USD',
     rates: [
       { kind: 'image', unit: 'image', size: '1K', amount: one },
       { kind: 'image', unit: 'image', size: '2K', amount: two },
@@ -435,8 +554,16 @@ test('a signed chat rate change invalidates the pending and running approval eve
   await route.syncCatalog()
   assert.equal(route.routeRevision, revision)
   assert.ok(pending() && running())
-  next(change, [media, { ...chat, pricing: { ...chat.pricing, rates:
-    chat.pricing.rates.map(rate => rate.kind === 'input' ? { ...rate, amount: '1.75' } : rate) } }])
+  next(change, [
+    media,
+    {
+      ...chat,
+      pricing: {
+        ...chat.pricing,
+        rates: chat.pricing.rates.map(rate => (rate.kind === 'input' ? { ...rate, amount: '1.75' } : rate))
+      }
+    }
+  ])
   await route.syncCatalog()
   assert.notEqual(route.routeRevision, revision)
   assert.equal(pending(), false)
@@ -475,7 +602,8 @@ test('an unlisted requested tier keeps the disclosure and sends the requested si
   const { w, next, open } = await setup(t)
   const route = await open()
   const pricing: ModelPricing = {
-    status: 'effective', currency: 'USD',
+    status: 'effective',
+    currency: 'USD',
     rates: [{ kind: 'image', unit: 'image', size: '1K', amount: '1.75' }]
   }
   next({ revision: 'b'.repeat(64) }, [chat, { ...media, pricing }])
@@ -496,13 +624,25 @@ test('an unlisted requested tier keeps the disclosure and sends the requested si
 
 test('a changed rate in the same in-memory snapshot closes the final proof gate', async t => {
   const { w, app, reply, binding } = await setup(t)
-  const catalog = projectEmployeeCatalog(reply({}, [chat, { ...media, pricing: tiered() }]), {
-    binding, groupId: binding.groupId, chatModels: [model], imageModels: [picture.model],
-    observedAt: new Date(w.clock.now()).toISOString(), observedAtMs: w.clock.now(), maxReasoningEffort: ''
-  }, performance.now(), 0)
+  const catalog = projectEmployeeCatalog(
+    reply({}, [chat, { ...media, pricing: tiered() }]),
+    {
+      binding,
+      groupId: binding.groupId,
+      chatModels: [model],
+      imageModels: [picture.model],
+      observedAt: new Date(w.clock.now()).toISOString(),
+      observedAtMs: w.clock.now(),
+      maxReasoningEffort: ''
+    },
+    performance.now(),
+    0
+  )
   const signal = new AbortController().signal
   const route = new EmployeeRoute({ controller: app.lifecycle, signal, revalidate() {} }, binding, {
-    read: () => catalog, fresh: () => true, refresh: async () => assert.fail('unexpected refresh')
+    read: () => catalog,
+    fresh: () => true,
+    refresh: async () => assert.fail('unexpected refresh')
   })
   const quote = route.imageQuote(picture.model, picture.size)
   const graphReview = route.reviewGuard()
@@ -533,44 +673,55 @@ for (const boundary of ['preflight', 'dispatch']) {
     next({ valid_until: new Date(w.clock.now() + 5000).toISOString() })
     await route.refreshCatalog()
     const approved = route.reviewGuard()
-    const flow = commandPlan({
-      nodes: [{ id: 'a', label: 'a', instruction: 'work', model, wallet, x: 0, y: 0 }],
-      links: []
-    }, route.wallets())
+    const flow = commandPlan(
+      {
+        nodes: [{ id: 'a', label: 'a', instruction: 'work', model, wallet, x: 0, y: 0 }],
+        links: []
+      },
+      route.wallets()
+    )
     const profile = t.mock.method(route, 'profile')
     const lookups = t.mock.method(route, 'reviewedModels')
     const before = w.net.log.length
     let dispatch = false
     let crossed = false
     let submissions = 0
-    await assert.rejects(runGraph(
-      {
-        connection: route, signal: route.signal, model: route.rows[0]!, blocks: [],
-        runtime: { node: '', worker: '', scratch: '' },
-        delta() {},
-        phase(phase) { if (phase === 'starting') dispatch = true }
-      },
-      flow,
-      [],
-      async () => {},
-      async () => {
-        submissions++
-        return { answer: 'unexpected', drafts: [] }
-      },
-      {
-        images: false,
-        reviewed() {
-          if (!approved()) throw new Problem('catalogChanged')
-          if (!crossed && (boundary === 'preflight' || dispatch)) {
-            // Pass the last guard, then cross the deadline synchronously.
-            // The expiry timer has not yet had a turn to withdraw the rows.
-            crossed = true
-            w.clock.mono += 5001
-            w.clock.wall += 5001
+    await assert.rejects(
+      runGraph(
+        {
+          connection: route,
+          signal: route.signal,
+          model: route.rows[0]!,
+          blocks: [],
+          runtime: { node: '', worker: '', scratch: '' },
+          delta() {},
+          phase(phase) {
+            if (phase === 'starting') dispatch = true
+          }
+        },
+        flow,
+        [],
+        async () => {},
+        async () => {
+          submissions++
+          return { answer: 'unexpected', drafts: [] }
+        },
+        {
+          images: false,
+          reviewed() {
+            if (!approved()) throw new Problem('catalogChanged')
+            if (!crossed && (boundary === 'preflight' || dispatch)) {
+              // Pass the last guard, then cross the deadline synchronously.
+              // The expiry timer has not yet had a turn to withdraw the rows.
+              crossed = true
+              w.clock.mono += 5001
+              w.clock.wall += 5001
+            }
           }
         }
-      }
-    ), { code: 'catalogChanged' })
+      ),
+      { code: 'catalogChanged' }
+    )
     assert.equal(crossed, true)
     assert.equal(dispatch, boundary === 'dispatch')
     assert.equal(lookups.mock.callCount(), dispatch ? 2 : 1)
@@ -603,7 +754,11 @@ test('a confirmed employee run survives uninterrupted signed leases but never a 
   const approved = route.reviewGuard('run')
   const pending = route.reviewGuard()
   const since = w.server.gatewayCalls.length
-  for (const [delay, ttl] of [[3500, 8000], [5600, 3000], [2100, 9000]]) {
+  for (const [delay, ttl] of [
+    [3500, 8000],
+    [5600, 3000],
+    [2100, 9000]
+  ]) {
     w.server.mutateNext('gateway', () => reply({ valid_until: new Date(w.clock.now() + ttl).toISOString() }))
     await w.clock.advance(delay)
     assert.equal(w.server.gatewayCalls.length - since, [3500, 5600, 2100].indexOf(delay))
@@ -658,48 +813,53 @@ test('renewing identical terms never extends an earlier review deadline', async 
 })
 
 for (const phase of ['challenge', 'response'] as const) {
-  test('graph chat checks its pre-renewal deadline at signed dispatch, never during delivery: ' + phase, async t => {
-    const { w, app, next, open, binding } = await setup(t)
-    const route = await open()
-    next({ valid_until: new Date(w.clock.now() + 5000).toISOString() })
-    await route.refreshCatalog()
-    const reviewed = route.reviewGuard()
-    const version = route.catalogVersion
-    await w.clock.advance(1000)
-    next()
-    await route.refreshCatalog()
-    assert.equal(route.catalogVersion, version)
-    const peer = globalThis.fetch
-    t.after(() => { globalThis.fetch = peer })
-    let sent = 0
-    globalThis.fetch = async (input, init) => {
-      const chatPost = new URL(String(input)).pathname === '/v1/chat/completions'
-      if (chatPost) {
-        sent++
-        assert.ok(!new Headers(init?.headers).has('x-ag-dispatch'))
+  test(
+    'graph chat checks its pre-renewal deadline at signed dispatch, never during delivery: ' + phase,
+    async t => {
+      const { w, app, next, open, binding } = await setup(t)
+      const route = await open()
+      next({ valid_until: new Date(w.clock.now() + 5000).toISOString() })
+      await route.refreshCatalog()
+      const reviewed = route.reviewGuard()
+      const version = route.catalogVersion
+      await w.clock.advance(1000)
+      next()
+      await route.refreshCatalog()
+      assert.equal(route.catalogVersion, version)
+      const peer = globalThis.fetch
+      t.after(() => {
+        globalThis.fetch = peer
+      })
+      let sent = 0
+      globalThis.fetch = async (input, init) => {
+        const chatPost = new URL(String(input)).pathname === '/v1/chat/completions'
+        if (chatPost) {
+          sent++
+          assert.ok(!new Headers(init?.headers).has('x-ag-dispatch'))
+        }
+        const reply = await peer(input, init)
+        return chatPost && reply.ok ? response(valid) : reply
       }
-      const reply = await peer(input, init)
-      return chatPost && reply.ok ? response(valid) : reply
+      const stream = createManagedStream(
+        { controller: app.lifecycle, signal: route.signal, revalidate() {} },
+        { ...choices, binding },
+        selected => (selected === model && reviewed() ? reviewed : undefined)
+      )
+      const gate = w.net.hold(phase === 'challenge' ? 'challenge' : 'gateway', 'response')
+      const sink = new Sink()
+      const pending = stream.chat(json(request), sink.response)
+      await settle()
+      assert.equal(w.net.log.at(-1)?.op, phase === 'challenge' ? 'challenge' : 'gateway')
+      assert.equal(sent, phase === 'challenge' ? 0 : 1)
+      await w.clock.advance(4001)
+      assert.ok(route.reviewGuard()())
+      gate.release()
+      assert.equal((await pending).ok, phase === 'response')
+      if (phase === 'response') assert.match(sink.text, /hey/)
+      assert.equal((await stream.chat(json(request), new Sink().response)).ok, false)
+      assert.equal(sent, phase === 'challenge' ? 0 : 1)
     }
-    const stream = createManagedStream(
-      { controller: app.lifecycle, signal: route.signal, revalidate() {} },
-      { ...choices, binding },
-      selected => selected === model && reviewed() ? reviewed : undefined
-    )
-    const gate = w.net.hold(phase === 'challenge' ? 'challenge' : 'gateway', 'response')
-    const sink = new Sink()
-    const pending = stream.chat(json(request), sink.response)
-    await settle()
-    assert.equal(w.net.log.at(-1)?.op, phase === 'challenge' ? 'challenge' : 'gateway')
-    assert.equal(sent, phase === 'challenge' ? 0 : 1)
-    await w.clock.advance(4001)
-    assert.ok(route.reviewGuard()())
-    gate.release()
-    assert.equal((await pending).ok, phase === 'response')
-    if (phase === 'response') assert.match(sink.text, /hey/)
-    assert.equal((await stream.chat(json(request), new Sink().response)).ok, false)
-    assert.equal(sent, phase === 'challenge' ? 0 : 1)
-  })
+  )
 }
 
 test('a newer image quote cannot extend graph review while proof is pending', async t => {
@@ -714,10 +874,14 @@ test('a newer image quote cannot extend graph review while proof is pending', as
   const quote = route.imageQuote(picture.model, picture.size)
   const held = w.net.hold('challenge', 'response')
   let posts = 0
-  const blocked = assert.rejects(route.image(picture, route.signal, quote, {
-    review,
-    submitted: () => { posts++ }
-  }))
+  const blocked = assert.rejects(
+    route.image(picture, route.signal, quote, {
+      review,
+      submitted: () => {
+        posts++
+      }
+    })
+  )
   await settle()
   assert.equal(w.net.log.at(-1)?.op, 'challenge')
   await w.clock.advance(4001)

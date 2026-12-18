@@ -208,8 +208,9 @@ export class ManagedWire {
         }
       }
       this.#quota = caps.features.employee_key_quota
-      this.#advertised = new Set(caps.gateway_paths.filter(path =>
-        path !== 'POST /v1/images/generations' || caps.features.images))
+      this.#advertised = new Set(
+        caps.gateway_paths.filter(path => path !== 'POST /v1/images/generations' || caps.features.images)
+      )
       return { ok: true, pollMs: verdict.pollMs, capabilities: caps }
     } catch (error) {
       if (!(error instanceof ManagedError)) return { ok: false, code: 'UNEXPECTED_RESPONSE', lost: false }
@@ -248,8 +249,12 @@ export class ManagedWire {
       const dispatched = this.#dispatched.has(signal)
       // A field-level error after successful dispatch can lack a status. An unreadable
       // login or refresh may have created a session that must be retired before reuse.
-      if (dispatched && (c.operation === 'pin-signin' || c.operation === 'refresh') &&
-        error instanceof ManagedError && (error.reason === 'protocol' || error.reason === 'privacy')) {
+      if (
+        dispatched &&
+        (c.operation === 'pin-signin' || c.operation === 'refresh') &&
+        error instanceof ManagedError &&
+        (error.reason === 'protocol' || error.reason === 'privacy')
+      ) {
         return { kind: 'ok', json: null }
       }
       return this.#classify(error, c.signal, dispatched).result
@@ -277,12 +282,13 @@ export class ManagedWire {
     }
     const signal = AbortSignal.any([g.signal])
     let refused = false
-    if (g.canDispatch) this.#observers.set(signal, () => {
-      if (!g.canDispatch?.()) {
-        refused = true
-        throw invalid()
-      }
-    })
+    if (g.canDispatch)
+      this.#observers.set(signal, () => {
+        if (!g.canDispatch?.()) {
+          refused = true
+          throw invalid()
+        }
+      })
     try {
       const deviceId = entry.transport.deviceId
       const access = new ManagedSecret('hga1', g.bearer, { deviceId, expiresAt: g.credentialExpiresAt })
@@ -321,8 +327,12 @@ export class ManagedWire {
     switch (c.operation) {
       case 'pair-start': {
         // The lifecycle names the identity it generated; proof signs with that same key's public half.
-        if (b['public_key'] !== entry.key.publicKey || b['client_protocol'] !== 1 ||
-            b['device_key_version'] !== 2) throw invalid()
+        if (
+          b['public_key'] !== entry.key.publicKey ||
+          b['client_protocol'] !== 1 ||
+          b['device_key_version'] !== 2
+        )
+          throw invalid()
         const os = b['os']
         if (os !== 'windows' && os !== 'macos') throw invalid()
         const ticket = await t.pairStart(
@@ -396,14 +406,23 @@ export class ManagedWire {
     })
     if (!(error instanceof ManagedError)) {
       if (!sent) return fail('UNEXPECTED_RESPONSE', 0, false)
-      return { result: { kind: 'lost', code: 'NETWORK_UNAVAILABLE', windowMs: NONCE_TTL_MS, dispatched: true }, status: 0, dispatched: true }
+      return {
+        result: { kind: 'lost', code: 'NETWORK_UNAVAILABLE', windowMs: NONCE_TTL_MS, dispatched: true },
+        status: 0,
+        dispatched: true
+      }
     }
     const status = error.status
     switch (error.reason) {
       case 'server':
         // An anonymous challenge has no authority over a particular employee.
-        if (!sent && error.code !== 'MANAGED_NOT_AVAILABLE' && error.code !== 'MANAGED_INVALID_REQUEST' &&
-            error.code !== 'MANAGED_PROOF_INVALID' && error.code !== 'MANAGED_ACCESS_UNAVAILABLE')
+        if (
+          !sent &&
+          error.code !== 'MANAGED_NOT_AVAILABLE' &&
+          error.code !== 'MANAGED_INVALID_REQUEST' &&
+          error.code !== 'MANAGED_PROOF_INVALID' &&
+          error.code !== 'MANAGED_ACCESS_UNAVAILABLE'
+        )
           return fail(readFailure(status), status, false)
         return fail(error.code, status, sent)
       case 'unrecognized':

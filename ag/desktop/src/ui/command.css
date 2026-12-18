@@ -14,8 +14,8 @@
   --fine: var(--ag-vi-rule, color-mix(in srgb, var(--frame-ink) 18%, var(--frame-paper)));
   --control-type: var(--ag-vi-control-weight, 550) var(--ag-vi-control-size, 13px) /
     var(--ag-vi-control-line, 20px) var(--frame-font);
-  --meta-type: var(--ag-vi-hint-weight, 450) var(--ag-vi-hint-size, 12px) /
-    var(--ag-vi-hint-line, 18px) var(--frame-font);
+  --meta-type: var(--ag-vi-hint-weight, 450) var(--ag-vi-hint-size, 12px) / var(--ag-vi-hint-line, 18px)
+    var(--frame-font);
   --frame-inset: 18px;
   width: min(calc(100vw - 56px), 1600px);
   height: min(1020px, calc(100dvh - 98px));
@@ -54,8 +54,8 @@ header {
   border-bottom: 1px solid var(--frame-ink);
 }
 h2 {
-  font: var(--ag-vi-section-weight, 600) var(--ag-vi-section-size, 16px) /
-    var(--ag-vi-section-line, 24px) var(--frame-font);
+  font: var(--ag-vi-section-weight, 600) var(--ag-vi-section-size, 16px) / var(--ag-vi-section-line, 24px)
+    var(--frame-font);
   margin: 0;
   gap: 14px;
 }

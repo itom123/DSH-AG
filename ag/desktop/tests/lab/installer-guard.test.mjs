@@ -120,7 +120,10 @@ function program(remove, text, inventory = plan) {
     ? []
     : phases.flatMap(phase => ['!define AG_PHASE ' + phase, '!include "${__FILEDIR__}\\setup-phase.nsh"'])
   assert.deepEqual(
-    section.split(/\r?\n/).map(line => line.trim()).filter(line => /AG_PHASE|setup-phase/.test(line)),
+    section
+      .split(/\r?\n/)
+      .map(line => line.trim())
+      .filter(line => /AG_PHASE|setup-phase/.test(line)),
     display
   )
   const directives = new Set(['!include "${FILELIST}"', ...display, '!ifdef AGLOG', '!endif'])
@@ -150,7 +153,10 @@ function program(remove, text, inventory = plan) {
 }
 
 test('the interpreter rejects unguarded verification displays and phases during removal', () => {
-  for (const [text, inventory] of [[setup, plan], [managed.setup, employeePlan]]) {
+  for (const [text, inventory] of [
+    [setup, plan],
+    [managed.setup, employeePlan]
+  ]) {
     const include = inventory.include.replace('  !if "${PREFIX}" == ""\r\n', '')
     assert.throws(() => program(true, text, { ...inventory, include }), assert.AssertionError)
     const changed = text.replace('Section "Uninstall"\n', 'Section "Uninstall"\n  !define AG_PHASE Verify\n')
@@ -237,7 +243,13 @@ function simulate({
     if (replacement === shortcut) linkPresent = true
     else if (replacement) files.set(replacement, 'replacement')
   }
-  const r = { $INSTDIR: root, $EXEPATH: 'worker', $PLUGINSDIR: 'scratch', $SMPROGRAMS: 'menu', $AGOriginal: '' }
+  const r = {
+    $INSTDIR: root,
+    $EXEPATH: 'worker',
+    $PLUGINSDIR: 'scratch',
+    $SMPROGRAMS: 'menu',
+    $AGOriginal: ''
+  }
   const overlap = (other = shell.root) => {
     const a = root.toLowerCase() + '\\'
     const b = other.toLowerCase() + '\\'
@@ -500,9 +512,18 @@ test('both real sections reject cross-edition recovery, registration and shortcu
     const shortcut = 'menu\\' + name + '.lnk'
     const exe = '$INSTDIR\\' + name + '.exe'
     const commands = program(false, selected, inventory)
-    assert.deepEqual(commands.filter(op => op.startsWith('CreateShortCut ')), [
-      'CreateShortCut "$PLUGINSDIR\\' + name + '.lnk" "' + exe + '" "" "' + exe + '" 0 SW_SHOWNORMAL "" "AG_>"'
-    ])
+    assert.deepEqual(
+      commands.filter(op => op.startsWith('CreateShortCut ')),
+      [
+        'CreateShortCut "$PLUGINSDIR\\' +
+          name +
+          '.lnk" "' +
+          exe +
+          '" "" "' +
+          exe +
+          '" 0 SW_SHOWNORMAL "" "AG_>"'
+      ]
+    )
     const installed = simulate({ employee })
     assert.equal(installed.code, 0)
     assert.deepEqual(installed.shell, { root: target, version: '0.8.0', link: shortcut })

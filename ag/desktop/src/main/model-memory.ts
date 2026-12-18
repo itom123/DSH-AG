@@ -20,26 +20,45 @@ export type Remember = Record<string, unknown>
 // participates in this index. Never send this index to a renderer.
 export function personalScope(owner: string, device: string | undefined, wallet?: Wallet) {
   if (!wallet?.keyId || !owner) return
-  return checksum(JSON.stringify(['model-v1', 'personal', owner, device, wallet.groupId, wallet.keyId, wallet.platform]))
+  return checksum(
+    JSON.stringify(['model-v1', 'personal', owner, device, wallet.groupId, wallet.keyId, wallet.platform])
+  )
 }
 const text = (v: unknown): v is string =>
   typeof v === 'string' && v.length > 0 && v.length <= 255 && !/[\p{Cc}\p{Cf}]/u.test(v)
 function display({ id, label, vendor, vendorId }: Display): Display {
-  return { id, ...(text(label) && { label }), ...(text(vendor) && { vendor }), ...(text(vendorId) && { vendorId }) }
+  return {
+    id,
+    ...(text(label) && { label }),
+    ...(text(vendor) && { vendor }),
+    ...(text(vendorId) && { vendorId })
+  }
 }
 export function savedModels(value: unknown): SavedModels | undefined {
   const v = value as SavedModels | undefined
-  if (!v || !Array.isArray(v.models) || !Array.isArray(v.preferences) || !Array.isArray(v.images) ||
-      v.models.length > 4096 || v.preferences.length > 4096 || v.images.length > 4096) return
-  const preferences = v.preferences.filter(p => text(p?.id)).map(({ id, cap, childEffort, effort }) => ({
-    id,
-    ...(Number.isSafeInteger(cap) && cap! >= 8192 && { cap }),
-    ...(isEffort(childEffort) && { childEffort }),
-    ...((effort === null || isEffort(effort)) && { effort })
-  }))
+  if (
+    !v ||
+    !Array.isArray(v.models) ||
+    !Array.isArray(v.preferences) ||
+    !Array.isArray(v.images) ||
+    v.models.length > 4096 ||
+    v.preferences.length > 4096 ||
+    v.images.length > 4096
+  )
+    return
+  const preferences = v.preferences
+    .filter(p => text(p?.id))
+    .map(({ id, cap, childEffort, effort }) => ({
+      id,
+      ...(Number.isSafeInteger(cap) && cap! >= 8192 && { cap }),
+      ...(isEffort(childEffort) && { childEffort }),
+      ...((effort === null || isEffort(effort)) && { effort })
+    }))
   return {
     preferences,
-    ...(Array.isArray(v.favourites) && { favourites: [...new Set(v.favourites.filter(text))].slice(0, 4096) }),
+    ...(Array.isArray(v.favourites) && {
+      favourites: [...new Set(v.favourites.filter(text))].slice(0, 4096)
+    }),
     ...(text(v.selected) && { selected: v.selected }),
     ...(text(v.defaultModel) && { defaultModel: v.defaultModel }),
     ...(text(v.category) && { category: v.category }),
@@ -50,9 +69,20 @@ export function savedModels(value: unknown): SavedModels | undefined {
 }
 export function observe(saved: SavedModels | undefined, rows: readonly Model[], images: readonly string[]) {
   const known = [...new Set([...rows.map(m => m.id), ...(saved?.known ?? [])])].slice(0, 4096)
-  return { ...saved, models: rows.map(display), known, images: [...images], preferences: saved?.preferences ?? [] }
+  return {
+    ...saved,
+    models: rows.map(display),
+    known,
+    images: [...images],
+    preferences: saved?.preferences ?? []
+  }
 }
-export function visibleMemory({ images: _images, known: _known, defaultModel: _defaultModel, ...view }: SavedModels) {
+export function visibleMemory({
+  images: _images,
+  known: _known,
+  defaultModel: _defaultModel,
+  ...view
+}: SavedModels) {
   const ids = new Set(view.models.filter(m => !modelPolicy(m.id).hidden).map(m => m.id))
   return structuredClone({ ...view, favourites: (view.favourites ?? []).filter(id => ids.has(id)) })
 }
@@ -84,7 +114,7 @@ export function remember(saved: SavedModels, rows: readonly Model[], input: Reme
     let pref = next.preferences.find(p => p.id === m.id)
     if (!pref) {
       if (next.preferences.length >= 4096) throw new Problem('limit')
-      next.preferences.push(pref = { id: m.id })
+      next.preferences.push((pref = { id: m.id }))
     }
     if (tuning) {
       delete pref.cap

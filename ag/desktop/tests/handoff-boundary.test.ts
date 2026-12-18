@@ -227,7 +227,10 @@ test('a failed child or graph open never selects the projection parent as the so
   assert.equal(pick.error, tr('子会话尚未载入，请刷新父会话。'))
   assert.equal(pick.source, 'B')
   assert.equal(pick.quote, 'Answer B')
-  assert.deepEqual(threadTree(f.list, [], '', pick.source).map(r => r.id), ['B'])
+  assert.deepEqual(
+    threadTree(f.list, [], '', pick.source).map(r => r.id),
+    ['B']
+  )
   assert.deepEqual(f.opened, [])
   await f.deliver(false, 'Review', pick.quote, pick.source)
   assert.deepEqual(f.replies, [['T', 'B']])

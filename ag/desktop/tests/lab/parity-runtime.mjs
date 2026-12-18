@@ -13,7 +13,12 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { packageText, policy, reviewedStamp, verifyRuntimeInputs } from '../../scripts/parity/runtime-inputs.mjs'
+import {
+  packageText,
+  policy,
+  reviewedStamp,
+  verifyRuntimeInputs
+} from '../../scripts/parity/runtime-inputs.mjs'
 
 export const sha = data => createHash('sha256').update(data).digest('hex')
 export const fileSha = path => sha(readFileSync(path))

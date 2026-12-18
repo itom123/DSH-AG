@@ -1,7 +1,14 @@
 // Pure, offline contract probes: no network, no clock, no storage.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createHash, createPublicKey, createSecretKey, generateKeyPairSync, randomBytes, verify } from 'node:crypto'
+import {
+  createHash,
+  createPublicKey,
+  createSecretKey,
+  generateKeyPairSync,
+  randomBytes,
+  verify
+} from 'node:crypto'
 import {
   DEVICE_ROUTES,
   GATEWAY_ROUTES,
@@ -64,21 +71,45 @@ test('GET signs empty bytes; POST empty operations sign exactly the two bytes {}
   assert.equal(bodyDigest(utf8('{}')), SHA256_BRACES)
   assert.ok(text(proofMessage('GET', POLICY, n, new Uint8Array(0))).endsWith(`\n${SHA256_EMPTY}`))
   assert.ok(text(proofMessage('POST', HEARTBEAT, n, utf8('{}'))).endsWith(`\n${SHA256_BRACES}`))
-  assert.ok(text(proofMessage('GET', '/v1/models', n, new Uint8Array(0))).startsWith('AG Harness managed v1\nGET\n/v1/models\n'))
+  assert.ok(
+    text(proofMessage('GET', '/v1/models', n, new Uint8Array(0))).startsWith(
+      'AG Harness managed v1\nGET\n/v1/models\n'
+    )
+  )
   assert.throws(() => proofMessage('GET', POLICY, n, utf8('{}')), rejects('MANAGED_INVALID_REQUEST', 'input'))
-  assert.throws(() => proofMessage('POST', HEARTBEAT, n, new Uint8Array(0)), rejects('MANAGED_INVALID_REQUEST', 'input'))
-  for (const bad of ['', 'A'.repeat(42), 'A'.repeat(44), `${'A'.repeat(42)}=`, `${'A'.repeat(42)}+`, `${'A'.repeat(42)}/`])
-    assert.throws(() => proofMessage('POST', HEARTBEAT, bad, utf8('{}')), rejects('MANAGED_PROOF_INVALID', 'nonce'))
+  assert.throws(
+    () => proofMessage('POST', HEARTBEAT, n, new Uint8Array(0)),
+    rejects('MANAGED_INVALID_REQUEST', 'input')
+  )
+  for (const bad of [
+    '',
+    'A'.repeat(42),
+    'A'.repeat(44),
+    `${'A'.repeat(42)}=`,
+    `${'A'.repeat(42)}+`,
+    `${'A'.repeat(42)}/`
+  ])
+    assert.throws(
+      () => proofMessage('POST', HEARTBEAT, bad, utf8('{}')),
+      rejects('MANAGED_PROOF_INVALID', 'nonce')
+    )
 })
 
 const deviceV2 = [...DEVICE_TABLE]
-deviceV2.splice(deviceV2.findIndex(([, p]) => p === '/quota'), 0,
-  ['GET', '/binding', 'hgd1', null], ['GET', '/allowance', 'hga1', null])
+deviceV2.splice(
+  deviceV2.findIndex(([, p]) => p === '/quota'),
+  0,
+  ['GET', '/binding', 'hgd1', null],
+  ['GET', '/allowance', 'hga1', null]
+)
 
 test('the client route table is frozen v1 plus the two scoped device-key reads', () => {
   const auth = (r: { bearer: string | null; proof: boolean }) => r.bearer ?? (r.proof ? 'proof' : 'none')
   const device = Object.values(DEVICE_ROUTES).map(r => [r.method, r.path, auth(r)])
-  assert.deepEqual(device, deviceV2.map(([m, p, a]) => [m, `${B}/device${p}`, a]))
+  assert.deepEqual(
+    device,
+    deviceV2.map(([m, p, a]) => [m, `${B}/device${p}`, a])
+  )
   assert.deepEqual(
     Object.values(GATEWAY_ROUTES).map(r => [r.method, r.path, auth(r)]),
     GATEWAY_TABLE.map(([m, p]) => [m, p, 'hga1'])
@@ -95,7 +126,16 @@ test('only the canonical METHOD and exact escaped path of a frozen signed route 
     const path = `${B}/device${suffix}`
     assert.equal(isSignedRoute(method, path), suffix !== '/challenge', `${method} ${suffix}`)
     assert.equal(isSignedRoute(method === 'GET' ? 'POST' : 'GET', path), false)
-    for (const m of [method.toLowerCase(), ` ${method}`, `${method} `, 'PUT', 'HEAD', 'OPTIONS', 'DELETE', 'PATCH'])
+    for (const m of [
+      method.toLowerCase(),
+      ` ${method}`,
+      `${method} `,
+      'PUT',
+      'HEAD',
+      'OPTIONS',
+      'DELETE',
+      'PATCH'
+    ])
       assert.equal(isSignedRoute(m, path), false)
   }
   for (const [method, path] of GATEWAY_TABLE) assert.equal(isSignedRoute(method, path), true)
@@ -123,7 +163,10 @@ test('only the canonical METHOD and exact escaped path of a frozen signed route 
   ]
   for (const v of variants) {
     assert.equal(isSignedRoute('POST', v), false)
-    assert.throws(() => proofMessage('POST', v, nonce(), utf8('{}')), rejects('MANAGED_INVALID_REQUEST', 'route'))
+    assert.throws(
+      () => proofMessage('POST', v, nonce(), utf8('{}')),
+      rejects('MANAGED_INVALID_REQUEST', 'route')
+    )
   }
 })
 
@@ -169,8 +212,11 @@ test('/v1/usage, all of its aliases and every fixture forbidden path are unsigna
     ...FORBIDDEN_PATHS
   ]
   for (const path of aliases)
-    for (const method of ['GET', 'POST']) assert.equal(isSignedRoute(method, path), false, `${method} ${path}`)
-  const every = [...Object.values(DEVICE_ROUTES), ...Object.values(GATEWAY_ROUTES)].map(r => r.path).join('\n')
+    for (const method of ['GET', 'POST'])
+      assert.equal(isSignedRoute(method, path), false, `${method} ${path}`)
+  const every = [...Object.values(DEVICE_ROUTES), ...Object.values(GATEWAY_ROUTES)]
+    .map(r => r.path)
+    .join('\n')
   assert.ok(!/usage|billing|owner|desktop|admin/.test(every))
 })
 
@@ -184,9 +230,18 @@ test('InstallationKey wraps a synthetic Ed25519 key without exposing its private
   const jwk = privateKey.export({ format: 'jwk' })
   const der = privateKey.export({ format: 'der', type: 'pkcs8' })
   const seed = Buffer.from(jwk.d ?? '', 'base64url')
-  assertNoLeak(key, [jwk.d ?? '', seed.toString('hex'), seed.toString('base64'), der.toString('base64'), der.toString('hex')])
+  assertNoLeak(key, [
+    jwk.d ?? '',
+    seed.toString('hex'),
+    seed.toString('base64'),
+    der.toString('base64'),
+    der.toString('hex')
+  ])
   const clone = structuredClone(key) as unknown as Record<string, unknown>
-  assert.ok(Object.values(clone).every(v => typeof v === 'string'), 'IPC clone carries no KeyObject')
+  assert.ok(
+    Object.values(clone).every(v => typeof v === 'string'),
+    'IPC clone carries no KeyObject'
+  )
   assert.deepEqual(JSON.parse(JSON.stringify(key)), { device_id: key.deviceId })
   const others: unknown[] = [
     generateKeyPairSync('x25519').privateKey,
@@ -201,7 +256,12 @@ test('InstallationKey wraps a synthetic Ed25519 key without exposing its private
   ]
   for (const other of others)
     assert.throws(() => new InstallationKey(other as never), rejects('MANAGED_INVALID_REQUEST', 'input'))
-  for (const bad of ['', VECTOR.public_key.slice(1), `${VECTOR.public_key}=`, VECTOR.public_key.replace(/.$/, 'd')])
+  for (const bad of [
+    '',
+    VECTOR.public_key.slice(1),
+    `${VECTOR.public_key}=`,
+    VECTOR.public_key.replace(/.$/, 'd')
+  ])
     assert.throws(() => deviceIdFor(bad), rejects('MANAGED_INVALID_REQUEST', 'input'))
 })
 
@@ -217,7 +277,10 @@ test('ManagedSecret accepts only its exact namespace, binds an installation and 
     assertNoLeak(secret, [value, value.slice(kind.length + 1)])
     assertNoLeak({ nested: [secret], label: `${secret}`, joined: '' + secret }, [value])
     for (const other of kinds.filter(k => k !== kind))
-      assert.throws(() => new ManagedSecret(other, value, { deviceId: key.deviceId }), rejects('MANAGED_INVALID_REQUEST', 'audience'))
+      assert.throws(
+        () => new ManagedSecret(other, value, { deviceId: key.deviceId }),
+        rejects('MANAGED_INVALID_REQUEST', 'audience')
+      )
   }
   const body = randomBytes(32).toString('base64url')
   const invalid = [
@@ -236,28 +299,58 @@ test('ManagedSecret accepts only its exact namespace, binds an installation and 
     ''
   ]
   for (const v of invalid)
-    assert.throws(() => new ManagedSecret('hga1', v, { deviceId: key.deviceId }), rejects('MANAGED_INVALID_REQUEST', 'audience'))
+    assert.throws(
+      () => new ManagedSecret('hga1', v, { deviceId: key.deviceId }),
+      rejects('MANAGED_INVALID_REQUEST', 'audience')
+    )
   const value = `hgd1.${body}`
   assert.throws(() => new ManagedSecret('hgd1', value), rejects('MANAGED_INVALID_REQUEST', 'audience'))
-  assert.throws(() => new ManagedSecret('hgd1', value, { deviceId: 'ABC' }), rejects('MANAGED_INVALID_REQUEST', 'audience'))
-  assert.throws(() => new ManagedSecret('hgi1', `hgi1.${body}`, { deviceId: key.deviceId }), rejects('MANAGED_INVALID_REQUEST', 'audience'))
-  assert.throws(() => new ManagedSecret('hga1', `hga1.${body}`, { deviceId: key.deviceId, expiresAt: Number.NaN }), rejects('MANAGED_INVALID_REQUEST', 'input'))
+  assert.throws(
+    () => new ManagedSecret('hgd1', value, { deviceId: 'ABC' }),
+    rejects('MANAGED_INVALID_REQUEST', 'audience')
+  )
+  assert.throws(
+    () => new ManagedSecret('hgi1', `hgi1.${body}`, { deviceId: key.deviceId }),
+    rejects('MANAGED_INVALID_REQUEST', 'audience')
+  )
+  assert.throws(
+    () => new ManagedSecret('hga1', `hga1.${body}`, { deviceId: key.deviceId, expiresAt: Number.NaN }),
+    rejects('MANAGED_INVALID_REQUEST', 'input')
+  )
 })
 
 test('errors normalise to the frozen allowlist and keep no server text', () => {
   for (const code of ERRORS) {
     assert.ok(isManagedCode(code))
     assert.equal(errorFromResponse(STATUS[code], { code, message: code }).code, code)
-    assert.equal(errorFromResponse(STATUS[code], { error: { code, type: 'permission_error', message: code } }).code, code)
+    assert.equal(
+      errorFromResponse(STATUS[code], { error: { code, type: 'permission_error', message: code } }).code,
+      code
+    )
   }
   const [balance = '', , , funding = '', rawKey = ''] = SENTINELS
   const cases: Array<[number, unknown, string, string]> = [
     [401, { code: 'MANAGED_PROOF_INVALID', message: funding }, 'MANAGED_NOT_AVAILABLE', 'unrecognized'],
-    [202, { code: 'MANAGED_PAIRING_PENDING', message: 'MANAGED_PAIRING_PENDING' }, 'MANAGED_PAIRING_PENDING', 'server'],
-    [403, { error: { code: 'MANAGED_ACCESS_UNAVAILABLE', type: 'permission_error', message: balance } }, 'MANAGED_NOT_AVAILABLE', 'unrecognized'],
+    [
+      202,
+      { code: 'MANAGED_PAIRING_PENDING', message: 'MANAGED_PAIRING_PENDING' },
+      'MANAGED_PAIRING_PENDING',
+      'server'
+    ],
+    [
+      403,
+      { error: { code: 'MANAGED_ACCESS_UNAVAILABLE', type: 'permission_error', message: balance } },
+      'MANAGED_NOT_AVAILABLE',
+      'unrecognized'
+    ],
     [500, { code: 500, message: funding, data: { balance } }, 'MANAGED_NOT_AVAILABLE', 'unrecognized'],
     [429, { code: 'TOO_MANY_REQUESTS', message: balance }, 'MANAGED_NOT_AVAILABLE', 'unrecognized'],
-    [402, { error: { code: 'insufficient_quota', message: funding } }, 'MANAGED_NOT_AVAILABLE', 'unrecognized'],
+    [
+      402,
+      { error: { code: 'insufficient_quota', message: funding } },
+      'MANAGED_NOT_AVAILABLE',
+      'unrecognized'
+    ],
     [401, { code: 'managed_pin_invalid' }, 'MANAGED_NOT_AVAILABLE', 'unrecognized'],
     [401, { code: 'MANAGED_PIN_INVALID ' }, 'MANAGED_NOT_AVAILABLE', 'unrecognized'],
     [401, { code: ['MANAGED_PIN_INVALID'] }, 'MANAGED_NOT_AVAILABLE', 'unrecognized'],

@@ -196,7 +196,8 @@ test('an exact child grant cannot cross groups during tool approval even when th
   try {
     const allowed = { provider: 'ag-4', model: h.model.model }
     Object.assign(h.stage, {
-      delegated: (route: typeof allowed) => route.provider === allowed.provider && route.model === allowed.model
+      delegated: (route: typeof allowed) =>
+        route.provider === allowed.provider && route.model === allowed.model
     })
     const explicit = h.caller('subagent', allowed)
     assert.equal((await h.pre(explicit, h.success)).kind, 'allow')

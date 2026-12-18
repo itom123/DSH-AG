@@ -151,7 +151,10 @@ export type LifecycleOptions = {
 // actually issued for this enrolment may open its third-party records.
 // Keep the partition out of every serializable object, including history.
 type Connectors = Partial<Pick<LocalStore, 'mcpScope'>>
-const connectorScopes = new WeakMap<SessionBinding, (store: Connectors, live: () => boolean) => McpScope | undefined>()
+const connectorScopes = new WeakMap<
+  SessionBinding,
+  (store: Connectors, live: () => boolean) => McpScope | undefined
+>()
 export function employeeMcp(binding: SessionBinding, store: Connectors, live: () => boolean) {
   return connectorScopes.get(binding)?.(store, live)
 }
@@ -427,8 +430,10 @@ export class ManagedLifecycle {
     // A delayed expiry timer must not keep a matching code or PIN form alive.
     if (this.#attempt?.requestId) this.#ticketLive(this.#attempt)
     const attempt = this.#attempt
-    const enrolment = attempt?.kind === 'pairing' || this.#phase === 'reauthorize_required'
-      ? undefined : this.#record.enrolment
+    const enrolment =
+      attempt?.kind === 'pairing' || this.#phase === 'reauthorize_required'
+        ? undefined
+        : this.#record.enrolment
     const retirement = this.#record.retirement
     return {
       phase: this.#phase,
@@ -462,9 +467,15 @@ export class ManagedLifecycle {
     return this.#deviceKeys
   }
   get canReplace() {
-    return this.#deviceKeys && !this.#flow && !this.#attempt && !this.#record.retirement &&
-      !this.#record.session && !!this.#record.enrolment &&
+    return (
+      this.#deviceKeys &&
+      !this.#flow &&
+      !this.#attempt &&
+      !this.#record.retirement &&
+      !this.#record.session &&
+      !!this.#record.enrolment &&
       ['locked', 'signed_out', 'reauthorize_required'].includes(this.#phase)
+    )
   }
   async startPairing(input: PairingInput): Promise<RequestOutcome> {
     if (this.#storageFailed) return this.#fail('STORAGE_UNAVAILABLE')
@@ -500,16 +511,23 @@ export class ManagedLifecycle {
       if (preparing.signal.aborted || this.#suspended) return this.#fail('CANCELLED')
       if (!caps.ok) return this.#fail(caps.code)
       if (!this.#deviceKeys) return this.#fail('MANAGED_DEVICE_KEY_UPGRADE_REQUIRED')
-      if (this.#record.enrolment !== replacing || this.#record.session || this.#record.retirement ||
-          this.#record.disconnect || this.#attempt)
+      if (
+        this.#record.enrolment !== replacing ||
+        this.#record.session ||
+        this.#record.retirement ||
+        this.#record.disconnect ||
+        this.#attempt
+      )
         return this.#fail('INVALID_STATE')
       let keys: Installation
       try {
-        keys = replacing ? {
-          secret: replacing.secret,
-          deviceId: replacing.deviceId,
-          publicKey: installationKey(replacing.secret, replacing.deviceId).publicKey
-        } : await this.#wire.generate()
+        keys = replacing
+          ? {
+              secret: replacing.secret,
+              deviceId: replacing.deviceId,
+              publicKey: installationKey(replacing.secret, replacing.deviceId).publicKey
+            }
+          : await this.#wire.generate()
       } catch {
         return this.#fail('SIGNER_UNAVAILABLE')
       }
@@ -573,7 +591,14 @@ export class ManagedLifecycle {
     if (this.#disposed || this.#suspended) return this.#fail('INVALID_STATE')
     if (!isPin(pin)) return this.#fail('INVALID_PIN_FORMAT')
     const enrolment = this.#record.enrolment
-    if (!this.#started || !enrolment || enrolment.reauthorize || enrolment.pinSet || this.#record.session || this.#attempt) {
+    if (
+      !this.#started ||
+      !enrolment ||
+      enrolment.reauthorize ||
+      enrolment.pinSet ||
+      this.#record.session ||
+      this.#attempt
+    ) {
       return this.#fail('INVALID_STATE')
     }
     if (this.#flow) return this.#fail('BUSY')
@@ -709,8 +734,11 @@ export class ManagedLifecycle {
           return { ok: false, code: result.code }
         }
         const grant = readSession(result.json)
-        if (!grant || !this.#sameIdentity(grant) ||
-            [grant.alias, grant.employeeName, grant.groupName].some(label => label.includes(pin))) {
+        if (
+          !grant ||
+          !this.#sameIdentity(grant) ||
+          [grant.alias, grant.employeeName, grant.groupName].some(label => label.includes(pin))
+        ) {
           // A session may exist server-side that this device will not adopt: retire it before reuse.
           this.#mergeRetirement(kind, 0)
           return { ok: false, code: 'UNEXPECTED_RESPONSE' }
@@ -834,8 +862,13 @@ export class ManagedLifecycle {
       if (this.#attempt !== attempt) {
         // A real acknowledgement can race a local cancellation. Reconcile
         // only the same installation; never restore the ticket or sign in.
-        if (epoch === this.#epoch && this.#record.enrolment?.deviceId === enrolment.deviceId &&
-            result.kind === 'ok' && readOk(result.json)) this.#pinLocked = false
+        if (
+          epoch === this.#epoch &&
+          this.#record.enrolment?.deviceId === enrolment.deviceId &&
+          result.kind === 'ok' &&
+          readOk(result.json)
+        )
+          this.#pinLocked = false
         return this.#fail('CANCELLED')
       }
       if (result.kind === 'ok' && readOk(result.json)) {
@@ -1002,7 +1035,8 @@ export class ManagedLifecycle {
     const presence = this.#presence
     const access = await this.#usableAccess(epoch)
     if (!access.ok) return { ...access, status: 0 }
-    if (presence !== this.#presence || !this.#current(epoch)) return { ok: false, code: 'CANCELLED', status: 0 }
+    if (presence !== this.#presence || !this.#current(epoch))
+      return { ok: false, code: 'CANCELLED', status: 0 }
     if (op === 'images' && !this.#images) return { ok: false, code: 'MANAGED_MODEL_UNAVAILABLE', status: 0 }
     const enrolment = this.#record.enrolment as Enrolment
     const token = (this.#access as { token: string }).token
@@ -1021,7 +1055,12 @@ export class ManagedLifecycle {
     // Entry points re-check presence (time guard): a late cutoff timer must not leave stale authority usable.
     const isCurrent = () => {
       this.#checkPresence()
-      return epoch === this.#epoch && presence === this.#presence && this.#phase === 'active' && !aborter.signal.aborted
+      return (
+        epoch === this.#epoch &&
+        presence === this.#presence &&
+        this.#phase === 'active' &&
+        !aborter.signal.aborted
+      )
     }
     const result = await this.#wire.gateway({
       identity: enrolment,
@@ -1044,7 +1083,7 @@ export class ManagedLifecycle {
     }
     if (!isCurrent()) {
       release()
-      void result.response.body?.cancel().catch (() => undefined)
+      void result.response.body?.cancel().catch(() => undefined)
       return { ok: false, code: 'CANCELLED', status: 0 }
     }
     return { ok: true, response: result.response, signal: aborter.signal, isCurrent, release }
@@ -1075,9 +1114,13 @@ export class ManagedLifecycle {
         return { ok: false, code: 'CANCELLED' }
       if (result.kind === 'ok') {
         const parse = kind === 'quota' ? parseQuota : parseCatalogue
-        if (!isPlainObject(result.json) || hasForbiddenField(result.json) ||
-            !(kind === 'allowance' ? allowance(result.json, binding) :
-              parse(result.json, { requestedFor: binding, current: binding }).ok)) {
+        if (
+          !isPlainObject(result.json) ||
+          hasForbiddenField(result.json) ||
+          !(kind === 'allowance'
+            ? allowance(result.json, binding)
+            : parse(result.json, { requestedFor: binding, current: binding }).ok)
+        ) {
           if (kind === 'allowance') return { ok: false, code: 'UNEXPECTED_RESPONSE' }
           this.#accessFailure('UNEXPECTED_RESPONSE', token)
           return { ok: false, code: 'UNEXPECTED_RESPONSE' }
@@ -1104,11 +1147,21 @@ export class ManagedLifecycle {
       epoch: this.#epoch
     }
     const epoch = this.#epoch
-    const scope = createHash('sha256').update(JSON.stringify([
-      'managed-mcp-v1', binding.employeeId, binding.deviceId, enrolment.deviceToken
-    ])).digest('hex')
-    connectorScopes.set(binding, (store, live) => store.mcpScope?.('managed', scope, () =>
-      epoch === this.#epoch && this.#phase === 'active' && !this.#disposed && !this.#storageFailed && live()))
+    const scope = createHash('sha256')
+      .update(JSON.stringify(['managed-mcp-v1', binding.employeeId, binding.deviceId, enrolment.deviceToken]))
+      .digest('hex')
+    connectorScopes.set(binding, (store, live) =>
+      store.mcpScope?.(
+        'managed',
+        scope,
+        () =>
+          epoch === this.#epoch &&
+          this.#phase === 'active' &&
+          !this.#disposed &&
+          !this.#storageFailed &&
+          live()
+      )
+    )
     return binding
   }
 
@@ -1117,9 +1170,10 @@ export class ManagedLifecycle {
     const tick = this.#mono()
     const now = this.displayTime()
     const until = Math.min(this.#access?.expiresAt ?? 0, this.#record.session?.refreshExpiresAt ?? 0)
-    const limit = this.#publishedPolicy === this.#record.enrolment?.policy
-      ? Math.min((this.#contact ?? -Infinity) + PRESENCE_CUTOFF_MS, tick + (until - now))
-      : -Infinity
+    const limit =
+      this.#publishedPolicy === this.#record.enrolment?.policy
+        ? Math.min((this.#contact ?? -Infinity) + PRESENCE_CUTOFF_MS, tick + (until - now))
+        : -Infinity
     return { tick, now, limit }
   }
 
@@ -1154,7 +1208,8 @@ export class ManagedLifecycle {
   async #endSession(kind: 'lock' | 'signout'): Promise<Outcome> {
     const enrolment = this.#record.enrolment
     if (this.#storageFailed) return this.#fail('STORAGE_UNAVAILABLE')
-    if (this.#disposed || !this.#started || !enrolment || this.#record.disconnect) return this.#fail('INVALID_STATE')
+    if (this.#disposed || !this.#started || !enrolment || this.#record.disconnect)
+      return this.#fail('INVALID_STATE')
     // Gate first, synchronously, before any await or network call.
     this.#safe(() => this.#engine.gate(kind === 'lock' ? 'locked' : 'signed_out'))
     const staleLogin = this.#signing?.sentDeadline ?? 0
@@ -1203,7 +1258,8 @@ export class ManagedLifecycle {
     this.#committing = true
     try {
       if (!(await this.#persist())) return { ok: false, code: 'STORAGE_UNAVAILABLE' }
-      if (issued !== this.#epoch || this.#disposed || !this.#record.session) return { ok: false, code: 'CANCELLED' }
+      if (issued !== this.#epoch || this.#disposed || !this.#record.session)
+        return { ok: false, code: 'CANCELLED' }
       this.#access = { token: grant.accessToken, expiresAt: Math.min(grant.expiresAt, refreshExpiresAt) }
       this.#scheduleRefresh()
       this.#apply()
@@ -1250,8 +1306,11 @@ export class ManagedLifecycle {
 
   /** Reaction to an authoritative server code from any device-credential operation. */
   #authoritative(code: SafeCode): void {
-    if (this.#deviceKeys && this.#record.enrolment &&
-        (code === 'MANAGED_DEVICE_REVOKED' || code === 'MANAGED_REAUTHORIZE_REQUIRED')) {
+    if (
+      this.#deviceKeys &&
+      this.#record.enrolment &&
+      (code === 'MANAGED_DEVICE_REVOKED' || code === 'MANAGED_REAUTHORIZE_REQUIRED')
+    ) {
       // Stop spending immediately. A failed session or device credential
       // alone cannot tell us that this installation was permanently retired.
       this.#lastError = 'MANAGED_ACCESS_UNAVAILABLE'
@@ -1336,35 +1395,60 @@ export class ManagedLifecycle {
     const epoch = this.#epoch
     if (this.#checking?.epoch === epoch) return this.#checking.done
     const identity = this.#record.enrolment
-    if (!identity || !this.#deviceKeys || this.#disposed || this.#suspended ||
-        this.#storageFailed || this.#record.retirement) return
+    if (
+      !identity ||
+      !this.#deviceKeys ||
+      this.#disposed ||
+      this.#suspended ||
+      this.#storageFailed ||
+      this.#record.retirement
+    )
+      return
     const presence = this.#presence
     const aborter = this.#op()
     const done = this.#call({
-      operation: 'binding', identity, bearer: identity.deviceToken, signal: aborter.signal
-    }).then(result => {
-      if (aborter.signal.aborted || this.#disposed || this.#suspended || this.#storageFailed ||
-          epoch !== this.#epoch || presence !== this.#presence ||
-          this.#record.enrolment?.deviceToken !== identity.deviceToken ||
-          result.kind !== 'ok' || !isPlainObject(result.json)) return
-      const value = result.json
-      if (value.version !== 2 || value.device_id !== identity.deviceId ||
-          value.employee_id !== identity.employeeId || Object.keys(value).length !== 4) return
-      if (value.state === 'retired') this.#terminate('revoked')
-      else if (value.state === 'paused') this.#authoritative('MANAGED_EMPLOYEE_PAUSED')
-      else if (value.state === 'reauthorize') {
-        // A new approval is required, but the installation may still be
-        // the target of that invitation. A PIN alone can never restore it.
-        this.#lastError = 'MANAGED_REAUTHORIZE_REQUIRED'
-        this.#abandonAttempt()
-        this.#dropSession()
-        this.#setEnrolment({ reauthorize: true })
-        this.#apply()
-      }
-    }).finally(() => {
-      if (this.#checking?.done === done) this.#checking = undefined
-      this.#release(aborter)
+      operation: 'binding',
+      identity,
+      bearer: identity.deviceToken,
+      signal: aborter.signal
     })
+      .then(result => {
+        if (
+          aborter.signal.aborted ||
+          this.#disposed ||
+          this.#suspended ||
+          this.#storageFailed ||
+          epoch !== this.#epoch ||
+          presence !== this.#presence ||
+          this.#record.enrolment?.deviceToken !== identity.deviceToken ||
+          result.kind !== 'ok' ||
+          !isPlainObject(result.json)
+        )
+          return
+        const value = result.json
+        if (
+          value.version !== 2 ||
+          value.device_id !== identity.deviceId ||
+          value.employee_id !== identity.employeeId ||
+          Object.keys(value).length !== 4
+        )
+          return
+        if (value.state === 'retired') this.#terminate('revoked')
+        else if (value.state === 'paused') this.#authoritative('MANAGED_EMPLOYEE_PAUSED')
+        else if (value.state === 'reauthorize') {
+          // A new approval is required, but the installation may still be
+          // the target of that invitation. A PIN alone can never restore it.
+          this.#lastError = 'MANAGED_REAUTHORIZE_REQUIRED'
+          this.#abandonAttempt()
+          this.#dropSession()
+          this.#setEnrolment({ reauthorize: true })
+          this.#apply()
+        }
+      })
+      .finally(() => {
+        if (this.#checking?.done === done) this.#checking = undefined
+        this.#release(aborter)
+      })
     this.#checking = { epoch, done }
     return done
   }
@@ -1372,8 +1456,12 @@ export class ManagedLifecycle {
   #current(epoch: number): boolean {
     this.#checkPresence()
     return (
-      !this.#disposed && !this.#storageFailed && this.#phase === 'active' &&
-      epoch === this.#epoch && !!this.#access && !!this.#record.enrolment
+      !this.#disposed &&
+      !this.#storageFailed &&
+      this.#phase === 'active' &&
+      epoch === this.#epoch &&
+      !!this.#access &&
+      !!this.#record.enrolment
     )
   }
 
@@ -1586,8 +1674,11 @@ export class ManagedLifecycle {
     this.#paused = false
     this.#images = policy.images
     this.#pinLocked = policy.pinLocked
-    if (this.#lastError === 'MANAGED_EMPLOYEE_PAUSED' || this.#lastError === 'MANAGED_NOT_AVAILABLE' ||
-        this.#lastError === 'UNEXPECTED_RESPONSE') {
+    if (
+      this.#lastError === 'MANAGED_EMPLOYEE_PAUSED' ||
+      this.#lastError === 'MANAGED_NOT_AVAILABLE' ||
+      this.#lastError === 'UNEXPECTED_RESPONSE'
+    ) {
       this.#lastError = null
     }
     this.#setEnrolment({
@@ -1651,7 +1742,11 @@ export class ManagedLifecycle {
     const quiet = later(prior ? this.#quiet : 0, deadline)
     if (prior && prior.kind === kind && Object.is(quiet, this.#quiet)) return
     this.#quiet = quiet
-    this.#record = { ...this.#record, session: undefined, retirement: { kind, quietUntil: this.#persistedQuiet() } }
+    this.#record = {
+      ...this.#record,
+      session: undefined,
+      retirement: { kind, quietUntil: this.#persistedQuiet() }
+    }
     void this.#persist()
     void this.#serial(() => this.#retireInner())
   }
@@ -1692,7 +1787,9 @@ export class ManagedLifecycle {
         bearer: enrolment.deviceToken,
         body: {},
         signal: aborter.signal,
-        onSent: () => { this.#retirementSent = true },
+        onSent: () => {
+          this.#retirementSent = true
+        },
         beforeDispatch: async () => {
           if (aborter.signal.aborted || this.#record.retirement !== owed) throw new Error('replaced')
           retirement = { kind: owed.kind, quietUntil: 1 }
@@ -1924,8 +2021,11 @@ export class ManagedLifecycle {
       result = await this.#call({
         operation: 'pair-redeem',
         identity: attempt.identity,
-        body: { request_id: attempt.requestId, poll_token: attempt.pollToken,
-          ...(attempt.recover && { recover: true }) },
+        body: {
+          request_id: attempt.requestId,
+          poll_token: attempt.pollToken,
+          ...(attempt.recover && { recover: true })
+        },
         signal: attempt.aborter.signal,
         onSent: (_, collectReply) => {
           this.#requireTicket(attempt)
@@ -1936,9 +2036,13 @@ export class ManagedLifecycle {
       this.#redeeming = undefined
     }
     const enrolled = result.kind === 'ok' ? readEnrollment(result.json) : null
-    const mine = !!enrolled && enrolled.deviceId === attempt.identity.deviceId &&
-      (!attempt.replacing || (attempt.replacing.employeeId === enrolled.employeeId &&
-        attempt.replacing.groupId === enrolled.groupId && attempt.replacing.deviceToken !== enrolled.deviceToken))
+    const mine =
+      !!enrolled &&
+      enrolled.deviceId === attempt.identity.deviceId &&
+      (!attempt.replacing ||
+        (attempt.replacing.employeeId === enrolled.employeeId &&
+          attempt.replacing.groupId === enrolled.groupId &&
+          attempt.replacing.deviceToken !== enrolled.deviceToken))
     if (!this.#ticketLive(attempt) || attempt.cancelled) {
       if (enrolled && mine && !this.#record.enrolment && !this.#record.disconnect) {
         this.#revocation = 'pending'
@@ -1960,8 +2064,13 @@ export class ManagedLifecycle {
       this.#schedulePoll(attempt)
       return
     }
-    if (result.kind === 'lost' && result.code === 'NETWORK_UNAVAILABLE' && !attempt.recover &&
-        this.#deviceKeys && this.#ticketLive(attempt)) {
+    if (
+      result.kind === 'lost' &&
+      result.code === 'NETWORK_UNAVAILABLE' &&
+      !attempt.recover &&
+      this.#deviceKeys &&
+      this.#ticketLive(attempt)
+    ) {
       // One bounded recovery, only after a new proof of the same approval.
       // Never replay a user request or persist an invitation or poll secret.
       attempt.recover = true
@@ -2168,7 +2277,12 @@ export class ManagedLifecycle {
       // Employee edits can advance policy_version even for a rename. A new
       // identity, security epoch or image permission still retires the engine.
       const key = JSON.stringify([
-        view.deviceId, view.employeeId, view.groupId, view.images, this.#epoch, this.#record.enrolment?.security
+        view.deviceId,
+        view.employeeId,
+        view.groupId,
+        view.images,
+        this.#epoch,
+        this.#record.enrolment?.security
       ])
       const policy = this.#record.enrolment?.policy
       if (previous !== 'active' || key !== this.#viewKey) {
@@ -2346,7 +2460,11 @@ export class ManagedLifecycle {
     const next = { ...enrolment, ...patch }
     const changed = (Object.keys(patch) as (keyof Enrolment)[]).some(key => enrolment[key] !== next[key])
     if (!changed) return
-    this.#record = { ...this.#record, enrolment: next, session: next.pinSet ? this.#record.session : undefined }
+    this.#record = {
+      ...this.#record,
+      enrolment: next,
+      session: next.pinSet ? this.#record.session : undefined
+    }
     void this.#persist()
   }
 
@@ -2377,13 +2495,13 @@ export class ManagedLifecycle {
 
   #serial<T>(task: () => Promise<T>): Promise<T> {
     const run = this.#tail.then(task, task)
-    this.#tail = run.catch (() => undefined)
+    this.#tail = run.catch(() => undefined)
     return run
   }
 
   // One writer per managed installation. Failure latches the controller closed. Restart with
   // a readable protected record is required before any authority can be used again.
-  #storageFault(outcome: 'failed'|'invalid'): void {
+  #storageFault(outcome: 'failed' | 'invalid'): void {
     this.#storageFailed = true
     this.#lastError = 'STORAGE_UNAVAILABLE'
     this.#bump()
@@ -2404,8 +2522,10 @@ export class ManagedLifecycle {
       try {
         if (empty) await this.#store.clear()
         else {
-          if (!await this.#storeAvailable()) throw new Error('managed storage unavailable')
-          await this.#store.write(JSON.stringify({ ...snapshot, scope: recordScope(snapshot, this.#wire.origin) }))
+          if (!(await this.#storeAvailable())) throw new Error('managed storage unavailable')
+          await this.#store.write(
+            JSON.stringify({ ...snapshot, scope: recordScope(snapshot, this.#wire.origin) })
+          )
         }
         this.#storedSession = !!snapshot.session
         this.#emit({ type: 'storage', outcome: 'ok' })
@@ -2418,11 +2538,18 @@ export class ManagedLifecycle {
         if (snapshot.session && !resumable) {
           // A provider may report an error after the atomic replacement. Preserve a
           // still-intact guard, but never knowingly leave a failed grant resumable.
-          try { resumable = !!readRecord(await this.#store.read(), this.#wire.origin)?.session }
-          catch { resumable = true }
+          try {
+            resumable = !!readRecord(await this.#store.read(), this.#wire.origin)?.session
+          } catch {
+            resumable = true
+          }
         }
         if (resumable) {
-          try { await this.#store.clear() } catch { this.#emit({ type: 'storage', outcome: 'failed' }) }
+          try {
+            await this.#store.clear()
+          } catch {
+            this.#emit({ type: 'storage', outcome: 'failed' })
+          }
         }
         return false
       }
@@ -2495,11 +2622,24 @@ export class ManagedLifecycle {
 function recordScope(record: StoredRecord, origin: string): string {
   const e = record.enrolment
   const id = e ?? record.disconnect
-  return createHash('sha256').update(JSON.stringify([
-    'managed-record-v1', origin, id?.deviceId, id?.deviceToken, e?.employeeId, e?.groupId,
-    e?.locked, record.session?.refreshToken, record.session?.refreshExpiresAt,
-    record.retirement?.kind, record.retirement?.quietUntil, ...(e?.reauthorize ? ['reauthorize'] : [])
-  ])).digest('hex')
+  return createHash('sha256')
+    .update(
+      JSON.stringify([
+        'managed-record-v1',
+        origin,
+        id?.deviceId,
+        id?.deviceToken,
+        e?.employeeId,
+        e?.groupId,
+        e?.locked,
+        record.session?.refreshToken,
+        record.session?.refreshExpiresAt,
+        record.retirement?.kind,
+        record.retirement?.quietUntil,
+        ...(e?.reauthorize ? ['reauthorize'] : [])
+      ])
+    )
+    .digest('hex')
 }
 
 function readRecord(raw: string | null, origin: string): StoredRecord | null {
@@ -2552,7 +2692,9 @@ function readRecord(raw: string | null, origin: string): StoredRecord | null {
     const s = value.session
     if (
       !record.enrolment ||
-      record.enrolment.locked || !record.enrolment.pinSet || !isPlainObject(s) ||
+      record.enrolment.locked ||
+      !record.enrolment.pinSet ||
+      !isPlainObject(s) ||
       !isToken('refresh', s.refreshToken) ||
       !Number.isFinite(s.refreshExpiresAt)
     ) {
@@ -2564,9 +2706,12 @@ function readRecord(raw: string | null, origin: string): StoredRecord | null {
     const r = value.retirement
     if (
       !record.enrolment ||
-      record.session || !isPlainObject(r) ||
+      record.session ||
+      !isPlainObject(r) ||
       (r.kind !== 'lock' && r.kind !== 'signout') ||
-      typeof r.quietUntil !== 'number' || !Number.isFinite(r.quietUntil) || r.quietUntil<0
+      typeof r.quietUntil !== 'number' ||
+      !Number.isFinite(r.quietUntil) ||
+      r.quietUntil < 0
     ) {
       return null
     }

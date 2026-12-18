@@ -428,11 +428,21 @@ async function start() {
     win.webContents.send('ag:language', language())
   })
   ipcMain.handle('ag:close-preference', (event, ...args: unknown[]) => {
-    if (closing || win.isDestroyed() || args.length !== 1 ||
-        event.sender !== win.webContents || !event.senderFrame ||
-        event.senderFrame !== win.webContents.mainFrame || event.senderFrame.url !== pathToFileURL(page).href)
+    if (
+      closing ||
+      win.isDestroyed() ||
+      args.length !== 1 ||
+      event.sender !== win.webContents ||
+      !event.senderFrame ||
+      event.senderFrame !== win.webContents.mainFrame ||
+      event.senderFrame.url !== pathToFileURL(page).href
+    )
       throw Error('Denied')
-    try { return preferenceOnClose(args[0]) } catch { throw Error('Unavailable') }
+    try {
+      return preferenceOnClose(args[0])
+    } catch {
+      throw Error('Unavailable')
+    }
   })
   ipcMain.handle('ag:language', (event, value?: unknown) => {
     if (
@@ -448,18 +458,25 @@ async function start() {
   })
   // The pinned DSH recovery rewrites the workbench profile. Ask every time. A one-launch safe start changes no file and needs none.
   async function confirmReset() {
-    const { response } = await showRequest(win, here, {
-      type: 'warning',
-      title: displayName,
-      message: tr('重置工作台插件设置？'),
-      detail: tr(
-        'AG 会将工作台“设置”和“插件”页共用的配置文件（如有）在原目录重命名为备份，恢复默认插件组合，再尝试正常启动。已安装的插件、会话、任务和 AG 设置都会保留。\n\n本账户 DSH 主目录中的手写配置仍可能生效。已链接的技能和 MCP 服务器保留各自的开关设置，已启用的仍可能运行。若启动再次失败，请暂停插件并检查该主目录中的 cordis.patch.yml。'
-      ),
-      buttons: [tr('取消'), tr('重置并重新打开')],
-      defaultId: 0,
-      cancelId: 0,
-      noLink: true
-    }, new AbortController().signal, () => !closing && !win.isDestroyed(), win.webContents)
+    const { response } = await showRequest(
+      win,
+      here,
+      {
+        type: 'warning',
+        title: displayName,
+        message: tr('重置工作台插件设置？'),
+        detail: tr(
+          'AG 会将工作台“设置”和“插件”页共用的配置文件（如有）在原目录重命名为备份，恢复默认插件组合，再尝试正常启动。已安装的插件、会话、任务和 AG 设置都会保留。\n\n本账户 DSH 主目录中的手写配置仍可能生效。已链接的技能和 MCP 服务器保留各自的开关设置，已启用的仍可能运行。若启动再次失败，请暂停插件并检查该主目录中的 cordis.patch.yml。'
+        ),
+        buttons: [tr('取消'), tr('重置并重新打开')],
+        defaultId: 0,
+        cancelId: 0,
+        noLink: true
+      },
+      new AbortController().signal,
+      () => !closing && !win.isDestroyed(),
+      win.webContents
+    )
     return response === 1 && !closing && !win.isDestroyed()
   }
   let signingOut: Promise<Snapshot> | undefined

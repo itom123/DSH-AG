@@ -207,7 +207,8 @@ function catalogHeader(data: Json, start: number, firstRead?: number) {
       ids.has(id) ||
       (display_name !== undefined && !display(display_name)) ||
       (vendor_name !== undefined && !display(vendor_name)) ||
-      (vendor_id !== undefined && (typeof vendor_id !== 'string' || !/^[a-z][a-z0-9_-]{0,47}$/.test(vendor_id)))
+      (vendor_id !== undefined &&
+        (typeof vendor_id !== 'string' || !/^[a-z][a-z0-9_-]{0,47}$/.test(vendor_id)))
     )
       throw new Problem('protocol')
     checkCapabilities(row)

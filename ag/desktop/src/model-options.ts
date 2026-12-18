@@ -58,7 +58,7 @@ export function modelOptions<T extends Row = Row>(
     const title = row.label?.trim()
     return {
       id: row.id,
-      name: title && !title.toLowerCase().includes(row.id.toLowerCase()) ? title : entry?.[1] ?? row.id,
+      name: title && !title.toLowerCase().includes(row.id.toLowerCase()) ? title : (entry?.[1] ?? row.id),
       vendor: row.vendor?.trim() || entry?.[0] || (zh ? '其他模型' : 'Other models'),
       ...(row.vendorId && { vendorId: row.vendorId })
     }
@@ -82,11 +82,18 @@ export function modelOptions<T extends Row = Row>(
   let retained: (Option & { reason: string }) | undefined
   if (current && !options.some(row => row.id === current)) {
     const prior = models.get(current)
-    const reason = !prior || conflicts.has(current)
-      ? zh ? '当前分组无法确认此模型。' : 'This group cannot currently confirm this model.'
-      : supported.has(current)
-        ? zh ? '此模型未列入该任务的兼容选项。' : 'This model is not listed for this task.'
-        : zh ? '已保留原选择。此型号不在桌面兼容清单内。' : 'Your choice is saved. This model is outside the Desktop compatibility list.'
+    const reason =
+      !prior || conflicts.has(current)
+        ? zh
+          ? '当前分组无法确认此模型。'
+          : 'This group cannot currently confirm this model.'
+        : supported.has(current)
+          ? zh
+            ? '此模型未列入该任务的兼容选项。'
+            : 'This model is not listed for this task.'
+          : zh
+            ? '已保留原选择。此型号不在桌面兼容清单内。'
+            : 'Your choice is saved. This model is outside the Desktop compatibility list.'
     retained = { ...label(prior ?? { id: current }), reason }
   }
   return { options, retained }

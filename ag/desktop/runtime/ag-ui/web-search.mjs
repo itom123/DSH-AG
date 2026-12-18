@@ -33,7 +33,16 @@ export const PROVIDER_PREFIX = 'ag-mcp:'
 export const MAX_TEXT = 12000
 const MAX_SOURCES = 100
 const COUNT_FIELDS = ['count', 'max_results', 'maxResults', 'num_results', 'numResults', 'limit', 'top_k']
-const LIST_FIELDS = ['results', 'sources', 'items', 'organic', 'organic_results', 'data', 'hits', 'search_result']
+const LIST_FIELDS = [
+  'results',
+  'sources',
+  'items',
+  'organic',
+  'organic_results',
+  'data',
+  'hits',
+  'search_result'
+]
 const URL_FIELDS = ['url', 'link', 'href']
 const TITLE_FIELDS = ['title', 'name']
 const SNIPPET_FIELDS = ['snippet', 'description']
@@ -249,9 +258,13 @@ export function normalize(value) {
     // This envelope can be the entire text block. Keep empty and filtered
     // lists empty rather than exposing the JSON (including rejected links).
     const envelope = object(candidate) && Object.hasOwn(candidate, 'search_result')
-    if (envelope && (!Array.isArray(candidate.search_result) || candidate.error != null ||
+    if (
+      envelope &&
+      (!Array.isArray(candidate.search_result) ||
+        candidate.error != null ||
         (candidate.isError !== undefined && candidate.isError !== false) ||
-        LIST_FIELDS.some(key => key !== 'search_result' && Array.isArray(candidate[key]))))
+        LIST_FIELDS.some(key => key !== 'search_result' && Array.isArray(candidate[key])))
+    )
       throw Object.assign(Error('Invalid search response'), { code: 'MCP_INVALID_RESULT' })
     const list = listOf(candidate)
     const sources = list ? collect(list) : []

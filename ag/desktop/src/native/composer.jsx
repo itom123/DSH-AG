@@ -7,7 +7,14 @@ import { contextControls } from './context.jsx'
 import { recoveryControls } from './recovery.jsx'
 import { heldDraftControls } from './held-drafts.mjs'
 import { installApproval } from './approval.jsx'
-import { applied, blankDefault, holdComposer, projected, sessionRoute, watchSelection } from './session-route.ts'
+import {
+  applied,
+  blankDefault,
+  holdComposer,
+  projected,
+  sessionRoute,
+  watchSelection
+} from './session-route.ts'
 
 // DSH owns the session, draft, chips, attachments and native subagents.
 // AG contributes account/model selection and local discovery controls only.
@@ -67,8 +74,12 @@ export function composer(React, api, read, parts, scope, Tooltip) {
       else if (expired) issue = 'stale'
       else if (!issue && directory.routable === false) issue = 'missing'
       else if (!issue && unsupported) issue = 'effort'
-      else if (!issue && ((tuning?.cap && tuning.cap !== prior.cap && tuning.cap !== prior.context) ||
-        (tuning?.childEffort && tuning.childEffort !== prior.childEffort))) issue = 'tuning'
+      else if (
+        !issue &&
+        ((tuning?.cap && tuning.cap !== prior.cap && tuning.cap !== prior.context) ||
+          (tuning?.childEffort && tuning.childEffort !== prior.childEffort))
+      )
+        issue = 'tuning'
     }
     function routeNotice() {
       if (changing) return [tr('正在切换模型…'), tr('正在切换模型…')]
@@ -108,7 +119,17 @@ export function composer(React, api, read, parts, scope, Tooltip) {
     const attempted = useRef(null)
     useEffect(() => {
       if (employee) return
-      if (!p || !issue || expired || grant?.paused || running || open || loading || attempted.current === models) return
+      if (
+        !p ||
+        !issue ||
+        expired ||
+        grant?.paused ||
+        running ||
+        open ||
+        loading ||
+        attempted.current === models
+      )
+        return
       const input = inputFor(id)
       const next = blankDefault(
         p,
@@ -170,14 +191,17 @@ export function composer(React, api, read, parts, scope, Tooltip) {
       const directory = models.store.getSnapshot()
       // A superseding catalogue load can still expose the previous groups.
       const available =
-        directory.status === 'ready' && !directory.pending &&
+        directory.status === 'ready' &&
+        !directory.pending &&
         directory.groups.some(g => g.id === provider && g.models.some(m => m.id === model))
       if (!available) throw Error(tr('分组或模型不可用，请先同步再试。'))
       const preference = live.profile.modelMemory?.[group]?.preferences?.find(item => item.id === model)
       // Re-applying this session's exact route preserves its explicit effort.
       const prior = directory.current
-      const effort = prior?.provider === provider && prior.model === model
-        ? prior.reasoningEffort : preference?.effort ?? undefined
+      const effort =
+        prior?.provider === provider && prior.model === model
+          ? prior.reasoningEffort
+          : (preference?.effort ?? undefined)
       if (!allowedEffort(live.entry, effort))
         throw Error(tr('原推理强度已不在本组可选范围内。请调整强度或选择其他模型。'))
       const target = { provider, model, ...(effort ? { reasoningEffort: effort } : {}) }
@@ -188,10 +212,16 @@ export function composer(React, api, read, parts, scope, Tooltip) {
       const selected = await projected(models, generation, target)
       const next = current()
       if (!next) return
-      if (!selected || models.generation !== generation || !applied(models.store.getSnapshot(), target)) throw Error(tr('当前模型已更改，请重新打开设置。'))
-      await read(api.rememberModel({
-        group, model, sequence: next.profile.catalogSequence, category: next.entry.vendorId ?? null
-      }))
+      if (!selected || models.generation !== generation || !applied(models.store.getSnapshot(), target))
+        throw Error(tr('当前模型已更改，请重新打开设置。'))
+      await read(
+        api.rememberModel({
+          group,
+          model,
+          sequence: next.profile.catalogSequence,
+          category: next.entry.vendorId ?? null
+        })
+      )
     }
     return (
       <div className="ag-composer" role="group" aria-label={tr('AG 会话工具')}>
@@ -249,9 +279,12 @@ export function composer(React, api, read, parts, scope, Tooltip) {
   }
   const { Pending, Recovery } = recoveryControls(React, scope, api, Icon, inputFor, useRun)
   function Header({ agSession: id }) {
-    return <div className="ag-composer ag-chat-actions">
-      {SessionButton && <SessionButton id={id} />}<Pending key={id} id={id} />
-    </div>
+    return (
+      <div className="ag-composer ag-chat-actions">
+        {SessionButton && <SessionButton id={id} />}
+        <Pending key={id} id={id} />
+      </div>
+    )
   }
   if (Branch)
     scope.slots.inject('conversation.input.dock', () =>

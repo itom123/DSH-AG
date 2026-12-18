@@ -5,7 +5,7 @@ import type { delegateOptions } from '../graph-models.ts'
 
 import { computed, shallowRef, ref, onUnmounted } from 'vue'
 import { additions, routeKey, type DiagramRoute, type ModelPermissions } from '../graph-models.ts'
-type Route = ReturnType<typeof delegateOptions>[number] & {priceText?: string}
+type Route = ReturnType<typeof delegateOptions>[number] & { priceText?: string }
 type Grant = Pick<Route, 'wallet' | 'model'>
 const props = defineProps<{
   routes: DiagramRoute[]
@@ -30,16 +30,21 @@ const locked = computed(() => !status.value?.writable || status.value.busy)
 const existing = computed(() => new Set(value.value?.allowedModels.map(routeKey)))
 const pair = (r: Grant) => JSON.stringify([r.wallet, r.model])
 const picked = computed(() => new Set(props.delegates?.map(pair)))
-const missing = computed(() => (props.delegates ?? []).filter(r =>
-  !props.alternatives?.some(o => pair(o) === pair(r))))
+const missing = computed(() =>
+  (props.delegates ?? []).filter(r => !props.alternatives?.some(o => pair(o) === pair(r)))
+)
 const selectedRoutes = computed(() => props.alternatives?.filter(r => picked.value.has(pair(r))) ?? [])
 const pluginDiff = computed(() => value.value && additions(value.value, selectedRoutes.value))
 // Keep a group's prices and routes together, even for identically named
 // models in another group. Only a literal (wallet, model) pair is stored.
 const groups = computed(() => {
-  const map = new Map<number, {id: number; name: string; vendors: Map<string, Route[]>}>()
+  const map = new Map<number, { id: number; name: string; vendors: Map<string, Route[]> }>()
   for (const row of props.alternatives ?? []) {
-    const group = map.get(row.wallet) ?? {id: row.wallet, name: row.group, vendors: new Map<string, Route[]>()}
+    const group = map.get(row.wallet) ?? {
+      id: row.wallet,
+      name: row.group,
+      vendors: new Map<string, Route[]>()
+    }
     const models = group.vendors.get(row.vendor) ?? []
     models.push(row)
     group.vendors.set(row.vendor, models)
@@ -85,9 +90,19 @@ async function save(undo: boolean, explicit = false) {
   if (!plugin || locked.value || revision === undefined) return
   message.value = ''
   error.value = ''
-  if (explicit && (props.busy || missing.value.length || !selectedRoutes.value.length ||
-      !pluginDiff.value || pluginDiff.value.dormant)) return
-  const next = (explicit ? selectedRoutes.value : chosen.value).map(({ provider, model }) => ({ provider, model }))
+  if (
+    explicit &&
+    (props.busy ||
+      missing.value.length ||
+      !selectedRoutes.value.length ||
+      !pluginDiff.value ||
+      pluginDiff.value.dormant)
+  )
+    return
+  const next = (explicit ? selectedRoutes.value : chosen.value).map(({ provider, model }) => ({
+    provider,
+    model
+  }))
   const fingerprint = JSON.stringify(rows.value.map(r => r.key))
   const startOff = !props.groupDelegation
   const landed = await plugin.apply(revision, undo ? undefined : next)
@@ -126,31 +141,55 @@ async function save(undo: boolean, explicit = false) {
     </label>
     <fieldset v-if="alternatives" class="delegate-scope" :disabled="busy || status?.busy">
       <legend>{{ en ? 'Additional models for child agents' : '子智能体可额外选用的模型' }}</legend>
-      <p>{{ en
-        ? 'A child may choose a checked model in any listed group after approval. It shares the parent step’s request limit. Input-only steps cannot delegate.'
-        : '经本次运行确认，子智能体可在勾选的分组和模型中自主选择，与所属步骤共用请求上限。仅输入步骤不能委派。' }}</p>
-      <p v-if="!groups.length">{{ en ? 'Connect a group to view its models.' : '连接分组后可查看其中的模型。' }}</p>
-      <div v-for="g in groups" :key="g.id" class="delegate-group" role="group"
-           :aria-label="g.name + ' · #' + g.id">
-        <h4><bdi>{{ g.name }}</bdi> · #{{ g.id }}</h4>
+      <p>
+        {{
+          en
+            ? 'A child may choose a checked model in any listed group after approval. It shares the parent step’s request limit. Input-only steps cannot delegate.'
+            : '经本次运行确认，子智能体可在勾选的分组和模型中自主选择，与所属步骤共用请求上限。仅输入步骤不能委派。'
+        }}
+      </p>
+      <p v-if="!groups.length">
+        {{ en ? 'Connect a group to view its models.' : '连接分组后可查看其中的模型。' }}
+      </p>
+      <div
+        v-for="g in groups"
+        :key="g.id"
+        class="delegate-group"
+        role="group"
+        :aria-label="g.name + ' · #' + g.id"
+      >
+        <h4>
+          <bdi>{{ g.name }}</bdi> · #{{ g.id }}
+        </h4>
         <template v-for="[vendor, options] in g.vendors" :key="vendor">
           <h5 dir="auto">{{ vendor }}</h5>
           <label v-for="item in options" :key="pair(item)" :title="item.model">
-            <input type="checkbox" :checked="picked.has(pair(item))"
+            <input
+              type="checkbox"
+              :checked="picked.has(pair(item))"
               :disabled="!picked.has(pair(item)) && picked.size >= 512"
-              @change="emit('permit', item.wallet, item.model, ($event.target as HTMLInputElement).checked)" />
+              @change="emit('permit', item.wallet, item.model, ($event.target as HTMLInputElement).checked)"
+            />
             <span>
               <bdi>{{ item.name }}{{ item.detail ? ' · ' + item.detail : '' }}</bdi>
               <small>{{ item.priceText || tr('暂无费率') }}</small>
-              <small v-if="picked.has(pair(item))">{{ value?.enabled && existing.has(routeKey(item))
-                ? (en ? 'Allowed in the plugin' : '插件已允许')
-                : (en ? 'Requires plugin permission' : '仍需插件授权') }}</small>
+              <small v-if="picked.has(pair(item))">{{
+                value?.enabled && existing.has(routeKey(item))
+                  ? en
+                    ? 'Allowed in the plugin'
+                    : '插件已允许'
+                  : en
+                    ? 'Requires plugin permission'
+                    : '仍需插件授权'
+              }}</small>
             </span>
           </label>
         </template>
       </div>
       <div v-for="entry in missing" :key="pair(entry)" class="missing">
-        <p role="alert">#{{ entry.wallet }} · <bdi>{{ entry.model }}</bdi> · {{ en ? 'Unavailable' : '当前不可用' }}</p>
+        <p role="alert">
+          #{{ entry.wallet }} · <bdi>{{ entry.model }}</bdi> · {{ en ? 'Unavailable' : '当前不可用' }}
+        </p>
         <button type="button" class="border" @click="emit('permit', entry.wallet, entry.model, false)">
           {{ en ? 'Remove from this graph' : '从本图移除' }}
         </button>
@@ -160,10 +199,19 @@ async function save(undo: boolean, explicit = false) {
           {{ tr('开启插件会同时恢复图外的旧授权。请先到「插件 → 子智能体」核对旧清单。') }}
         </p>
         <template v-else>
-          <p>{{ en
-            ? 'Saving to the plugin also allows these models in other sessions for this account. Removing a check here only changes this graph.'
-            : '保存到插件后，此账户的其他会话也可使用这些模型。取消勾选仅影响本图。' }}</p>
-          <button type="button" class="border" :disabled="locked || !!missing.length" @click="save(false, true)">
+          <p>
+            {{
+              en
+                ? 'Saving to the plugin also allows these models in other sessions for this account. Removing a check here only changes this graph.'
+                : '保存到插件后，此账户的其他会话也可使用这些模型。取消勾选仅影响本图。'
+            }}
+          </p>
+          <button
+            type="button"
+            class="border"
+            :disabled="locked || !!missing.length"
+            @click="save(false, true)"
+          >
             {{ en ? 'Allow checked models in the plugin' : '在插件中允许勾选的模型' }}
           </button>
         </template>
@@ -257,9 +305,21 @@ async function save(undo: boolean, explicit = false) {
   border: 1px solid var(--fine);
   overflow-wrap: anywhere;
 }
-.delegate-scope legend { font: var(--control-type); padding: 0 4px; }
-.delegate-scope h4, .delegate-scope h5 { margin: 0; padding: 4px 0; }
-.delegate-scope h5, .delegate-scope small { display: block; color: var(--muted); font: var(--meta-type); }
+.delegate-scope legend {
+  font: var(--control-type);
+  padding: 0 4px;
+}
+.delegate-scope h4,
+.delegate-scope h5 {
+  margin: 0;
+  padding: 4px 0;
+}
+.delegate-scope h5,
+.delegate-scope small {
+  display: block;
+  color: var(--muted);
+  font: var(--meta-type);
+}
 .delegate-scope label {
   display: grid;
   grid-template-columns: 16px minmax(0, 1fr);
@@ -268,9 +328,18 @@ async function save(undo: boolean, explicit = false) {
   padding: 6px 4px;
   cursor: pointer;
 }
-.delegate-scope label:hover, .delegate-scope label:focus-within { background: var(--ag-paper-2); }
-.delegate-scope label small { white-space: pre-wrap; font-variant-numeric: tabular-nums; }
-.delegate-scope .missing { display: grid; gap: 6px; }
+.delegate-scope label:hover,
+.delegate-scope label:focus-within {
+  background: var(--ag-paper-2);
+}
+.delegate-scope label small {
+  white-space: pre-wrap;
+  font-variant-numeric: tabular-nums;
+}
+.delegate-scope .missing {
+  display: grid;
+  gap: 6px;
+}
 .model-choices {
   display: grid;
   gap: 10px;

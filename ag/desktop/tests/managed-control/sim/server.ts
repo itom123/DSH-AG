@@ -499,11 +499,20 @@ export class FakeServer {
     if (item.state === 'expired') throw new Refusal('MANAGED_REQUEST_EXPIRED')
     if (item.state === 'pending') throw new Refusal('MANAGED_PAIRING_PENDING')
     if (item.state === 'denied') throw new Refusal('MANAGED_PAIRING_DENIED')
-    if (body.recover === true && item.state === 'consumed' && item.kind === 'pairing' &&
-        item.recoveredEnrollment && this.clock.now() < item.expiresAt) {
+    if (
+      body.recover === true &&
+      item.state === 'consumed' &&
+      item.kind === 'pairing' &&
+      item.recoveredEnrollment &&
+      this.clock.now() < item.expiresAt
+    ) {
       const current = this.devices.get(item.deviceId)
-      if (current?.status === 'active' && current.secretHash === digest(String(item.recoveredEnrollment.device_token)) &&
-          this.#employee(item.employeeId).security === item.security) return json(200, item.recoveredEnrollment)
+      if (
+        current?.status === 'active' &&
+        current.secretHash === digest(String(item.recoveredEnrollment.device_token)) &&
+        this.#employee(item.employeeId).security === item.security
+      )
+        return json(200, item.recoveredEnrollment)
     }
     if (item.state !== 'approved' || item.kind !== 'pairing') throw new Refusal('MANAGED_REQUEST_USED')
     const employee = this.#employee(item.employeeId)
@@ -515,17 +524,22 @@ export class FakeServer {
     }
     if (item.replace) {
       const target = this.devices.get(item.replace)
-      if (target?.employeeId !== employee.id || target.status !== 'active' ||
-          (prior && item.replace !== item.deviceId)) throw new Refusal('MANAGED_OWNER_DENIED')
+      if (
+        target?.employeeId !== employee.id ||
+        target.status !== 'active' ||
+        (prior && item.replace !== item.deviceId)
+      )
+        throw new Refusal('MANAGED_OWNER_DENIED')
       this.revokeDevice(item.replace)
       this.#retired.set(target.secretHash, target)
     }
     const token = `hgd1.${opaque()}`
     this.issued.push({ kind: 'device', value: token })
     this.devices.set(item.deviceId, {
-      ...(item.replace && item.replace !== item.deviceId && {
-        historyLocator: digest(JSON.stringify(['employee-v1', item.replace, employee.id, this.groupId]))
-      }),
+      ...(item.replace &&
+        item.replace !== item.deviceId && {
+          historyLocator: digest(JSON.stringify(['employee-v1', item.replace, employee.id, this.groupId]))
+        }),
       id: item.deviceId,
       employeeId: employee.id,
       publicKey: item.publicKey,
@@ -561,16 +575,25 @@ export class FakeServer {
   ): WireResponse {
     if (bearer === undefined || !/^hgd1\.[A-Za-z0-9_-]{43}$/.test(bearer))
       throw new Refusal('MANAGED_DEVICE_REVOKED')
-    const device = [...this.devices.values()].find(item => item.secretHash === digest(bearer)) ??
+    const device =
+      [...this.devices.values()].find(item => item.secretHash === digest(bearer)) ??
       (op === 'binding' ? this.#retired.get(digest(bearer)) : undefined)
     if (!device) throw new Refusal('MANAGED_DEVICE_REVOKED')
     this.#proof(request, headers, device.publicKey)
     if (op === 'binding') {
       const employee = this.#employee(device.employeeId)
       return json(200, {
-        version: 2, employee_id: employee.id, device_id: device.id,
-        state: device.status === 'revoked' ? 'retired' : employee.security !== device.security
-          ? 'reauthorize' : employee.status === 'active' ? 'active' : 'paused'
+        version: 2,
+        employee_id: employee.id,
+        device_id: device.id,
+        state:
+          device.status === 'revoked'
+            ? 'retired'
+            : employee.security !== device.security
+              ? 'reauthorize'
+              : employee.status === 'active'
+                ? 'active'
+                : 'paused'
       })
     }
     if (op === 'lock' || op === 'signout' || op === 'disconnect') {
@@ -755,13 +778,23 @@ export class FakeServer {
     ) {
       throw new Refusal('MANAGED_SESSION_EXPIRED')
     }
-    if (op === 'allowance') return json(200, {
-      ...(device.historyLocator && { history_locator_v1: device.historyLocator }),
-      version: 2, employee_id: employee.id, device_id: device.id, group_id: this.groupId,
-      key_mode: 'dedicated', scope: 'employee_key', shared_across_devices: true, currency: 'USD',
-      used: 3.5, limit: 20, remaining: 16.5, observed_at: iso(this.clock.now()),
-      windows: [{ name: '7d', limit: 4, used: 4, remaining: 0 }]
-    })
+    if (op === 'allowance')
+      return json(200, {
+        ...(device.historyLocator && { history_locator_v1: device.historyLocator }),
+        version: 2,
+        employee_id: employee.id,
+        device_id: device.id,
+        group_id: this.groupId,
+        key_mode: 'dedicated',
+        scope: 'employee_key',
+        shared_across_devices: true,
+        currency: 'USD',
+        used: 3.5,
+        limit: 20,
+        remaining: 16.5,
+        observed_at: iso(this.clock.now()),
+        windows: [{ name: '7d', limit: 4, used: 4, remaining: 0 }]
+      })
     if (op === 'quota') {
       return json(200, {
         employee_id: employee.id,
@@ -805,7 +838,10 @@ export class FakeServer {
       throw new Refusal('MANAGED_MODEL_UNAVAILABLE')
     this.gatewayCalls.push({ path: request.path, deviceId: device.id, employeeId: employee.id })
     if (request.path === '/v1/models')
-      return json(200, { object: 'list', data: [{ id: 'fixture-chat-alias', object: 'model', owned_by: 'managed' }] })
+      return json(200, {
+        object: 'list',
+        data: [{ id: 'fixture-chat-alias', object: 'model', owned_by: 'managed' }]
+      })
     return json(200, { id: 'synthetic-completion', object: 'chat.completion', choices: [] })
   }
 
@@ -880,8 +916,26 @@ export class FakeServer {
 const BODY_FIELDS: Record<DeviceOperation, { allowed: string[]; required: string[] }> = {
   challenge: { allowed: ['device_id'], required: ['device_id'] },
   'pair-start': {
-    allowed: ['invitation', 'public_key', 'client_protocol', 'device_key_version', 'alias', 'hostname', 'os', 'app_version'],
-    required: ['invitation', 'public_key', 'client_protocol', 'device_key_version', 'alias', 'hostname', 'os', 'app_version']
+    allowed: [
+      'invitation',
+      'public_key',
+      'client_protocol',
+      'device_key_version',
+      'alias',
+      'hostname',
+      'os',
+      'app_version'
+    ],
+    required: [
+      'invitation',
+      'public_key',
+      'client_protocol',
+      'device_key_version',
+      'alias',
+      'hostname',
+      'os',
+      'app_version'
+    ]
   },
   'pair-status': { allowed: ['request_id', 'poll_token'], required: ['request_id', 'poll_token'] },
   'pair-redeem': { allowed: ['request_id', 'poll_token', 'recover'], required: ['request_id', 'poll_token'] },

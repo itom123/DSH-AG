@@ -52,14 +52,16 @@ function client(employee = false) {
           dispose = run()
         }
       },
-      __AG_PRODUCT__: employee ? { employee: true } : {
-        onReviewUsage: (fn: typeof receive) => {
-          receive = fn
-          return () => {
-            off = true
-          }
-        }
-      },
+      __AG_PRODUCT__: employee
+        ? { employee: true }
+        : {
+            onReviewUsage: (fn: typeof receive) => {
+              receive = fn
+              return () => {
+                off = true
+              }
+            }
+          },
       _deepseek_ai_dsh_client_store: {
         createSnapshotStore: (s: unknown) => ({
           getSnapshot: () => s,

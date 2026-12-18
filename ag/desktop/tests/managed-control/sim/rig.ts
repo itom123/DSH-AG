@@ -1,4 +1,9 @@
-import type { EngineGate, GateReason, ProtectedStore, SessionView } from '../../../src/main/managed/controller.ts'
+import type {
+  EngineGate,
+  GateReason,
+  ProtectedStore,
+  SessionView
+} from '../../../src/main/managed/controller.ts'
 import type { HttpMethod } from '../../../src/main/managed/contract.ts'
 import { FakeClock } from './clock.ts'
 import { FakeServer, operationOf } from './server.ts'

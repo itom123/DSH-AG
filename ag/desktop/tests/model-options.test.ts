@@ -6,28 +6,53 @@ import { models } from '../src/main/catalog.ts'
 import index from '../src/model-index.json' with { type: 'json' }
 import vision from '../src/vision-index.json' with { type: 'json' }
 
-const ids = ['gpt-6.3-astra', 'claude-haiku-5-5', 'claude-opus-5-5', 'deepseek-flash',
-  'deepseek-v4-pro', 'kimi-k2.6']
+const ids = [
+  'gpt-6.3-astra',
+  'claude-haiku-5-5',
+  'claude-opus-5-5',
+  'deepseek-flash',
+  'deepseek-v4-pro',
+  'kimi-k2.6'
+]
 const list = (rows: readonly { id: string }[]) => rows.map(m => m.id)
 const rows = models({ data: ids.map(id => ({ id })) })
 
 test('desktop choices require exact scoped routes and distinct task evidence', () => {
-  const other = ['deepseek-20240101', 'deepseek-lab', 'deepseek-v4-pro:latest', 'owner/deepseek-flash',
-    'deepseek-r1-distill', 'deepseek-*', 'DeepSeek-Flash', 'unknown', 'constructor', 'gpt-image-2']
+  const other = [
+    'deepseek-20240101',
+    'deepseek-lab',
+    'deepseek-v4-pro:latest',
+    'owner/deepseek-flash',
+    'deepseek-r1-distill',
+    'deepseek-*',
+    'DeepSeek-Flash',
+    'unknown',
+    'constructor',
+    'gpt-image-2'
+  ]
   const group = [...other.map(id => ({ id })), ...rows]
   assert.deepEqual(list(modelOptions(group, 'chat').options), ids)
   for (const purpose of ['tools', 'graph'] as const)
     assert.deepEqual(list(modelOptions(group, purpose).options), ids.slice(0, -1))
-  assert.deepEqual(list(modelOptions(rows, 'vision').options), ids.filter(id => id !== 'deepseek-v4-pro'))
+  assert.deepEqual(
+    list(modelOptions(rows, 'vision').options),
+    ids.filter(id => id !== 'deepseek-v4-pro')
+  )
   assert.deepEqual(modelOptions([{ id: ids[0], images: false }], 'vision').options, [])
   assert.deepEqual(modelOptions([{ id: ids[4], images: true }], 'vision').options, [])
-  assert.deepEqual(list(modelOptions(['art', 'gpt-image-2', 'gpt-image-2', ids[0]], 'generation').options),
-    ['gpt-image-2'])
+  assert.deepEqual(list(modelOptions(['art', 'gpt-image-2', 'gpt-image-2', ids[0]], 'generation').options), [
+    'gpt-image-2'
+  ])
   assert.deepEqual(modelOptions(rows, 'generation').options, [])
   assert.deepEqual(modelOptions([], 'chat').options, [])
   assert.deepEqual(modelOptions(other, 'tools').options, [])
   assert.equal(modelOptions(rows, 'chat').retained, undefined)
-  const denied = models({ data: [{ id: ids[0], supports_streaming: false }, { id: ids[1], supports_tools: false }] })
+  const denied = models({
+    data: [
+      { id: ids[0], supports_streaming: false },
+      { id: ids[1], supports_tools: false }
+    ]
+  })
   assert.deepEqual(modelOptions(denied, 'chat').options, [])
 })
 
@@ -38,10 +63,13 @@ test('the scoped labels disambiguate distinct routes and never merge prices or r
   const before = structuredClone(group)
   const { options, retained } = modelOptions(group, 'chat', b.id)
   assert.equal(retained, undefined)
-  assert.deepEqual(options.map(m => [m.vendor, m.name, m.detail, m.id, m.priceText]), [
-    ['Local', 'Team', 'Claude Haiku 5.5', a.id, 'One'],
-    ['Local', 'Team', 'Claude Opus 5.5', b.id, 'Two']
-  ])
+  assert.deepEqual(
+    options.map(m => [m.vendor, m.name, m.detail, m.id, m.priceText]),
+    [
+      ['Local', 'Team', 'Claude Haiku 5.5', a.id, 'One'],
+      ['Local', 'Team', 'Claude Opus 5.5', b.id, 'Two']
+    ]
+  )
   assert.deepEqual(group, before)
   assert.deepEqual(modelOptions([a, { ...a, priceText: 'Changed' }], 'chat', a.id).options, [])
   assert.equal(modelOptions([a], 'chat').options[0].detail, undefined)
@@ -62,7 +90,15 @@ test('the serialised native picker uses the same bounded exact matrix as profile
   const pool = Object.keys(index).map(id => ({ id, images: vision.includes(id) }))
   const options = modelOptions(pool, 'chat').options
   assert.equal(options.length, 10)
-  assert.deepEqual(list(modelOptions(pool.map(m => m.id), 'chat').options), list(options))
+  assert.deepEqual(
+    list(
+      modelOptions(
+        pool.map(m => m.id),
+        'chat'
+      ).options
+    ),
+    list(options)
+  )
   assert.ok(options.every(m => !modelPolicy(m.id).hidden && m.name !== m.id))
   for (const task of ['chat', 'tools', 'graph', 'vision', 'generation'] as const)
     for (const locale of ['en', 'zh'] as const)

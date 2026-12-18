@@ -121,8 +121,14 @@ test('ACT03 starts and rests on frame 6 and holds for 320/120/120/120/120/720/20
   assert.equal(rules.match(/animation:/g)?.length, 1)
   assert.match(rules, /forced-colors: active[^}]+CanvasText/)
   const stops = [...frames.matchAll(/(\d+)%(?:,\s*100%)?\s*\{\s*transform: translateX\((-?\d+)%\)/g)]
-  assert.deepEqual(stops.map(m => Number(m[1]) * 20), [0, 320, 440, 560, 680, 800, 1520, 1720])
-  assert.deepEqual(stops.map(m => Number(m[2])), [0, -100, -200, -300, -400, -500, -600, -700])
+  assert.deepEqual(
+    stops.map(m => Number(m[1]) * 20),
+    [0, 320, 440, 560, 680, 800, 1520, 1720]
+  )
+  assert.deepEqual(
+    stops.map(m => Number(m[2])),
+    [0, -100, -200, -300, -400, -500, -600, -700]
+  )
   const native = sheet('indicators')
   assert.match(native, /\[data-chat-running\]\[data-holding\][^{]+\{\s*animation: none;/)
   assert.match(native, /\[data-question-key\], \[data-approval-key\][^{]+\{\s*animation: none;/)

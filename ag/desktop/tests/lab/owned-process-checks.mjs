@@ -731,7 +731,13 @@ export function ownershipChecks(test) {
       const faults = []
       const row = { id: 1, steps: [] }
       let completions = 0
-      journal.observeProtocol(child, row, error => faults.push(error?.message), () => completions++, 'main')
+      journal.observeProtocol(
+        child,
+        row,
+        error => faults.push(error?.message),
+        () => completions++,
+        'main'
+      )
       child.send({ type: 'init' }, () => {})
       child.reply('failed')
       const stop = () => child.send({ type: 'stop' }, () => {})

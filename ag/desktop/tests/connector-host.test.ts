@@ -7,16 +7,34 @@ import { join } from 'node:path'
 import { mcpFixture } from './mcp-fixture.ts'
 
 const load = (name: string) => import('@deepseek-ai/' + name)
-const [{ Context }, { default: Manager }, row, { Connectors }, { AuthorizationService }] =
-  await Promise.all(['cordis', 'dsh-mcp-manager', 'dsh-mcp-manager/server',
-    'dsh-client-ui-connectors', 'dsh-authorization'].map(load))
+const [{ Context }, { default: Manager }, row, { Connectors }, { AuthorizationService }] = await Promise.all(
+  [
+    'cordis',
+    'dsh-mcp-manager',
+    'dsh-mcp-manager/server',
+    'dsh-client-ui-connectors',
+    'dsh-authorization'
+  ].map(load)
+)
 
 const draft = (name: string) => ({
-  name, transport: 'streamable-http', url: 'https://' + name + '.fixture.invalid/mcp', auth: 'oauth',
-  clientId: '', scope: '', headers: [], env: [], args: [], token: '', command: '', cwd: ''
+  name,
+  transport: 'streamable-http',
+  url: 'https://' + name + '.fixture.invalid/mcp',
+  auth: 'oauth',
+  clientId: '',
+  scope: '',
+  headers: [],
+  env: [],
+  args: [],
+  token: '',
+  command: '',
+  cwd: ''
 })
 const entry = (name: string) => ({
-  transport: 'streamable-http', url: draft(name).url, oauth: { credentialKey: 'mcp-client/' + name }
+  transport: 'streamable-http',
+  url: draft(name).url,
+  oauth: { credentialKey: 'mcp-client/' + name }
 })
 async function until(ready: () => boolean) {
   for (let i = 0; i < 2000; i++) {
@@ -28,11 +46,17 @@ async function until(ready: () => boolean) {
 function storage() {
   return { records: new Map<string, unknown>(), profile: new Map<string, any>() }
 }
-async function host(t: TestContext, disk = storage(), servers = {}, mountCredentials?: (ctx: any) => Promise<{ stop(): void }>) {
+async function host(
+  t: TestContext,
+  disk = storage(),
+  servers = {},
+  mountCredentials?: (ctx: any) => Promise<{ stop(): void }>
+) {
   const ctx = new Context()
   const tools = new Map<string, any>()
   const requests: string[] = []
-  let rejected = false, offline = false
+  let rejected = false,
+    offline = false
   const resources: boolean[] = []
   const attempt = t.mock.method(globalThis, 'fetch', async (input: URL | string, init: RequestInit = {}) => {
     const url = new URL(input)
@@ -49,9 +73,13 @@ async function host(t: TestContext, disk = storage(), servers = {}, mountCredent
       return Response.json({ resource: root + '/mcp', authorization_servers: [root] })
     if (url.pathname === '/.well-known/oauth-authorization-server')
       return Response.json({
-        issuer: root, authorization_endpoint: root + '/authorize', token_endpoint: root + '/token',
-        registration_endpoint: root + '/register', response_types_supported: ['code'],
-        code_challenge_methods_supported: ['S256'], token_endpoint_auth_methods_supported: ['none']
+        issuer: root,
+        authorization_endpoint: root + '/authorize',
+        token_endpoint: root + '/token',
+        registration_endpoint: root + '/register',
+        response_types_supported: ['code'],
+        code_challenge_methods_supported: ['S256'],
+        token_endpoint_auth_methods_supported: ['none']
       })
     if (url.pathname === '/register')
       return Response.json({ ...JSON.parse(String(init.body)), client_id: 'fixture' }, { status: 201 })
@@ -59,30 +87,49 @@ async function host(t: TestContext, disk = storage(), servers = {}, mountCredent
       const params = new URLSearchParams(String(init.body))
       const targets = params.getAll('resource')
       resources.push(targets.length === 1 && targets[0] === root + '/mcp')
-      if (!params.get('code_verifier') || params.get('code') !== 'mock-code') throw Error('Invalid fixture exchange')
+      if (!params.get('code_verifier') || params.get('code') !== 'mock-code')
+        throw Error('Invalid fixture exchange')
       return Response.json({ access_token: 'synthetic-only', token_type: 'Bearer', expires_in: 3600 })
     }
     if (url.pathname !== '/mcp') throw Error('Unexpected fixture request')
     if (!headers.has('authorization') || rejected)
-      return new Response(null, { status: 401, headers: {
-        'www-authenticate': 'Bearer resource_metadata="' + root + '/.well-known/oauth-protected-resource/mcp"'
-      } })
+      return new Response(null, {
+        status: 401,
+        headers: {
+          'www-authenticate':
+            'Bearer resource_metadata="' + root + '/.well-known/oauth-protected-resource/mcp"'
+        }
+      })
     if (headers.get('authorization') !== 'Bearer synthetic-only') throw Error('Unexpected authorization')
     if (!rpc) return new Response(null, { status: 405 })
     if (rpc.id === undefined) return new Response(null, { status: 202 })
-    if (rpc.method === 'server/discover') return Response.json({
-      jsonrpc: '2.0', id: rpc.id, error: { code: -32601, message: 'Method not found' }
-    })
+    if (rpc.method === 'server/discover')
+      return Response.json({
+        jsonrpc: '2.0',
+        id: rpc.id,
+        error: { code: -32601, message: 'Method not found' }
+      })
     const reply = (result: unknown) => Response.json({ jsonrpc: '2.0', id: rpc.id, result })
-    if (rpc.method === 'initialize') return reply({
-      protocolVersion: rpc.params.protocolVersion, capabilities: { tools: {} },
-      serverInfo: { name: 'fixture', version: '1' }
-    })
-    if (rpc.method === 'tools/list') return reply({
-      tools: [{ name: 'read_note', description: 'Read the fixture note', inputSchema: {
-        type: 'object', properties: { id: { type: 'string' } }, required: ['id']
-      } }]
-    })
+    if (rpc.method === 'initialize')
+      return reply({
+        protocolVersion: rpc.params.protocolVersion,
+        capabilities: { tools: {} },
+        serverInfo: { name: 'fixture', version: '1' }
+      })
+    if (rpc.method === 'tools/list')
+      return reply({
+        tools: [
+          {
+            name: 'read_note',
+            description: 'Read the fixture note',
+            inputSchema: {
+              type: 'object',
+              properties: { id: { type: 'string' } },
+              required: ['id']
+            }
+          }
+        ]
+      })
     if (rpc.method === 'tools/call' && rpc.params.name === 'read_note' && rpc.params.arguments.id === 'known')
       return reply({ content: [{ type: 'text', text: 'The synthetic note' }] })
     throw Error('Unexpected fixture call')
@@ -90,24 +137,27 @@ async function host(t: TestContext, disk = storage(), servers = {}, mountCredent
   ctx.provide('tools', {
     register(tool: { name: string }) {
       tools.set(tool.name, tool)
-      return () => { tools.delete(tool.name) }
+      return () => {
+        tools.delete(tool.name)
+      }
     }
   })
   const channel = await mountCredentials?.(ctx)
-  if (!channel) ctx.provide('credentials', {
-    describeRecord: async (key: string) => ({ configured: disk.records.has(key) }),
-    readRecord: async (key: string) => disk.records.get(key),
-    modifyRecord: async (key: string, update: (record: unknown) => Promise<unknown>) => {
-      const record = await update(disk.records.get(key))
-      disk.records.set(key, record)
-      ctx.emit('credentials/record-updated', key)
-      return record
-    },
-    deleteRecord: async (key: string) => {
-      disk.records.delete(key)
-      ctx.emit('credentials/record-updated', key)
-    }
-  })
+  if (!channel)
+    ctx.provide('credentials', {
+      describeRecord: async (key: string) => ({ configured: disk.records.has(key) }),
+      readRecord: async (key: string) => disk.records.get(key),
+      modifyRecord: async (key: string, update: (record: unknown) => Promise<unknown>) => {
+        const record = await update(disk.records.get(key))
+        disk.records.set(key, record)
+        ctx.emit('credentials/record-updated', key)
+        return record
+      },
+      deleteRecord: async (key: string) => {
+        disk.records.delete(key)
+        ctx.emit('credentials/record-updated', key)
+      }
+    })
   ctx.provide('webServer', { getOrigin: () => 'http://127.0.0.1:17001' })
   ctx.provide('pluginManager', {})
   const fibers = new Map<string, any>()
@@ -117,9 +167,11 @@ async function host(t: TestContext, disk = storage(), servers = {}, mountCredent
     fibers.set(options.id, fiber)
   }
   ctx.provide('configEditor', {
-    configuration: () => [...disk.profile.values()].map(options => ({
-      inserted: true, entry: { options, fiber: fibers.get(options.id) }
-    })),
+    configuration: () =>
+      [...disk.profile.values()].map(options => ({
+        inserted: true,
+        entry: { options, fiber: fibers.get(options.id) }
+      })),
     async insert(options: any) {
       await mount(options)
       disk.profile.set(options.id, options)
@@ -143,15 +195,42 @@ async function host(t: TestContext, disk = storage(), servers = {}, mountCredent
   const status = (name: string) => manager.list().find((r: { name: string }) => r.name === name)
   async function callback(url: URL) {
     let status = 404
-    const res = { writeHead(code: number) { status = code; return { end() {} } } }
-    await ctx.waterfall('webserver/request', {
-      url: url.pathname + url.search, headers: { host: url.host }, method: 'GET'
-    }, res, async () => {})
+    const res = {
+      writeHead(code: number) {
+        status = code
+        return { end() {} }
+      }
+    }
+    await ctx.waterfall(
+      'webserver/request',
+      {
+        url: url.pathname + url.search,
+        headers: { host: url.host },
+        method: 'GET'
+      },
+      res,
+      async () => {}
+    )
     return status
   }
-  return { ctx, manager, connectors, tools, requests, status, disk, close, callback, resources,
-    offline: (value = true) => { offline = value },
-    reject: (value = true) => { rejected = value } }
+  return {
+    ctx,
+    manager,
+    connectors,
+    tools,
+    requests,
+    status,
+    disk,
+    close,
+    callback,
+    resources,
+    offline: (value = true) => {
+      offline = value
+    },
+    reject: (value = true) => {
+      rejected = value
+    }
+  }
 }
 
 test('a configured disabled MCP still owns its exact name with no transport', async t => {
@@ -201,18 +280,36 @@ async function authorize(f: Fixture, name: string) {
 for (const mode of ['legacy', 'unavailable', 'stale']) {
   test('protected MCP ' + mode + ' gives only safe reasons to the two connector error surfaces', async t => {
     const p = await mcpFixture(t)
-    const reason = mode === 'legacy' ? 'AG_MCP_LEGACY_CONFLICT' : mode === 'stale'
-      ? 'AG_MCP_STALE' : 'AG_MCP_PROTECTION_UNAVAILABLE'
-    if (mode === 'legacy') await writeFile(join(p.root, '.credentials.yaml'), JSON.stringify({
-      version: 1, records: { 'mcp-client/notion': { kind: 'grant', payload: { value: 'fixture-private' } } }
-    }), { mode: 0o600 })
+    const reason =
+      mode === 'legacy'
+        ? 'AG_MCP_LEGACY_CONFLICT'
+        : mode === 'stale'
+          ? 'AG_MCP_STALE'
+          : 'AG_MCP_PROTECTION_UNAVAILABLE'
+    if (mode === 'legacy')
+      await writeFile(
+        join(p.root, '.credentials.yaml'),
+        JSON.stringify({
+          version: 1,
+          records: { 'mcp-client/notion': { kind: 'grant', payload: { value: 'fixture-private' } } }
+        }),
+        { mode: 0o600 }
+      )
     p.crypto.available = mode !== 'unavailable'
     const f = await host(t, storage(), {}, ctx =>
-      p.mount(ctx, p.store().mcpScope('personal', '1', () => mode !== 'stale')))
+      p.mount(
+        ctx,
+        p.store().mcpScope('personal', '1', () => mode !== 'stale')
+      )
+    )
     await f.connectors.saveServer(draft('notion'), (await f.connectors.list()).revision)
     await until(() => !!f.status('notion')?.status.lastError)
     const safe = (message: string) => {
-      assert.ok(!/fixture-private|synthetic-only|access_token|client_id|mcp-client\/|\/mcp\?|fixture.invalid/i.test(message))
+      assert.ok(
+        !/fixture-private|synthetic-only|access_token|client_id|mcp-client\/|\/mcp\?|fixture.invalid/i.test(
+          message
+        )
+      )
       assert.ok(message.includes(reason), 'safe marker missing')
     }
     safe(f.status('notion').status.lastError)
@@ -221,8 +318,11 @@ for (const mode of ['legacy', 'unavailable', 'stale']) {
     await until(() => f.status('notion').authorization?.phase === 'failed')
     safe(f.status('notion').authorization.lastError)
     assert.ok(f.ctx.logger.buffer.length > 0)
-    assert.ok(!/fixture-private|synthetic-only|access_token|client_id|mcp-client\/|fixture.invalid/.test(
-      JSON.stringify(f.ctx.logger.buffer)))
+    assert.ok(
+      !/fixture-private|synthetic-only|access_token|client_id|mcp-client\/|fixture.invalid/.test(
+        JSON.stringify(f.ctx.logger.buffer)
+      )
+    )
     assert.ok(!f.requests.includes('/token') && !f.requests.includes('/register'))
     assert.equal(f.tools.size, 0)
     await f.close()
@@ -270,48 +370,59 @@ test('protected MCP reopens an encrypted disk profile and retains a real sign-ou
 })
 
 for (const name of ['notion', 'plaud']) {
-  test(name + ' remote OAuth accepts one browser return and restores only its own synthetic tool', async t => {
-    const f = await host(t)
-    await f.connectors.saveServer(draft(name), (await f.connectors.list()).revision)
-    await until(() => f.status(name)?.status.state === 'waiting-authorization')
-    assert.equal(f.requests.length, 0)
-    const { url } = await authorize(f, name)
-    assert.equal(await f.callback(url), 200)
-    assert.ok([404, 410].includes(await f.callback(url)))
-    await until(() => ['authorized', 'failed'].includes(f.status(name)?.authorization?.phase))
-    assert.equal(f.status(name).authorization.phase, 'authorized', f.requests.join(','))
-    assert.deepEqual(f.resources, [true])
-    assert.equal(f.requests.filter(r => r === '/token').length, 1)
-    await until(() => ['connected', 'failed', 'disconnected', 'reconnecting'].includes(f.status(name)?.status.state))
-    assert.equal(f.status(name).status.state, 'connected', f.requests.join(','))
-    for (const other of [entry(name), { ...entry(name), url: 'https://elsewhere.fixture.invalid/mcp' }])
-      assert.throws(() => f.manager.register(name, other), /already configured or registered/)
-    const tool = 'mcp__' + name + '__read_note'
-    assert.deepEqual([...f.tools.keys()], [tool])
-    const result = await f.tools.get(tool).execute({ id: 'known' }, { signal: new AbortController().signal })
-    assert.match(JSON.stringify(result), /The synthetic note/)
-    assert.equal(f.requests.filter(r => r === 'tools/call').length, 1)
-    await f.close()
-    const next = await host(t, f.disk)
-    await until(() => next.status(name)?.status.state === 'connected')
-    assert.deepEqual([...next.tools.keys()], [tool])
-    assert.ok(!next.requests.some(r => r === '/token' || r === '/register' || r === 'tools/call'))
-    await next.manager.signOut(name)
-    await until(() => next.status(name)?.status.state === 'waiting-authorization')
-    assert.equal(next.tools.size, 0)
-    assert.equal(next.disk.profile.size, 1)
-    const retry = await authorize(next, name)
-    await next.manager.cancelAuthorization(name, retry.attempt.id)
-    assert.equal(await next.callback(retry.url), 404)
-    assert.equal(next.requests.filter(r => r === '/token').length, 0)
-  })
+  test(
+    name + ' remote OAuth accepts one browser return and restores only its own synthetic tool',
+    async t => {
+      const f = await host(t)
+      await f.connectors.saveServer(draft(name), (await f.connectors.list()).revision)
+      await until(() => f.status(name)?.status.state === 'waiting-authorization')
+      assert.equal(f.requests.length, 0)
+      const { url } = await authorize(f, name)
+      assert.equal(await f.callback(url), 200)
+      assert.ok([404, 410].includes(await f.callback(url)))
+      await until(() => ['authorized', 'failed'].includes(f.status(name)?.authorization?.phase))
+      assert.equal(f.status(name).authorization.phase, 'authorized', f.requests.join(','))
+      assert.deepEqual(f.resources, [true])
+      assert.equal(f.requests.filter(r => r === '/token').length, 1)
+      await until(() =>
+        ['connected', 'failed', 'disconnected', 'reconnecting'].includes(f.status(name)?.status.state)
+      )
+      assert.equal(f.status(name).status.state, 'connected', f.requests.join(','))
+      for (const other of [entry(name), { ...entry(name), url: 'https://elsewhere.fixture.invalid/mcp' }])
+        assert.throws(() => f.manager.register(name, other), /already configured or registered/)
+      const tool = 'mcp__' + name + '__read_note'
+      assert.deepEqual([...f.tools.keys()], [tool])
+      const result = await f.tools
+        .get(tool)
+        .execute({ id: 'known' }, { signal: new AbortController().signal })
+      assert.match(JSON.stringify(result), /The synthetic note/)
+      assert.equal(f.requests.filter(r => r === 'tools/call').length, 1)
+      await f.close()
+      const next = await host(t, f.disk)
+      await until(() => next.status(name)?.status.state === 'connected')
+      assert.deepEqual([...next.tools.keys()], [tool])
+      assert.ok(!next.requests.some(r => r === '/token' || r === '/register' || r === 'tools/call'))
+      await next.manager.signOut(name)
+      await until(() => next.status(name)?.status.state === 'waiting-authorization')
+      assert.equal(next.tools.size, 0)
+      assert.equal(next.disk.profile.size, 1)
+      const retry = await authorize(next, name)
+      await next.manager.cancelAuthorization(name, retry.attempt.id)
+      assert.equal(await next.callback(retry.url), 404)
+      assert.equal(next.requests.filter(r => r === '/token').length, 0)
+    }
+  )
 }
 
 test('MCP discovery outage and browser timeout never redirect a grant or retry without a gesture', async t => {
   const f = await host(t)
-  f.manager.register('plaud', { ...entry('plaud'), oauth: {
-    ...entry('plaud').oauth, authorizationTimeoutMs: 120
-  } })
+  f.manager.register('plaud', {
+    ...entry('plaud'),
+    oauth: {
+      ...entry('plaud').oauth,
+      authorizationTimeoutMs: 120
+    }
+  })
   await until(() => f.status('plaud')?.status.state === 'waiting-authorization')
   f.offline()
   await f.manager.startAuthorization('plaud')
@@ -380,8 +491,9 @@ test('a denied remote call needs reauthorization and never replays the call', as
   assert.equal(await f.callback((await authorize(f, 'plaud')).url), 200)
   await until(() => f.status('plaud')?.status.state === 'connected')
   f.reject()
-  await assert.rejects(f.tools.get('mcp__plaud__read_note').execute(
-    { id: 'known' }, { signal: new AbortController().signal }))
+  await assert.rejects(
+    f.tools.get('mcp__plaud__read_note').execute({ id: 'known' }, { signal: new AbortController().signal })
+  )
   await until(() => f.status('plaud')?.status.state === 'waiting-authorization')
   assert.equal(f.requests.filter(r => r === 'tools/call').length, 1)
   assert.equal(f.requests.filter(r => r === '/token').length, 1)

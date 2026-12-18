@@ -111,8 +111,7 @@ export function errorFromResponse(status: number, body: unknown): ManagedError {
   const issue = wireIssue(status, body)
   // A recognised display hint is insufficient authority to erase a device,
   // clear a session or acknowledge retirement. Require C's exact envelope.
-  if (issue?.conforming)
-    return new ManagedError(issue.code, 'server', status)
+  if (issue?.conforming) return new ManagedError(issue.code, 'server', status)
   return new ManagedError('MANAGED_NOT_AVAILABLE', 'unrecognized', status)
 }
 
@@ -135,7 +134,8 @@ export function proofMessage(method: string, path: string, nonce: string, body: 
 
 /** device_id: lowercase hex of the first 16 bytes of SHA-256(32 raw public bytes). */
 export function deviceIdFor(publicKey: string): string {
-  const raw = typeof publicKey === 'string' && isNonce(publicKey) ? Buffer.from(publicKey, 'base64url') : undefined
+  const raw =
+    typeof publicKey === 'string' && isNonce(publicKey) ? Buffer.from(publicKey, 'base64url') : undefined
   if (!raw || raw.length !== 32 || raw.toString('base64url') !== publicKey) throw fail('input')
   return createHash('sha256').update(raw).digest('hex').slice(0, 32)
 }
@@ -153,7 +153,11 @@ export class InstallationKey {
   /** 32 public bytes, unpadded base64url. */
   readonly publicKey: string
   constructor(privateKey: KeyObject) {
-    if (!(privateKey instanceof KeyObject) || privateKey.type !== 'private' || privateKey.asymmetricKeyType !== 'ed25519')
+    if (
+      !(privateKey instanceof KeyObject) ||
+      privateKey.type !== 'private' ||
+      privateKey.asymmetricKeyType !== 'ed25519'
+    )
       throw fail('input')
     const jwk = createPublicKey(privateKey).export({ format: 'jwk' })
     if (jwk.crv !== 'Ed25519' || typeof jwk.x !== 'string') throw fail('input')
@@ -326,7 +330,10 @@ export type ManagedCapabilities = {
 type Check = (v: unknown) => boolean
 const display: Check = v => typeof v === 'string' && v.length <= 512
 const stamp: Check = v =>
-  typeof v === 'string' && v.length <= 64 && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(v) && Number.isFinite(Date.parse(v))
+  typeof v === 'string' &&
+  v.length <= 64 &&
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(v) &&
+  Number.isFinite(Date.parse(v))
 const flag: Check = v => typeof v === 'boolean'
 const counter: Check = v => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0
 const exactly =
@@ -379,7 +386,10 @@ function ticketDto(r: Reply, deviceId: string): PairTicket {
     expires_at: stamp,
     interval: v => counter(v) && (v as number) >= 5
   })
-  return Object.freeze({ ...o, poll_token: new ManagedSecret('hgp1', o['poll_token'] as string, { deviceId }) }) as PairTicket
+  return Object.freeze({
+    ...o,
+    poll_token: new ManagedSecret('hgp1', o['poll_token'] as string, { deviceId })
+  }) as PairTicket
 }
 const statusDto = (r: Reply, requestId: string): PairStatus =>
   Object.freeze(
@@ -398,7 +408,10 @@ function enrollmentDto(r: Reply, deviceId: string): Enrollment {
     device_token: token('hgd1'),
     pin_set: flag
   })
-  return Object.freeze({ ...o, device_token: new ManagedSecret('hgd1', o['device_token'] as string, { deviceId }) }) as Enrollment
+  return Object.freeze({
+    ...o,
+    device_token: new ManagedSecret('hgd1', o['device_token'] as string, { deviceId })
+  }) as Enrollment
 }
 function sessionDto(r: Reply, deviceId: string): EmployeeSession {
   const o = pick(r.data, {
@@ -511,13 +524,20 @@ function capabilitiesDto(data: Json): ManagedCapabilities {
 
 /** Exact Images v1 body bytes, validated against the frozen one-still shape. */
 export function imageRequestBody(input: ImageRequest): Uint8Array {
-  const value: Json = { model: input.model, prompt: input.prompt, n: 1, size: input.size, response_format: 'b64_json' }
+  const value: Json = {
+    model: input.model,
+    prompt: input.prompt,
+    n: 1,
+    size: input.size,
+    response_format: 'b64_json'
+  }
   if (input.quality !== undefined) value['quality'] = input.quality
   if (!isImageRequest(value)) throw fail('input')
   return json(value)
 }
 
-const strictText = (bytes: Uint8Array) => new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
+const strictText = (bytes: Uint8Array) =>
+  new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
 
 function gatewayBody(op: GatewayOperation, body: Uint8Array | string | undefined): Bytes {
   if (op === 'models') {
@@ -526,7 +546,11 @@ function gatewayBody(op: GatewayOperation, body: Uint8Array | string | undefined
   }
   // Copy: later caller mutation can never desynchronise the signed digest.
   const bytes: Bytes | undefined =
-    typeof body === 'string' ? utf8.encode(body) : body instanceof Uint8Array ? new Uint8Array(body) : undefined
+    typeof body === 'string'
+      ? utf8.encode(body)
+      : body instanceof Uint8Array
+        ? new Uint8Array(body)
+        : undefined
   if (!bytes || bytes.length < 2 || bytes.length > LIMITS.gatewayBody) throw fail('input')
   let value: unknown
   try {
@@ -544,10 +568,13 @@ function gatewayBody(op: GatewayOperation, body: Uint8Array | string | undefined
 
 const NONCE_MEMORY = 256
 const controlJson = (res: Response) =>
-  /^application\/json(?:\s*;\s*charset\s*=\s*(?:"utf-8"|utf-8))?$/i.test(res.headers.get('content-type')?.trim() ?? '')
-const mediaType = (res: Response) => (res.headers.get('content-type') ?? '').split(';')[0]?.trim().toLowerCase() ?? ''
+  /^application\/json(?:\s*;\s*charset\s*=\s*(?:"utf-8"|utf-8))?$/i.test(
+    res.headers.get('content-type')?.trim() ?? ''
+  )
+const mediaType = (res: Response) =>
+  (res.headers.get('content-type') ?? '').split(';')[0]?.trim().toLowerCase() ?? ''
 const discard = async (res: Response) => {
-  await res.body?.cancel().catch (() => undefined)
+  await res.body?.cancel().catch(() => undefined)
 }
 
 async function readBounded(res: Response, cap: number): Promise<Uint8Array> {
@@ -569,7 +596,7 @@ async function readBounded(res: Response, cap: number): Promise<Uint8Array> {
       chunks.push(value)
     }
   } finally {
-    await reader.cancel().catch (() => undefined)
+    await reader.cancel().catch(() => undefined)
   }
   return Buffer.concat(chunks)
 }
@@ -620,7 +647,11 @@ export type GatewayInit = {
   /** The gateway request itself has no built-in deadline; supply one. */
   readonly signal?: AbortSignal | undefined
 }
-type Call = { readonly caller: AbortSignal | undefined; readonly timer: AbortSignal; readonly control: AbortSignal }
+type Call = {
+  readonly caller: AbortSignal | undefined
+  readonly timer: AbortSignal
+  readonly control: AbortSignal
+}
 
 /**
  * Employee transport for one installation and one origin. Each signed call
@@ -660,7 +691,14 @@ export class ManagedTransport {
   async capabilities(signal?: AbortSignal): Promise<ManagedCapabilities> {
     const call = this.#begin(signal)
     try {
-      const res = await this.#send(call, 'GET', CAPABILITIES_PATH, { Accept: 'application/json' }, new Uint8Array(0), true)
+      const res = await this.#send(
+        call,
+        'GET',
+        CAPABILITIES_PATH,
+        { Accept: 'application/json' },
+        new Uint8Array(0),
+        true
+      )
       return capabilitiesDto((await this.#json(call, res)).data)
     } catch (e) {
       if (e instanceof ManagedError && ['server', 'unrecognized', 'protocol'].includes(e.reason))
@@ -703,7 +741,9 @@ export class ManagedTransport {
     signal?: AbortSignal
   ): Promise<void> {
     if (!isPin(input.pin)) throw fail('input')
-    const body = json(input.reset === undefined ? { pin: input.pin } : { pin: input.pin, ...this.#poll(input.reset) })
+    const body = json(
+      input.reset === undefined ? { pin: input.pin } : { pin: input.pin, ...this.#poll(input.reset) }
+    )
     isOk(await this.#device('pinSet', input.device, body, signal))
   }
   async pinSignin(
@@ -712,7 +752,10 @@ export class ManagedTransport {
     beforeDispatch?: () => Promise<void>
   ): Promise<EmployeeSession> {
     if (!isPin(input.pin)) throw fail('input')
-    return sessionDto(await this.#device('pinSignin', input.device, json({ pin: input.pin }), signal, beforeDispatch), this.deviceId)
+    return sessionDto(
+      await this.#device('pinSignin', input.device, json({ pin: input.pin }), signal, beforeDispatch),
+      this.deviceId
+    )
   }
   async pinReset(device: ManagedSecret, signal?: AbortSignal): Promise<PairTicket> {
     return ticketDto(await this.#device('pinReset', device, json({}), signal), this.deviceId)
@@ -722,10 +765,18 @@ export class ManagedTransport {
     const body = json({ refresh_token: this.#secret(refreshToken, 'hgr1') })
     return sessionDto(await this.#device('refresh', null, body, signal), this.deviceId)
   }
-  async lock(device: ManagedSecret, signal?: AbortSignal, beforeDispatch?: () => Promise<void>): Promise<void> {
+  async lock(
+    device: ManagedSecret,
+    signal?: AbortSignal,
+    beforeDispatch?: () => Promise<void>
+  ): Promise<void> {
     isOk(await this.#device('lock', device, json({}), signal, beforeDispatch))
   }
-  async signout(device: ManagedSecret, signal?: AbortSignal, beforeDispatch?: () => Promise<void>): Promise<void> {
+  async signout(
+    device: ManagedSecret,
+    signal?: AbortSignal,
+    beforeDispatch?: () => Promise<void>
+  ): Promise<void> {
     isOk(await this.#device('signout', device, json({}), signal, beforeDispatch))
   }
   async disconnect(device: ManagedSecret, signal?: AbortSignal): Promise<void> {
@@ -740,7 +791,9 @@ export class ManagedTransport {
   async binding(device: ManagedSecret, signal?: AbortSignal) {
     const { data } = await this.#device('binding', device, new Uint8Array(0), signal)
     return pick(data, {
-      version: exactly(2), device_id: exactly(this.deviceId), employee_id: isUuid,
+      version: exactly(2),
+      device_id: exactly(this.deviceId),
+      employee_id: isUuid,
       state: v => ['active', 'paused', 'retired', 'reauthorize', 'access_unavailable'].some(s => v === s)
     })
   }
@@ -769,7 +822,8 @@ export class ManagedTransport {
     const language = init.language
     if (language !== undefined && (op !== 'models' || (language !== 'zh' && language !== 'en')))
       throw fail('input')
-    if (accept !== 'application/json' && !(accept === 'text/event-stream' && op === 'chat')) throw fail('input')
+    if (accept !== 'application/json' && !(accept === 'text/event-stream' && op === 'chat'))
+      throw fail('input')
     const body = gatewayBody(op, init.body)
     this.#authorize(route, access)
     const call = this.#begin(init.signal)
@@ -855,7 +909,8 @@ export class ManagedTransport {
 
   /** A credential carried in a body (invitation, poll secret, refresh token). */
   #secret(value: unknown, kind: SecretKind): string {
-    if (!(value instanceof ManagedSecret) || !secretValues.has(value) || value.kind !== kind) throw fail('audience')
+    if (!(value instanceof ManagedSecret) || !secretValues.has(value) || value.kind !== kind)
+      throw fail('audience')
     if (kind !== 'hgi1' && value.deviceId !== this.deviceId) throw fail('audience')
     if (value.expiresAt !== null && this.#now() >= value.expiresAt) throw fail('expired')
     return reveal(value)
@@ -868,11 +923,24 @@ export class ManagedTransport {
   async #challenge(call: Call): Promise<{ nonce: string; ttlMs: number }> {
     const route = DEVICE_ROUTES.challenge
     const headers = { Accept: 'application/json', 'Content-Type': 'application/json' }
-    const res = await this.#send(call, route.method, route.path, headers, json({ device_id: this.deviceId }), true)
+    const res = await this.#send(
+      call,
+      route.method,
+      route.path,
+      headers,
+      json({ device_id: this.deviceId }),
+      true
+    )
     const { data } = await this.#json(call, res)
     const nonce = data['nonce']
     const ttl = data['expires_in']
-    if (!isNonce(nonce) || typeof ttl !== 'number' || !Number.isInteger(ttl) || ttl < 1 || ttl > LIMITS.nonceSeconds)
+    if (
+      !isNonce(nonce) ||
+      typeof ttl !== 'number' ||
+      !Number.isInteger(ttl) ||
+      ttl < 1 ||
+      ttl > LIMITS.nonceSeconds
+    )
       throw fail('protocol')
     return { nonce, ttlMs: ttl * 1000 }
   }
@@ -976,7 +1044,8 @@ export class ManagedTransport {
     }
     const data = record(value)
     if (!data) throw fail('protocol', res.status)
-    if (['error', 'code', 'message', 'reason'].some(k => Object.hasOwn(data,k))) throw fail('protocol', res.status)
+    if (['error', 'code', 'message', 'reason'].some(k => Object.hasOwn(data, k)))
+      throw fail('protocol', res.status)
     if (hasForbiddenKey(data)) throw fail('privacy', res.status)
     return { data, localNow, serverNow: Number.isFinite(serverNow) ? serverNow : localNow }
   }

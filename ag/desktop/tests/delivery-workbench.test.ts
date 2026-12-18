@@ -1957,7 +1957,9 @@ for (const point of ['status', 'ack'] as const) {
       ag.plan[point] = [{ after: reached.open, answer: reply.promise }]
       const original = held.device.delivery!
       ag.arrive.cancel = body =>
-        body.delivery_id === original.id && body.delivery_secret === original.secret ? undefined : 'wrong proof'
+        body.delivery_id === original.id && body.delivery_secret === original.secret
+          ? undefined
+          : 'wrong proof'
       const ticket = bench.state.deliveryChoice!.ticket
       const job = bench.action({ type: 'deliveryChoice', ticket, decision: 'continue' })
       await reached.promise
@@ -2167,7 +2169,10 @@ test('a client-only revision veto warns after retirement and still gates receipt
   const other = await bench.action({ type: 'login' })
   assert.equal(other.account?.name, 'Other account')
   assert.equal(other.draftCleanupUnconfirmed, undefined)
-  assert.deepEqual(drop.mock.calls.map(c => c.arguments[0]), [owner, owner, '92'])
+  assert.deepEqual(
+    drop.mock.calls.map(c => c.arguments[0]),
+    [owner, owner, '92']
+  )
   assert.deepEqual(await fresh().clientState(owner), record)
 })
 

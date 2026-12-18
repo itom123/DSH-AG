@@ -43,7 +43,12 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
     const peers = profile?.catalogs[group]
     const active = contextBudget(model, peers)
     const lastInput = pressure?.pressureTokens
-    const { compact, output, adaptive, window: proposed } = valid ? contextBudget({ ...model, cap: capacity }, peers) : active
+    const {
+      compact,
+      output,
+      adaptive,
+      window: proposed
+    } = valid ? contextBudget({ ...model, cap: capacity }, peers) : active
     const percentage = Math.round((compact / proposed) * 100)
     const invalidChild = !!child && !model.efforts?.includes(child)
     const unsupported = (!!effort && !model.efforts?.includes(effort)) || invalidChild
@@ -52,10 +57,16 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
       const live = parts.catalog.current()
       const grant = live?.groups.find(g => g.groupId === group)
       const row = live?.catalogs[group]?.find(m => m.id === model.id)
-      return !grant?.linked || grant.paused || grant.stale ||
-        !row || row.vendorId !== model.vendorId ||
-        (!grant.needsVerification && model.priceText !== row.priceText) || model.context !== row.context ||
+      return (
+        !grant?.linked ||
+        grant.paused ||
+        grant.stale ||
+        !row ||
+        row.vendorId !== model.vendorId ||
+        (!grant.needsVerification && model.priceText !== row.priceText) ||
+        model.context !== row.context ||
         (employee && employee.notice(live, models.store.getSnapshot()))
+      )
     }
     async function compactNow() {
       if (locked || busy || submitting.current) return
@@ -118,7 +129,8 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
       const state = models.store.getSnapshot()
       const route = state.current
       if (
-        state.pending || state.status !== 'ready' ||
+        state.pending ||
+        state.status !== 'ready' ||
         !route ||
         route.provider !== 'ag-' + group ||
         route.model !== model.id ||
@@ -145,23 +157,38 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
           const now = models.store.getSnapshot()
           const current = now.current
           if (
-            changed() || now.pending || now.status !== 'ready' ||
+            changed() ||
+            now.pending ||
+            now.status !== 'ready' ||
             current?.model !== model.id ||
             current.provider !== route.provider ||
             current.reasoningEffort !== initial
           )
             throw Error(tr('当前模型已更改，请重新打开设置。'))
-          const target = { provider: route.provider, model: model.id, ...(effort ? { reasoningEffort: effort } : {}) }
+          const target = {
+            provider: route.provider,
+            model: model.id,
+            ...(effort ? { reasoningEffort: effort } : {})
+          }
           const selecting = models.select(target)
           const generation = models.generation
           const result = await selecting
           if (!result?.ok) throw Error(tr('未能切换推理强度。请在任务结束后重试。'))
-          if (!(await projected(models, generation, target)) || changed() || models.generation !== generation ||
-              !applied(models.store.getSnapshot(), target))
+          if (
+            !(await projected(models, generation, target)) ||
+            changed() ||
+            models.generation !== generation ||
+            !applied(models.store.getSnapshot(), target)
+          )
             throw Error(tr('当前模型已更改，请重新打开设置。'))
-          await read(api.rememberModel({
-            group, model: model.id, sequence: parts.catalog.current().catalogSequence, effort: effort || null
-          }))
+          await read(
+            api.rememberModel({
+              group,
+              model: model.id,
+              sequence: parts.catalog.current().catalogSequence,
+              effort: effort || null
+            })
+          )
         }
         onClose()
       } catch (e) {
@@ -192,13 +219,16 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
         <form onSubmit={apply} onChange={() => ask(false)} data-confirm={confirm || undefined}>
           <div className="ag-context-model">
             {tr('当前所选模型')} ·{' '}
-            <bdi title={model.id}>{label?.name ?? model.id}{label?.detail ? ' · ' + label.detail : ''}</bdi>
+            <bdi title={model.id}>
+              {label?.name ?? model.id}
+              {label?.detail ? ' · ' + label.detail : ''}
+            </bdi>
             {directory.retained && <p role="status">{directory.retained.reason}</p>}
           </div>
           {employee && (
             <p className="ag-context-model" role="status">
-              {profile.changed.has(model.id) && tr('费率已更新，请核对。')}{' '}
-              {tr('单价')} · <bdi>{model.priceText || tr('暂无费率')}</bdi>
+              {profile.changed.has(model.id) && tr('费率已更新，请核对。')} {tr('单价')} ·{' '}
+              <bdi>{model.priceText || tr('暂无费率')}</bdi>
             </p>
           )}
           <div className="ag-context-stat">
@@ -253,7 +283,11 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
                       onChange={e => pin(e.target.value)}
                     >
                       <option value="">{tr('由任务决定')}</option>
-                      {invalidChild && <option disabled value={child}>{child} · {tr('已不可用')}</option>}
+                      {invalidChild && (
+                        <option disabled value={child}>
+                          {child} · {tr('已不可用')}
+                        </option>
+                      )}
                       {options}
                     </select>
                   </label>
@@ -330,11 +364,14 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
                   {tr('。达到阈值时，先尝试清理旧工具结果。仍超线时，会用摘要替代较早的对话和工具记录。')}
                 </p>
                 <p>
-                  {tr('上下文用量涵盖对话历史。每一步还有单独的输出上限，实际可用量会随输入大小变化。整理历史无法补回已截断的输出。')}
+                  {tr(
+                    '上下文用量涵盖对话历史。每一步还有单独的输出上限，实际可用量会随输入大小变化。整理历史无法补回已截断的输出。'
+                  )}
                 </p>
                 <p>
-                  {tr('通常保留最近约 16% 的消息预算，约')} {exact(Math.floor((proposed - (adaptive ? 0 : output)) * 0.16))}{' '}
-                  tokens{tr('。如服务报告窗口溢出，可能跳过常规阈值并保留更少内容。')}
+                  {tr('通常保留最近约 16% 的消息预算，约')}{' '}
+                  {exact(Math.floor((proposed - (adaptive ? 0 : output)) * 0.16))} tokens
+                  {tr('。如服务报告窗口溢出，可能跳过常规阈值并保留更少内容。')}
                 </p>
                 <p>
                   {tr(
@@ -438,7 +475,10 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
         if (directory.status === 'error' && models.store.getSnapshot() === directory) await models.load()
         const next = parts.catalog.current()
         const synced = next?.groups.find(g => employee || g.groupId === grant?.groupId)
-        setSyncResult({ profile: next, ok: !!synced?.linked && !synced.needsVerification && !synced.stale && !synced.paused })
+        setSyncResult({
+          profile: next,
+          ok: !!synced?.linked && !synced.needsVerification && !synced.stale && !synced.paused
+        })
       } catch {
         // Never start a turn after this read, including on reconnect.
         setSyncResult({ profile: parts.catalog.current(), ok: false })
@@ -449,15 +489,36 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
     }
     const route = employee ? { group: p.groups[0].groupId } : p && sessionRoute(p, directory.current)
     const grant = route && p.groups.find(g => g.groupId === route.group)
-    const checkQuote = grant?.quoteIssue && grant.needsVerification && !grant.paused &&
-      !grant.stale && !route.issue && directory.status !== 'error'
-    const retry = <button type="button" className="ag-sync-models" disabled={syncing}
-      aria-busy={syncing} title={tr('刷新这个分组的可用模型')} onClick={refresh}>
-      <Icon name="refresh" size={15} />
-      <span role="status" className={checkQuote ? 'ag-attention ag-quote-check' : undefined}>
-        {syncing ? tr('正在同步…') : checkQuote ? tr('报价未确认。保留原选择，点击同步。') : !syncResult || syncResult.profile !== p ? tr('同步')
-        : syncResult.ok ? tr('已同步') : tr('同步失败，重试')}</span>
-    </button>
+    const checkQuote =
+      grant?.quoteIssue &&
+      grant.needsVerification &&
+      !grant.paused &&
+      !grant.stale &&
+      !route.issue &&
+      directory.status !== 'error'
+    const retry = (
+      <button
+        type="button"
+        className="ag-sync-models"
+        disabled={syncing}
+        aria-busy={syncing}
+        title={tr('刷新这个分组的可用模型')}
+        onClick={refresh}
+      >
+        <Icon name="refresh" size={15} />
+        <span role="status" className={checkQuote ? 'ag-attention ag-quote-check' : undefined}>
+          {syncing
+            ? tr('正在同步…')
+            : checkQuote
+              ? tr('报价未确认。保留原选择，点击同步。')
+              : !syncResult || syncResult.profile !== p
+                ? tr('同步')
+                : syncResult.ok
+                  ? tr('已同步')
+                  : tr('同步失败，重试')}
+        </span>
+      </button>
+    )
     useEffect(() => {
       if (blocked) show(false)
     }, [blocked])
@@ -473,7 +534,10 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
       route && !route.issue && p.catalogs[route.group]?.find(m => m.id === directory.current?.model)
     // DSH's block reason is a placeholder. An existing draft covers it,
     // so keep the route and action visible above the read-only editor too.
-    if (route?.issue !== 'group' && (stale || grant?.paused || route?.issue === 'model' || directory.status === 'error'))
+    if (
+      route?.issue !== 'group' &&
+      (stale || grant?.paused || route?.issue === 'model' || directory.status === 'error')
+    )
       return (
         <div className="ag-context ag-missing-route" role="status">
           <span>
@@ -489,10 +553,15 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
           {retry}
         </div>
       )
-    if (!(open && model) && (directory.pending || directory.status === 'selecting' || directory.status === 'loading'))
+    if (
+      !(open && model) &&
+      (directory.pending || directory.status === 'selecting' || directory.status === 'loading')
+    )
       return (
         <div className="ag-context" role="status" aria-busy="true">
-          <span>{directory.pending ? tr('正在切换模型…') : tr('正在同步…')} <bdi>{directory.pending?.model}</bdi></span>
+          <span>
+            {directory.pending ? tr('正在切换模型…') : tr('正在同步…')} <bdi>{directory.pending?.model}</bdi>
+          </span>
           {retry}
         </div>
       )
@@ -526,10 +595,15 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
             {tr('费率已更新，请核对。')}
           </span>
         )}
-        {!!p.modelMemory?.[route.group]?.preferences?.some(item => item.id === model.id &&
-          ((item.cap && item.cap !== model.cap && item.cap !== model.context) ||
-            (item.childEffort && item.childEffort !== model.childEffort))) && (
-          <span className="ag-attention" role="status">{tr('已保存的上下文或子智能体设置不可用，请核对。')}</span>
+        {!!p.modelMemory?.[route.group]?.preferences?.some(
+          item =>
+            item.id === model.id &&
+            ((item.cap && item.cap !== model.cap && item.cap !== model.context) ||
+              (item.childEffort && item.childEffort !== model.childEffort))
+        ) && (
+          <span className="ag-attention" role="status">
+            {tr('已保存的上下文或子智能体设置不可用，请核对。')}
+          </span>
         )}
         {!allowedEffort(model, effort) ? (
           <span role="status" className="ag-attention">

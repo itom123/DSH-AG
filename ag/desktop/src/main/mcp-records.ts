@@ -12,23 +12,47 @@ const address = (key: unknown): key is string =>
 // DSH additionally validates issuer, endpoint, configured client and scope
 // before using a grant. A registration's address includes its endpoint hash.
 function valid(key: string, record: unknown) {
-  if (!object(record) || record.kind !== 'grant' || !object(record.payload) ||
-    Object.keys(record).length !== 2 || Buffer.byteLength(JSON.stringify(record)) > 196608) return false
+  if (
+    !object(record) ||
+    record.kind !== 'grant' ||
+    !object(record.payload) ||
+    Object.keys(record).length !== 2 ||
+    Buffer.byteLength(JSON.stringify(record)) > 196608
+  )
+    return false
   const p = record.payload
   if (p.version !== 1 || typeof p.issuer !== 'string') return false
   if (p.type === 'mcp-oauth-client')
-    return /-client-[a-f0-9]{64}$/.test(key) && object(p.information) && typeof p.information.client_id === 'string'
-  return p.type === 'mcp-oauth-grant' && typeof p.id === 'string' && typeof p.serverUrl === 'string' &&
-    typeof p.clientId === 'string' && address(p.clientKey) && p.clientKey.startsWith(key + '-client-') &&
-    /^[a-f0-9]{64}$/.test(p.clientKey.slice(key.length + 8)) && object(p.tokens) &&
+    return (
+      /-client-[a-f0-9]{64}$/.test(key) &&
+      object(p.information) &&
+      typeof p.information.client_id === 'string'
+    )
+  return (
+    p.type === 'mcp-oauth-grant' &&
+    typeof p.id === 'string' &&
+    typeof p.serverUrl === 'string' &&
+    typeof p.clientId === 'string' &&
+    address(p.clientKey) &&
+    p.clientKey.startsWith(key + '-client-') &&
+    /^[a-f0-9]{64}$/.test(p.clientKey.slice(key.length + 8)) &&
+    object(p.tokens) &&
     typeof p.tokens.access_token === 'string'
+  )
 }
 
 export type McpBook = Record<string, { version: string; record?: unknown }>
 export function validMcpBook(data: unknown): data is McpBook {
-  return object(data) && Object.entries(data).every(([key, item]) =>
-    address(key) && object(item) && typeof item.version === 'string' &&
-    (item.record === undefined || valid(key, item.record)))
+  return (
+    object(data) &&
+    Object.entries(data).every(
+      ([key, item]) =>
+        address(key) &&
+        object(item) &&
+        typeof item.version === 'string' &&
+        (item.record === undefined || valid(key, item.record))
+    )
+  )
 }
 export type McpRecords = (request: unknown) => Promise<unknown>
 export type McpScope = (live: () => boolean) => McpRecords
@@ -36,7 +60,9 @@ export type McpScope = (live: () => boolean) => McpRecords
 // The scope and file are main-owned. No path, account selector, crypto
 // primitive or other kind of DSH credential exists in this protocol.
 export function mcpRecords(
-  live: () => boolean, read: () => Promise<McpBook>, write: (book: McpBook) => Promise<void>
+  live: () => boolean,
+  read: () => Promise<McpBook>,
+  write: (book: McpBook) => Promise<void>
 ): McpRecords {
   let tail = Promise.resolve()
   const run = async (request: unknown) => {
@@ -61,7 +87,7 @@ export function mcpRecords(
     return saved?.version === next.version ? { version: saved.version } : unavailable
   }
   return request => {
-    const result = tail.then(() => run(request)).catch(() => live() ? unavailable : stale)
+    const result = tail.then(() => run(request)).catch(() => (live() ? unavailable : stale))
     tail = result.then(() => {})
     return result
   }
@@ -73,7 +99,8 @@ export function serveMcp(
     off(event: 'message', fn: (message: unknown) => void): void
   },
   lifetime: Pick<ChildLifetime, 'live' | 'send' | 'ended'>,
-  scope: McpScope | undefined, current: () => boolean
+  scope: McpScope | undefined,
+  current: () => boolean
 ) {
   if (!scope) return
   let channel: ReturnType<typeof mcpChannel>
@@ -82,7 +109,9 @@ export function serveMcp(
   } catch {
     return
   }
-  let closed = false, started = false, deadline = 0
+  let closed = false,
+    started = false,
+    deadline = 0
   const live = () => !closed && lifetime.live() && current() && performance.now() < deadline
   const access = scope(live)
   const close = () => {
@@ -112,11 +141,13 @@ export function serveMcp(
       deadline = performance.now() + 25000
       if (!live()) return abort()
       const request = channel.open(message.frame)
-      void access(request).then(result => {
-        if (!live()) return abort()
-        deadline = 0
-        lifetime.send({ type: 'ag:mcp-result', frame: channel.seal(result) })
-      }).catch(abort)
+      void access(request)
+        .then(result => {
+          if (!live()) return abort()
+          deadline = 0
+          lifetime.send({ type: 'ag:mcp-result', frame: channel.seal(result) })
+        })
+        .catch(abort)
     } catch {
       abort()
     }

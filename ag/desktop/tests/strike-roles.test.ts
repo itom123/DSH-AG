@@ -86,7 +86,10 @@ test('VI-00135 · the client, instructions fixture and both Vue entries share on
   const studio = await read('src/native/studio.mjs')
   assert.match(studio, /import '\.\.\/ui\/style\.css'/)
   assert.match(studio, /classList\.toggle\('dark', document\.body\.hasAttribute\('data-ds-dark-theme'\)\)/)
-  assert.match(native, /html:root\[data-platform='darwin'\] body\[data-ds-dark-theme\]\s*\{\s*--dsw-specific-menu: var\(--ag-vi-paper\)/)
+  assert.match(
+    native,
+    /html:root\[data-platform='darwin'\] body\[data-ds-dark-theme\]\s*\{\s*--dsw-specific-menu: var\(--ag-vi-paper\)/
+  )
   const defined = new Set([...roles.matchAll(/(--ag-vi-[\w-]+):/g)].map(m => m[1]))
   for (const sheet of [roles, native, controls, ui]) {
     for (const [, name] of sheet.matchAll(/var\((--ag-vi-[\w-]+)/g)) assert.ok(defined.has(name), name)
@@ -96,17 +99,27 @@ test('VI-00135 · the client, instructions fixture and both Vue entries share on
 test('VI-00114 · text and code preferences lead the licensed defaults, with separate size deltas', async () => {
   assert.match(await read('scripts/identity.mjs'), /jetbrains-mono-latin\.woff2/)
   assert.match(await read('src/ui/main.ts'), /@fontsource-variable\/noto-sans-sc/)
-  for (const role of ['text', 'code']) assert.ok(native.includes('--dsh-font-family-' + role + '-default: var(--ag-font)'))
+  for (const role of ['text', 'code'])
+    assert.ok(native.includes('--dsh-font-family-' + role + '-default: var(--ag-font)'))
   assert.match(roles, /:root,\s*body\s*\{\s*--ag-vi-font: var\(--dsw-font-family, var\(--ag-font\)\)/)
   assert.match(roles, /--ag-vi-mono: var\(--ds-font-family-code, var\(--ag-font\)\)/)
-  assert.match(roles, /--ag-vi-delta: var\(--dsh-content-font-delta, calc\(var\(--dsh-content-font-size, 14px\) - 14px\)\)/)
-  assert.match(roles, /--ag-vi-code-delta: var\(--dsh-code-font-delta, calc\(var\(--dsh-code-font-size, 11px\) - 11px\)\)/)
+  assert.match(
+    roles,
+    /--ag-vi-delta: var\(--dsh-content-font-delta, calc\(var\(--dsh-content-font-size, 14px\) - 14px\)\)/
+  )
+  assert.match(
+    roles,
+    /--ag-vi-code-delta: var\(--dsh-code-font-delta, calc\(var\(--dsh-code-font-size, 11px\) - 11px\)\)/
+  )
   assert.match(roles, /html\[data-ag-locale='zh'\],[^{]+:lang\(zh\)\s*\{\s*--ag-vi-leading: 10px;/)
   assert.match(roles, /--ag-vi-body-line: calc\(var\(--ag-vi-body-size\) \+ var\(--ag-vi-leading, 9px\)\)/)
   assert.match(roles, /--ag-vi-field-height: max\(32px, calc\(var\(--ag-vi-body-size\) \+ 18px\)\)/)
   assert.doesNotMatch(native + roles, /--dsh-(?:content|code|terminal)-font-(?:size|delta):/)
   assert.match(native, /--dsw-font-markdown-base: var\(--ag-vi-body-type\)/)
-  assert.match(native, /\.ag-usage \.ag-line strong\s*\{\s*font: var\(--ag-vi-amount-type\);\s*font-variant-numeric: tabular-nums;/)
+  assert.match(
+    native,
+    /\.ag-usage \.ag-line strong\s*\{\s*font: var\(--ag-vi-amount-type\);\s*font-variant-numeric: tabular-nums;/
+  )
 })
 
 test('VI-00114 · role sizes, leading, weights and minimum seats scale together', () => {
@@ -126,14 +139,23 @@ test('VI-00114 · role sizes, leading, weights and minimum seats scale together'
     const axis = 'calc(' + size + 'px + ' + delta + ')'
     assert.equal(values.get(role + '-size'), small ? 'max(12px, ' + axis + ')' : axis)
     assert.equal(values.get(role + '-weight'), String(weight))
-    if (small) assert.equal(values.get(role + '-line'), 'calc(var(--ag-vi-' + role + '-size) + ' + (line - size) + 'px)')
+    if (small)
+      assert.equal(
+        values.get(role + '-line'),
+        'calc(var(--ag-vi-' + role + '-size) + ' + (line - size) + 'px)'
+      )
     else if (role !== 'body') assert.equal(values.get(role + '-line'), 'calc(' + line + 'px + ' + delta + ')')
   }
   assert.equal(values.get('amount-size'), 'var(--ag-vi-page-size)')
   assert.equal(values.get('amount-line'), 'var(--ag-vi-page-line)')
   assert.equal(values.get('amount-weight'), '600')
   assert.equal(values.get('icon'), '16px')
-  for (const [key, floor] of Object.entries({ 'compact-hit': 28, 'common-hit': 32, 'menu-row': 34, 'choice-minimum': 40 })) {
+  for (const [key, floor] of Object.entries({
+    'compact-hit': 28,
+    'common-hit': 32,
+    'menu-row': 34,
+    'choice-minimum': 40
+  })) {
     assert.equal(values.get(key), 'max(' + floor + 'px, calc(' + floor + 'px + var(--ag-vi-delta)))')
   }
 })
@@ -150,6 +172,9 @@ test('VI-00136–140 · separate keyboard focus, selected, pressed, busy and err
   assert.match(controls, /\[data-search-field\]:has\(> input:focus-visible\)/)
   assert.match(controls, /\[aria-invalid='true'\]\s*\{\s*border-color: var\(--ag-vi-fail\)/)
   assert.match(controls, /\[role='tab'\]\[aria-selected='true'\]\s*\{\s*border-bottom-color: currentColor;/)
-  assert.match(roles, /@media \(prefers-reduced-motion: reduce\), \(forced-colors: active\)\s*\{\s*:root,\s*body\s*\{\s*--ag-vi-hover: 0ms;/)
+  assert.match(
+    roles,
+    /@media \(prefers-reduced-motion: reduce\), \(forced-colors: active\)\s*\{\s*:root,\s*body\s*\{\s*--ag-vi-hover: 0ms;/
+  )
   assert.doesNotMatch(native, /\[aria-disabled='true'\][^{]*\{[^}]*pointer-events:\s*none/)
 })

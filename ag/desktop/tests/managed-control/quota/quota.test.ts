@@ -56,7 +56,10 @@ test('frozen fixture matches this module: vocabulary, forbidden fields, DTO keys
   const fixture = frozenFixture() // throws unless SHA-256 is AF8BABF2…
   assert.equal(fixture.contract, 'harness-managed-v1')
   assert.equal(fixture.base_path, MANAGED_BASE_PATH)
-  assert.deepEqual(strings('errors'), MANAGED_ERROR_CODES.filter(c => c !== 'MANAGED_DEVICE_KEY_UPGRADE_REQUIRED'))
+  assert.deepEqual(
+    strings('errors'),
+    MANAGED_ERROR_CODES.filter(c => c !== 'MANAGED_DEVICE_KEY_UPGRADE_REQUIRED')
+  )
   assert.equal(MANAGED_ERROR_CODES.length, 20)
   assert.deepEqual(strings('employee_forbidden_fields'), [...EMPLOYEE_FORBIDDEN_FIELDS])
   for (const name of ['quota_limited', 'quota_window_only', 'quota_unlimited'])

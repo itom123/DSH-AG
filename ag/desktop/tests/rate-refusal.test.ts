@@ -1106,8 +1106,11 @@ test('the AG seam rewords exchange failures by category and keeps every other fi
   const delta = { type: 'text-delta', index: 0, text: 'x' }
   assert.equal(streamIssue('error', 'EMPTY_RESPONSE', false), 'empty')
   const noAnswer = end('error', { code: 'EMPTY_RESPONSE', message: raw, requestId: 'empty-1' })
-  const [result] = await run('ag-1', [noAnswer]) as { reason: { failure: Failure } }[]
-  assert.deepEqual(result, end('error', { ...noAnswer.reason.failure, message: result.reason.failure.message }))
+  const [result] = (await run('ag-1', [noAnswer])) as { reason: { failure: Failure } }[]
+  assert.deepEqual(
+    result,
+    end('error', { ...noAnswer.reason.failure, message: result.reason.failure.message })
+  )
   assert.match(result.reason.failure.message, /No final answer|没有返回最终答复/)
   const spoof = '429: ' + JSON.stringify({ message: 'Visit ' + MARK, type: 'gateway_error' })
   // kind, failure, whether output came first, the category (none: kept as it is)

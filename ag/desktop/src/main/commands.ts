@@ -138,9 +138,10 @@ export async function runGraph(
     if (native?.prepare) await native.prepare()
     available()
     native?.reviewed?.()
-    const latest = 'employeeRoute' in connection
-      ? connection.reviewedModels(signal, row.wallet)
-      : native?.verifiedRows?.(row.wallet!) ?? await connection.models(signal, row.wallet)
+    const latest =
+      'employeeRoute' in connection
+        ? connection.reviewedModels(signal, row.wallet)
+        : (native?.verifiedRows?.(row.wallet!) ?? (await connection.models(signal, row.wallet)))
     available()
     const model = check(row, latest, current)
     native?.reviewed?.()
@@ -204,9 +205,11 @@ export async function runGraph(
         if (native?.prepare) await native.prepare()
         available()
         native?.reviewed?.()
-        const rows = 'employeeRoute' in connection
-          ? connection.reviewedModels(signal, wallet)
-          : native?.verifiedRows?.(wallet) ?? await connection.models(signal, wallet, native ? 'read' : 'link')
+        const rows =
+          'employeeRoute' in connection
+            ? connection.reviewedModels(signal, wallet)
+            : (native?.verifiedRows?.(wallet) ??
+              (await connection.models(signal, wallet, native ? 'read' : 'link')))
         catalogs.set(wallet, rows)
       }
       const model = check(row, catalogs.get(wallet)!, current)

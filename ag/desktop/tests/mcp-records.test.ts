@@ -12,11 +12,20 @@ const clientKey = key + '-client-' + 'd'.repeat(64)
 const issuer = 'https://service.fixture.invalid'
 const grant = () => ({
   kind: 'grant',
-  payload: { version: 1, type: 'mcp-oauth-grant', issuer, serverUrl: issuer + '/mcp',
-    id: 'fixture', clientId: 'fixture', clientKey, tokens: { access_token: 'synthetic-only' } }
+  payload: {
+    version: 1,
+    type: 'mcp-oauth-grant',
+    issuer,
+    serverUrl: issuer + '/mcp',
+    id: 'fixture',
+    clientId: 'fixture',
+    clientKey,
+    tokens: { access_token: 'synthetic-only' }
+  }
 })
 const client = () => ({
-  kind: 'grant', payload: { version: 1, type: 'mcp-oauth-client', issuer, information: { client_id: 'fixture' } }
+  kind: 'grant',
+  payload: { version: 1, type: 'mcp-oauth-client', issuer, information: { client_id: 'fixture' } }
 })
 const request = { action: 'read', key }
 const put = { action: 'put', key, version: null, record: grant() }
@@ -42,18 +51,28 @@ test('MCP overlay replaces only the pinned desktop credential row and retains it
 
 test('MCP one-use channels reject reflected, repeated, skipped, corrupted and cross-Host messages', () => {
   function open() {
-    const main = mcpChannel('main'), host = mcpChannel('host')
+    const main = mcpChannel('main'),
+      host = mcpChannel('host')
     main.start(host.hello)
     host.start(main.hello)
     return { main, host }
   }
   for (const change of ['reflect', 'replay', 'skip', 'damage', 'other', 'close']) {
     const { main, host } = open()
-    const first = main.seal(put), second = main.seal(request)
+    const first = main.seal(put),
+      second = main.seal(request)
     if (change === 'replay') assert.ok(host.open(first))
     if (change === 'close') host.close()
-    const frame = change === 'skip' ? second : change === 'other' ? open().main.seal({}) :
-      change === 'reflect' ? host.seal({}) : change === 'damage' ? (first[0] === 'A' ? 'B' : 'A') + first.slice(1) : first
+    const frame =
+      change === 'skip'
+        ? second
+        : change === 'other'
+          ? open().main.seal({})
+          : change === 'reflect'
+            ? host.seal({})
+            : change === 'damage'
+              ? (first[0] === 'A' ? 'B' : 'A') + first.slice(1)
+              : first
     assert.throws(() => host.open(frame), /AG_MCP_STALE/)
     assert.throws(() => host.open(second), /AG_MCP_STALE/)
     assert.throws(() => host.start(main.hello), /AG_MCP_STALE/)
@@ -66,11 +85,13 @@ test('MCP concurrent mutations serialize and only notify committed changes, incl
   t.after(() => ctx.fiber.dispose())
   const { provider, stop } = await p.mount(ctx)
   const changes: string[] = []
-  ctx.on('credentials/record-updated', (k: string) => { changes.push(k) })
+  ctx.on('credentials/record-updated', (k: string) => {
+    changes.push(k)
+  })
   await Promise.all([
     provider.modifyRecord(clientKey, client),
     provider.modifyRecord(key, async (record: unknown) => {
-      assert.ok(!record && await provider.readRecord(clientKey))
+      assert.ok(!record && (await provider.readRecord(clientKey)))
       return grant()
     }),
     provider.modifyRecord(key, async (record: unknown) => {
@@ -89,7 +110,7 @@ test('MCP concurrent mutations serialize and only notify committed changes, incl
   p.crypto.fail = false
   await provider.deleteRecord(key)
   assert.equal(changes.length, 3)
-  assert.ok(!await provider.readRecord(key))
+  assert.ok(!(await provider.readRecord(key)))
   assert.ok(await provider.readRecord(clientKey))
   stop()
   await assert.rejects(provider.readRecord(clientKey), /AG_MCP_STALE/)
@@ -105,11 +126,15 @@ test('MCP never imports or changes a legacy grant or blocks ordinary credentials
   t.after(() => ctx.fiber.dispose())
   const { provider } = await p.mount(ctx)
   for (const action of [
-    () => provider.readRecord(key), () => provider.readRecord(clientKey), () => provider.describeRecord(key),
-    () => provider.modifyRecord(key, grant), () => provider.deleteRecord(key)
-  ]) await assert.rejects(action(), /AG_MCP_LEGACY_CONFLICT/)
+    () => provider.readRecord(key),
+    () => provider.readRecord(clientKey),
+    () => provider.describeRecord(key),
+    () => provider.modifyRecord(key, grant),
+    () => provider.deleteRecord(key)
+  ])
+    await assert.rejects(action(), /AG_MCP_LEGACY_CONFLICT/)
   assert.ok((await provider.describe('FIXTURE')).configured)
-  assert.ok(legacy === await readFile(path, 'utf8'))
+  assert.ok(legacy === (await readFile(path, 'utf8')))
   assert.deepEqual(await readdir(p.root), ['.credentials.yaml'])
   assert.ok(!JSON.stringify(p.wire).includes('synthetic-only'))
 })
@@ -122,11 +147,20 @@ test('MCP retirement while the OS is busy does not publish or notify a late writ
   const scope = local.mcpScope('personal', '1', () => true)
   const { provider, stop } = await p.mount(ctx, scope)
   let changes = 0
-  ctx.on('credentials/record-updated', () => { changes++ })
+  ctx.on('credentials/record-updated', () => {
+    changes++
+  })
   let release!: () => void, started!: () => void
-  const gate = new Promise<void>(resolve => { release = resolve })
-  const ready = new Promise<void>(resolve => { started = resolve })
-  p.crypto.beforeWrite = async () => { started(); await gate }
+  const gate = new Promise<void>(resolve => {
+    release = resolve
+  })
+  const ready = new Promise<void>(resolve => {
+    started = resolve
+  })
+  p.crypto.beforeWrite = async () => {
+    started()
+    await gate
+  }
   const write = provider.modifyRecord(key, grant)
   await ready
   stop()
@@ -141,15 +175,18 @@ test('MCP retirement while the OS is busy does not publish or notify a late writ
 test('MCP rejects a stale snapshot, other edition, origin, owner, malformed writes and a pre-deletion base', async t => {
   const p = await mcpFixture(t)
   const scope = () => p.store().mcpScope('personal', '1', () => true)(() => true)
-  const a = scope(), b = scope()
+  const a = scope(),
+    b = scope()
   await b(request)
   const current = Object(await a(put))
   assert.ok(current.version)
   assert.ok(Object(await b(put)).error)
   for (const access of [
-    p.store().mcpScope('managed', '1', () => true), p.store().mcpScope('personal', '2', () => true),
+    p.store().mcpScope('managed', '1', () => true),
+    p.store().mcpScope('personal', '2', () => true),
     p.store('https://other.fixture.invalid').mcpScope('personal', '1', () => true)
-  ]) assert.ok(!Object(await access(() => true)(request)).record)
+  ])
+    assert.ok(!Object(await access(() => true)(request)).record)
   assert.ok(Object(await scope()(request)).record)
   await a({ action: 'remove', key, version: current.version })
   assert.equal(Object(await a(put)).error, 'AG_MCP_STALE')
@@ -165,7 +202,9 @@ test('MCP refuses an unreadable file, missing protection and late writes after a
   p.crypto.available = false
   assert.equal(Object(await scope()(put)).error, 'AG_MCP_PROTECTION_UNAVAILABLE')
   p.crypto.available = true
-  p.crypto.beforeWrite = async () => { active = false }
+  p.crypto.beforeWrite = async () => {
+    active = false
+  }
   assert.equal(Object(await scope()(put)).error, 'AG_MCP_STALE')
   assert.equal((await p.files()).length, 0)
   p.crypto.beforeWrite = async () => {}

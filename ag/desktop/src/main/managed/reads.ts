@@ -17,7 +17,10 @@ export async function readQuota(lifecycle: ManagedLifecycle): Promise<ReadResult
   return parseQuota(read.json, { requestedFor: read.binding, current: lifecycle.binding() })
 }
 
-export async function readCatalogue(lifecycle: ManagedLifecycle, signal?: AbortSignal): Promise<ReadResult<ManagedCatalogue>> {
+export async function readCatalogue(
+  lifecycle: ManagedLifecycle,
+  signal?: AbortSignal
+): Promise<ReadResult<ManagedCatalogue>> {
   const read = await lifecycle.readDevice('models', signal)
   if (!read.ok) return read
   return parseCatalogue(read.json, { requestedFor: read.binding, current: lifecycle.binding() })

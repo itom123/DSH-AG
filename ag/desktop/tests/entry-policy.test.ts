@@ -16,7 +16,15 @@ async function builder(path: string) {
   const source = await readFile(url, 'utf8')
   const body = source.match(/^function patch\([\s\S]*?^\}/m)?.[0]
   assert.ok(body, path)
-  const scope = { base: url.href, managedRows, resumeRowsFor, compaction, modelLimits, permissions, providerModels }
+  const scope = {
+    base: url.href,
+    managedRows,
+    resumeRowsFor,
+    compaction,
+    modelLimits,
+    permissions,
+    providerModels
+  }
   return Function(
     ...Object.keys(scope),
     'return (' + body.replaceAll('import.meta.url', 'base') + ')'
@@ -34,7 +42,11 @@ test('native and SDK routes keep the installed pi-ai read interval, without exte
   const source = await readFile(runtime('ag-ui/gateway.mjs'), 'utf8')
   const body = source.match(/^function profileFor\([\s\S]*?^\}/m)?.[0]
   assert.ok(body)
-  const profile = Function('providerModels', 'retryPolicy', 'return (' + body + ')')(providerModels, () => ({}))
+  const profile = Function(
+    'providerModels',
+    'retryPolicy',
+    'return (' + body + ')'
+  )(providerModels, () => ({}))
   for (const employee of [false, true]) {
     const group = { employee, provider: 'ag-1', models: [{ id: 'test' }] }
     assert.equal(profile('http://127.0.0.1:1', group).streamIdleTimeoutMs, idle)
@@ -48,14 +60,22 @@ test('native and SDK routes keep the installed pi-ai read interval, without exte
     // The answer budget and summary budget are independent. The locked
     // compactor falls back to 4096 only when route metadata is incomplete.
     for (const [model, expected, summary] of [
-      [{}, undefined, 4096], [{ maxOutput: 950 }, 950, 950],
-      [{ maxOutput: 8192 }, 8192, 4096], [{ context: 8192 }, undefined, 4096],
+      [{}, undefined, 4096],
+      [{ maxOutput: 950 }, 950, 950],
+      [{ maxOutput: 8192 }, 8192, 4096],
+      [{ context: 8192 }, undefined, 4096],
       [{ context: 8192, maxOutput: 1024 }, 1024, 1024],
       [{ context: 131072, maxOutput: 32768 }, 32768, 32768],
       [{ context: 1000000, maxOutput: 128000 }, 128000, 65536]
     ] as const) {
-      const patch = worker('http://127.0.0.1:1', { id: 'local', ...model }, false, false,
-        tools && { mode: 'workspace' }, '')
+      const patch = worker(
+        'http://127.0.0.1:1',
+        { id: 'local', ...model },
+        false,
+        false,
+        tools && { mode: 'workspace' },
+        ''
+      )
       const entries = composeEntries([...layers, patch])
       const config = entries.find(row => row.id === 'llm-pi-ai')!.config.providers['ag-gateway']
       assert.equal(config.streamIdleTimeoutMs, idle)
@@ -72,9 +92,12 @@ test('native and SDK routes keep the installed pi-ai read interval, without exte
   const guard = idleWatchdog(owner.signal, idle, 'LLM_STREAM_IDLE_TIMEOUT')
   const read = () => {
     let resume!: () => void
-    const next = guard.next({ next: () => new Promise(resolve => {
-      resume = () => resolve({ value: 'chunk', done: false })
-    }) })
+    const next = guard.next({
+      next: () =>
+        new Promise(resolve => {
+          resume = () => resolve({ value: 'chunk', done: false })
+        })
+    })
     return { next, resume }
   }
   try {
@@ -123,15 +146,28 @@ test('stock contributions and subagent headers never attach in AG, including sav
     const ctx = new Context()
     const entry = (id: string) => rows.find(row => row.id === id)!
     ctx.provide('launchEnvironment', { getFrom: () => ({ value: 'custom.fixture.invalid' }) })
-    ctx.provide('sessions', { get: (id: string) => ({
-      id, seq: 1, eventAt: () => history, snapshotEvents: () => [history],
-      header: { id, version: 1, createdAt: 1, ...(id === 'child' ? { origin: 'subagent', parentSession: 'parent' } : {}) }
-    }) })
+    ctx.provide('sessions', {
+      get: (id: string) => ({
+        id,
+        seq: 1,
+        eventAt: () => history,
+        snapshotEvents: () => [history],
+        header: {
+          id,
+          version: 1,
+          createdAt: 1,
+          ...(id === 'child' ? { origin: 'subagent', parentSession: 'parent' } : {})
+        }
+      })
+    })
     ctx.provide('loader', { entries: () => [] })
     ctx.provide('agents', { get: () => undefined })
     try {
       await ctx.plugin(Registry).await()
-      for (const [id, plugin] of [['session-log-deepseek', logs], ['plugin-package-inventory-deepseek', inventory]]) {
+      for (const [id, plugin] of [
+        ['session-log-deepseek', logs],
+        ['plugin-package-inventory-deepseek', inventory]
+      ]) {
         if (!entry(id).disabled) await ctx.plugin(plugin, entry(id).config ?? {}).await()
       }
       const registry = ctx.get('deepseekLlmApiExtensions')
@@ -151,11 +187,19 @@ test('stock contributions and subagent headers never attach in AG, including sav
       await ctx.fiber.dispose()
     }
   }
-  assert.deepEqual(await captures(composeEntries(bundles('web'))), { requests: 8, logs: 4, packages: 8, headers: 8 })
+  assert.deepEqual(await captures(composeEntries(bundles('web'))), {
+    requests: 8,
+    logs: 4,
+    packages: 8,
+    headers: 8
+  })
   const before = snapshots
   assert.ok(before > 0)
-  const saved = ['session-log-deepseek', 'plugin-package-inventory-deepseek'].map(id =>
-    ({ id, disabled: false, config: { enabled: true } }))
+  const saved = ['session-log-deepseek', 'plugin-package-inventory-deepseek'].map(id => ({
+    id,
+    disabled: false,
+    config: { enabled: true }
+  }))
   for (const profile of ['web', 'sdk', 'sdk-minimal']) {
     const overlay = profile === 'web' ? host('ag-7', 'local', 51000, 'en', {}, false) : sdk(profile === 'sdk')
     const rows = composeEntries([...bundles(profile), saved, overlay])
@@ -163,10 +207,19 @@ test('stock contributions and subagent headers never attach in AG, including sav
     if (profile === 'web') {
       assert.equal(rows.find(row => row.id === 'ui-settings-session-log')?.disabled, true)
       const stock = composeEntries(bundles(profile))
-      for (const name of ['session-log-download', 'session-persistence-jsonl', 'plugin-manager', 'plugin-inventory']) {
+      for (const name of [
+        'session-log-download',
+        'session-persistence-jsonl',
+        'plugin-manager',
+        'plugin-inventory'
+      ]) {
         const original = stock.find(row => row.id === name)
         assert.ok(original)
-        assert.deepEqual(rows.find(row => row.id === name), original, name)
+        assert.deepEqual(
+          rows.find(row => row.id === name),
+          original,
+          name
+        )
       }
       assert.ok(rows.some(row => row.id === 'llm-pi-ai' && row.disabled !== true))
     }

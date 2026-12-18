@@ -43,12 +43,21 @@ type Group = Wallet & { linked?: boolean; paused?: boolean; stale?: boolean }
 
 // An explicit selection may refer to a group that has no top-level step.
 // Merely opening this list must never connect or bind a wallet.
-export function delegateOptions(groups: Group[], catalogs: Record<number, Model[]>, locale: 'en' | 'zh' = 'en') {
+export function delegateOptions(
+  groups: Group[],
+  catalogs: Record<number, Model[]>,
+  locale: 'en' | 'zh' = 'en'
+) {
   return groups.flatMap(({ groupId: wallet, group, linked, paused, stale }) => {
     if (!Number.isSafeInteger(wallet) || wallet <= 0 || !linked || paused || stale) return []
     return modelOptions(catalogs[wallet], 'graph', undefined, locale).options.map(
       ({ id: model, name, vendor, vendorId, detail }) => ({
-        wallet, provider: 'ag-' + wallet, group, model, name, vendor,
+        wallet,
+        provider: 'ag-' + wallet,
+        group,
+        model,
+        name,
+        vendor,
         ...(vendorId && { vendorId }),
         ...(detail && { detail })
       })
@@ -65,7 +74,14 @@ export function diagramRoutes(
 ): DiagramRoute[] {
   const ready = new Map<number, { group: string; ids: Set<string>; models: Set<string> }>()
   for (const { groupId, group, linked, paused, stale } of groups) {
-    if (linked === false || paused || stale || !Number.isSafeInteger(groupId) || groupId <= 0 || !catalogs[groupId]?.length)
+    if (
+      linked === false ||
+      paused ||
+      stale ||
+      !Number.isSafeInteger(groupId) ||
+      groupId <= 0 ||
+      !catalogs[groupId]?.length
+    )
       continue
     const ids = new Set(modelOptions(catalogs[groupId], 'graph').options.map(m => m.id))
     ready.set(groupId, { group, ids, models: new Set() })

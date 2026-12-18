@@ -15,19 +15,25 @@ const store = import.meta.resolve('@deepseek-ai/dsh-session-store') + '?catalog-
 const hook = registerHooks({
   load(id, context, next) {
     const result = next(id, context)
-    if (id === store) return {
-      ...result,
-      source: String(result.source) +
-        '\nexport const states = [requestHeaderStateDefinition, requestContextStateDefinition, toolHistoryStateDefinition]'
-    }
-    return id !== url ? result : {
-      ...result,
-      source: String(result.source) + '\nexport { ReactLoopAgent, inboxProjectionDefinition }'
-    }
+    if (id === store)
+      return {
+        ...result,
+        source:
+          String(result.source) +
+          '\nexport const states = [requestHeaderStateDefinition, requestContextStateDefinition, toolHistoryStateDefinition]'
+      }
+    return id !== url
+      ? result
+      : {
+          ...result,
+          source: String(result.source) + '\nexport { ReactLoopAgent, inboxProjectionDefinition }'
+        }
   }
 })
-const [{ ReactLoopAgent, inboxProjectionDefinition: inbox }, { Session, states }] =
-  await Promise.all([load(url), load(store)]).finally(() => hook.deregister())
+const [{ ReactLoopAgent, inboxProjectionDefinition: inbox }, { Session, states }] = await Promise.all([
+  load(url),
+  load(store)
+]).finally(() => hook.deregister())
 const { Context } = await load('@deepseek-ai/cordis')
 const { ArraySessionData } = await load('@deepseek-ai/dsh-session-data')
 const { modelSelectionProjectionDefinition: selections } = await load('@deepseek-ai/dsh-agent')
@@ -38,11 +44,19 @@ const provider = 'ag-1'
 const haiku = 'claude-haiku-5-5'
 const opus = 'claude-opus-5-5'
 const group = {
-  provider, name: 'Group', revision: 'a'.repeat(64),
-  models: [{ id: haiku, context: 200000 }, { id: opus, context: 1000000 }]
+  provider,
+  name: 'Group',
+  revision: 'a'.repeat(64),
+  models: [
+    { id: haiku, context: 200000 },
+    { id: opus, context: 1000000 }
+  ]
 }
 const stop = { type: 'finish', reason: { kind: 'stop' } }
-const empty = { type: 'finish', reason: { kind: 'error', failure: { message: 'raw', code: 'EMPTY_RESPONSE' } } }
+const empty = {
+  type: 'finish',
+  reason: { kind: 'error', failure: { message: 'raw', code: 'EMPTY_RESPONSE' } }
+}
 const answer = [
   { type: 'block-start', index: 0, blockType: 'text' },
   { type: 'text-delta', index: 0, text: 'done' },
@@ -68,16 +82,23 @@ function fixture(t: TestContext, nativeTools = false) {
   else ctx.provide('tools', { getAll: () => [] })
   let project = (_input: unknown) => ({ schemas: [] })
   ctx.provide('systemPrompt', {
-    tools: (fn: typeof project) => { project = fn; return () => {} },
-    section: () => () => {}, getSectionOrder: () => 0,
+    tools: (fn: typeof project) => {
+      project = fn
+      return () => {}
+    },
+    section: () => () => {},
+    getSectionOrder: () => 0,
     assemble: async (input: any) => ({
-      contexts: [], tools: project({ ...input, scope: input.toolStep.agent }).schemas, systemUpdates: () => []
+      contexts: [],
+      tools: project({ ...input, scope: input.toolStep.agent }).schemas,
+      systemUpdates: () => []
     }),
     refreshContext: (value: unknown) => value
   })
   ctx.provide('llm', {
     prepareCall: async (config: any) => ({
-      config, adapterDefaults: {},
+      config,
+      adapterDefaults: {},
       context: { contextWindow: group.models.find(m => m.id === config.model)?.context },
       stream(options: any) {
         return ctx.waterfall('llm/stream', options, async function* () {
@@ -90,31 +111,56 @@ function fixture(t: TestContext, nativeTools = false) {
   })
   const before = new Set(process.listeners('message'))
   const noop = () => {}
-  const inert: any = new Proxy(noop, { get: (_, k) => k === 'then' ? undefined : inert, apply: () => inert })
-  const shell = new Proxy({
-    sessions, agents, get: noop, emit: noop,
-    effect(setup: () => () => void) { t.after(setup()) },
-    on(name: string, callback: (...args: any[]) => any, flags: any) {
-      if (['session/event', 'agent/inbox/inserted', 'agent/inbox/discarded', 'agent/inbox/claimed',
-        'agent/request', 'agent/request-error', 'llm/stream'].includes(name))
-        return ctx.on(name, callback, flags)
-      return noop
+  const inert: any = new Proxy(noop, {
+    get: (_, k) => (k === 'then' ? undefined : inert),
+    apply: () => inert
+  })
+  const shell = new Proxy(
+    {
+      sessions,
+      agents,
+      get: noop,
+      emit: noop,
+      effect(setup: () => () => void) {
+        t.after(setup())
+      },
+      on(name: string, callback: (...args: any[]) => any, flags: any) {
+        if (
+          [
+            'session/event',
+            'agent/inbox/inserted',
+            'agent/inbox/discarded',
+            'agent/inbox/claimed',
+            'agent/request',
+            'agent/request-error',
+            'llm/stream'
+          ].includes(name)
+        )
+          return ctx.on(name, callback, flags)
+        return noop
+      },
+      piAiProviders: { register: () => Object.assign(noop, { replace: noop }) }
     },
-    piAiProviders: { register: () => Object.assign(noop, { replace: noop }) }
-  }, { get: (target, key) => Reflect.get(target, key) ?? inert })
+    { get: (target, key) => Reflect.get(target, key) ?? inert }
+  )
   gateway('http://127.0.0.1:9', [group], 'fixture', 'en').apply(shell)
   const receive = process.listeners('message').find(fn => !before.has(fn)) as (event: unknown) => void
   receive({ type: 'ag:connected' })
-  t.after(async () => { await ctx.fiber.dispose() })
+  t.after(async () => {
+    await ctx.fiber.dispose()
+  })
   const publish = (route = group) => receive({ type: 'ag:route', route })
   let serial = 0
   function open(history: any[] = [], id = 'original') {
-    const data = new ArraySessionData({ header: { id }, events: [...history], inheritedEventCount: 0 }, {
-      getState(view: any, key: string) {
-        const state = states.find((s: any) => s.key === key)
-        return { meta: {}, value: view.events.reduce(state.apply, state.init()) }
+    const data = new ArraySessionData(
+      { header: { id }, events: [...history], inheritedEventCount: 0 },
+      {
+        getState(view: any, key: string) {
+          const state = states.find((s: any) => s.key === key)
+          return { meta: {}, value: view.events.reduce(state.apply, state.init()) }
+        }
       }
-    })
+    )
     const session = Session.fromData(data, { mode: history.length ? 'restore' : 'create' })
     // A detached in-memory Session has no store publication entry.
     const append = session.append.bind(session)
@@ -125,10 +171,18 @@ function fixture(t: TestContext, nativeTools = false) {
     }
     sessions.set(id, session)
     const events = (): any[] => session.snapshotEvents()
-    const agent = new ReactLoopAgent(ctx, id, { provider, model: haiku }, session, {
-      inbox: () => events().reduce(inbox.apply, inbox.init()),
-      modelSelection: () => events().reduce(selections.apply, selections.init())
-    }, history.filter(e => e.type === 'turn/start').length, new AbortController().signal)
+    const agent = new ReactLoopAgent(
+      ctx,
+      id,
+      { provider, model: haiku },
+      session,
+      {
+        inbox: () => events().reduce(inbox.apply, inbox.init()),
+        modelSelection: () => events().reduce(selections.apply, selections.init())
+      },
+      history.filter(e => e.type === 'turn/start').length,
+      new AbortController().signal
+    )
     agents.set(id, agent)
     t.after(() => agent.scope.dispose())
     const send = async (kind = 'user', steer = false, text = 'same draft') => {
@@ -139,7 +193,9 @@ function fixture(t: TestContext, nativeTools = false) {
       if (steer) agent.steer(message)
       else agent.followup(message)
       await agent.whenIdle()
-      return events().filter(e => e.type === 'turn/end').at(-1).data.reason
+      return events()
+        .filter(e => e.type === 'turn/end')
+        .at(-1).data.reason
     }
     const select = (model: string) => agent.model.select({ provider, model })
     return { agent, session, events, send, select }
@@ -158,9 +214,16 @@ test('pinned MCP search requires a choice, restores web_search and switches back
     const h = await searchFixture(t, f.ctx, file, ['qianfan', 'opensearch'])
     const run = async (query: string) => {
       const batch = await h.tools.execute({
-        calls: [{ type: 'tool-call', id: 'search-' + ++sequence, name: 'web_search',
-          arguments: JSON.stringify({ queries: [query] }) }],
-        agent: a.agent, signal: AbortSignal.timeout(3000)
+        calls: [
+          {
+            type: 'tool-call',
+            id: 'search-' + ++sequence,
+            name: 'web_search',
+            arguments: JSON.stringify({ queries: [query] })
+          }
+        ],
+        agent: a.agent,
+        signal: AbortSignal.timeout(3000)
       })
       return batch.results[0].result
     }
@@ -205,8 +268,11 @@ test('pinned MCP search requires a choice, restores web_search and switches back
   await cold.ready(cold.agent)
   assert.equal((await cold.run('back')).isError, false)
   assert.deepEqual(cold.queries, [
-    ...['restored', 'refuse', 'protocol', 'empty'].map(query =>
-      ({ server: 'opensearch', name: 'web_search', args: { query, top_k: 2 } })),
+    ...['restored', 'refuse', 'protocol', 'empty'].map(query => ({
+      server: 'opensearch',
+      name: 'web_search',
+      args: { query, top_k: 2 }
+    })),
     { server: 'qianfan', name: 'webSearch', args: { query: 'back', count: 3 } }
   ])
   assert.equal(first.pages.length + cold.pages.length, 0)
@@ -228,13 +294,23 @@ test('pinned loop selects search per profile, opens a source and follows up with
   assert.equal(h.queries.length, 0)
   await h.choose('alpha')
   await h.ready(a.agent)
-  f.replies.push(toolReply('web_search', { queries: ['fixture topic'] }),
-    toolReply('web_fetch', { url: h.source('alpha') }), answer)
-  assert.deepEqual(await a.send('user', false, 'Find the fixture topic and open its source'), { kind: 'completed' })
-  assert.deepEqual(h.queries, [{ server: 'alpha', name: 'web_search_exa', args: { query: 'fixture topic', numResults: 4 } }])
+  f.replies.push(
+    toolReply('web_search', { queries: ['fixture topic'] }),
+    toolReply('web_fetch', { url: h.source('alpha') }),
+    answer
+  )
+  assert.deepEqual(await a.send('user', false, 'Find the fixture topic and open its source'), {
+    kind: 'completed'
+  })
+  assert.deepEqual(h.queries, [
+    { server: 'alpha', name: 'web_search_exa', args: { query: 'fixture topic', numResults: 4 } }
+  ])
   assert.deepEqual(h.pages, [h.source('alpha')])
   assert.ok(JSON.stringify(f.calls.at(-2).messages).includes(h.source('alpha')))
-  assert.match(JSON.stringify(f.calls.at(-2).messages), /First highlight Second highlight.*Second excerpt Final sentence/)
+  assert.match(
+    JSON.stringify(f.calls.at(-2).messages),
+    /First highlight Second highlight.*Second excerpt Final sentence/
+  )
   assert.ok(JSON.stringify(f.calls.at(-1).messages).includes('Synthetic source passage'))
   assert.deepEqual(await a.send('user', false, 'What did the passage say?'), { kind: 'completed' })
   assert.ok(JSON.stringify(f.calls.at(-1).messages).includes('Synthetic source passage'))
@@ -249,7 +325,8 @@ test('pinned loop selects search per profile, opens a source and follows up with
   const cold = await searchFixture(t, next.ctx, path)
   await cold.ready(reopened.agent)
   assert.equal(cold.queries.length, 0)
-  let ask = false, reviews = 0
+  let ask = false,
+    reviews = 0
   next.ctx.on('tools/pre-execute', async (exec: any, proceed: () => Promise<any>) => {
     const decision = await proceed()
     if (ask && exec.name === 'web_search') {
@@ -272,9 +349,15 @@ test('pinned loop selects search per profile, opens a source and follows up with
   next.replies.push(toolReply('web_search', { queries: ['refuse'] }), answer)
   assert.deepEqual(await reopened.send(), { kind: 'completed' })
   assert.doesNotMatch(JSON.stringify(next.calls.at(-1).messages), /untrusted error text/)
-  assert.deepEqual(cold.queries.map(q => [q.server, q.args.query]), [
-    ['alpha', 'second'], ['alpha', 'empty'], ['beta', 'third'], ['beta', 'refuse']
-  ])
+  assert.deepEqual(
+    cold.queries.map(q => [q.server, q.args.query]),
+    [
+      ['alpha', 'second'],
+      ['alpha', 'empty'],
+      ['beta', 'third'],
+      ['beta', 'refuse']
+    ]
+  )
   ask = true
   next.replies.push(toolReply('web_search', { queries: ['denied'] }), answer)
   assert.deepEqual(await reopened.send(), { kind: 'completed' })
@@ -308,10 +391,15 @@ test('pinned loop sends the new selection once, even across a renewal, a late en
   const reopened = f.open(a.events())
   reopened.select(opus)
   assert.deepEqual(await reopened.send(), { kind: 'completed' })
-  assert.deepEqual(f.calls.map(call => call.model), [haiku, opus, haiku, opus])
+  assert.deepEqual(
+    f.calls.map(call => call.model),
+    [haiku, opus, haiku, opus]
+  )
   assert.equal(new Set(f.calls.map(call => call.signal)).size, 4)
-  assert.deepEqual(f.calls.map(call => call.messages.filter((m: any) => m.source.kind === 'user').length),
-    [1, 2, 3, 4])
+  assert.deepEqual(
+    f.calls.map(call => call.messages.filter((m: any) => m.source.kind === 'user').length),
+    [1, 2, 3, 4]
+  )
 })
 
 test('pinned loop holds a changed first step and a changed explicit continuation without replay', async t => {
@@ -330,9 +418,15 @@ test('pinned loop holds a changed first step and a changed explicit continuation
   assert.doesNotMatch(failed.error.message, /raw|interrupted|中断/)
   a.select(haiku)
   assert.equal((await a.send('retry')).error.code, 'UNKNOWN')
-  assert.deepEqual(f.calls.map(call => call.model), [opus])
+  assert.deepEqual(
+    f.calls.map(call => call.model),
+    [opus]
+  )
   assert.deepEqual(await a.send(), { kind: 'completed' })
-  assert.deepEqual(f.calls.map(call => call.model), [opus, haiku])
+  assert.deepEqual(
+    f.calls.map(call => call.model),
+    [opus, haiku]
+  )
 })
 
 for (const steer of [false, true]) {
@@ -341,8 +435,12 @@ for (const steer of [false, true]) {
     const a = f.open()
     let release!: () => void
     let notify!: () => void
-    const open = new Promise<void>(resolve => { release = resolve })
-    const entered = new Promise<void>(resolve => { notify = resolve })
+    const open = new Promise<void>(resolve => {
+      release = resolve
+    })
+    const entered = new Promise<void>(resolve => {
+      notify = resolve
+    })
     f.gates.push(() => {
       notify()
       return open
@@ -356,10 +454,16 @@ for (const steer of [false, true]) {
     const end = await next
     if (steer) {
       assert.equal(end.error.code, 'UNKNOWN')
-      assert.deepEqual(f.calls.map(call => call.model), [haiku])
+      assert.deepEqual(
+        f.calls.map(call => call.model),
+        [haiku]
+      )
     } else {
       assert.deepEqual(end, { kind: 'completed' })
-      assert.deepEqual(f.calls.map(call => call.model), [haiku, opus])
+      assert.deepEqual(
+        f.calls.map(call => call.model),
+        [haiku, opus]
+      )
     }
     assert.equal(a.events().filter(e => e.type === 'user/message').length, 2)
     assert.equal(a.events().filter(e => e.type === 'assistant/message').length, f.calls.length)
@@ -392,31 +496,36 @@ test('empty, reasoning, interruption and successful tool or image blocks remain 
   const reasoning = { type: 'reasoning-delta', text: 'analysis' }
   const tool = { type: 'block-end', block: { type: 'tool-call', name: 'image' } }
   const image = { type: 'block-end', block: { type: 'image' } }
-  const interrupted = { type: 'finish', reason: { kind: 'error', failure: { code: 'STREAM_CLOSED', message: 'raw' } } }
-  for (const lang of ['zh', 'en']) for (const employee of [false, true]) {
-    process.env.DSH_AG_UI_LANG = lang
-    const project = async (chunks: object[]) => {
-      let calls = 0
-      const output: any[] = []
-      for await (const chunk of plainRefusals(undefined, employee)({ provider }, async function* () {
-        calls++
-        yield* chunks
-      })) output.push(chunk)
-      assert.equal(calls, 1)
-      assert.deepEqual(output.slice(0, -1), chunks.slice(0, -1))
-      return output.at(-1)
-    }
-    for (const prior of [[], [reasoning]]) {
-      const failure = (await project([...prior, empty])).reason.failure
-      assert.equal(failure.code, 'EMPTY_RESPONSE')
-      assert.match(failure.message, lang === 'en' ? /No final answer/ : /没有返回最终答复/)
-      assert.doesNotMatch(failure.message, /raw|interrupted|中断/)
-    }
-    for (const block of [reasoning, tool, image]) assert.deepEqual(await project([block, stop]), stop)
-    for (const block of [answer[1], tool, image]) {
-      const failure = (await project([block, interrupted])).reason.failure
-      assert.equal(failure.code, 'STREAM_CLOSED')
-      assert.match(failure.message, /interrupted|中断/)
-    }
+  const interrupted = {
+    type: 'finish',
+    reason: { kind: 'error', failure: { code: 'STREAM_CLOSED', message: 'raw' } }
   }
+  for (const lang of ['zh', 'en'])
+    for (const employee of [false, true]) {
+      process.env.DSH_AG_UI_LANG = lang
+      const project = async (chunks: object[]) => {
+        let calls = 0
+        const output: any[] = []
+        for await (const chunk of plainRefusals(undefined, employee)({ provider }, async function* () {
+          calls++
+          yield* chunks
+        }))
+          output.push(chunk)
+        assert.equal(calls, 1)
+        assert.deepEqual(output.slice(0, -1), chunks.slice(0, -1))
+        return output.at(-1)
+      }
+      for (const prior of [[], [reasoning]]) {
+        const failure = (await project([...prior, empty])).reason.failure
+        assert.equal(failure.code, 'EMPTY_RESPONSE')
+        assert.match(failure.message, lang === 'en' ? /No final answer/ : /没有返回最终答复/)
+        assert.doesNotMatch(failure.message, /raw|interrupted|中断/)
+      }
+      for (const block of [reasoning, tool, image]) assert.deepEqual(await project([block, stop]), stop)
+      for (const block of [answer[1], tool, image]) {
+        const failure = (await project([block, interrupted])).reason.failure
+        assert.equal(failure.code, 'STREAM_CLOSED')
+        assert.match(failure.message, /interrupted|中断/)
+      }
+    }
 })

@@ -4,7 +4,7 @@ export function workbenchChrome(platform, zoom = 1, fullscreen = false, shellZoo
   const z = Number.isFinite(zoom) && zoom > 0 ? zoom : 1
   const s = Number.isFinite(shellZoom) && shellZoom > 0 ? shellZoom : 1
   return {
-    height: 50 * (platform === 'darwin' ? s : 1) / z,
+    height: (50 * (platform === 'darwin' ? s : 1)) / z,
     leading: platform === 'darwin' && !fullscreen ? 80 / z : 12 / z,
     trailing: platform === 'win32' && !fullscreen ? 145 / z : 0,
     fullscreen

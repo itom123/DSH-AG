@@ -57,8 +57,7 @@ export function imageTool(ctx, { routes, exchange }) {
     const session = agent.session
     const access = permission(session)
     return () => {
-      if (call.agent !== agent || agent.session !== session)
-        return false
+      if (call.agent !== agent || agent.session !== session) return false
       return access === permission(session)
     }
   }
@@ -106,12 +105,7 @@ export function imageTool(ctx, { routes, exchange }) {
     const session = agent?.session?.id
     const provider = choice?.provider
     const group = delivered ?? routes.get(provider)
-    if (
-      !session ||
-      !group?.generation?.length ||
-      !group.models.some(m => m.id === choice.model)
-    )
-      return
+    if (!session || !group?.generation?.length || !group.models.some(m => m.id === choice.model)) return
     const policy = writable(agent)
     if (policy) return { session, provider, models: group.generation, chat: choice.model, policy }
   }
@@ -236,9 +230,17 @@ export function imageTool(ctx, { routes, exchange }) {
           // including an explicit withdrawal of just its image permission.
           const employee = assignment?.employee === true
           const delivered = delivery === true && (employee || !routes.has(provider))
-          if (employee && !delivered && routes.get(provider) !== assignment &&
-              (!assignment.stamp || routes.get(provider)?.stamp !== assignment.stamp)) return false
-          if (!employee && (exec.agent.session.id !== session || ctx.sessions.get(session) !== exec.agent.session))
+          if (
+            employee &&
+            !delivered &&
+            routes.get(provider) !== assignment &&
+            (!assignment.stamp || routes.get(provider)?.stamp !== assignment.stamp)
+          )
+            return false
+          if (
+            !employee &&
+            (exec.agent.session.id !== session || ctx.sessions.get(session) !== exec.agent.session)
+          )
             return false
           const live = target(exec.agent, undefined, delivered ? assignment : undefined)
           return (
@@ -272,9 +274,7 @@ export function imageTool(ctx, { routes, exchange }) {
           if (!registered?.path || relative(registered.path, workspace.path) !== '') return false
           return verdict(delivery)
         })
-        const requester = exec.agent.session.header?.origin === 'subagent'
-            ? 'subagent'
-            : 'chat'
+        const requester = exec.agent.session.header?.origin === 'subagent' ? 'subagent' : 'chat'
         try {
           const result = await exchange(
             {

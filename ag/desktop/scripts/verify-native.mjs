@@ -42,7 +42,12 @@ async function verifyManagedWindows() {
   const exe = join(folder, 'AG Desktop Managed.exe')
   const archive = join(files, 'app.asar')
   for (const path of [exe, archive]) assert.equal(realpathSync(path), path)
-  for (const path of ['AG Desktop.exe', 'AG Desktop Review.exe', 'resources/default_app.asar', 'resources/app'])
+  for (const path of [
+    'AG Desktop.exe',
+    'AG Desktop Review.exe',
+    'resources/default_app.asar',
+    'resources/app'
+  ])
     assert.ok(!existsSync(join(folder, path)), path)
   verifyEntry(archive, false, true)
   const read = path => extractFile(archive, join(...path.split('/')))
@@ -75,7 +80,8 @@ async function verifyManagedWindows() {
   // Keep the pinned feature inventory without loading the personal suite
   // fingerprint, which includes the separate review executable.
   for (const file of featurePaths(policy)) assert.equal(realpathSync(join(engine, file)), join(engine, file))
-  for (const file of compiled) assert.equal(digest(join(engine, file)), digest(join(root, 'runtime', file)), file)
+  for (const file of compiled)
+    assert.equal(digest(join(engine, file)), digest(join(root, 'runtime', file)), file)
   assert.equal(digest(join(engine, 'node.exe')), digest(join(root, 'node_modules/node-win-x64/bin/node.exe')))
   const mount = join(files, 'lib/native/win32-x64')
   assert.equal(readJson(join(mount, 'source.json')).ref, pin.ref)
@@ -133,7 +139,11 @@ if (args.includes('--managed')) {
   const wire = await getCurrentFuseWire(join(windows, 'AG Desktop.exe'))
   for (const key of ['RunAsNode', 'EnableNodeOptionsEnvironmentVariable', 'EnableNodeCliInspectArguments'])
     assert.equal(wire[F[key]], FuseState.DISABLE, key)
-  for (const key of ['OnlyLoadAppFromAsar', 'EnableCookieEncryption', 'EnableEmbeddedAsarIntegrityValidation'])
+  for (const key of [
+    'OnlyLoadAppFromAsar',
+    'EnableCookieEncryption',
+    'EnableEmbeddedAsarIntegrityValidation'
+  ])
     assert.equal(wire[F[key]], FuseState.ENABLE, key)
   assert.ok(!existsSync(join(runtime, 'permissions.mjs')))
   for (const file of compiled) assert.equal(digest(join(root, 'runtime', file)), actual.adapter[file], file)
@@ -202,7 +212,9 @@ if (args.includes('--managed')) {
       const frames = sample.frames
       assert.ok(
         frames.every(m =>
-          m.surface === 'native' ? m.mark === 2 && !m.animated && m.editionVisible : m.mark === 0 && m.animated
+          m.surface === 'native'
+            ? m.mark === 2 && !m.animated && m.editionVisible
+            : m.mark === 0 && m.animated
         )
       )
       for (const m of frames.filter(m => m.surface === 'native')) {
@@ -394,7 +406,9 @@ if (args.includes('--managed')) {
       ...(live ? { 'evidence/native-live.png': digest(join(evidence, 'native-live.png')) } : {}),
       'Windows/AG Desktop/AG Desktop.exe': actual.executable,
       'Windows/AG Desktop/resources/app.asar': actual.asar,
-      ...Object.fromEntries(receipts.map(n => ['evidence/' + n + '.json', digest(join(evidence, n + '.json'))]))
+      ...Object.fromEntries(
+        receipts.map(n => ['evidence/' + n + '.json', digest(join(evidence, n + '.json'))])
+      )
     }
     writeFileSync(
       join(output, 'SHA256SUMS'),

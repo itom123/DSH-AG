@@ -8,17 +8,25 @@ const groups = [
   { groupId: 1, group: '交响' },
   { groupId: 2, group: 'Claude 专属' }
 ]
-const models = ['gpt-6-luna', 'gpt-6.3-astra', 'claude-haiku-5-5', 'kimi-k3', 'deepseek-flash'].map((id, i) => ({
-  id,
-  images: i !== 2
-}))
-const layout = { id: 'mine', name: '校验', graph: exampleGraph(1, ['gpt-6-luna', 'claude-haiku-5-5'], 'review') }
+const models = ['gpt-6-luna', 'gpt-6.3-astra', 'claude-haiku-5-5', 'kimi-k3', 'deepseek-flash'].map(
+  (id, i) => ({
+    id,
+    images: i !== 2
+  })
+)
+const layout = {
+  id: 'mine',
+  name: '校验',
+  graph: exampleGraph(1, ['gpt-6-luna', 'claude-haiku-5-5'], 'review')
+}
 layout.graph.nodes[0].wallet = 2
 
 test('opt-in router keeps the foreground model and current group, choosing from supplied rows only', () => {
   for (const id of ['kimi-k2.6', 'unknown']) {
-    assert.throws(() => automaticPlan('Draft', {}, [], 1, id, [...models, { id, images: true }], false),
-      e => issue(e) === 'model')
+    assert.throws(
+      () => automaticPlan('Draft', {}, [], 1, id, [...models, { id, images: true }], false),
+      e => issue(e) === 'model'
+    )
   }
   const undo = structuredClone(models)
   const review = automaticPlan('写出摘要', {}, [], 1, 'gpt-6-luna', models, false)

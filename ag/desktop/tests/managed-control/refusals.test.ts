@@ -1,12 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import {
-  assertNoLeaks,
-  enrolAndSignIn,
-  composedDevice,
-  PIN,
-  world
-} from './sim/composed-rig.ts'
+import { assertNoLeaks, enrolAndSignIn, composedDevice, PIN, world } from './sim/composed-rig.ts'
 
 import { STATUS } from './sim/server.ts'
 import type { ManagedCode } from '../../src/main/managed/proof/index.ts'

@@ -282,7 +282,9 @@ dialog.ag-group-popover h2 {
   max-width: 100%;
   overflow-wrap: anywhere;
 }
-.ag-selector .ag-choice-label { color: var(--ag-vi-ink); }
+.ag-selector .ag-choice-label {
+  color: var(--ag-vi-ink);
+}
 dialog.ag-group-popover > p,
 dialog.ag-group-popover .ag-fields > label {
   min-inline-size: 0;
@@ -534,10 +536,14 @@ body :is([data-question-key], [data-plan-review-key], [data-approval-key]) butto
   --ag-decision-edge: var(--ag-vi-action);
   --ag-decision-ink: var(--ag-vi-on-action);
 }
-body :is([data-question-key], [data-plan-review-key], [data-approval-key]) button[class*='_primary']:enabled:hover {
+body
+  :is([data-question-key], [data-plan-review-key], [data-approval-key])
+  button[class*='_primary']:enabled:hover {
   --ag-decision-bg: var(--ag-vi-action-over);
 }
-body :is([data-question-key], [data-plan-review-key], [data-approval-key]) button[class*='_primary']:enabled:active {
+body
+  :is([data-question-key], [data-plan-review-key], [data-approval-key])
+  button[class*='_primary']:enabled:active {
   --ag-decision-bg: var(--ag-vi-action-press);
 }
 body :is([data-question-key], [data-plan-review-key], [data-approval-key]) button:disabled {

@@ -110,7 +110,9 @@ export function orchestra(route, initial, workspace, language = 'zh', toolLinks,
     initial = [record]
   }
   const sign = (kind, data) =>
-    createHmac('sha256', catalogKey).update(JSON.stringify([kind, data])).digest('hex')
+    createHmac('sha256', catalogKey)
+      .update(JSON.stringify([kind, data]))
+      .digest('hex')
   // One sequence per Host launch, including Cordis remounts.
   const dispatch = employee ? employeeDispatch(route, sign) : undefined
   // Product attaches once per Host. A Cordis restart reuses this context,
@@ -212,11 +214,21 @@ export function orchestra(route, initial, workspace, language = 'zh', toolLinks,
         const prior = routes.get(provider)
         // Main retains this identity only for a verified superset. Preserve
         // an admitted turn across additions, never across local cap edits.
-        const compatible = record.revision && record.revision === prior?.revision &&
-          prior.models.every(before => record.models.some(after => after.id === before.id &&
-            after.context === before.context && after.cap === before.cap && after.maxOutput === before.maxOutput &&
-            after.childEffort === before.childEffort && after.images === before.images &&
-            JSON.stringify(after.efforts) === JSON.stringify(before.efforts)))
+        const compatible =
+          record.revision &&
+          record.revision === prior?.revision &&
+          prior.models.every(before =>
+            record.models.some(
+              after =>
+                after.id === before.id &&
+                after.context === before.context &&
+                after.cap === before.cap &&
+                after.maxOutput === before.maxOutput &&
+                after.childEffort === before.childEffort &&
+                after.images === before.images &&
+                JSON.stringify(after.efforts) === JSON.stringify(before.efforts)
+            )
+          )
         routes.set(provider, { ...record, stamp: record.stamp ?? (compatible ? prior.stamp : Symbol()) })
         images.refresh()
         // The adapter advertises an update for a new provider. Replacing
@@ -243,17 +255,28 @@ export function orchestra(route, initial, workspace, language = 'zh', toolLinks,
         const selected = live()
         const approved = new Map()
         for (const r of requested) {
-          if (!r || !/^ag-[1-9]\d*$/.test(r.provider) || !valid(r) ||
-              !selected.has(key(r)) || approved.has(key(r))) return
+          if (
+            !r ||
+            !/^ag-[1-9]\d*$/.test(r.provider) ||
+            !valid(r) ||
+            !selected.has(key(r)) ||
+            approved.has(key(r))
+          )
+            return
           approved.set(key(r), routes.get(r.provider).stamp)
         }
-        return r => approved.has(key(r)) && live().has(key(r)) && valid(r) &&
+        return r =>
+          approved.has(key(r)) &&
+          live().has(key(r)) &&
+          valid(r) &&
           approved.get(key(r)) === routes.get(r.provider)?.stamp
       }
       function permittedChild(record, choice) {
-        return !record.inputOnly &&
+        return (
+          !record.inputOnly &&
           ((choice.provider === record.provider && record.models.has(choice.model)) ||
             record.delegated?.(choice) === true)
+        )
       }
       function nativePolicy(agent) {
         const capacity = agent && ctx.subagents.capacityOf(agent)
@@ -279,62 +302,101 @@ export function orchestra(route, initial, workspace, language = 'zh', toolLinks,
         message?.role === 'user' && message.id && message.source?.kind === 'user' && message.source.rpcId
       // Capture the route when DSH accepts a prompt, before a queue, tool
       // assembly or attachment lookup can outlive the selected terms.
-      ctx.on('agent/inbox/inserted', ({ agent, message }) => {
-        if (!userInput(message) || children.has(agent.session.id)) return
-        const choice = agent.model.current()
-        if (!choice || !/^ag-[1-9]\d*$/.test(choice.provider)) return
-        const { provider, model, reasoningEffort } = choice
-        if (!queued.has(agent.session)) queued.set(agent.session, new Map())
-        const queue = queued.get(agent.session)
-        if (!queue.has(message.id))
-          queue.set(message.id, { provider, model, reasoningEffort, stamp: routes.get(provider)?.stamp })
-      }, { global: true })
-      ctx.on('agent/inbox/discarded', ({ agent, message }) => {
-        queued.get(agent.session)?.delete(message.id)
-      }, { global: true })
-      ctx.on('agent/inbox/claimed', ({ agent, message, turn }) => {
-        const loop = loops.get(agent.session)
-        if (!loop || loop.turn !== turn || loop.ended || !userInput(message)) return
-        const queue = queued.get(agent.session)
-        const route = queue?.get(message.id)
-        queue?.delete(message.id)
-        // A next-step steer is part of existing work. A zero-content
-        // continuation has source "retry" and also retains the old route.
-        if (loop.step) return
-        const current = agent.model.current()
-        if (!route || !current || route.provider !== current.provider || route.model !== current.model ||
-            route.reasoningEffort !== current.reasoningEffort || (loop.input && loop.input.stamp !== route.stamp))
-          loop.conflict = true
-        loop.input = { ...route, id: message.id, rpcId: message.source.rpcId }
-      }, { global: true })
-      ctx.on('agent/request', async ({ agent, turn, step, signal }, next) => {
-        const loop = loops.get(agent.session)
-        if (loop && !loop.ended && loop.turn === turn && loop.step === step && !loop.signal)
-          loop.signal = signal
-        const config = await next()
-        // Pre-step compaction and overflow recovery can outlive the
-        // assembled context. Verify just the fixed route, before DSH
-        // prepares a new attempt. Never change the proposed config.
-        if (connected && /^ag-[1-9]\d*$/.test(config.provider) && !children.has(agent.session.id))
-          await checkRoute(agent.session.id, config, signal)
-        return config
-      }, { global: true, prepend: true })
+      ctx.on(
+        'agent/inbox/inserted',
+        ({ agent, message }) => {
+          if (!userInput(message) || children.has(agent.session.id)) return
+          const choice = agent.model.current()
+          if (!choice || !/^ag-[1-9]\d*$/.test(choice.provider)) return
+          const { provider, model, reasoningEffort } = choice
+          if (!queued.has(agent.session)) queued.set(agent.session, new Map())
+          const queue = queued.get(agent.session)
+          if (!queue.has(message.id))
+            queue.set(message.id, { provider, model, reasoningEffort, stamp: routes.get(provider)?.stamp })
+        },
+        { global: true }
+      )
+      ctx.on(
+        'agent/inbox/discarded',
+        ({ agent, message }) => {
+          queued.get(agent.session)?.delete(message.id)
+        },
+        { global: true }
+      )
+      ctx.on(
+        'agent/inbox/claimed',
+        ({ agent, message, turn }) => {
+          const loop = loops.get(agent.session)
+          if (!loop || loop.turn !== turn || loop.ended || !userInput(message)) return
+          const queue = queued.get(agent.session)
+          const route = queue?.get(message.id)
+          queue?.delete(message.id)
+          // A next-step steer is part of existing work. A zero-content
+          // continuation has source "retry" and also retains the old route.
+          if (loop.step) return
+          const current = agent.model.current()
+          if (
+            !route ||
+            !current ||
+            route.provider !== current.provider ||
+            route.model !== current.model ||
+            route.reasoningEffort !== current.reasoningEffort ||
+            (loop.input && loop.input.stamp !== route.stamp)
+          )
+            loop.conflict = true
+          loop.input = { ...route, id: message.id, rpcId: message.source.rpcId }
+        },
+        { global: true }
+      )
+      ctx.on(
+        'agent/request',
+        async ({ agent, turn, step, signal }, next) => {
+          const loop = loops.get(agent.session)
+          if (loop && !loop.ended && loop.turn === turn && loop.step === step && !loop.signal)
+            loop.signal = signal
+          const config = await next()
+          // Pre-step compaction and overflow recovery can outlive the
+          // assembled context. Verify just the fixed route, before DSH
+          // prepares a new attempt. Never change the proposed config.
+          if (connected && /^ag-[1-9]\d*$/.test(config.provider) && !children.has(agent.session.id))
+            await checkRoute(agent.session.id, config, signal)
+          return config
+        },
+        { global: true, prepend: true }
+      )
       const unavailable = () => {
-        if (employee) return Error(english
-          ? 'The selected model could not be verified for this turn. Check the model and device access before sending.'
-          : '无法确认本轮所选的模型。请核对模型和设备权限后再发送。')
-        return Error(english
-          ? 'The selected model could not be verified for this turn. Check the model and current rates before sending.'
-          : '无法确认本轮所选的模型。请核对模型和当前费率后再发送。')
+        if (employee)
+          return Error(
+            english
+              ? 'The selected model could not be verified for this turn. Check the model and device access before sending.'
+              : '无法确认本轮所选的模型。请核对模型和设备权限后再发送。'
+          )
+        return Error(
+          english
+            ? 'The selected model could not be verified for this turn. Check the model and current rates before sending.'
+            : '无法确认本轮所选的模型。请核对模型和当前费率后再发送。'
+        )
       }
       async function checkRoute(session, { provider, model }, signal) {
         const stamp = routes.get(provider)?.stamp
         if (!stamp || !detail(provider, model)) throw unavailable()
-        await requestContext(exchange, {
-          type: 'ag:context', session, id: randomUUID(), provider, verifyOnly: true
-        }, signal, english, unavailable, employee)
+        await requestContext(
+          exchange,
+          {
+            type: 'ag:context',
+            session,
+            id: randomUUID(),
+            provider,
+            verifyOnly: true
+          },
+          signal,
+          english,
+          unavailable,
+          employee
+        )
         signal?.throwIfAborted()
-        if (!connected || stamp !== routes.get(provider)?.stamp || !detail(provider, model)) throw unavailable()
+        if (!connected || stamp !== routes.get(provider)?.stamp || !detail(provider, model))
+          throw unavailable()
       }
       // DSH constructs the stream synchronously, then drives a lazy adapter
       // that may await credentials or attachments before preparing headers.
@@ -343,15 +405,26 @@ export function orchestra(route, initial, workspace, language = 'zh', toolLinks,
       function admitted(options, next, graph) {
         const { sessionId, provider, model, purpose, signal } = options
         const session = !purpose && !graph && ctx.sessions.get(sessionId)
-        const call = { sessionId, provider, model, purpose, signal, graph,
+        const call = {
+          sessionId,
+          provider,
+          model,
+          purpose,
+          signal,
+          graph,
           summary: purpose === 'compaction' && routes.get(provider)?.stamp,
-          ordinary: session && turns.get(session), session }
+          ordinary: session && turns.get(session),
+          session
+        }
         const stream = admission.run(call, next)
         if (!stream?.[Symbol.asyncIterator]) return stream
         return {
           [Symbol.asyncIterator]() {
             const iterator = admission.run(call, () => stream[Symbol.asyncIterator]())
-            const forward = method => (...args) => admission.run(call, () => method.apply(iterator, args))
+            const forward =
+              method =>
+              (...args) =>
+                admission.run(call, () => method.apply(iterator, args))
             return {
               next: forward(iterator.next),
               ...(iterator.return && { return: forward(iterator.return) }),
@@ -604,12 +677,9 @@ export function orchestra(route, initial, workspace, language = 'zh', toolLinks,
       )
       ctx.on(
         'llm/stream',
-        plainRefusals(
-          (session, tokens) => {
-            if (connected) send({ type: 'ag:review-usage', session, tokens })
-          },
-          employee
-        ),
+        plainRefusals((session, tokens) => {
+          if (connected) send({ type: 'ag:review-usage', session, tokens })
+        }, employee),
         { global: true }
       )
       ctx.on(
@@ -622,11 +692,16 @@ export function orchestra(route, initial, workspace, language = 'zh', toolLinks,
             const row = detail(options.provider, options.model)
             options.signal?.throwIfAborted()
             if (!row) throw unavailable()
-            if (!Number.isSafeInteger(options.maxTokens) || options.maxTokens <= 0 ||
-              options.maxTokens > modelLimits(row).maxTokens)
-              throw Error(english
-                ? 'The summary exceeds the current model limit. Reopen this workspace to load its updated limits.'
-                : '摘要超过当前模型的输出上限。请重新打开此工作区以加载新上限。')
+            if (
+              !Number.isSafeInteger(options.maxTokens) ||
+              options.maxTokens <= 0 ||
+              options.maxTokens > modelLimits(row).maxTokens
+            )
+              throw Error(
+                english
+                  ? 'The summary exceeds the current model limit. Reopen this workspace to load its updated limits.'
+                  : '摘要超过当前模型的输出上限。请重新打开此工作区以加载新上限。'
+              )
             // The last answering group can differ from the group whose
             // prompt was just assembled. Keep the original waterfall and
             // its single-use next callback. Do not dispatch a replacement.
@@ -706,9 +781,17 @@ export function orchestra(route, initial, workspace, language = 'zh', toolLinks,
             const { provider, model } = options
             if (
               (isAgentLoopRequest(options) && (!loop || !loop.signal)) ||
-              (loop && (loop.ended || loop.conflict || !loop.step || !loop.signal ||
-                loop.signal !== options.signal || loop.signal.aborted)) ||
-              (fresh && !options.messages?.some(m => userInput(m) && m.id === input.id && m.source.rpcId === input.rpcId)) ||
+              (loop &&
+                (loop.ended ||
+                  loop.conflict ||
+                  !loop.step ||
+                  !loop.signal ||
+                  loop.signal !== options.signal ||
+                  loop.signal.aborted)) ||
+              (fresh &&
+                !options.messages?.some(
+                  m => userInput(m) && m.id === input.id && m.source.rpcId === input.rpcId
+                )) ||
               !valid(options) ||
               changed(prior) ||
               (prior && (prior.provider !== provider || prior.model !== model))
@@ -716,7 +799,12 @@ export function orchestra(route, initial, workspace, language = 'zh', toolLinks,
               throw unavailable()
             if (loop) loop.admitted = true
             if (session && (!prior || fresh || previous.signal !== options.signal))
-              turns.set(session, { provider, model, stamp: routes.get(provider).stamp, signal: options.signal })
+              turns.set(session, {
+                provider,
+                model,
+                stamp: routes.get(provider).stamp,
+                signal: options.signal
+              })
           }
           if (record) {
             if (
@@ -744,9 +832,12 @@ export function orchestra(route, initial, workspace, language = 'zh', toolLinks,
               record.exhausted = true
               throw Error('AG graph request limit reached')
             }
-            if (record.steps >= record.limit || !(delegate
-              ? permittedChild(record, options)
-              : record.provider === options.provider && record.model === options.model)) {
+            if (
+              record.steps >= record.limit ||
+              !(delegate
+                ? permittedChild(record, options)
+                : record.provider === options.provider && record.model === options.model)
+            ) {
               record.problem = record.steps >= record.limit ? 'limit' : delegate ? 'graphRoute' : 'model'
               throw Error('AG graph request outside the selected model or request limit')
             }
@@ -769,25 +860,31 @@ export function orchestra(route, initial, workspace, language = 'zh', toolLinks,
             // lazy stream and its POST. Keep its exact admission and stage.
             const approved = routes.get(assignment)
             if (!approved?.revision || !approved.stamp) throw Error('MANAGED_MODEL_UNAVAILABLE')
-            return dispatch.stream({
-              group: Number(assignment.slice(3)),
-              version: approved.revision,
-              stage: record ? record.id : '-',
-              model,
-              current: () =>
-                connected &&
-                !signal?.aborted &&
-                routes.get(assignment)?.stamp === approved.stamp &&
-                sameStage() &&
-                (!record ||
-                  (record.active &&
-                    !record.signal.aborted &&
-                    !record.problem &&
-                    ctx.permissionPresets.current(root) === record.parentPreset &&
-                    (record.preset === 'custom' || ctx.permissionPresets.current(current) === record.preset)))
-            }, next)
+            return dispatch.stream(
+              {
+                group: Number(assignment.slice(3)),
+                version: approved.revision,
+                stage: record ? record.id : '-',
+                model,
+                current: () =>
+                  connected &&
+                  !signal?.aborted &&
+                  routes.get(assignment)?.stamp === approved.stamp &&
+                  sameStage() &&
+                  (!record ||
+                    (record.active &&
+                      !record.signal.aborted &&
+                      !record.problem &&
+                      ctx.permissionPresets.current(root) === record.parentPreset &&
+                      (record.preset === 'custom' ||
+                        ctx.permissionPresets.current(current) === record.preset)))
+              },
+              next
+            )
           }
-          return /^ag-[1-9]\d*$/.test(options.provider) || admission.getStore() ? admitted(options, next) : next()
+          return /^ag-[1-9]\d*$/.test(options.provider) || admission.getStore()
+            ? admitted(options, next)
+            : next()
         },
         { global: true, prepend: true }
       )
@@ -802,12 +899,26 @@ export function orchestra(route, initial, workspace, language = 'zh', toolLinks,
             const call = admission.getStore()
             const headers = next()
             if (!call?.graph && !children.has(request.sessionId)) {
-              if (call?.summary && (call.signal?.aborted || routes.get(call.provider)?.stamp !== call.summary ||
-                  request.sessionId !== call.sessionId || request.provider !== call.provider ||
-                  request.model !== call.model || request.purpose !== call.purpose)) throw unavailable()
-              if (call?.ordinary && (call.signal?.aborted || ctx.sessions.get(call.sessionId) !== call.session ||
-                  turns.get(call.session) !== call.ordinary || changed(call.ordinary) ||
-                  request.sessionId !== call.sessionId || request.provider !== call.provider || request.model !== call.model))
+              if (
+                call?.summary &&
+                (call.signal?.aborted ||
+                  routes.get(call.provider)?.stamp !== call.summary ||
+                  request.sessionId !== call.sessionId ||
+                  request.provider !== call.provider ||
+                  request.model !== call.model ||
+                  request.purpose !== call.purpose)
+              )
+                throw unavailable()
+              if (
+                call?.ordinary &&
+                (call.signal?.aborted ||
+                  ctx.sessions.get(call.sessionId) !== call.session ||
+                  turns.get(call.session) !== call.ordinary ||
+                  changed(call.ordinary) ||
+                  request.sessionId !== call.sessionId ||
+                  request.provider !== call.provider ||
+                  request.model !== call.model)
+              )
                 throw unavailable()
               return headers
             }
@@ -885,9 +996,18 @@ export function orchestra(route, initial, workspace, language = 'zh', toolLinks,
           if (final?.notes) {
             assembly.contexts.push({ name: 'ag-graph-dependencies', interpolate: false, text: final.notes })
           }
-          const reply = await requestContext(exchange,
-            { type: 'ag:context', session: sid, id: randomUUID(), provider: agent?.model?.current?.()?.provider },
-            signal, english, unavailable, employee
+          const reply = await requestContext(
+            exchange,
+            {
+              type: 'ag:context',
+              session: sid,
+              id: randomUUID(),
+              provider: agent?.model?.current?.()?.provider
+            },
+            signal,
+            english,
+            unavailable,
+            employee
           )
           if (reply.context) {
             assembly.contexts.push({

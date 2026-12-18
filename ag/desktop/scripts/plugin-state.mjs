@@ -147,7 +147,10 @@ function recordFailure(server) {
   ]
   for (const value of errors) {
     if (typeof value !== 'string') continue
-    const code = /(?:^|[^A-Za-z0-9_])AG_MCP_(LEGACY_CONFLICT|PROTECTION_UNAVAILABLE|STALE)(?![A-Za-z0-9_])/.exec(value)?.[1]
+    const code =
+      /(?:^|[^A-Za-z0-9_])AG_MCP_(LEGACY_CONFLICT|PROTECTION_UNAVAILABLE|STALE)(?![A-Za-z0-9_])/.exec(
+        value
+      )?.[1]
     if (!code) continue
     const text = {
       LEGACY_CONFLICT: {
@@ -171,12 +174,19 @@ export function connectorAccount(source, replace) {
   const present = 'function present(view, copy) {'
   source = replace(source, present, recordFailure + '\n' + present)
   const failure = 'const failure = attempt?.phase === "failed" ? { failure: { text: text("failed") } } : {};'
-  source = replace(source, failure, 'const failure = recordFailure(server) ?? (attempt?.phase === "failed" ? { failure: { text: text("failed") } } : {});')
+  source = replace(
+    source,
+    failure,
+    'const failure = recordFailure(server) ?? (attempt?.phase === "failed" ? { failure: { text: text("failed") } } : {});'
+  )
   const connected = 'detail: copy.detail.connected,'
   return replace(
     source,
     connected,
-    connected + '\n\t\t\t\t...(' + replacementFailure + ')(attempt, view.result),' +
+    connected +
+      '\n\t\t\t\t...(' +
+      replacementFailure +
+      ')(attempt, view.result),' +
       '\n\t\t\t\t...(attempt?.id === view.result?.id && view.result?.kind === "connect" && view.result.outcome === "failed" && recordFailure(server)),'
   )
 }
@@ -187,16 +197,21 @@ export function connectorAccount(source, replace) {
 // same connector while a host change is in progress. Refusals stay local.
 function agToggle(ag, name, action) {
   return ag?.exclusive
-    ? ag.exclusive(name, action, () => ({ ok: false, error: { code: 'ag-busy', message: connectorIssue('ag-busy') } }))
+    ? ag.exclusive(name, action, () => ({
+        ok: false,
+        error: { code: 'ag-busy', message: connectorIssue('ag-busy') }
+      }))
     : action()
 }
 
 function observeSwitch(source, replace, variable, name, enabled) {
   const call = `const ${variable}=await this.ctx.remote.pluginManager.setBundleEnabled(${name},${enabled});`
   const status = 'this.ctx.get("agConnectorStatus")'
-  const code = `const ${variable}=await agToggle(${status},${name},async()=>{` +
+  const code =
+    `const ${variable}=await agToggle(${status},${name},async()=>{` +
     `const agDone=${status}?.switching(${name},${enabled});` +
-    call + `if(!this.disposed)agDone?.(${variable});return ${variable}});`
+    call +
+    `if(!this.disposed)agDone?.(${variable});return ${variable}});`
   return replace(source, call, code)
 }
 
@@ -582,10 +597,11 @@ export function remoteDraft(service, servers, empty, occupied = []) {
   const matches = servers.filter(row => row.name.toLowerCase() === service || target(row))
   // Keep the native name free for its own connector and a distinct OAuth
   // credential key for the optional remote MCP. Never edit by fuzzy name.
-  const reserved = new Set([...servers.map(row => row.name), ...occupied].map(name => name.toLowerCase().replaceAll('_', '-')))
+  const reserved = new Set(
+    [...servers.map(row => row.name), ...occupied].map(name => name.toLowerCase().replaceAll('_', '-'))
+  )
   let name = service + '-remote'
-  for (let n = 2; reserved.has(name); n++)
-    name = service + '-remote-' + n
+  for (let n = 2; reserved.has(name); n++) name = service + '-remote-' + n
   return {
     draft: { ...empty(), name, url, auth: 'oauth' },
     matches: matches.map(row => ({
@@ -605,26 +621,49 @@ export function connectorIssue(code, zh = globalThis.document?.documentElement?.
       'An MCP server already uses this name. Review the existing entry before retrying. You can also set up a separate connection.',
       '已有 MCP 服务占用这个名称。请先检查现有连接再重试，也可以单独建立另一条连接。'
     ],
-    'unknown-plugin': ['The plugin is missing. Refresh the installed list.', '找不到这个插件。请刷新已安装列表。'],
-    'not-bundle': ['The plugin files are incomplete. Check the installation.', '插件文件不完整，请检查安装。'],
+    'unknown-plugin': [
+      'The plugin is missing. Refresh the installed list.',
+      '找不到这个插件。请刷新已安装列表。'
+    ],
+    'not-bundle': [
+      'The plugin files are incomplete. Check the installation.',
+      '插件文件不完整，请检查安装。'
+    ],
     'incompatible-version': ['This plugin needs a compatible AG update.', '此插件需要兼容的 AG 更新。'],
     'unsupported-platform': ['This plugin does not support this platform.', '此插件不支持当前平台。'],
-    'bundle-in-use': ['The plugin is in use. Finish the current task before retrying.', '插件正在使用中。请在当前任务结束后重试。'],
-    'unaddressable': ['The saved configuration is ambiguous. Check for duplicate entries.', '无法确定要使用的配置。请检查重复项。'],
+    'bundle-in-use': [
+      'The plugin is in use. Finish the current task before retrying.',
+      '插件正在使用中。请在当前任务结束后重试。'
+    ],
+    unaddressable: [
+      'The saved configuration is ambiguous. Check for duplicate entries.',
+      '无法确定要使用的配置。请检查重复项。'
+    ],
     'stop-profile': ['Close active sessions before changing this plugin.', '请先关闭活动会话，再更改该插件。']
   }
-  return Object.hasOwn(messages, code) ? messages[code][zh ? 1 : 0] : zh
-    ? '插件未能启用。请检查连接器和现有 MCP 配置后重试。'
-    : 'The plugin could not start. Check the connector and existing MCP entries before retrying.'
+  return Object.hasOwn(messages, code)
+    ? messages[code][zh ? 1 : 0]
+    : zh
+      ? '插件未能启用。请检查连接器和现有 MCP 配置后重试。'
+      : 'The plugin could not start. Check the connector and existing MCP entries before retrying.'
 }
 
 function remoteEditor(view, state, setView, empty, jsx, ui, zh) {
   if (view.kind !== 'new' || !view.agPreset) return
-  if (state.status !== 'ready') return {
-    waiting: jsx.jsx('p', { role: 'status', children: state.status === 'error'
-      ? (zh ? '无法检查已有连接，请重试。' : 'Could not check existing connections. Retry to continue.')
-      : (zh ? '正在检查已有连接…' : 'Checking existing connections…') })
-  }
+  if (state.status !== 'ready')
+    return {
+      waiting: jsx.jsx('p', {
+        role: 'status',
+        children:
+          state.status === 'error'
+            ? zh
+              ? '无法检查已有连接，请重试。'
+              : 'Could not check existing connections. Retry to continue.'
+            : zh
+              ? '正在检查已有连接…'
+              : 'Checking existing connections…'
+      })
+    }
   const prepared = remoteDraft(view.agPreset, state.servers, empty, view.agReserved)
   if (!prepared) return
   const { draft, matches } = prepared
@@ -639,16 +678,32 @@ function remoteEditor(view, state, setView, empty, jsx, ui, zh) {
     intro: jsx.jsxs('section', {
       'data-ag-remote-review': view.agPreset,
       children: [
-        jsx.jsx('p', { children: (view.agPreset === 'plaud' ? (zh ? 'Plaud 只读。' : 'Plaud is read-only. ') : '') + note }),
+        jsx.jsx('p', {
+          children: (view.agPreset === 'plaud' ? (zh ? 'Plaud 只读。' : 'Plaud is read-only. ') : '') + note
+        }),
         matches.length > 0 && jsx.jsx('p', { children: review }),
-        ...matches.map(entry => jsx.jsx(ui.Button, {
-          variant: 'outline',
-          size: 'sm',
-          disabled: !entry.editable || state.saving,
-          onClick: () => setView({ kind: 'server', id: entry.id }),
-          children: (zh ? '检查已有配置 · ' : 'Review existing · ') + entry.name +
-            (entry.oauth ? ' · OAuth' : !entry.sameEndpoint ? (zh ? ' · 请核对来源' : ' · Check source') : '')
-        }, entry.id))
+        ...matches.map(entry =>
+          jsx.jsx(
+            ui.Button,
+            {
+              variant: 'outline',
+              size: 'sm',
+              disabled: !entry.editable || state.saving,
+              onClick: () => setView({ kind: 'server', id: entry.id }),
+              children:
+                (zh ? '检查已有配置 · ' : 'Review existing · ') +
+                entry.name +
+                (entry.oauth
+                  ? ' · OAuth'
+                  : !entry.sameEndpoint
+                    ? zh
+                      ? ' · 请核对来源'
+                      : ' · Check source'
+                    : '')
+            },
+            entry.id
+          )
+        )
       ]
     })
   }
@@ -658,14 +713,17 @@ function remoteConnectorForm(source, replace) {
   const slot = 'function viewOf$1(page){'
   source = replace(source, slot, remoteDraft + '\n' + remoteEditor + '\n' + slot)
   source = replace(
-    source, 'const customView=viewOf$1(page);',
+    source,
+    'const customView=viewOf$1(page);',
     'const customView=viewOf$1(page);if(ag&&(page==="ag:notion"||page==="ag:plaud")){customView.agPreset=page.slice(3);customView.agReserved=ag.reserved?.()}'
   )
   const initial = 'const raw=open?.raw;if(view.kind===`server`&&raw===void 0)'
   source = replace(
-    source, initial,
+    source,
+    initial,
     'const agEditor=remoteEditor(view,state,setView,emptyDraft,react_jsx_runtime,_deepseek_ai_dsh_client_ui_primitives_client,globalThis.document?.documentElement?.dataset?.agLocale==="zh");' +
-      'if(agEditor?.waiting)return(0,react_jsx_runtime.jsxs)("section",{children:[notices,agEditor.waiting]});' + initial
+      'if(agEditor?.waiting)return(0,react_jsx_runtime.jsxs)("section",{children:[notices,agEditor.waiting]});' +
+      initial
   )
   source = replace(
     source,
@@ -679,23 +737,35 @@ export function connectorTab(source, replace) {
   source = remoteConnectorForm(source, replace)
   // Both shortcuts open the same unsaved native form. Installing or enabling
   // the official connector remains a separate action.
-  const options = 'const agReview=service=>ag&&(0,react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.Button,{' +
+  const options =
+    'const agReview=service=>ag&&(0,react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.Button,{' +
     'variant:"outline",size:"sm",onClick:()=>openPage("ag:"+service),children:' +
     '(service==="notion"?"Notion":"Plaud")+(globalThis.document?.documentElement?.dataset?.agLocale==="zh"?" · 检查 MCP 配置":" · Review MCP entries")});'
   const opened = 'if(opened!==void 0)return(0,react_jsx_runtime.jsx)(`section`,'
   source = replace(source, opened, options + opened.replace('.jsx)', '.jsxs)'))
-  const detail = 'children:(0,react_jsx_runtime.jsx)(ConnectorPage,{connector:opened,icon:ICONS[opened.id],status:state.connectors[opened.packageName],version,language,t,install,openPackage})'
-  source = replace(source, detail, 'children:[' + detail.slice(9) + ',opened.id==="notion"&&agReview("notion")]')
+  const detail =
+    'children:(0,react_jsx_runtime.jsx)(ConnectorPage,{connector:opened,icon:ICONS[opened.id],status:state.connectors[opened.packageName],version,language,t,install,openPackage})'
+  source = replace(
+    source,
+    detail,
+    'children:[' + detail.slice(9) + ',opened.id==="notion"&&agReview("notion")]'
+  )
   const customActions = 'children:props.renderSlot(`connectors.actions`,{setView:setCustomView})'
-  source = replace(source, customActions, 'children:[agReview("notion"),agReview("plaud"),' + customActions.slice(9) + ']')
+  source = replace(
+    source,
+    customActions,
+    'children:[agReview("notion"),agReview("plaud"),' + customActions.slice(9) + ']'
+  )
   const declaration = 'function ConnectorsTab(props){'
   source = replace(source, declaration, connectorIssue + '\n' + agToggle + '\n' + declaration)
   source = replace(
-    source, 'this.patch({failed:packageName});',
+    source,
+    'this.patch({failed:packageName});',
     'this.patch({failed:packageName,agCode:answer.ok?answer.value.error?.code:answer.error?.code});'
   )
   source = replace(
-    source, 'children:t(`switchFailed`,{name:t(`${failed.id}.title`)})',
+    source,
+    'children:t(`switchFailed`,{name:t(`${failed.id}.title`)})',
     'children:t(`${failed.id}.title`) + " · " + connectorIssue(ag?.conflict?.(failed.packageName)?"conflict":state.agCode)'
   )
   source = serverRestart(source, replace)
@@ -757,8 +827,11 @@ export function managedPackage(pkg) {
 }
 
 export function managedTitle(name) {
-  return String(name).replace(/^@deepseek-ai\/dsh-/, '').replace(/^(client-ui|host)-/, '')
-    .replace(/[-_]+/g, ' ').replace(/\b[a-z]/g, c => c.toUpperCase())
+  return String(name)
+    .replace(/^@deepseek-ai\/dsh-/, '')
+    .replace(/^(client-ui|host)-/, '')
+    .replace(/[-_]+/g, ' ')
+    .replace(/\b[a-z]/g, c => c.toUpperCase())
 }
 
 function managedPackages(source, replace) {
@@ -774,32 +847,79 @@ function managedPackages(source, replace) {
   const choose = 'function PackageDetail({pkg,'
   const scope = 'const agManaged=!!pkg.agManaged;'
   for (const [from, to] of [
-    [incoming, 'return{resolveText,agService:()=>this.ctx.get("agConnectorStatus"),hooks:{pluginManager:this.store,'],
+    [
+      incoming,
+      'return{resolveText,agService:()=>this.ctx.get("agConnectorStatus"),hooks:{pluginManager:this.store,'
+    ],
     ['(PackageDetail,{pkg:openPkg,t,', '(PackageDetail,{pkg:openPkg,ag:props.agService?.(),t,'],
     [choose, choose + 'ag,'],
-    ['pkg.meta?.title===void 0?pkg.name:', 'pkg.meta?.title===void 0?pkg.agManaged?managedTitle(pkg.name):pkg.name:'],
-    ['row.meta?.title===void 0?row.moduleName:', 'row.meta?.title===void 0?row.agManaged?managedTitle(row.moduleName):row.moduleName:'],
+    [
+      'pkg.meta?.title===void 0?pkg.name:',
+      'pkg.meta?.title===void 0?pkg.agManaged?managedTitle(pkg.name):pkg.name:'
+    ],
+    [
+      'row.meta?.title===void 0?row.moduleName:',
+      'row.meta?.title===void 0?row.agManaged?managedTitle(row.moduleName):row.moduleName:'
+    ],
     ['beta:EXPERIMENTAL_BUNDLES.has(pkg.name)', 'beta:!pkg.agManaged&&EXPERIMENTAL_BUNDLES.has(pkg.name)'],
     ['function updateAvailable(pkg){', 'function updateAvailable(pkg){if(pkg.agManaged)return false;'],
-    ['update:packageName=>{const pkg=this.getSnapshot().packages.find(pkg=>pkg.name===packageName);',
-      'update:packageName=>{const pkg=this.getSnapshot().packages.find(pkg=>pkg.name===packageName);if(pkg?.agManaged)return;'],
-    ['openUpdateDialog(packageName,from,to,source){', 'openUpdateDialog(packageName,from,to,source){if(this.getSnapshot().packages.some(p=>p.name===packageName&&p.agManaged))return;'],
-    ['checkVersions(packageName){const inFlight=', 'checkVersions(packageName){if(this.getSnapshot().packages.some(p=>p.name===packageName&&p.agManaged))return;const inFlight='],
+    [
+      'update:packageName=>{const pkg=this.getSnapshot().packages.find(pkg=>pkg.name===packageName);',
+      'update:packageName=>{const pkg=this.getSnapshot().packages.find(pkg=>pkg.name===packageName);if(pkg?.agManaged)return;'
+    ],
+    [
+      'openUpdateDialog(packageName,from,to,source){',
+      'openUpdateDialog(packageName,from,to,source){if(this.getSnapshot().packages.some(p=>p.name===packageName&&p.agManaged))return;'
+    ],
+    [
+      'checkVersions(packageName){const inFlight=',
+      'checkVersions(packageName){if(this.getSnapshot().packages.some(p=>p.name===packageName&&p.agManaged))return;const inFlight='
+    ],
     ['const newer=versionUpdate(versions);', scope + 'const newer=agManaged?void 0:versionUpdate(versions);'],
-    ['newer:versionUpdate(state.versions[pkg.name])', 'newer:pkg.agManaged?void 0:versionUpdate(state.versions[pkg.name])'],
-    ['.detailTitle,children:title}),pkg.version===void 0?', '.detailTitle,children:title}),agManaged||pkg.version===void 0?'],
-    [packageName, 'agManaged?' + jsx + '("p",{className:' + cls + '.detailName,children:globalThis.document?.documentElement?.dataset?.agLocale==="zh"?"由 AG 管理兼容性":"Compatibility managed by AG"}):' + packageName +
-      ',ag&&pkg.official&&pkg.name==="@deepseek-ai/dsh-notion"&&' + jsx + '(' + ui + '.Button,{variant:"outline",size:"sm",disabled:busy,onClick:()=>ag.openMcp("notion"),children:globalThis.document?.documentElement?.dataset?.agLocale==="zh"?"检查 Notion MCP 配置":"Review Notion MCP entries"})'],
+    [
+      'newer:versionUpdate(state.versions[pkg.name])',
+      'newer:pkg.agManaged?void 0:versionUpdate(state.versions[pkg.name])'
+    ],
+    [
+      '.detailTitle,children:title}),pkg.version===void 0?',
+      '.detailTitle,children:title}),agManaged||pkg.version===void 0?'
+    ],
+    [
+      packageName,
+      'agManaged?' +
+        jsx +
+        '("p",{className:' +
+        cls +
+        '.detailName,children:globalThis.document?.documentElement?.dataset?.agLocale==="zh"?"由 AG 管理兼容性":"Compatibility managed by AG"}):' +
+        packageName +
+        ',ag&&pkg.official&&pkg.name==="@deepseek-ai/dsh-notion"&&' +
+        jsx +
+        '(' +
+        ui +
+        '.Button,{variant:"outline",size:"sm",disabled:busy,onClick:()=>ag.openMcp("notion"),children:globalThis.document?.documentElement?.dataset?.agLocale==="zh"?"检查 Notion MCP 配置":"Review Notion MCP entries"})'
+    ],
     [rowName, 'row.agManaged?null:' + rowName],
     ['rowTitle===row.rowId?null:', 'row.agManaged||rowTitle===row.rowId?null:'],
     ['title===row.rowId?null:', 'row.agManaged||title===row.rowId?null:'],
     ['title===row.moduleName?null:', 'row.agManaged||title===row.moduleName?null:'],
-    [jsx + '(VersionSection,{pkg,check:agDisplay(versions)', 'agManaged?null:' + jsx + '(VersionSection,{pkg,check:agDisplay(versions)'],
-    [jsx + '(SourceSection,{pkg:agDisplay(pkg),t})', 'agManaged?null:' + jsx + '(SourceSection,{pkg:agDisplay(pkg),t})'],
-    ['function RuntimeError({error,t}){error=agDiagnostic(error);',
-      'function RuntimeError({error,t}){error=agDiagnostic(error);if(typeof error==="string"&&error.includes(\'mcp-manager: server "notion" is already configured or registered\'))error=connectorIssue("conflict");'],
-    ['function noticeText(notice,t){', 'function noticeText(notice,t){if(notice.kind==="failed"&&notice.action==="enable"&&notice.packageName==="@deepseek-ai/dsh-notion")return connectorIssue(notice.error?.code);']
-  ]) source = replace(source, from, to)
+    [
+      jsx + '(VersionSection,{pkg,check:agDisplay(versions)',
+      'agManaged?null:' + jsx + '(VersionSection,{pkg,check:agDisplay(versions)'
+    ],
+    [
+      jsx + '(SourceSection,{pkg:agDisplay(pkg),t})',
+      'agManaged?null:' + jsx + '(SourceSection,{pkg:agDisplay(pkg),t})'
+    ],
+    [
+      'function RuntimeError({error,t}){error=agDiagnostic(error);',
+      'function RuntimeError({error,t}){error=agDiagnostic(error);if(typeof error==="string"&&error.includes(\'mcp-manager: server "notion" is already configured or registered\'))error=connectorIssue("conflict");'
+    ],
+    [
+      'function noticeText(notice,t){',
+      'function noticeText(notice,t){if(notice.kind==="failed"&&notice.action==="enable"&&notice.packageName==="@deepseek-ai/dsh-notion")return connectorIssue(notice.error?.code);'
+    ]
+  ])
+    source = replace(source, from, to)
   return source
 }
 
@@ -878,7 +998,8 @@ function connectorCard(source, replace) {
   source = replace(source, services, services + 'agService:()=>ctx.get("agConnectorStatus"),')
   const phase = 'const phase=decision?.phase;'
   source = replace(
-    source, phase,
+    source,
+    phase,
     phase +
       'const ag=agService?.();const agNotion=name==="@deepseek-ai/dsh-notion"&&!!ag;' +
       'react.useSyncExternalStore(ag?.subscribe??(()=>()=>{}),ag?.getSnapshot??(()=>0));' +
@@ -887,26 +1008,47 @@ function connectorCard(source, replace) {
   )
   const run = 'const run=(0,react.useCallback)(async verb=>{'
   source = replace(source, run, run + 'if(agLock.current)return;agLock.current=true;')
-  source = replace(source, 'const result=await act(verb);',
-    'const result=verb!=="dismiss"&&ag?.exclusive?await ag.exclusive(name,()=>act(verb),()=>null):await act(verb);if(result===null)return;')
-  source = replace(source, 'finally{setPending(void 0);setAttempt(value=>value+1)}},[act]);',
-    'finally{agLock.current=false;setPending(void 0);setAttempt(value=>value+1)}},[act,ag,name]);')
+  source = replace(
+    source,
+    'const result=await act(verb);',
+    'const result=verb!=="dismiss"&&ag?.exclusive?await ag.exclusive(name,()=>act(verb),()=>null):await act(verb);if(result===null)return;'
+  )
+  source = replace(
+    source,
+    'finally{setPending(void 0);setAttempt(value=>value+1)}},[act]);',
+    'finally{agLock.current=false;setPending(void 0);setAttempt(value=>value+1)}},[act,ag,name]);'
+  )
   const status = 'status!==void 0&&!connect&&'
   source = replace(source, status, '!agConflict&&!agReason&&!lookupProblem&&!error&&' + status)
   const failure = 'const failure=phase===`failed`?failureKey(data,installable):void 0;'
-  source = replace(source, failure, failure +
-    'const agReason=agConflict?connectorIssue("conflict"):phase==="failed"&&!installable?connectorIssue(data.errorCode):' +
-      'failure==="version-error"&&!builds?t(failure):void 0;')
-  source = replace(source, 'failure!==void 0&&(0,react_jsx_runtime.jsx)(`p`,{role:`alert`,className:Card_module_css_default.status,children:t(failure)})',
-    'agReason&&!lookupProblem&&!error&&(0,react_jsx_runtime.jsx)(`p`,{role:`alert`,className:Card_module_css_default.status,children:agReason})')
+  source = replace(
+    source,
+    failure,
+    failure +
+      'const agReason=agConflict?connectorIssue("conflict"):phase==="failed"&&!installable?connectorIssue(data.errorCode):' +
+      'failure==="version-error"&&!builds?t(failure):void 0;'
+  )
+  source = replace(
+    source,
+    'failure!==void 0&&(0,react_jsx_runtime.jsx)(`p`,{role:`alert`,className:Card_module_css_default.status,children:t(failure)})',
+    'agReason&&!lookupProblem&&!error&&(0,react_jsx_runtime.jsx)(`p`,{role:`alert`,className:Card_module_css_default.status,children:agReason})'
+  )
   source = replace(source, 'offered&&error!==void 0&&', 'offered&&!lookupProblem&&error!==void 0&&')
   source = replace(source, 'const busy=pending!==void 0;', 'const busy=pending!==void 0||!!ag?.busy?.(name);')
-  source = replace(source, 'const connect=available?.connector===true&&', 'const connect=!agConflict&&available?.connector===true&&')
+  source = replace(
+    source,
+    'const connect=available?.connector===true&&',
+    'const connect=!agConflict&&available?.connector===true&&'
+  )
   const footer = 'offered&&(0,react_jsx_runtime.jsxs)(`footer`,'
-  source = replace(source, footer,
+  source = replace(
+    source,
+    footer,
     'agNotion&&phase!=="dismissed"&&(0,react_jsx_runtime.jsx)(_deepseek_ai_dsh_client_ui_primitives_client.Button,{' +
       'variant:"outline",size:"sm",disabled:busy,onClick:()=>ag.openMcp("notion"),' +
-      'children:globalThis.document?.documentElement?.dataset?.agLocale==="zh"?"检查 Notion MCP 配置":"Review Notion MCP entries"}),' + footer)
+      'children:globalThis.document?.documentElement?.dataset?.agLocale==="zh"?"检查 Notion MCP 配置":"Review Notion MCP entries"}),' +
+      footer
+  )
   return source
 }
 

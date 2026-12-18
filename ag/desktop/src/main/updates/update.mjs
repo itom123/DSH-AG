@@ -3,38 +3,76 @@
 // Only serialisable status fields cross to UI. Capabilities stay in the host.
 import { createHash } from 'node:crypto'
 import {
-  Refused, checkInstalled, checkTime, decide, hex, laneOf, makeRequest, positive,
-  requireResponse, requireThat, sameRelease, signedManifest
+  Refused,
+  checkInstalled,
+  checkTime,
+  decide,
+  hex,
+  laneOf,
+  makeRequest,
+  positive,
+  requireResponse,
+  requireThat,
+  sameRelease,
+  signedManifest
 } from './protocol.mjs'
 import {
-  verifyWindowsPackage, verifyWindowsRestart, windowsDisposition, windowsPlan
+  verifyWindowsPackage,
+  verifyWindowsRestart,
+  windowsDisposition,
+  windowsPlan
 } from './windows-update.mjs'
 
 const freeze = Object.freeze
 const clone = structuredClone
 const macPlan = freeze({ mode: 'system-pkg', requiresAuthorization: true })
 const locked = ['delivered', 'restart-required', 'recovery-required', 'updated']
-const interactive = s => s?.activeTasks === 0 && s.pendingWrites === 0 && s.unsaved === false &&
-  s.operations === 0 && s.quitting === false && s.systemShutdown === false
-const exited = s => s?.normalExit === true && s.trayExited === true &&
-  s.allProcessesEnded === true && s.writesFlushed === true && s.shutdownFailed === false &&
+const interactive = s =>
+  s?.activeTasks === 0 &&
+  s.pendingWrites === 0 &&
+  s.unsaved === false &&
+  s.operations === 0 &&
+  s.quitting === false &&
+  s.systemShutdown === false
+const exited = s =>
+  s?.normalExit === true &&
+  s.trayExited === true &&
+  s.allProcessesEnded === true &&
+  s.writesFlushed === true &&
+  s.shutdownFailed === false &&
   s.sessionEnding === false
 
 // Amounts must be measured/reserved locally, including expanded bytes,
 // working files and rollback space. Do not extrapolate from compressed size.
 function disk(space, target, downloaded) {
-  requireThat(positive(space?.stageBytes) && positive(space.rollbackBytes) &&
-    positive(space.stageFree) && typeof space.sharedVolume === 'boolean', 'disk')
+  requireThat(
+    positive(space?.stageBytes) &&
+      positive(space.rollbackBytes) &&
+      positive(space.stageFree) &&
+      typeof space.sharedVolume === 'boolean',
+    'disk'
+  )
   const extra = downloaded ? 0 : target.size
   const need = space.stageBytes + space.rollbackBytes + (space.sharedVolume ? extra : 0)
-  requireThat(positive(need) && space.stageFree >= need &&
-    (downloaded || space.sharedVolume || positive(space.downloadFree) && space.downloadFree >= extra), 'disk')
+  requireThat(
+    positive(need) &&
+      space.stageFree >= need &&
+      (downloaded || space.sharedVolume || (positive(space.downloadFree) && space.downloadFree >= extra)),
+    'disk'
+  )
 }
 
 function matchLease(lease, id, target) {
-  requireThat(lease?.id === id && hex(id, 32) && lease.private === true &&
-    lease.noReplace === true && lease.held === true && lease.bytes === target.size &&
-    lease.sha256 === target.sha256, 'changed-artifact')
+  requireThat(
+    lease?.id === id &&
+      hex(id, 32) &&
+      lease.private === true &&
+      lease.noReplace === true &&
+      lease.held === true &&
+      lease.bytes === target.size &&
+      lease.sha256 === target.sha256,
+    'changed-artifact'
+  )
 }
 
 export class DesktopUpdate {
@@ -62,19 +100,24 @@ export class DesktopUpdate {
     this.#origin = policy.origin
     this.#clock = clock
     this.#journal = journal
-    this.#platform = host.platform === 'win32'
-      ? { package: verifyWindowsPackage, restart: verifyWindowsRestart, plan: windowsPlan }
-      : { package: mac?.verifyMacPackage, restart: mac?.verifyMacRestart, plan: macPlan }
+    this.#platform =
+      host.platform === 'win32'
+        ? { package: verifyWindowsPackage, restart: verifyWindowsRestart, plan: windowsPlan }
+        : { package: mac?.verifyMacPackage, restart: mac?.verifyMacRestart, plan: macPlan }
   }
 
-  get phase() { return this.#phase }
+  get phase() {
+    return this.#phase
+  }
 
   #state(phase, code = phase, extra) {
     this.#phase = phase
     return freeze({ phase, code, ...extra })
   }
 
-  #ignore() { return freeze({ phase: this.#phase, code: 'not-applicable' }) }
+  #ignore() {
+    return freeze({ phase: this.#phase, code: 'not-applicable' })
+  }
 
   #stop(code, phase = 'stopped') {
     this.#hash = this.#request = this.#target = this.#evidence = this.#lease = this.#handoff = undefined
@@ -83,7 +126,9 @@ export class DesktopUpdate {
   }
 
   #guard(fn) {
-    try { return fn() } catch (error) {
+    try {
+      return fn()
+    } catch (error) {
       const code = error instanceof Refused ? error.message : 'verification-unavailable'
       return this.#stop(code, locked.includes(this.#phase) ? 'recovery-required' : 'stopped')
     }
@@ -134,8 +179,13 @@ export class DesktopUpdate {
   #checkOffer() {
     checkTime(this.#target, this.#clock())
     const last = this.#journal.read(this.#lane.route)
-    requireThat(last?.route === this.#lane.route && last.serial === this.#approved.serial &&
-      last.digest === this.#approved.digest && last.through === this.#approved.through, 'superseded')
+    requireThat(
+      last?.route === this.#lane.route &&
+        last.serial === this.#approved.serial &&
+        last.digest === this.#approved.digest &&
+        last.through === this.#approved.through,
+      'superseded'
+    )
   }
 
   // Confirmation applies to a single, exact, immutable offer. A background
@@ -264,10 +314,14 @@ export class DesktopUpdate {
       // The local broker must correlate the observed process with the
       // distinct per-attempt lease, even on a retry of the exact same EXE.
       requireThat(report?.leaseId === this.#lease, 'unbound-completion')
-      const disposition = this.#host.platform === 'win32'
-        ? windowsDisposition({ host: this.#host, target: this.#target, report })
-        : report?.pkgSha256 === this.#target.sha256 && report.authorization === 'granted' &&
-          report.installer === 'completed' ? 'restart-required' : 'uncertain'
+      const disposition =
+        this.#host.platform === 'win32'
+          ? windowsDisposition({ host: this.#host, target: this.#target, report })
+          : report?.pkgSha256 === this.#target.sha256 &&
+              report.authorization === 'granted' &&
+              report.installer === 'completed'
+            ? 'restart-required'
+            : 'uncertain'
       if (disposition === 'uncertain') return this.#stop('verify-installation', 'recovery-required')
       if (disposition !== 'restart-required') return this.#settle(disposition)
       return this.#state('restart-required')

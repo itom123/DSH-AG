@@ -662,7 +662,9 @@ body [data-custom-server-page] label {
   font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size)/var(--ag-vi-hint-line) var(--ag-vi-font);
   overflow-wrap: anywhere;
 }
-body :is([data-connector-page], [data-custom-server-page]) :is(input:not([type='checkbox'], [type='radio']), select) {
+body
+  :is([data-connector-page], [data-custom-server-page])
+  :is(input:not([type='checkbox'], [type='radio']), select) {
   min-height: var(--ag-vi-field-height);
   border-color: var(--ag-vi-edge);
   border-radius: 0;
@@ -671,7 +673,9 @@ body :is([data-connector-page], [data-custom-server-page]) :is(input:not([type='
 }
 body .ag-tools p[role='alert'],
 body .ag-visual-tools .ag-image-access p[role='alert'],
-body :is([data-client-sync-failure], [data-plugin-panel], [data-connector-page], [data-custom-server-page]) [role='alert'],
+body
+  :is([data-client-sync-failure], [data-plugin-panel], [data-connector-page], [data-custom-server-page])
+  [role='alert'],
 body [data-plugin-runtime-error] {
   color: var(--ag-vi-fail);
   background: var(--ag-vi-bad-paper);
@@ -680,8 +684,15 @@ body [data-plugin-runtime-error] {
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
-body :is(.ag-tools, [data-connector-page], [data-custom-server-page], [data-install-approval],
-    [data-client-sync-failure]) :is(button, summary, select):focus-visible {
+body
+  :is(
+    .ag-tools,
+    [data-connector-page],
+    [data-custom-server-page],
+    [data-install-approval],
+    [data-client-sync-failure]
+  )
+  :is(button, summary, select):focus-visible {
   outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
   outline-offset: var(--ag-vi-focus-offset);
 }

@@ -64,23 +64,42 @@ function setup(enabled = false, allowedModels: ModelRoute[] = [], defaultModel?:
 
 test('a delegation request keeps correlated pairs only, never a saved approval or a binding action', () => {
   const groups = [1, 2, 3, 4, 5].map(groupId => ({
-    groupId, group: 'Shared', linked: groupId !== 3, paused: groupId === 4, stale: groupId === 5,
+    groupId,
+    group: 'Shared',
+    linked: groupId !== 3,
+    paused: groupId === 4,
+    stale: groupId === 5,
     keyId: 41
   }))
   const rows = [first.model, second.model, 'kimi-k2.6', 'unknown'].map(id => ({ id, images: true }))
   const options = delegateOptions(groups, Object.fromEntries(groups.map(g => [g.groupId, rows])))
-  assert.deepEqual(options.map(o => [o.wallet, o.model]), [
-    [1, first.model], [1, second.model], [2, first.model], [2, second.model]
-  ])
+  assert.deepEqual(
+    options.map(o => [o.wallet, o.model]),
+    [
+      [1, first.model],
+      [1, second.model],
+      [2, first.model],
+      [2, second.model]
+    ]
+  )
   assert.ok(options.every(o => !('keyId' in o) && o.provider === 'ag-' + o.wallet))
-  const request = [{ wallet: 1, model: first.model }, { wallet: 2, model: second.model }]
-  const checked = (delegateRoutes: typeof request) => checkedGraph({ nodes: [], links: [], delegateRoutes }, groups)
+  const request = [
+    { wallet: 1, model: first.model },
+    { wallet: 2, model: second.model }
+  ]
+  const checked = (delegateRoutes: typeof request) =>
+    checkedGraph({ nodes: [], links: [], delegateRoutes }, groups)
   const saved = checked(request)
   assert.deepEqual(saved.delegateRoutes, request)
   assert.notEqual(saved.delegateRoutes![0], request[0])
   assert.equal(checked([]).delegateRoutes, undefined)
-  for (const invalid of [[request[0], request[0]], [{ wallet: 6, model: first.model }],
-    [{ wallet: 1, model: '*' }], [{ ...request[0], approved: true }], new Array(513).fill(request[0])])
+  for (const invalid of [
+    [request[0], request[0]],
+    [{ wallet: 6, model: first.model }],
+    [{ wallet: 1, model: '*' }],
+    [{ ...request[0], approved: true }],
+    new Array(513).fill(request[0])
+  ])
     assert.throws(() => checked(invalid))
 })
 

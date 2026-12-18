@@ -906,7 +906,9 @@ export function sessionLibrary(React, api, read, parts, ctx, Tooltip, useRun) {
             )}
             <div className="ag-library-rows" aria-busy={pending}>
               {!rows.length && (
-                <p className="ag-empty" role="status">{pending ? tr('正在读取…') : tr('没有匹配的会话。')}</p>
+                <p className="ag-empty" role="status">
+                  {pending ? tr('正在读取…') : tr('没有匹配的会话。')}
+                </p>
               )}
               {rows.slice(0, max).map(row => {
                 const pinned = p?.pins?.includes(row.id)

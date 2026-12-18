@@ -21,7 +21,8 @@
 
 /* Bind the native Button variants via the aliases they already consume.
    No inference about a button's purpose from its visible label or class. */
-body :is([data-plugin-panel], [data-shortcut-modal], [role='dialog'], [data-composer-card])
+body
+  :is([data-plugin-panel], [data-shortcut-modal], [role='dialog'], [data-composer-card])
   button:enabled:active:not([aria-disabled='true']) {
   --dsw-alias-button-primary-fill: var(--ag-vi-action-press);
   --dsw-alias-button-primary-hover: var(--ag-vi-action-press);

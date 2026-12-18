@@ -88,7 +88,10 @@ const employeePath = '/v1/chat/completions'
 
 export function nativeGroups(c: HostConfig) {
   const connection = c.connection
-  const providers = new Map<string, GroupModels & { name: string; provider: string; current: () => boolean }>()
+  const providers = new Map<
+    string,
+    GroupModels & { name: string; provider: string; current: () => boolean }
+  >()
   if ('employeeRoute' in connection) {
     connection.check()
     const { groupId: id, catalogVersion, rows } = connection
@@ -117,8 +120,13 @@ export function nativeGroups(c: HostConfig) {
     if (!permitted?.keyId || !group.models.length) continue
     // DSH also needs this provider for displaying a restored choice. The
     // loopback route remains closed until the Web quote is checked on use.
-    if (!current() && (!connection.catalogStatus(group.id).needsVerification ||
-        !connection.catalogGuard(group.id, false)() || connection.paused(group.id))) continue
+    if (
+      !current() &&
+      (!connection.catalogStatus(group.id).needsVerification ||
+        !connection.catalogGuard(group.id, false)() ||
+        connection.paused(group.id))
+    )
+      continue
     const key = 'ag-' + group.id
     providers.set('/' + key + '/v1/chat/completions', {
       id: group.id,
@@ -146,7 +154,9 @@ export function employeeCatalog(route: EmployeeRoute, signal: AbortSignal) {
   const used = new Set<number>()
   let highest = 0
   const sign = (kind: string, data: unknown) =>
-    createHmac('sha256', key).update(JSON.stringify([kind, data])).digest('hex')
+    createHmac('sha256', key)
+      .update(JSON.stringify([kind, data]))
+      .digest('hex')
   const live = (version: number) =>
     !signal.aborted && !route.signal.aborted && route.groupId === group && route.catalogVersion === version
   const snapshot = () => {
@@ -162,8 +172,13 @@ export function employeeCatalog(route: EmployeeRoute, signal: AbortSignal) {
       generation: models.length ? route.imageAccess(group) : undefined,
       retryPolicy: route.policy
     }
-    if (!live(version) || !Number.isSafeInteger(version) || version < 0 || route.policy.maxRetries !== 0 ||
-        !record.revision)
+    if (
+      !live(version) ||
+      !Number.isSafeInteger(version) ||
+      version < 0 ||
+      route.policy.maxRetries !== 0 ||
+      !record.revision
+    )
       throw new Problem('catalogChanged')
     return record
   }
@@ -171,12 +186,18 @@ export function employeeCatalog(route: EmployeeRoute, signal: AbortSignal) {
   // transit, only the previously acknowledged IDs keep their authority.
   const acknowledge = (record: ReturnType<typeof snapshot>) => {
     accepted = {
-      version: record.version, revision: record.revision,
-      models: new Set(record.models.map(m => m.id)), images: new Set(record.generation)
+      version: record.version,
+      revision: record.revision,
+      models: new Set(record.models.map(m => m.id)),
+      images: new Set(record.generation)
     }
   }
-  const admitted = () => !!accepted && !signal.aborted && !route.signal.aborted &&
-    route.groupId === group && route.routeRevision === accepted.revision
+  const admitted = () =>
+    !!accepted &&
+    !signal.aborted &&
+    !route.signal.aborted &&
+    route.groupId === group &&
+    route.routeRevision === accepted.revision
   return {
     initial(model: string) {
       route.check()
@@ -217,7 +238,9 @@ export function employeeCatalog(route: EmployeeRoute, signal: AbortSignal) {
       const check = stage === '-' ? undefined : stages.get(stage)
       if (stage !== '-' && !check) return
       const valid = () =>
-        accepted?.revision === revision && accepted.models.has(model) && admitted() &&
+        accepted?.revision === revision &&
+        accepted.models.has(model) &&
+        admitted() &&
         (!check || (stages.get(stage) === check && check(model)))
       if (!valid()) return
       let spent = false
@@ -550,15 +573,16 @@ export async function openNative(c: HostConfig, recovery?: Recovery): Promise<Na
     const { env } = built
     const environment = engineReport(optIn, built)
     if (signal.aborted) throw new Problem('cancelled')
-    const initial = 'employeeRoute' in connection
-      ? [catalog!.initial(c.model)]
-      : Array.from(providers.values(), ({ id, name, provider, models }) => ({
-          revision: connection.catalogStatus(id).routeRevision ?? connection.catalogStatus(id).revision,
-          generation: connection.imageAccess(id),
-          name,
-          provider,
-          models
-        }))
+    const initial =
+      'employeeRoute' in connection
+        ? [catalog!.initial(c.model)]
+        : Array.from(providers.values(), ({ id, name, provider, models }) => ({
+            revision: connection.catalogStatus(id).routeRevision ?? connection.catalogStatus(id).revision,
+            generation: connection.imageAccess(id),
+            name,
+            provider,
+            models
+          }))
     const proc = spawn(runtime.node, ['--expose-internals', join(dirname(runtime.worker), 'host.mjs')], {
       cwd: directory,
       env,
@@ -568,8 +592,10 @@ export async function openNative(c: HostConfig, recovery?: Recovery): Promise<Na
     spawned = true
     host = watchHost(proc)
     const { lifetime } = host
-    const mcpPeer = recovery === 'safe' ? undefined :
-      serveMcp(proc, lifetime, c.mcpScope, () => !signal.aborted && !stopping)
+    const mcpPeer =
+      recovery === 'safe'
+        ? undefined
+        : serveMcp(proc, lifetime, c.mcpScope, () => !signal.aborted && !stopping)
     let ready = false
     lifetime.ended.addEventListener(
       'abort',
@@ -722,7 +748,8 @@ export async function openNative(c: HostConfig, recovery?: Recovery): Promise<Na
         provider,
         name: access.group,
         models: group.models.map(routeModel),
-        revision: connection.catalogStatus(group.id).routeRevision ?? connection.catalogStatus(group.id).revision,
+        revision:
+          connection.catalogStatus(group.id).routeRevision ?? connection.catalogStatus(group.id).revision,
         generation: connection.imageAccess(group.id)
       }
       providers.set('/' + provider + '/v1/chat/completions', {

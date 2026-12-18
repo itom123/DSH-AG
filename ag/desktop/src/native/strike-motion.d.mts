@@ -1,1 +1,1 @@
-export function installStrikeMotion(document: Document): () => void;
+export function installStrikeMotion(document: Document): () => void

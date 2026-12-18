@@ -13,34 +13,49 @@ export function answeringAgain(snapshot) {
   const block = partial.blocks.at(-1)
   if (block?.kind !== 'text' || !block.text.trim()) return false
   if (turn.steps.length > 1) return turn.steps.at(-2).status === 'closed'
-  return snapshot.nodes.turnDataSource(partial.turn, 'turn-trigger').getSnapshot().some(
-    row => row.source?.kind === 'retry' && row.content?.length === 0
-  )
+  return snapshot.nodes
+    .turnDataSource(partial.turn, 'turn-trigger')
+    .getSnapshot()
+    .some(row => row.source?.kind === 'retry' && row.content?.length === 0)
 }
 
 // Keep the stock clock, process disclosure, status region and separate
 // max-token notice. A closed turn is not necessarily a successful one.
 export function turnFeedback(source, replace) {
-  const label = 'const label=stopped?t(`message.stopped`):reason===`error`?t(`message.turnProcess.failed`):' +
+  const label =
+    'const label=stopped?t(`message.stopped`):reason===`error`?t(`message.turnProcess.failed`):' +
     'duration===void 0?t(`message.turnProcess.worked`):t(`message.turnProcess.took`);'
-  const announcement = 'const announcement=stopped?t(`message.stopped`):reason===`error`?' +
+  const announcement =
+    'const announcement=stopped?t(`message.stopped`):reason===`error`?' +
     't(`message.turnProcess.failed`):t(`message.turnProcess.worked`);'
-  source = replace(source, label + announcement,
+  source = replace(
+    source,
+    label + announcement,
     'const announcement=stopped?t("message.stopped"):reason==="error"?t("message.turnProcess.failed"):' +
-    'reason==="max-tokens"?t("agOutputCut"):reason==="completed"?t("message.turnProcess.worked"):t("agTurnEnded");' +
-    'const label=duration===void 0?announcement:reason==="completed"?t("message.turnProcess.took"):' +
-    'announcement+t("message.turnProcess.separator");')
+      'reason==="max-tokens"?t("agOutputCut"):reason==="completed"?t("message.turnProcess.worked"):t("agTurnEnded");' +
+      'const label=duration===void 0?announcement:reason==="completed"?t("message.turnProcess.took"):' +
+      'announcement+t("message.turnProcess.separator");'
+  )
   const flow = 'const ChatFlow=(0,react.memo)(function ChatFlow('
   source = replace(source, flow, 'const agAnsweringAgain=(' + answeringAgain + ');' + flow)
   const holding = 'const holding=!running&&latestTurnOpen;'
   source = replace(source, holding, holding + 'const answering=useChat(agAnsweringAgain);')
-  source = replace(source, 'RunningStatus,{startTime:runningStartTime,paused:disconnected,holding,t}',
-    'RunningStatus,{startTime:runningStartTime,paused:disconnected,holding,t,answering:running&&!disconnected&&answering}')
-  source = replace(source, 'function RunningStatus({startTime,paused,holding=false,t})',
-    'function RunningStatus({startTime,paused,holding=false,t,answering})')
-  source = replace(source, 'const label=startTime===void 0?t(`chat.deepDiving`):t(`chat.deepDivingFor`,',
+  source = replace(
+    source,
+    'RunningStatus,{startTime:runningStartTime,paused:disconnected,holding,t}',
+    'RunningStatus,{startTime:runningStartTime,paused:disconnected,holding,t,answering:running&&!disconnected&&answering}'
+  )
+  source = replace(
+    source,
+    'function RunningStatus({startTime,paused,holding=false,t})',
+    'function RunningStatus({startTime,paused,holding=false,t,answering})'
+  )
+  source = replace(
+    source,
+    'const label=startTime===void 0?t(`chat.deepDiving`):t(`chat.deepDivingFor`,',
     'const activity=answering?"agAnsweringAgain":"chat.deepDiving";' +
-    'const label=startTime===void 0?t(activity):t(activity+"For",')
+      'const label=startTime===void 0?t(activity):t(activity+"For",'
+  )
   return replace(source, 'children:t(`chat.deepDiving`)', 'children:t(activity)')
 }
 

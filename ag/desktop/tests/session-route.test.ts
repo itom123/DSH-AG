@@ -97,8 +97,14 @@ test('a native composer lock releases only its own session and yields to other p
 test('new consent never exposes an old provider or a model outside the catalog', () => {
   assert.deepEqual(target, { group: 12, model: 'claude-haiku-5-5', name: '授权分组', issue: 'group' })
   assert.equal(suggested(profile, 12, 'old-gpt'), 'claude-haiku-5-5')
-  assert.equal(suggested({ ...profile, preferred: { 12: 'deepseek-flash' } }, 12, 'old-gpt'), 'deepseek-flash')
-  assert.equal(suggested({ ...profile, preferred: { 12: 'old-gpt' } }, 12, 'deepseek-flash'), 'deepseek-flash')
+  assert.equal(
+    suggested({ ...profile, preferred: { 12: 'deepseek-flash' } }, 12, 'old-gpt'),
+    'deepseek-flash'
+  )
+  assert.equal(
+    suggested({ ...profile, preferred: { 12: 'old-gpt' } }, 12, 'deepseek-flash'),
+    'deepseek-flash'
+  )
   assert.equal(suggested(profile, 3, 'old-gpt'), '')
   assert.equal(sessionRoute({ ...profile, groups: [] }, current), undefined)
   assert.equal(sessionRoute(profile, null)?.issue, undefined)
@@ -115,7 +121,10 @@ test('retain a permitted session override even when the default changes', () => 
     issue: undefined,
     model: 'old-gpt'
   })
-  const retired = sessionRoute({ ...next, catalogs: { ...next.catalogs, 3: [{ id: 'gpt-6-luna' }] } }, current)
+  const retired = sessionRoute(
+    { ...next, catalogs: { ...next.catalogs, 3: [{ id: 'gpt-6-luna' }] } },
+    current
+  )
   assert.deepEqual(retired, { group: 3, name: '会话', issue: 'model', model: 'gpt-6-luna' })
   assert.equal(blankDefault(next, retired, directory, session, input, false), undefined)
   assert.deepEqual(sessionRoute({ ...next, catalogs: profile.catalogs }, current), {

@@ -32,8 +32,13 @@ function privateFree(output: unknown) {
   )
 }
 
-async function setup(t: TestContext, w = world(), name = 'desktop', employee = w.server.addEmployee(),
-    legacy = false) {
+async function setup(
+  t: TestContext,
+  w = world(),
+  name = 'desktop',
+  employee = w.server.addEmployee(),
+  legacy = false
+) {
   const d = device(w, name)
   d.controller.dispose()
   const views: EmployeeView[] = []
@@ -139,16 +144,21 @@ async function setup(t: TestContext, w = world(), name = 'desktop', employee = w
   }
 }
 
-function chat(route: EmployeeRoute, options?: {
-  init(catalog: ReturnType<typeof employeeCatalog>): void
-  queue(ack: () => void): void
-}) {
+function chat(
+  route: EmployeeRoute,
+  options?: {
+    init(catalog: ReturnType<typeof employeeCatalog>): void
+    queue(ack: () => void): void
+  }
+) {
   const proof = 'q'.repeat(43)
   const catalog = employeeCatalog(route, route.signal)
   const { catalogKey, provider } = catalog.initial(request.model)
   options?.init(catalog)
   const sign = (kind: string, value: unknown) =>
-    createHmac('sha256', catalogKey).update(JSON.stringify([kind, value])).digest('hex')
+    createHmac('sha256', catalogKey)
+      .update(JSON.stringify([kind, value]))
+      .digest('hex')
   route.watchCatalog(version => {
     if (catalog.current()) return
     const update = catalog.prepare()
@@ -234,7 +244,14 @@ test('managed workspace uses signed catalogue, isolated F2, withheld F9 and no p
   assert.deepEqual(reply, { result: bench.product() })
   privateFree(reply)
   const before = r.d.used.gateway
-  for (const args of [null, {}, route.groupId, { group: route.groupId }, { group: route.groupId + 1 }, { device: 'other' }]) {
+  for (const args of [
+    null,
+    {},
+    route.groupId,
+    { group: route.groupId },
+    { group: route.groupId + 1 },
+    { device: 'other' }
+  ]) {
     const denied = await product.request('refreshModels', args)
     assert.ok('error' in denied && !('result' in denied))
   }
@@ -382,14 +399,23 @@ test('actual managed handler filters chat and one image, rejects substitutions a
   for (const extra of [{ model: 'extra' }, { model: image.model }, { reasoning_effort: 'high' }])
     assert.notEqual((await submit(extra)).status, 200)
   const picture = { prompt: 'synthetic', model: image.model, size: '1024x1024' } as const
-  await assert.rejects(route.image({ ...picture, model: request.model }, new AbortController().signal,
-    route.imageQuote(picture.model, picture.size)))
+  await assert.rejects(
+    route.image(
+      { ...picture, model: request.model },
+      new AbortController().signal,
+      route.imageQuote(picture.model, picture.size)
+    )
+  )
   assert.equal(r.d.used.gateway, used)
   const result = await submit({ reasoning_effort: 'low' })
   assert.equal(result.status, 200)
   assert.match(result.text, /hey/)
   assert.equal(result.headers['x-should-retry'], 'false')
-  const output = await route.image(picture, new AbortController().signal, route.imageQuote(picture.model, picture.size))
+  const output = await route.image(
+    picture,
+    new AbortController().signal,
+    route.imageQuote(picture.model, picture.size)
+  )
   privateFree(output)
   assert.deepEqual(output.data, [{ b64_json: 'AQID' }])
   const quote = route.imageQuote(picture.model, picture.size)
@@ -450,7 +476,9 @@ test('manual discovery does not displace the parent or child proof and new IDs w
   const r = await setup(t)
   const route = await r.open()
   const peer = globalThis.fetch
-  t.after(() => { globalThis.fetch = peer })
+  t.after(() => {
+    globalThis.fetch = peer
+  })
   const sent: string[] = []
   globalThis.fetch = async (input, init) => {
     const result = await peer(input, init)
@@ -515,12 +543,12 @@ test('one Host listener gates an old proof but preserves a response already acce
   const route = await r.open()
   const submit = chat(route)
   const peer = globalThis.fetch
-  t.after(() => { globalThis.fetch = peer })
+  t.after(() => {
+    globalThis.fetch = peer
+  })
   globalThis.fetch = async (input, init) => {
     const result = await peer(input, init)
-    return result.ok && new URL(String(input)).pathname === '/v1/chat/completions'
-      ? response(valid)
-      : result
+    return result.ok && new URL(String(input)).pathname === '/v1/chat/completions' ? response(valid) : result
   }
   const proof = r.w.net.hold('challenge', 'response')
   const waiting = submit()
@@ -743,7 +771,10 @@ test('an old catalogue keeps display and drafts without dispatch authority despi
   assert.equal(stale.groups[0]?.needsVerification, true)
   assert.ok(stale.groups[0].validUntil <= r.read().now)
   assert.deepEqual(stale.groups[0]?.generation, [image.model])
-  assert.deepEqual(stale.catalogs[route.groupId].map(m => m.id), [request.model])
+  assert.deepEqual(
+    stale.catalogs[route.groupId].map(m => m.id),
+    [request.model]
+  )
   assert.ok(stale.catalogs[route.groupId].every(m => !m.priceText))
   const mirror = await r.bench().clientState()
   const draft = { 'dsh.conversation.s1': JSON.stringify({ draft: 'Retained' }) }
@@ -759,9 +790,13 @@ test('an old catalogue keeps display and drafts without dispatch authority despi
   route.check()
   assert.deepEqual(changes, [route.groupId, route.groupId])
   unwatch()
-  await assert.rejects(route.image(
-    { prompt: image.prompt, model: image.model, size: '1024x1024' }, new AbortController().signal, quote
-  ))
+  await assert.rejects(
+    route.image(
+      { prompt: image.prompt, model: image.model, size: '1024x1024' },
+      new AbortController().signal,
+      quote
+    )
+  )
   assert.equal(r.read().workspace, true)
 })
 

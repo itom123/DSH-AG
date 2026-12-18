@@ -98,7 +98,11 @@ test('the measured bar has an independent handle and no side effects on caller s
     /^System::Call 'kernel32::(?:GetTickCount\(\)|MulDiv\(i \$AGInterval, i 1000, i \$AGDelta\)|MulDiv\(i \$AGRate, i \$AGPending, i 1000\))i\.s'$/,
     /^Pop \$AG(?:StartTick|Now|Remain|Rate)$/
   ]
-  for (const line of worker) assert.ok(allowed.some(rule => rule.test(line)), line)
+  for (const line of worker)
+    assert.ok(
+      allowed.some(rule => rule.test(line)),
+      line
+    )
   assert.ok(worker.includes('IntOp $AGPercent $AGPercent / $AGTotal'))
   assert.ok(worker.includes('StrCpy $AGVisible "$AGVisible     $AGPercent%"'))
   assert.ok(worker.join('|').endsWith('done:|ClearErrors|Return|preserve:|SetErrors|FunctionEnd'))
@@ -107,12 +111,27 @@ test('the measured bar has an independent handle and no side effects on caller s
   }
   const draw = code.slice(code.indexOf('Function AGDraw'), code.indexOf('Function AGWindow'))
   const registers = Array.from({ length: 10 }, (_, i) => '$' + i)
-  assert.deepEqual(draw.filter(line => line.startsWith('Push ')), registers.map(r => 'Push ' + r))
-  assert.deepEqual(draw.filter(line => line.startsWith('Pop ')), registers.reverse().map(r => 'Pop ' + r))
-  const button = code.slice(code.findIndex(line => line.startsWith('!macro AGButton ')), code.indexOf('Function AGSetLanguage'))
-  const buttonRegs = ['0','1','2','3','4','5','6']
-  assert.deepEqual(button.filter(line => line.startsWith('Push ')), buttonRegs.map(r => 'Push $' + r))
-  assert.deepEqual(button.filter(line => line.startsWith('Pop ')), buttonRegs.reverse().map(r => 'Pop $' + r))
+  assert.deepEqual(
+    draw.filter(line => line.startsWith('Push ')),
+    registers.map(r => 'Push ' + r)
+  )
+  assert.deepEqual(
+    draw.filter(line => line.startsWith('Pop ')),
+    registers.reverse().map(r => 'Pop ' + r)
+  )
+  const button = code.slice(
+    code.findIndex(line => line.startsWith('!macro AGButton ')),
+    code.indexOf('Function AGSetLanguage')
+  )
+  const buttonRegs = ['0', '1', '2', '3', '4', '5', '6']
+  assert.deepEqual(
+    button.filter(line => line.startsWith('Push ')),
+    buttonRegs.map(r => 'Push $' + r)
+  )
+  assert.deepEqual(
+    button.filter(line => line.startsWith('Pop ')),
+    buttonRegs.reverse().map(r => 'Pop $' + r)
+  )
   assert.match(layout, /SystemParametersInfoW\(i 0x42/)
   assert.match(layout, /SystemParametersInfoW\(i 0x1042/)
   assert.match(layout, /IntersectClipRect[\s\S]*?\$\{STM_SETIMAGE\}/)
@@ -143,10 +162,16 @@ test('an occupied interactive target reports work without changing the publicati
   const replacing = ops(read('scripts/setup-replace.nsh'))
   assert.match(helper, /'\/target:winexe'/)
   assert.match(helper, /'\/DAGFOLDERCOUNT=' \+ folders\.length/)
-  assert.match(helper, /name: 'b028\.nsh'[\s\S]*?recovery: 'd095049525190c70d09ae34499fa64050a4a120991dd20663e1fce6ee700b4a9'/)
+  assert.match(
+    helper,
+    /name: 'b028\.nsh'[\s\S]*?recovery: 'd095049525190c70d09ae34499fa64050a4a120991dd20663e1fce6ee700b4a9'/
+  )
   assert.match(shell, /if \(stage==null\) exchange\.Run\(null,null,_=>\{\}\);/)
   assert.match(shell, /view\.Write\(0,phase\*100000000\+count\)/)
-  assert.match(exchange, /boundary\("published"\);[\s\S]*?meter\(3,work\)[\s\S]*?Win\(CommitTransaction\(tx\)\);[\s\S]*?meter\(4,work\)[\s\S]*?cleanup\.Collect/)
+  assert.match(
+    exchange,
+    /boundary\("published"\);[\s\S]*?meter\(3,work\)[\s\S]*?Win\(CommitTransaction\(tx\)\);[\s\S]*?meter\(4,work\)[\s\S]*?cleanup\.Collect/
+  )
   assert.match(setup, /IfSilent refused\s+Call AGPrepareReplace\s+IfErrors replaceFailed/)
   const reg = Array.from({ length: 8 }, (_, i) => '$' + i)
   const start = replacing.indexOf('Function AGRunApply')
@@ -156,14 +181,28 @@ test('an occupied interactive target reports work without changing the publicati
     ...reg.reverse().map(r => 'Pop ' + r)
   ])
   const poll = replacing.slice(replacing.indexOf('Function AGReadWork'), start).join('\n')
-  assert.doesNotMatch(poll, /AGReplaceResult|AGIncomplete|AGFinish|AGCommit|AGRegister|SetErrorLevel|SetFocus/)
-  assert.match(poll, /IntCmp \$2 \$AGWorkDone limit refresh limit[\s\S]*IntCmp \$2 \$AGWorkTotal update update refresh/)
-  const wait = replacing.slice(replacing.indexOf('Function AGWaitReplacement'), replacing.indexOf('Function AGCommitReplace')).join('\n')
+  assert.doesNotMatch(
+    poll,
+    /AGReplaceResult|AGIncomplete|AGFinish|AGCommit|AGRegister|SetErrorLevel|SetFocus/
+  )
+  assert.match(
+    poll,
+    /IntCmp \$2 \$AGWorkDone limit refresh limit[\s\S]*IntCmp \$2 \$AGWorkTotal update update refresh/
+  )
+  const wait = replacing
+    .slice(replacing.indexOf('Function AGWaitReplacement'), replacing.indexOf('Function AGCommitReplace'))
+    .join('\n')
   assert.match(wait, /CreateProcessW\(w r0, w r1, p 0, p 0, i 0, i 0x08000000,/)
-  assert.match(wait, /WaitForSingleObject\(p \$AGProc, i 200\)[\s\S]*?GetExitCodeProcess[\s\S]*?StrCpy \$AGReplaceResult \$1/)
+  assert.match(
+    wait,
+    /WaitForSingleObject\(p \$AGProc, i 200\)[\s\S]*?GetExitCodeProcess[\s\S]*?StrCpy \$AGReplaceResult \$1/
+  )
   assert.match(wait, /StrCmp \$AGReplaceResult 0 0 bad\nStrCpy \$AGWorkDone \$AGWorkTotal/)
   assert.match(layout, /IntOp \$AGPercent \$AGPercent \+ \$AGWorkDone/)
-  assert.match(layout, /Function AGStoppedCue[\s\S]*?AGButton \$mui\.Button\.Cancel AGCancelArt "\$AGUI_AGCloseButton"/)
+  assert.match(
+    layout,
+    /Function AGStoppedCue[\s\S]*?AGButton \$mui\.Button\.Cancel AGCancelArt "\$AGUI_AGCloseButton"/
+  )
   assert.match(layout, /StrCpy \$AGEstimate "\$AGUI_AGEstimating"[\s\S]*?IntCmp \$AGPriorRate 0 done done/)
 })
 

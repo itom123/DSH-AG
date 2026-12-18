@@ -68,7 +68,8 @@ export function isCanonicalPath(path: unknown): path is string {
 const SIGNED = new Map<string, Method>()
 const PATHS = new Set<string>([CAPABILITIES_PATH])
 for (const route of [...Object.values(DEVICE_ROUTES), ...Object.values(GATEWAY_ROUTES)] as Route[]) {
-  if (!isCanonicalPath(route.path) || PATHS.has(route.path)) throw new Error('managed route table is not canonical')
+  if (!isCanonicalPath(route.path) || PATHS.has(route.path))
+    throw new Error('managed route table is not canonical')
   PATHS.add(route.path)
   if (route.proof) SIGNED.set(route.path, route.method)
 }
@@ -152,7 +153,8 @@ export const isNonce = (v: unknown): v is string => typeof v === 'string' && B64
 export const isDeviceId = (v: unknown): v is string => typeof v === 'string' && /^[a-f0-9]{32}$/.test(v)
 export const isUuid = (v: unknown): v is string =>
   typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)
-export const isGroupId = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v > 0
+export const isGroupId = (v: unknown): v is number =>
+  typeof v === 'number' && Number.isSafeInteger(v) && v > 0
 /** Exactly eight ASCII digits, kept as a string so leading zeros survive. */
 export const isPin = (v: unknown): v is string => typeof v === 'string' && /^[0-9]{8}$/.test(v)
 /** prefix + "." + 43 unpadded base64url characters (256 random bits). */

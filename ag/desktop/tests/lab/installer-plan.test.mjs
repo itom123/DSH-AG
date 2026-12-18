@@ -44,8 +44,18 @@ test('folder grouping and digest order report the correct next large file, exclu
   const entries = [{ name: 'dir', sha256: null }, file('dir\\large', 65), file('root'), file('dir\\b')]
   const text = measured(entries)
   assert.ok(text.includes('!define AG_FILE_TOTAL 3\r\n'))
-  assert.deepEqual(reports(text, false), [[0, 0], [1, 65], [2, 0], [3, 0]])
-  assert.deepEqual(reports(text, true), [[0, 65], [1, 0], [2, 0], [3, 0]])
+  assert.deepEqual(reports(text, false), [
+    [0, 0],
+    [1, 65],
+    [2, 0],
+    [3, 0]
+  ])
+  assert.deepEqual(reports(text, true), [
+    [0, 65],
+    [1, 0],
+    [2, 0],
+    [3, 0]
+  ])
   const plain = installerPlan(entries, false, { progress: false }).include
   const stripped = text
     .replace(/^!define AG_FILE_TOTAL \d+\r\n/m, '')
@@ -56,7 +66,10 @@ test('folder grouping and digest order report the correct next large file, exclu
 
 test('a single large file starts at zero and the final file always gets a report', () => {
   for (const verify of [false, true]) {
-    assert.deepEqual(reports(measured([file('large', 128)]), verify), [[0, 128], [1, 0]])
+    assert.deepEqual(reports(measured([file('large', 128)]), verify), [
+      [0, 128],
+      [1, 0]
+    ])
   }
 })
 
@@ -66,9 +79,16 @@ test('P87-sized synthetic inventory has bounded reports and holds the count duri
   for (const verify of [false, true]) {
     const points = reports(text, verify)
     assert.ok(points.length <= 384 + 3 + 2 * 32)
-    assert.deepEqual(points.slice(0, 3), [[0, 0], [1, 0], [64, 0]])
+    assert.deepEqual(points.slice(0, 3), [
+      [0, 0],
+      [1, 0],
+      [64, 0]
+    ])
     const large = points.findIndex(([, size]) => size === 208)
-    assert.deepEqual(points.slice(large, large + 2), [[331, 208], [332, 0]])
+    assert.deepEqual(points.slice(large, large + 2), [
+      [331, 208],
+      [332, 0]
+    ])
     assert.deepEqual(points.at(-1), [count, 0])
   }
 })

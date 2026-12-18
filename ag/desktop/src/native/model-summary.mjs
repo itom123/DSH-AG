@@ -21,8 +21,10 @@ export function groupModels(profile, employee, locale = 'en') {
     const catalog = profile.catalogs?.[group.groupId]
     const stale = group.stale === true
     const available = group.linked === true && !group.paused && !stale
-    const remembered = group.needsVerification && !catalog?.length && !stale && group.linked && !group.paused
-      ? modelOptions(profile.modelMemory?.[group.groupId]?.models, 'chat', undefined, locale).options : []
+    const remembered =
+      group.needsVerification && !catalog?.length && !stale && group.linked && !group.paused
+        ? modelOptions(profile.modelMemory?.[group.groupId]?.models, 'chat', undefined, locale).options
+        : []
     return {
       id: group.groupId,
       name: group.group,
@@ -39,7 +41,12 @@ export function groupModels(profile, employee, locale = 'en') {
           ...(model.vendor && { vendor: model.vendor }),
           ...(model.vendorId && { vendorId: model.vendorId }),
           label: model.detail ? model.name + ' · ' + model.detail : model.name,
-          priceText: available && !group.needsVerification && (group.validUntil == null || group.validUntil > Date.now()) ? model.priceText : undefined,
+          priceText:
+            available &&
+            !group.needsVerification &&
+            (group.validUntil == null || group.validUntil > Date.now())
+              ? model.priceText
+              : undefined,
           window,
           output,
           capacity: model.context,
