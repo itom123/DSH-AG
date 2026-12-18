@@ -232,3 +232,110 @@ body {
     --ag-vi-hover: 0ms;
   }
 }
+
+/* Approved VI foundation (2026-12-18 §§02–06). Existing Strike roles above
+   remain live until their consuming components migrate. */
+:root,
+body {
+  --ag-vi-type-page-size: max(1px, calc(16px + var(--ag-vi-delta)));
+  --ag-vi-type-page-line: round(up, calc(var(--ag-vi-type-page-size) * 24 / 16), 1px);
+  --ag-vi-type-page-weight: 600;
+  --ag-vi-type-section-size: max(1px, calc(14px + var(--ag-vi-delta)));
+  --ag-vi-type-section-line: round(up, calc(var(--ag-vi-type-section-size) * 20 / 14), 1px);
+  --ag-vi-type-section-weight: 600;
+  --ag-vi-type-body-size: max(1px, calc(14px + var(--ag-vi-delta)));
+  --ag-vi-type-body-line: round(up, calc(var(--ag-vi-type-body-size) * 22 / 14), 1px);
+  --ag-vi-type-body-weight: 400;
+  --ag-vi-type-control-size: max(1px, calc(13px + var(--ag-vi-delta)));
+  --ag-vi-type-control-line: round(up, calc(var(--ag-vi-type-control-size) * 18 / 13), 1px);
+  --ag-vi-type-control-weight: 500;
+  --ag-vi-type-hint-size: max(1px, calc(12px + var(--ag-vi-delta)));
+  --ag-vi-type-hint-line: round(up, calc(var(--ag-vi-type-hint-size) * 18 / 12), 1px);
+  --ag-vi-type-hint-weight: 400;
+  --ag-vi-type-code-size: 1em;
+  --ag-vi-type-code-line: 1lh;
+  --ag-vi-type-code-weight: 400;
+  --ag-vi-type-tracking: 0;
+  --ag-vi-space-4: 4px;
+  --ag-vi-space-8: 8px;
+  --ag-vi-space-12: 12px;
+  --ag-vi-space-16: 16px;
+  --ag-vi-space-24: 24px;
+  --ag-vi-space-32: 32px;
+  --ag-vi-rule-width: 1px;
+  --ag-vi-control-min-height: max(var(--ag-vi-space-32), calc(var(--ag-vi-type-body-size) + 18px));
+  --ag-vi-control-padding-inline: var(--ag-vi-space-12);
+  --ag-vi-control-icon-gap: var(--ag-vi-space-8);
+  --ag-vi-icon-seat: var(--ag-vi-space-32);
+  --ag-vi-icon-seat-compact: 28px;
+  --ag-vi-motion-immediate: 0ms;
+  --ag-vi-motion-hover: 100ms;
+  --ag-vi-motion-check: 120ms;
+  --ag-vi-motion-overlay-in: 160ms;
+  --ag-vi-motion-overlay-out: 100ms;
+  --ag-vi-motion-tooltip-delay: 500ms;
+  --ag-vi-motion-overlay-travel: var(--ag-vi-space-4);
+  --ag-vi-ease-in: cubic-bezier(0.2, 0, 0, 1);
+  --ag-vi-ease-out: cubic-bezier(0.4, 0, 1, 1);
+}
+
+:root,
+:root.dark,
+body[data-ds-dark-theme] {
+  --ag-vi-state-hover-ink-share: 6%;
+  --ag-vi-state-hover-surface: color-mix(
+    in srgb,
+    var(--ag-vi-ink) var(--ag-vi-state-hover-ink-share),
+    var(--ag-vi-paper)
+  );
+  --ag-vi-state-press-ink-share: 12%;
+  --ag-vi-state-press-surface: color-mix(
+    in srgb,
+    var(--ag-vi-ink) var(--ag-vi-state-press-ink-share),
+    var(--ag-vi-paper)
+  );
+  --ag-vi-state-selected-ink-share: 16%;
+  --ag-vi-state-selected-surface: color-mix(
+    in srgb,
+    var(--ag-vi-ink) var(--ag-vi-state-selected-ink-share),
+    var(--ag-vi-paper)
+  );
+  --ag-vi-focus-isolation: var(--ag-vi-paper);
+  --ag-vi-status-success-text: var(--ag-vi-ok);
+  --ag-vi-status-success-icon: var(--ag-vi-status-success-text);
+  --ag-vi-status-success-border: var(--ag-vi-status-success-text);
+  --ag-vi-status-success-surface: var(--ag-vi-good-paper);
+  --ag-vi-status-warning-text: var(--ag-vi-warn);
+  --ag-vi-status-warning-icon: var(--ag-vi-status-warning-text);
+  --ag-vi-status-warning-border: var(--ag-vi-status-warning-text);
+  --ag-vi-status-warning-surface: var(--ag-vi-warn-paper);
+  --ag-vi-status-error-text: var(--ag-vi-fail);
+  --ag-vi-status-error-icon: var(--ag-vi-status-error-text);
+  --ag-vi-status-error-border: var(--ag-vi-status-error-text);
+  --ag-vi-status-error-surface: var(--ag-vi-bad-paper);
+  --ag-vi-status-processing-text: var(--ag-vi-run);
+  --ag-vi-status-processing-icon: var(--ag-vi-status-processing-text);
+  --ag-vi-status-processing-border: var(--ag-vi-status-processing-text);
+  --ag-vi-status-processing-surface: var(--ag-vi-plane);
+}
+
+@media (forced-colors: active) {
+  :root,
+  :root.dark,
+  body[data-ds-dark-theme] {
+    --ag-vi-state-hover-surface: Canvas;
+    --ag-vi-state-press-surface: Canvas;
+    --ag-vi-state-selected-surface: Canvas;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  :root,
+  body {
+    --ag-vi-motion-hover: var(--ag-vi-motion-immediate);
+    --ag-vi-motion-check: var(--ag-vi-motion-immediate);
+    --ag-vi-motion-overlay-in: var(--ag-vi-motion-immediate);
+    --ag-vi-motion-overlay-out: var(--ag-vi-motion-immediate);
+    --ag-vi-motion-overlay-travel: 0px;
+  }
+}
