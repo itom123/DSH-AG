@@ -218,6 +218,7 @@ test('the preload edition gates personal registrations before any profile read c
     assert.ok(!staff.slots.has(slot), slot)
   }
   for (const slot of [
+    'conversation.composer',
     'ag-studio',
     'ag-cancel',
     'ag-recovery',
@@ -353,11 +354,21 @@ test('open chat context withdraws expired prices and will not dispatch from an o
   const draw = f.render('ag-context')
   elements(draw(), 'button')[0].props.onClick()
   const form = () => {
-    const child = elements(draw()).find(node => node.props.model?.id === 'claude-haiku-5-5')
-    assert.ok(child)
-    return child.type(child.props)
+    const child = elements(draw()).find(node => node.props.model)
+    return child?.type(child.props)
   }
-  assert.ok(text(form()).includes(price))
+  function assertNoPersonalControls(tree: ReturnType<typeof form>) {
+    assert.doesNotMatch(text(tree), /我的布局|模型分组|交响协作|账户余额|Personal|子智能体|恢复默认/)
+    assert.equal(elements(tree, 'input').length, 0)
+    for (const node of elements(tree)) {
+      for (const handler of ['onCatalog', 'onStore', 'onRemoveTemplate', 'onSave'])
+        assert.equal(node.props[handler], undefined, handler)
+      assert.equal(node.props.templates, undefined)
+    }
+  }
+  const opened = form()
+  assert.ok(text(opened).includes(price))
+  assertNoPersonalControls(opened)
   const effort = () => elements(form(), 'select')[0]
   effort().props.onChange({ target: { value: 'high' } })
   const submit = () => elements(form(), 'form')[0].props.onSubmit
@@ -373,7 +384,14 @@ test('open chat context withdraws expired prices and will not dispatch from an o
   assert.match(text(form()), /当前所选模型 · Shared/)
   assert.equal(f.directory.current.model, 'claude-haiku-5-5')
   f.publish({ ...profile(3), groups: [{ ...group, groupId: 8 }], catalogs: { 8: rows } })
-  assert.match(text(draw()), /无权/)
+  assert.equal(form(), undefined)
+  const blocked = draw()
+  assert.match(text(blocked), /无权/)
+  assertNoPersonalControls(blocked)
+  assert.deepEqual(
+    elements(blocked, 'button').map(node => node.props.className),
+    ['ag-sync-models']
+  )
   await beforeDenial({ preventDefault() {} })
   assert.deepEqual(f.calls, [])
   f.refreshWith({ ...profile(4), groups: [{ ...group, validUntil: 3000 }] })
