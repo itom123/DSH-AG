@@ -1,0 +1,184 @@
+/* AG shell tokens follow html.dark. Keep all selectors inside this renderer surface. */
+.managed-device {
+  container: managed / inline-size;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  color: var(--ag-vi-ink, var(--ag-ink));
+  background: var(--ag-vi-paper, var(--ag-paper));
+  font: var(--ag-vi-body-type, 0.875rem/1.64 var(--ag-font));
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  -webkit-app-region: no-drag;
+
+  .md-sheet {
+    display: grid;
+    gap: 1rem;
+    width: min(100%, 36rem);
+    margin: auto;
+    padding: clamp(1rem, 6cqi, 2rem);
+  }
+  .md-sheet * {
+    min-width: 0;
+  }
+  .md-brand,
+  .md-ticket,
+  p {
+    font: var(--ag-vi-control-type, 0.8125rem/1.54 var(--ag-font));
+    color: var(--ag-vi-quiet, var(--muted));
+  }
+  .md-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--ag-vi-rule, var(--ag-rule));
+  }
+  .md-brand i {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    background: var(--ag-vi-apps, var(--ag-zone-apps));
+  }
+  h2 {
+    font: var(--ag-vi-page-type, 600 1.375rem/1.3 var(--ag-font));
+  }
+  h3 {
+    font: var(--ag-vi-section-type, 600 0.9375rem/1.45 var(--ag-font));
+  }
+  .md-status p,
+  .md-session p,
+  .md-confirm p {
+    margin-top: 0.375rem;
+  }
+  .md-row,
+  .md-ticket,
+  .md-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .md-ticket,
+  .md-session,
+  .md-confirm {
+    border-top: 1px solid var(--ag-vi-rule, var(--fine));
+    padding-top: 0.875rem;
+  }
+  .md-ticket strong {
+    display: block;
+    color: var(--ag-vi-ink, var(--ag-ink));
+    font-size: 1.375rem;
+  }
+  .md-quota [role='status'] > * {
+    margin-top: 0.5rem;
+  }
+  .md-row strong {
+    margin-inline-start: auto;
+    text-align: end;
+    font-weight: 600;
+  }
+  .md-actions {
+    justify-content: flex-start;
+  }
+  .md-confirm .md-actions {
+    margin-top: 1rem;
+  }
+  form,
+  form label {
+    display: grid;
+    gap: 0.375rem;
+  }
+  form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.875rem;
+    align-items: end;
+  }
+  form :is(label:only-of-type, button, p) {
+    grid-column: 1 / -1;
+  }
+  input[type='password'] {
+    width: 100%;
+    min-height: max(2.5rem, var(--ag-vi-field-height, 2rem));
+    padding: 0.4rem 0.625rem;
+    font: inherit;
+    font-size: 1rem;
+    background: var(--ag-vi-paper, var(--ag-paper));
+    color: var(--ag-vi-ink, var(--ag-ink));
+    border: 1px solid var(--ag-vi-quiet, var(--muted));
+  }
+  .md-session label {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: max(2.25rem, var(--ag-vi-field-height, 2rem));
+    cursor: pointer;
+  }
+  input[type='checkbox'] {
+    margin: 0;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--ag-vi-ink, var(--ag-ink));
+  }
+  button {
+    max-width: 100%;
+    white-space: normal;
+    min-height: max(2.25rem, var(--ag-vi-field-height, 2rem));
+    padding: 0.375rem 0.75rem;
+    border: 1px solid var(--ag-vi-rule, var(--fine));
+    transition: none;
+  }
+  button.primary {
+    border-color: transparent;
+  }
+  button:disabled,
+  button[aria-disabled='true'] {
+    opacity: 1;
+    background: var(--ag-vi-plane, var(--ag-paper-2));
+    color: var(--ag-vi-disabled, var(--muted));
+    cursor: default;
+  }
+  .md-danger:not(:disabled),
+  [role='alert'] {
+    color: var(--ag-vi-failure, var(--ag-crit-ink));
+  }
+  :is(button, input, h2):focus-visible {
+    outline: var(--ag-vi-focus-width, 2px) solid var(--ag-vi-focus, var(--ag-good-ink));
+    outline-offset: 2px;
+  }
+  @container managed (max-width: 29.375rem) {
+    form {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .md-actions button {
+      flex: 1 1 100%;
+    }
+    .md-row strong {
+      text-align: start;
+      margin-inline-start: 0;
+    }
+    .md-row {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button.primary:active:not(:disabled) {
+      transform: none;
+    }
+  }
+  @media (prefers-contrast: more) {
+    .md-sheet {
+      --ag-vi-rule: var(--ag-vi-ink, var(--ag-ink));
+      --ag-vi-quiet: var(--ag-vi-ink, var(--ag-ink));
+    }
+  }
+  @media (forced-colors: active) {
+    :focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}

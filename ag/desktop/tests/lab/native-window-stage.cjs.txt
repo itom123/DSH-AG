@@ -1,0 +1,70 @@
+// Unissued stage fragment for a single, separately approved Node helper.
+// Call only after the existing supervisor binds its own process, fresh
+// private checkout, dependency tree, empty environment and work area.
+// No argv, configuration file search, globs, test auto-discovery or shell.
+async function checkNativeWindows(desktop) {
+  const { run } = require('node:test')
+  const { isAbsolute, join, normalize } = require('node:path')
+  const { fileURLToPath } = require('node:url')
+  if (typeof desktop !== 'string' || !isAbsolute(desktop)) throw Error('Unbound desktop')
+  const entries = [
+    ['context-preparation.test.ts', [
+      'preparation allows a slow catalog read plus publication exactly once per check',
+      'preparation distinguishes cancellation, lost access, memory, quota and expiration without resubmission'
+    ]],
+    ['managed-legacy-output.test.ts', [
+      'legacy output ceiling reaches both Host and the pre-dispatch guard for both token fields',
+      'legacy output hints never invent a ceiling, confer authority or downgrade an extended catalogue'
+    ]],
+    ['native-window.test.ts', [
+      'the installed adapter fits each step without reserving an empty small window for output',
+      'native switch pressure counts the destination and preserves explicit limits with no safe summary range',
+      'conflicting provider defaults preserve independent ceilings and do not depend on catalog order',
+      'startup uses five unmodified upstream declarations before user patches with exact summary ceilings',
+      'installed recovery and AG refusals share one waterfall (employee=false)',
+      'installed recovery and AG refusals share one waterfall (employee=true)',
+      'summary honors the last answering route, explicit limits and stop (employee=false)',
+      'summary honors the last answering route, explicit limits and stop (employee=true)'
+    ]]
+  ]
+  const files = []
+  const expected = new Map()
+  for (const [file, names] of entries) {
+    const path = join(desktop, 'tests', file)
+    files.push(path)
+    for (const name of names) expected.set(name, path)
+  }
+  if (expected.size !== 12) throw Error('Invalid test inventory')
+  const stream = run({ files, isolation: 'none', concurrency: 1, only: false, watch: false })
+  let errors = 0
+  let totals = 0
+  let passed = 0
+  const seen = new Set()
+  for await (const { type, data } of stream) {
+    if (type === 'test:fail' || type === 'test:stderr') errors++
+    if (type === 'test:pass' || type === 'test:fail') {
+      const file = data.file?.startsWith('file:') ? fileURLToPath(data.file) : data.file
+      const match = typeof file === 'string' && isAbsolute(file) && normalize(file) === expected.get(data.name)
+      const ok = type === 'test:pass' && match && !seen.has(data.name) && !data.todo && !data.skip &&
+        data.nesting === 0 && data.details?.type === 'test' && !data.details.error
+      if (ok) passed++
+      else errors++
+      if (match) seen.add(data.name)
+      console.log(JSON.stringify({ name: match ? data.name : 'unbound', ok }))
+    }
+    if (type === 'test:summary') {
+      const c = data.counts
+      if (!data.success || c.cancelled || c.failed || c.skipped || c.todo || c.suites) errors++
+      if (data.file === undefined) {
+        totals++
+        if (c.passed !== expected.size || c.tests !== expected.size || c.topLevel !== expected.size) errors++
+      }
+    }
+  }
+  const missing = [...expected.keys()].filter(name => !seen.has(name))
+  console.log(JSON.stringify({ totals, passed, errors, missing }))
+  if (errors || totals !== 1 || passed !== expected.size || missing.length || Number(process.exitCode || 0))
+    throw Error('Incomplete in-process checks')
+}
+// The supervisor-bound helper must await completion, fail on any error,
+// and retain the independent exit code, EOF checks and postflight evidence.

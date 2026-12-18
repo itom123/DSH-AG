@@ -1,0 +1,136 @@
+import { tr } from '../i18n.ts'
+import { installLanguage } from './language.mjs'
+import { account } from './account.jsx'
+import { workbenchMounted } from './workbench-mounted.mjs'
+import { installVisuals } from './visuals.jsx'
+import { installTools } from './tools.jsx'
+import { installInstructions } from './instructions.mjs'
+import { composer } from './composer.jsx'
+import { modelsSection } from './models.jsx'
+import { installStrikeMotion } from './strike-motion.mjs'
+import { windowRow } from './window-row.mjs'
+
+const read = async request => {
+  const reply = await request
+  if (reply?.error) throw Error(reply.error)
+  return reply?.result
+}
+
+window.__ModuleLoader__.load({
+  id: '@getag/dsh-ag-ui',
+  factory: load => {
+    const React = load('react')
+    const primitives = load('@deepseek-ai/dsh-client-ui-primitives/client')
+    const { Tooltip } = primitives
+    const { createElement: h, useEffect, useRef } = React
+    function Section() {
+      const mark = useRef(null)
+      useEffect(() => AGStudio.corner(mark.current, AG_SHADOW, true), [])
+      return h('span', { className: 'ag-section', ref: mark, 'aria-hidden': true })
+    }
+    function Name() {
+      const word = useRef(null)
+      useEffect(() => AGStudio.corner(word.current, AG_SHADOW, false), [])
+      return h('span', { className: 'ag-section-title', ref: word, 'aria-label': 'AG_>' }, 'AG_>')
+    }
+    function Hero() {
+      const mark = useRef(null)
+      useEffect(() => AGStudio.logo(mark.current, AG_SHADOW), [])
+      return h(
+        'span',
+        { className: 'ag-hero', 'aria-label': 'AG_>' },
+        h('span', { className: 'ag-copy' }, 'AG_>'),
+        h('span', { ref: mark, 'aria-hidden': true })
+      )
+    }
+    return {
+      inject: ['slots', 'theme'],
+      apply(ctx) {
+        ctx.effect(() => installStrikeMotion(document))
+        windowRow(ctx, React, window.__AG_PRODUCT__)
+        ctx.slots.inject('shell.bottom', () => ctx.slots.register(
+          { name: 'shell.bottom', id: 'ag-dsh-credit', order: 1000 },
+          () => h('small', { className: 'ag-dsh-credit' }, 'powered by DSH')
+        ))
+        ctx.slots.inject('sidebar.brand.mark', () =>
+          ctx.slots.inject('sidebar.brand.name', function* () {
+            yield ctx.slots.register({ name: 'sidebar.brand.mark' }, Section)
+            yield ctx.slots.register({ name: 'sidebar.brand.name' }, Name)
+          })
+        )
+        ctx.slots.inject('conversation.hero.brand.mark', () =>
+          ctx.slots.register({ name: 'conversation.hero.brand.mark' }, Hero)
+        )
+        const api = window.__AG_PRODUCT__
+        if (!api) return
+        ctx.inject(['locale', 'configForms'], scope => {
+          scope.effect(() => installLanguage(scope, api, read))
+        })
+        const mounted = workbenchMounted(api)
+        ctx.effect(() => mounted.dispose)
+        const parts = account(React, api, read, mounted.profile)
+        installVisuals(ctx, React, parts, primitives)
+        if (api.employee !== true) {
+          installTools(ctx, React, api, read, parts)
+          installInstructions(ctx, React, api, read, parts)
+        }
+        ctx.effect(() => parts.connect(ctx))
+        let forms
+        if (api.employee !== true) {
+          ctx.slots.inject('settings.launcher', () =>
+            ctx.slots.register({ name: 'settings.launcher' }, parts.Launcher)
+          )
+          ctx.slots.inject('settings.section', () =>
+            ctx.slots.register(
+              {
+                name: 'settings.section',
+                id: 'ag-account',
+                order: -10,
+                label: () => tr('AG_> 账户')
+              },
+              parts.AccountSettings
+            )
+          )
+          ctx.slots.inject('settings.section.icon', () =>
+            ctx.slots.register({ name: 'settings.section.icon', id: 'ag-account' }, () =>
+              h(parts.Icon, { name: 'user' })
+            )
+          )
+          // Takes the native Models section that runtime/ag-ui/managed.mjs withdraws.
+          const models = modelsSection(React, parts, () => forms)
+          ctx.slots.inject('settings.section', () =>
+            ctx.slots.register(
+              { name: 'settings.section', id: 'models', order: 10, label: () => tr('分组模型') },
+              models.ModelsSettings
+            )
+          )
+        }
+        ctx.inject(['configForms'], service => {
+          forms = service.configForms
+          service.effect(() => () => {
+            forms = undefined
+          })
+        })
+        ctx.inject(
+          [
+            'sessions',
+            'conversation',
+            'modelDirectories',
+            'inputTriggers',
+            'locale',
+            'uiWorkspace',
+            'uiSession',
+            'connection',
+            'remote',
+            'remote.session'
+          ],
+          scope => {
+            composer(React, api, read, parts, scope, Tooltip)
+            mounted.services()
+          }
+        )
+      }
+    }
+  },
+  meta: () => ({ stylesheets: { 'ag.css': { text: () => AG_STYLE } } })
+})

@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';object-src 'none';form-action 'none'"
+  />
+  <title>AG_&gt; · 模型核对</title>
+  <style>
+    /*__AG_TOKENS__*/
+    * {
+      box-sizing: border-box;
+      border-radius: 0;
+    }
+    html {
+      background: var(--bg);
+      color: var(--ink);
+      font:
+        14px/1.55 -apple-system,
+        BlinkMacSystemFont,
+        'Segoe UI',
+        'Microsoft YaHei UI',
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    body,
+    h1,
+    h2,
+    p,
+    dl,
+    dd {
+      margin: 0;
+    }
+    body,
+    th,
+    td,
+    main,
+    footer {
+      overflow-wrap: anywhere;
+    }
+    header,
+    nav,
+    .line,
+    .controls,
+    .links,
+    .langs,
+    .steps {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header,
+    .line {
+      justify-content: space-between;
+    }
+    header {
+      padding: 12px clamp(16px, 4vw, 54px);
+      border-bottom: 1px solid var(--ink);
+    }
+    header strong {
+      font: 700 16px var(--mono);
+      white-space: nowrap;
+    }
+    header i {
+      font-style: normal;
+      color: var(--attention);
+    }
+    header span,
+    p,
+    dt,
+    small,
+    footer,
+    th {
+      color: var(--soft);
+    }
+    a {
+      color: inherit;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+    }
+    a:hover {
+      color: var(--accent);
+    }
+    button,
+    input,
+    select {
+      background: var(--bg);
+      color: inherit;
+      border: 1px solid var(--hair);
+      font: inherit;
+      min-height: 36px;
+      min-width: 0;
+      padding: 5px 10px;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    button:enabled:hover,
+    select:hover,
+    input:hover {
+      border-color: var(--ink);
+    }
+    button:disabled {
+      opacity: 0.35;
+      cursor: default;
+    }
+    button[aria-pressed='true'] {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .langs,
+    .steps {
+      gap: 0;
+      flex-wrap: nowrap;
+    }
+    .langs button + button,
+    .steps button + button {
+      border-left: 0;
+    }
+    main {
+      max-width: 1072px;
+      padding: 28px clamp(16px, 4vw, 54px) 48px;
+      margin: auto;
+    }
+    h1 {
+      font-size: clamp(22px, 2.4vw, 30px);
+      line-height: 1.32;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+    h2 {
+      font-size: 17px;
+      line-height: 1.4;
+    }
+    h1 + p {
+      max-width: 76ch;
+    }
+    small,
+    output {
+      font: 13px/1.55 var(--mono);
+      color: var(--soft);
+    }
+    #origin {
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .controls {
+      margin: 23px 0 18px;
+      align-items: flex-end;
+    }
+    label {
+      flex: 1 1 190px;
+      min-width: 0;
+    }
+    label + label {
+      flex: 2 1 300px;
+    }
+    label span {
+      display: block;
+      font-size: 13px;
+      color: var(--soft);
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+    select,
+    input {
+      display: block;
+      width: 100%;
+      font: 14px/1.5 var(--mono);
+      padding: 7px 10px;
+      height: 40px;
+      text-overflow: ellipsis;
+    }
+    .steps button {
+      height: 40px;
+      width: 42px;
+      font-size: 18px;
+    }
+    .line {
+      padding-block: 10px;
+      border-bottom: 1px solid var(--ink);
+    }
+    .line h2 {
+      min-width: 0;
+    }
+    #id {
+      font: 650 18px/1.45 var(--mono);
+    }
+    dl {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid var(--hair);
+    }
+    dl > div {
+      padding: 16px;
+      min-width: 0;
+    }
+    dl > div + div {
+      border-left: 1px solid var(--hair);
+    }
+    dt {
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+    dd {
+      font: 600 clamp(18px, 2.4vw, 24px)/1.35 var(--mono);
+    }
+    #threshold {
+      color: var(--accent);
+    }
+    dl + p,
+    table + p {
+      font-size: 13px;
+      margin-top: 10px;
+      max-width: 96ch;
+    }
+    section {
+      margin-top: 20px;
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      table-layout: fixed;
+      font-size: 14px;
+    }
+    th,
+    td {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--hair);
+      text-align: right;
+      vertical-align: middle;
+    }
+    th:first-child,
+    td:first-child {
+      text-align: left;
+    }
+    th {
+      background: var(--well);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    td {
+      font: 14px/1.5 var(--mono);
+    }
+    tbody tr:hover {
+      background: var(--well);
+    }
+    .delta {
+      background: var(--selected);
+      font-weight: 600;
+    }
+    footer {
+      padding-top: 14px;
+      margin-top: 30px;
+      border-top: 1px solid var(--ink);
+      font-size: 13px;
+    }
+    .links {
+      margin-top: 10px;
+      gap: 6px 16px;
+    }
+    #empty {
+      margin: 24px 0;
+      padding: 20px;
+      background: var(--well);
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 720px) {
+      main {
+        padding-top: 20px;
+      }
+      label:first-child {
+        flex-basis: 100%;
+      }
+      .controls {
+        gap: 10px;
+        margin-block: 16px;
+      }
+      label + label {
+        flex-basis: 0;
+      }
+      .line {
+        gap: 6px;
+      }
+      #id {
+        font-size: 16px;
+      }
+      th,
+      td {
+        padding: 8px 6px;
+      }
+      th {
+        font-size: 12px;
+      }
+      dl > div {
+        padding: 12px 8px;
+      }
+      dl > div:first-child {
+        padding-left: 0;
+      }
+    }
+    @media (max-width: 525px) {
+      header {
+        gap: 6px;
+      }
+      nav span {
+        display: none;
+      }
+      .langs button {
+        padding-inline: 8px;
+      }
+      .steps button {
+        width: 36px;
+      }
+      dl {
+        grid-template-columns: 1fr;
+        padding: 8px 0;
+      }
+      dl > div {
+        display: flex;
+        gap: 10px;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: 4px 0;
+      }
+      dl > div + div {
+        border: 0;
+      }
+      dt {
+        margin: 0;
+      }
+      dd {
+        font-size: 16px;
+      }
+      th,
+      td {
+        padding: 8px 3px;
+      }
+      td {
+        font-size: 13px;
+      }
+      #wire col:nth-child(1) {
+        width: 23%;
+      }
+      #wire col:nth-child(2) {
+        width: 24%;
+      }
+      #wire col:nth-child(3) {
+        width: 25%;
+      }
+      #wire col:nth-child(4) {
+        width: 28%;
+      }
+      #wire th {
+        vertical-align: bottom;
+      }
+    }
+    @media print {
+      header,
+      .controls,
+      .links {
+        display: none;
+      }
+      main {
+        padding: 0;
+      }
+      section {
+        break-inside: avoid;
+      }
+    }
+  </style>
+  <header>
+    <nav><strong>AG<i>_</i>&gt;</strong><span id="version"></span></nav>
+    <div class="langs" role="group" aria-label="Language / 语言">
+      <button id="zh" lang="zh">中文</button><button id="en" lang="en">English</button>
+    </div>
+  </header>
+  <main>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+    <div class="controls">
+      <label
+        ><span id="filter"></span
+        ><input type="search" id="q" autocomplete="off" spellcheck="false" maxlength="100"
+      /></label>
+      <label
+        ><span id="matches"></span
+        ><select id="pick"></select
+      ></label>
+      <div class="steps"><button id="previous">←</button><button id="next">→</button></div>
+    </div>
+    <p id="empty" hidden></p>
+    <div id="panel">
+      <div class="line" aria-live="polite">
+        <h2 id="id"></h2>
+        <span id="origin"></span>
+      </div>
+      <dl>
+        <div>
+          <dt id="capLabel"></dt>
+          <dd id="cap"></dd>
+        </div>
+        <div>
+          <dt id="thresholdLabel"></dt>
+          <dd id="threshold"></dd>
+        </div>
+        <div>
+          <dt id="outputLabel"></dt>
+          <dd id="output"></dd>
+        </div>
+      </dl>
+      <p id="limits"></p>
+      <section>
+        <div class="line">
+          <h2 id="transfer"></h2>
+          <small id="match"></small>
+        </div>
+        <table id="wire" aria-labelledby="transfer">
+          <colgroup>
+            <col />
+            <col />
+            <col />
+            <col />
+          </colgroup>
+          <thead>
+            <tr>
+              <th id="request" scope="col"></th>
+              <th id="passed" scope="col"></th>
+              <th id="budget" scope="col"></th>
+              <th id="sent" scope="col"></th>
+            </tr>
+          </thead>
+          <tbody id="list"></tbody>
+        </table>
+        <p id="bridge"></p>
+      </section>
+      <section id="policy">
+        <div class="line">
+          <h2 id="ceiling"></h2>
+          <small id="medium"></small>
+        </div>
+        <table aria-labelledby="ceiling">
+          <thead>
+            <tr>
+              <th id="choice" scope="col"></th>
+              <th id="reduce" scope="col"></th>
+              <th id="reject" scope="col"></th>
+            </tr>
+          </thead>
+          <tbody id="actions"></tbody>
+        </table>
+        <p id="policyHelp"></p>
+      </section>
+    </div>
+    <footer>
+      <p id="coverage"></p>
+      <div class="links">
+        <a id="scope" href="scope.html"></a><a id="example" href="gallery.html#threads-tuning"></a
+        ><a id="records" href="evidence/gateway-effort.json"></a><a href="evidence/model-wire.json">Windows</a
+        ><a href="evidence/mac/model-wire.json">Apple Silicon</a>
+      </div>
+    </footer>
+  </main>
+  <script>
+    const data = __AG_MODELS__
+    const el = k => document.getElementById(k),
+      set = (k, s) => (el(k).textContent = s)
+    const idFromHash = () => location.hash.slice(1)
+    const select = el('pick'),
+      q = el('q')
+    let lang = navigator.language.startsWith('zh') ? 'zh' : 'en',
+      active = idFromHash() || 'claude-haiku-5-5'
+    const tr = (zh, en) => (lang === 'zh' ? zh : en)
+    const num = n => n.toLocaleString('en-US')
+    const levels = {
+      low: ['低', 'Low'],
+      medium: ['中', 'Medium'],
+      high: ['高', 'High'],
+      xhigh: ['超高', 'Extra high'],
+      max: ['最高', 'Max'],
+      minimal: ['最低', 'Minimal'],
+      off: ['关闭', 'Off']
+    }
+    const level = e => (levels[e] ? tr(...levels[e]) : tr('默认', 'Default'))
+    function append(target, values, changed) {
+      const row = document.createElement('tr')
+      values.forEach((v, i) => {
+        const cell = document.createElement('td')
+        cell.textContent = v
+        if (changed.includes(i)) cell.className = 'delta'
+        row.append(cell)
+      })
+      el(target).append(row)
+    }
+    function show() {
+      const m = data.models.find(m => m.id === select.value)
+      el('empty').hidden = !!m
+      el('panel').hidden = !m
+      el('previous').disabled = select.selectedIndex <= 0
+      el('next').disabled = select.selectedIndex < 0 || select.selectedIndex >= select.options.length - 1
+      if (!m) return
+      active = m.id
+      set('id', m.id)
+      const known = m.source === 'index'
+      set(
+        'origin',
+        known ? tr('随包参考', 'Bundled reference') : tr('未声明的测试别名', 'Undeclared test alias')
+      )
+      set('cap', num(m.window))
+      set('threshold', num(m.compact))
+      set('output', num(m.output))
+      set(
+        'limits',
+        known
+          ? tr(
+              '上限按随包型号资料计算。分组明确声明的容量优先。若在应用里调低上限，自动压缩点会跟着变化。',
+              'The group’s declared capacity takes precedence over this bundled reference. Lowering the window in the app also lowers the compaction threshold.'
+            )
+          : tr(
+              '此处测试未声明容量和档位的别名。客户端保守估算上下文，使用服务默认档。这里的数据不能代表同名线上模型。',
+              'This test alias declares neither a capacity nor levels. Desktop estimates a conservative window and leaves effort unset. This is not a specification for a live alias.'
+            )
+      )
+      set('match', tr('专属组与交响组一致', 'Exclusive and Composite agree'))
+      const list = el('list')
+      list.replaceChildren()
+      for (const r of m.levels)
+        append(
+          'list',
+          [
+            level(r.request),
+            r.upstream ? level(r.upstream) : '—',
+            r.budget ? num(r.budget) : r.thinking === 'adaptive' ? tr('自适应', 'Auto') : '—',
+            num(r.output)
+          ],
+          [...(r.request !== r.upstream ? [1] : []), ...(r.output !== m.output ? [3] : [])]
+        )
+      const extra = m.levels.some(r => r.output !== m.output)
+      set(
+        'bridge',
+        tr(
+          '默认表示桌面不指定档位。横线表示转发时未填写该字段。输出上限是请求参数，实际用量以站内账单为准。',
+          'Default leaves effort unset in Desktop. A dash means the gateway sent no value for this field. Output limits are request parameters. Check AG usage for actual charges.'
+        ) +
+          (extra
+            ? tr(
+                ' 这条路由额外预留了推理空间，上游输出上限随档位增加。',
+                ' This route reserves room for thinking by raising the upstream output ceiling at higher levels.'
+              )
+            : '')
+      )
+      el('policy').hidden = !m.policy
+      el('actions').replaceChildren()
+      for (const [e, c, d] of m.policy ?? [])
+        append('actions', [level(e), level(c), d ? level(d) : tr('拒绝', 'Denied')], e === c ? [] : [1, 2])
+    }
+    function update() {
+      const term = q.value.trim().toLowerCase()
+      const items = data.models.filter(m => m.id.toLowerCase().includes(term))
+      select.replaceChildren(...items.map(m => new Option(m.id, m.id)))
+      const best =
+        items.find(m => m.id.toLowerCase() === term) ?? items.find(m => m.id === active) ?? items[0]
+      if (best) select.value = best.id
+      select.disabled = !best
+      set('matches', tr('型号', 'Model') + ' · ' + items.length + ' / ' + data.models.length)
+      show()
+    }
+    function language(value) {
+      lang = value
+      document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en'
+      for (const k of ['en', 'zh']) el(k).setAttribute('aria-pressed', String(lang === k))
+      const labels = {
+        title: ['推理强度与上下文', 'Thinking effort and context'],
+        version: [data.version + '　/　离线核对', data.version + '　/　Offline checks'],
+        intro: [
+          '选择型号，核对桌面请求和隔离 AG 网关的转发结果。这里使用本机测试服务，展示的是参数。可用型号和权限请查看自己的分组。',
+          'Select a model to compare Desktop requests with the isolated AG gateway. These results come from local test endpoints. Check your own group for availability and permissions.'
+        ],
+        filter: ['查找型号', 'Find a model'],
+        empty: [
+          '没有符合条件的型号。清空搜索可查看全部记录。',
+          'No matches. Clear the search to see all entries.'
+        ],
+        capLabel: ['上下文上限 · tokens', 'Context window · tokens'],
+        thresholdLabel: ['自动压缩 · 70%', 'Auto-compact · 70%'],
+        outputLabel: ['桌面输出上限', 'Desktop output limit'],
+        transfer: ['推理请求', 'Effort requests'],
+        request: ['请求档位', 'Request'],
+        passed: ['转发档位', 'Sent'],
+        budget: ['推理预算', 'Thinking'],
+        sent: ['上游输出上限', 'Output limit'],
+        ceiling: ['分组限制示例', 'Group policy example'],
+        medium: ['上限 · 中', 'Limit · Medium'],
+        choice: ['请求', 'Request'],
+        reduce: ['超限降档', 'Cap'],
+        reject: ['超限拒绝', 'Deny'],
+        policyHelp: [
+          '在另一套测试分组中，上限设为 Medium。专属组下调超限请求，交响组拒绝同样的请求并且不转发。管理者可分别设置这些规则。',
+          'In a separate test, the exclusive group caps effort at Medium. The Composite group rejects requests above Medium before forwarding. Group owners configure these rules independently.'
+        ],
+        coverage: [
+          '已核对 ' +
+            data.indexed +
+            ' 个随包型号及一个未声明的别名。Windows 和 Mac 各验 ' +
+            data.adapter +
+            ' 次客户端请求。Windows 另连隔离 AG ' +
+            data.site +
+            '，转发 ' +
+            data.forwarded +
+            ' 次，按策略拒绝 ' +
+            data.denied +
+            ' 次。未联系任何模型厂商。',
+          'Checked ' +
+            data.indexed +
+            ' bundled models and one unknown alias. Each desktop adapter passed ' +
+            data.adapter +
+            ' local requests. A separate Windows test with AG ' +
+            data.site +
+            ' forwarded ' +
+            data.forwarded +
+            ' requests and denied ' +
+            data.denied +
+            ' by policy. No model providers were contacted.'
+        ],
+        scope: ['验收范围', 'Coverage'],
+        example: ['对话框实图', 'Chat screenshot'],
+        records: ['网关记录', 'Gateway log']
+      }
+      for (const [id, pair] of Object.entries(labels)) set(id, tr(...pair))
+      q.placeholder = tr('例如 claude 或 gpt', 'Try claude or gpt')
+      document.title = 'AG_> · ' + el('title').textContent
+      el('example').href = lang === 'zh' ? 'gallery.html#threads-tuning' : 'gallery.html#en-threads-tuning'
+      el('previous').setAttribute('aria-label', tr('上一型号', 'Previous model'))
+      el('next').setAttribute('aria-label', tr('下一型号', 'Next model'))
+      update()
+    }
+    q.oninput = update
+    select.onchange = show
+    for (const [id, offset] of [
+      ['previous', -1],
+      ['next', 1]
+    ])
+      el(id).onclick = () => {
+        select.selectedIndex += offset
+        show()
+      }
+    for (const k of ['zh', 'en']) el(k).onclick = () => language(k)
+    window.onhashchange = () => {
+      q.value = ''
+      active = idFromHash()
+      update()
+    }
+    language(lang)
+  </script>
+</html>

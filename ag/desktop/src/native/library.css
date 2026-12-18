@@ -1,0 +1,544 @@
+/* VI-00130–131. DSH supplies each relationship, draft and target. */
+.ag-branch {
+  box-sizing: border-box;
+  margin: 0 auto;
+  width: min(var(--dsh-composer-card-max-width, 880px), calc(100% - 32px));
+  padding-block: 2px;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  border-bottom: 1px solid var(--ag-vi-rule);
+  font: var(--ag-vi-hint-size)/var(--ag-vi-hint-line) var(--ag-vi-font);
+  color: var(--ag-vi-quiet);
+  container: ag-branch / inline-size;
+}
+.ag-branch > span {
+  flex: 1;
+  min-width: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+.ag-branch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  appearance: none;
+  min-width: 30px;
+  min-height: var(--ag-vi-common-hit);
+  padding: 4px 6px;
+  font: inherit;
+  white-space: nowrap;
+  justify-content: center;
+  border: 0;
+  background: none;
+  color: var(--ag-vi-ink);
+}
+.ag-branch button:enabled:hover {
+  background: var(--ag-vi-plane);
+}
+.ag-branch button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.ag-branch button:focus-visible {
+  outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
+  outline-offset: -2px;
+}
+@container ag-branch (max-width:530px) {
+  .ag-branch button:first-child span {
+    display: none;
+  }
+}
+@container ag-branch (max-width:354px) {
+  .ag-branch button span {
+    display: none;
+  }
+}
+.ag-shelf {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  color: var(--ag-vi-ink);
+  font: var(--ag-vi-control-size)/var(--ag-vi-control-line) var(--ag-vi-font);
+}
+.ag-shelf > button,
+.ag-pins > button {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+  appearance: none;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  background: none;
+  border: none;
+  min-height: var(--ag-vi-field-height);
+  padding: 5px 8px;
+}
+.ag-shelf:not(.rail) > button {
+  padding-inline: 12px;
+}
+.ag-shelf.rail > button {
+  justify-content: center;
+}
+.ag-shelf > button:hover,
+.ag-pins > button:hover {
+  background: var(--ag-vi-plane);
+}
+.ag-pins {
+  max-height: min(20vh, 144px);
+  overflow: auto;
+  border-top: 1px solid var(--ag-vi-rule);
+  padding-block: 4px;
+  font-size: var(--ag-vi-hint-size);
+}
+.ag-shelf svg {
+  flex: none;
+}
+.ag-shelf > button > span,
+.ag-pins > button > span,
+.ag-thread-open > span > *,
+.ag-reply > span {
+  min-width: 0;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ag-pins [aria-current],
+.ag-thread[aria-current] {
+  background: var(--ag-vi-chosen);
+  box-shadow: inset 2px 0 var(--ag-vi-ink);
+}
+.ag-library {
+  color: var(--ag-vi-ink);
+  border: 1px solid var(--ag-vi-ink);
+  box-sizing: border-box;
+  width: min(680px, calc(100vw - 28px));
+  max-height: min(800px, calc(100vh - 54px));
+  overflow: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  container: ag-library / inline-size;
+}
+.ag-local {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+.ag-library .ag-local-open {
+  margin-inline-start: auto;
+}
+.ag-origins {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  overflow: auto;
+}
+.ag-origins > button {
+  min-height: 56px;
+  border-color: var(--ag-vi-rule);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  justify-items: start;
+  text-align: start;
+  padding: 9px 12px;
+  gap: 4px 10px;
+}
+.ag-origins button > span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ag-origins > button svg {
+  grid-row: span 2;
+}
+.ag-local :is(small, time) {
+  font-size: var(--ag-vi-hint-size);
+  color: var(--ag-vi-quiet);
+  font-weight: 400;
+}
+.ag-local-files,
+.ag-local-preview {
+  max-height: 46vh;
+  overflow: auto;
+  min-height: min(100px, 18vh);
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.ag-local-files .ag-local-entry {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 10px;
+  min-height: 42px;
+  padding: 7px;
+  border-bottom: 1px solid var(--ag-vi-rule);
+}
+.ag-local-entry span,
+.ag-local-target span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ag-local-target {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.ag-local-target strong {
+  flex: none;
+}
+.ag-local p {
+  margin: 0;
+}
+.ag-local-preview {
+  margin: 0;
+  padding: 0 12px;
+  background: var(--ag-vi-plane);
+  border-block: 1px solid var(--ag-vi-rule);
+}
+.ag-local-preview article {
+  padding: 12px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ag-local-preview article + article {
+  border-top: 1px solid var(--ag-vi-rule);
+}
+.ag-local-preview h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: inherit;
+  margin: 0 0 6px;
+}
+@container ag-library (max-width:465px) {
+  .ag-origins {
+    grid-template-columns: 1fr;
+  }
+  .ag-library .ag-local-open {
+    margin-inline-start: 0;
+  }
+}
+.ag-library[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ag-library > header {
+  margin: 0;
+  flex: none;
+}
+.ag-library h2,
+.ag-library h3 {
+  margin: 0;
+}
+.ag-library nav,
+.ag-library footer,
+.ag-thread,
+.ag-library-tabs,
+.ag-thread-actions,
+.ag-connection {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.ag-library nav,
+.ag-library footer {
+  flex-wrap: wrap;
+  flex: none;
+  row-gap: 7px;
+}
+.ag-library-tabs {
+  gap: 0;
+  flex-wrap: wrap;
+}
+.ag-library-tabs button {
+  padding-inline: 12px;
+}
+.ag-library-tabs button[aria-pressed='true'] {
+  box-shadow: inset 0 -2px var(--ag-vi-ink);
+  color: var(--ag-vi-ink);
+  font-weight: 600;
+}
+.ag-library :is(input, textarea) {
+  min-block-size: var(--ag-vi-field-height);
+  width: 100%;
+  font: inherit;
+  min-width: 0;
+  color: inherit;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  background: var(--ag-vi-paper);
+  border: 1px solid var(--ag-vi-edge);
+  border-radius: 0;
+  resize: vertical;
+}
+.ag-library input:focus,
+.ag-library textarea:focus {
+  outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
+  outline-offset: var(--ag-vi-focus-offset);
+}
+.ag-library .ag-library-rows {
+  scroll-padding-block: 8px;
+  overscroll-behavior: contain;
+  max-height: 54vh;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  min-height: min(108px, 20vh);
+}
+.ag-thread {
+  border-bottom: 1px solid var(--ag-vi-rule);
+  padding: 4px 0 4px calc(var(--depth) * 16px);
+}
+.ag-thread .ag-thread-open {
+  min-height: var(--ag-vi-choice-minimum);
+  justify-content: flex-start;
+  flex: 1;
+  text-align: left;
+  min-width: 0;
+  gap: 10px;
+}
+.ag-thread .ag-thread-open > span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 1px;
+}
+.ag-thread-open > span > span,
+.ag-target-meta,
+.ag-library footer > span,
+.ag-transfer p,
+.ag-library p,
+.ag-empty {
+  font-size: var(--ag-vi-hint-size);
+  color: var(--ag-vi-quiet);
+  line-height: 1.55;
+}
+.ag-thread-open strong {
+  font-weight: var(--ag-vi-control-weight);
+}
+.ag-thread[data-child] > .ag-thread-open > svg {
+  color: var(--ag-vi-ink);
+}
+.ag-library button.ag-reply,
+.ag-library button.ag-add-quote {
+  justify-content: flex-start;
+  color: var(--ag-vi-link);
+}
+.ag-library button.ag-more {
+  margin: 8px auto;
+}
+.ag-thread-actions {
+  flex: none;
+}
+.ag-library footer {
+  border-top: 1px solid var(--ag-vi-rule);
+  padding-top: 12px;
+}
+.ag-library .ag-apply {
+  padding-inline: 16px;
+}
+.ag-library .ag-empty {
+  text-align: center;
+  padding: 24px;
+}
+.ag-library p[role='alert'] {
+  padding: 8px 12px;
+  color: var(--ag-vi-fail);
+  border-inline-start: 2px solid var(--ag-vi-fail);
+  margin: 0;
+  background: var(--ag-vi-bad-paper);
+}
+.ag-library .ag-fork p[role='alert'] {
+  color: var(--ag-vi-warn);
+  border-color: var(--ag-vi-warn);
+  background: var(--ag-vi-warn-paper);
+}
+.ag-transfer,
+.ag-fork {
+  display: grid;
+  gap: 12px;
+}
+.ag-transfer label {
+  display: grid;
+  gap: 5px;
+}
+.ag-transfer > button {
+  justify-self: start;
+}
+.ag-connection {
+  gap: 14px;
+  justify-content: flex-start;
+}
+.ag-connection :is(span, strong) {
+  min-width: 0;
+  max-width: 46%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ag-transfer p,
+.ag-fork p {
+  margin: 0;
+}
+@container ag-library (max-width:480px) {
+  .ag-thread {
+    padding-inline-start: min(8px, calc(5px * var(--depth)));
+  }
+  .ag-thread-actions {
+    gap: 1px;
+  }
+  .ag-thread-actions button {
+    padding: 4px;
+    min-width: var(--ag-vi-compact-hit);
+  }
+  .ag-library-tabs button {
+    padding-inline: 6px;
+  }
+  .ag-thread-open svg {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .ag-library {
+    padding: 14px;
+  }
+  .ag-library[open] {
+    gap: 8px;
+  }
+}
+
+/* VI-00029, VI-00089–95. Only the native frame is ours. Let the document,
+   terminal emulator, browser page and diff renderer own their contents. */
+body [data-files-page],
+body [data-conversation-composer-overlay] > [class*='_ledger'],
+body [data-sidebar-right-tab='@deepseek-ai/dsh-client-ui-sidebar-browser'] form[class*='_toolbar'] {
+  background: var(--ag-vi-paper);
+  color: var(--ag-vi-ink);
+  font: var(--ag-vi-control-weight) var(--ag-vi-control-size)/var(--ag-vi-control-line) var(--ag-vi-font);
+}
+body [data-files-entry] > div > button,
+body [data-files-page] :is([data-files-reload], [data-files-search-toggle]),
+body [data-sidebar-right-tab='@deepseek-ai/dsh-client-ui-sidebar-browser'] form[class*='_toolbar'] button,
+body [data-sidebar-terminal] > [role='status'] button {
+  min-height: var(--ag-vi-compact-hit);
+  min-width: var(--ag-vi-compact-hit);
+  border-radius: 0;
+}
+body [data-sidebar-right-tab='@deepseek-ai/dsh-client-ui-sidebar-browser'] form[class*='_toolbar'] input {
+  min-width: 0;
+  color: var(--ag-vi-ink);
+  caret-color: var(--ag-vi-cursor);
+}
+body [data-files-entry] > div > button:enabled:hover,
+body .ag-library .ag-thread-open:enabled:hover {
+  background: var(--ag-vi-over);
+}
+body [data-files-entry] > div > button[aria-current='true'],
+body [data-trajectory-scroll] [data-trajectory-row-key][aria-selected='true'] {
+  background: var(--ag-vi-chosen);
+  box-shadow: inset 2px 0 var(--ag-vi-ink);
+}
+body [data-timeline-span][data-error='true'] {
+  outline: 1px solid var(--ag-vi-fail);
+  outline-offset: -1px;
+}
+body [data-diff-note],
+body [data-diff-hunk-header],
+body [data-files-row],
+body [data-sidebar-terminal] > [role='status'] {
+  font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size)/var(--ag-vi-hint-line) var(--ag-vi-font);
+  color: var(--ag-vi-quiet);
+}
+body [data-files-row='failed'],
+body [data-sidebar-terminal] > [role='alert'] {
+  color: var(--ag-vi-fail);
+  background: var(--ag-vi-bad-paper);
+  overflow-wrap: anywhere;
+}
+body [data-diff-truncated] {
+  color: var(--ag-vi-warn);
+}
+body [data-textpreview-path],
+body [data-presented-files-row] {
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+/* VI-00104–106. Keep the selected task, delivery history and timezone in
+   the native manager. Expanding a row is independent of running a job. */
+body [data-testid='task-manager-page'] [class*='_rowContent'] {
+  min-width: 0;
+}
+body [data-testid='task-manager-page'] button:has(> [class*='_rowContent']) {
+  min-height: var(--ag-vi-choice-minimum);
+  border-radius: 0;
+  color: var(--ag-vi-ink);
+}
+body [data-testid='task-manager-page'] button[aria-expanded='true']:has(> [class*='_rowContent']) {
+  background: var(--ag-vi-chosen);
+  box-shadow: inset 2px 0 var(--ag-vi-ink);
+}
+body [data-testid='task-manager-page'] [class*='_rowTitle'] {
+  font: var(--ag-vi-control-weight) var(--ag-vi-control-size)/var(--ag-vi-control-line) var(--ag-vi-font);
+}
+body [data-testid='task-manager-page'] [class*='_metadata'] {
+  font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size)/var(--ag-vi-hint-line) var(--ag-vi-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--ag-vi-quiet);
+}
+body [data-testid='task-manager-page'] :is(select, input:not([type='checkbox'], [type='radio'])) {
+  color: var(--ag-vi-ink);
+  border-color: var(--ag-vi-edge);
+  border-radius: 0;
+}
+body [data-testid='task-manager-page'] [role='alert'] {
+  color: var(--ag-vi-fail);
+  overflow-wrap: anywhere;
+}
+body .ag-library .ag-thread-actions button {
+  min-inline-size: var(--ag-vi-common-hit);
+  min-block-size: var(--ag-vi-common-hit);
+}
+body .ag-library :is(.ag-thread-open, .ag-thread-actions button):focus-visible,
+body .ag-shelf button:focus-visible,
+body [data-testid='task-manager-page'] button:focus-visible,
+body [data-files-page] button:focus-visible,
+body [data-sidebar-right-tab='@deepseek-ai/dsh-client-ui-sidebar-browser'] form :focus-visible {
+  outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
+  outline-offset: -3px;
+}
+@container ag-library (width < 24em) {
+  .ag-thread {
+    flex-wrap: wrap;
+  }
+  .ag-thread .ag-thread-open {
+    flex-basis: 100%;
+  }
+  .ag-thread-actions {
+    margin-inline-start: auto;
+  }
+  .ag-library footer button {
+    max-width: 100%;
+    white-space: normal;
+  }
+}
+@media (forced-colors: active) {
+  .ag-shelf .ag-pins [aria-current],
+  .ag-library [aria-current],
+  .ag-library .ag-library-tabs button[aria-pressed='true'],
+  body [data-files-entry] > div > button[aria-current='true'],
+  body [data-trajectory-scroll] [data-trajectory-row-key][aria-selected='true'],
+  body [data-testid='task-manager-page'] button[aria-expanded='true']:has(> [class*='_rowContent']) {
+    border-inline-start: 2px solid Highlight;
+  }
+}

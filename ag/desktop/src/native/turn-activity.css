@@ -1,0 +1,49 @@
+/* VI-00002. One cell is one SVG viewport at any native text scale.
+   The complete sixth frame is also the still for pause, hidden windows,
+   reduced motion and forced colours. Only an observed turn opts in. */
+svg[data-ag-activity] {
+  overflow: hidden;
+  shape-rendering: crispEdges;
+  pointer-events: none;
+}
+svg[data-ag-activity] > path {
+  transform-box: view-box;
+  transform: translateX(-500%);
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  svg[data-ag-activity='running'] > path {
+    animation: ag-turn-strike 2000ms steps(1, end) -800ms infinite;
+  }
+}
+@media (forced-colors: active) {
+  svg[data-ag-activity] {
+    color: CanvasText;
+  }
+}
+@keyframes ag-turn-strike {
+  0% {
+    transform: translateX(0%);
+  }
+  16% {
+    transform: translateX(-100%);
+  }
+  22% {
+    transform: translateX(-200%);
+  }
+  28% {
+    transform: translateX(-300%);
+  }
+  34% {
+    transform: translateX(-400%);
+  }
+  40% {
+    transform: translateX(-500%);
+  }
+  76% {
+    transform: translateX(-600%);
+  }
+  86%,
+  100% {
+    transform: translateX(-700%);
+  }
+}

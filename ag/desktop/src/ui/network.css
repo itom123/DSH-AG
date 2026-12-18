@@ -1,0 +1,773 @@
+.drawing {
+  /* VI-00075. Keep all graph dimensions in the existing camera's space.
+     Dialog controls and detail text inherit the host's full type scale. */
+  --graph-icon: var(--ag-vi-icon, 16px);
+  --graph-over: var(--ag-vi-over, var(--frame-plane));
+  --graph-press: var(--ag-vi-press, var(--fine));
+  --graph-focus-width: var(--ag-vi-focus-width, 2px);
+  --graph-focus-offset: var(--ag-vi-focus-offset, 2px);
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+}
+.network-window {
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+}
+.viewport {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  user-select: none;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+  background:
+    radial-gradient(var(--fine) 0.75px, transparent 1px) 0 0/16px 16px,
+    var(--frame-plane);
+}
+/* NetworkRaster reads computed properties on its canvas. Keep its route
+   cache, compact labels and forced-colour drawing on the same palette. */
+.network-raster {
+  --ag-ink: var(--frame-ink);
+  --ag-paper: var(--frame-paper);
+  --ag-font: var(--frame-mono);
+  --ag-good-ink: var(--ag-vi-ongoing, var(--frame-ink));
+  --ag-crit-ink: var(--ag-vi-failure, var(--frame-issue));
+}
+.viewport:active {
+  cursor: grabbing;
+}
+.viewport:focus-visible {
+  outline: var(--graph-focus-width) solid var(--frame-focus);
+  outline-offset: calc(-1 * var(--graph-focus-width));
+}
+.viewport.connecting {
+  cursor: crosshair;
+}
+.viewport.compact {
+  cursor: zoom-in;
+}
+
+.plane {
+  transform-origin: top left;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+}
+.plane > svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  pointer-events: none;
+}
+.edge,
+.ghost {
+  fill: none;
+  stroke: var(--frame-ink);
+  stroke-width: 2px;
+}
+.edge.secondary {
+  stroke: var(--muted);
+}
+.ghost {
+  stroke-dasharray: 6 6;
+}
+.ghost.refused {
+  stroke: var(--frame-issue);
+}
+.edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 15px;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.backdrops,
+.region {
+  pointer-events: none;
+}
+.region {
+  position: absolute;
+  border: 1px solid var(--fine);
+  background: var(--frame-paper);
+}
+.region::before {
+  content: '';
+  position: absolute;
+  inset: -1px auto auto -1px;
+  width: 34px;
+  height: 4px;
+  background: var(--lane);
+}
+.region::after {
+  content: '';
+  position: absolute;
+  inset: 36px 19px auto;
+  border-bottom: 1px solid var(--fine);
+}
+.region-title {
+  position: absolute;
+  font: var(--ag-vi-question-weight, 650) min(20px, var(--ag-vi-question-size, 15px)) / 22px
+    var(--frame-mono);
+  height: 37px;
+  min-height: 37px;
+  padding: 5px 20px 0;
+  gap: 10px;
+  cursor: move;
+  justify-content: flex-start;
+}
+.region-title small {
+  flex: none;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.readingRun .region-title:disabled {
+  opacity: 1;
+  cursor: inherit;
+  pointer-events: none;
+}
+.marquee {
+  background: color-mix(in srgb, var(--ag-vi-connect, var(--ag-zone-connect)) 14%, transparent);
+  outline: 1px solid var(--frame-ink);
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Keep every state inside the same world rectangle. A separate outside
+   ring identifies keyboard focus even when a different step is selected. */
+.board-node {
+  position: absolute;
+  z-index: 0;
+  padding: 0;
+  margin: 0;
+  max-width: none;
+  background: var(--frame-paper);
+  color: var(--frame-ink);
+}
+.board-node::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  border: 1px solid var(--field-edge);
+}
+.board-node:hover::after {
+  border-color: var(--frame-ink);
+  border-width: 1.5px;
+}
+.board-node.selected::after,
+.board-node.pressed::after {
+  border: 2px solid var(--frame-ink);
+}
+.board-node.selected {
+  z-index: 1;
+}
+.board-node:focus-within,
+.board-node.receiving {
+  z-index: 2;
+}
+/* Distant steps remain actionable. Only their outline recedes. */
+.board-node.dim:not(:hover, :focus-within, .linking, .pressed)::after {
+  border-style: dashed;
+}
+.board-node .drag-face {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 0;
+  text-align: left;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  cursor: move;
+  font-family: var(--frame-mono);
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  background: transparent;
+  transform: none;
+  transition: none;
+}
+.readingRun .board-node .drag-face {
+  cursor: pointer;
+}
+.board-node .drag-face:hover:enabled {
+  background: var(--graph-over);
+}
+.board-node.pressed .drag-face:enabled,
+.board-node .drag-face:active:enabled {
+  background: var(--graph-press);
+  cursor: grabbing;
+}
+.board-node.pressed .drag-face::after,
+.board-node .drag-face:active::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--frame-ink);
+  pointer-events: none;
+}
+.board-node .drag-face:focus-visible {
+  outline: none;
+}
+.board-node .drag-face:focus-visible::before {
+  content: '';
+  position: absolute;
+  inset: -3px -7px;
+  box-shadow: 0 0 0 var(--isolation) var(--ag-vi-paper-edge, var(--frame-paper));
+  outline: var(--ring) solid var(--frame-focus);
+  outline-offset: var(--isolation);
+  pointer-events: none;
+}
+.board-node:is(.receiving, .refused, .canDrop) .drag-face:focus-visible::before {
+  inset-inline-start: -13px;
+}
+.board-node.linking .drag-face:focus-visible::before {
+  inset-inline-end: -13px;
+}
+.name {
+  flex: 0 0 42px;
+  gap: 10px;
+  padding-inline: 16px;
+  border-bottom: 1px solid var(--fine);
+  font: var(--ag-vi-question-weight, 650) min(20px, var(--ag-vi-question-size, 15px)) / 22px
+    var(--frame-mono);
+}
+.name small {
+  flex: none;
+  font: 650 min(21px, var(--ag-vi-section-size, 16px)) / 22px var(--frame-mono);
+  font-variant-numeric: tabular-nums;
+}
+.name small::after {
+  content: '';
+  display: inline-block;
+  vertical-align: -2px;
+  width: 10px;
+  height: 3px;
+  margin-left: 2px;
+  background: currentColor;
+}
+.name b {
+  font-weight: inherit;
+}
+.board-node .name .step-point {
+  margin-left: auto;
+  width: 11px;
+  height: 12px;
+}
+.board-node.current .name {
+  background: var(--ag-vi-select-bg, var(--frame-ink));
+  color: var(--ag-vi-select-ink, var(--frame-paper));
+  border-bottom-color: var(--ag-vi-select-bg, var(--frame-ink));
+}
+.board-node.current .name small::after {
+  background: var(--ag-vi-apps, var(--ag-zone-apps));
+}
+.node-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 10px 16px 0;
+  height: 22px;
+}
+/* The last 42 units fit two 20-unit rows. Give the group its own line
+   when a long status or destination would otherwise squeeze it away. */
+.node-line + .node-line {
+  height: 38px;
+  margin-top: 0;
+  flex-wrap: wrap;
+  align-content: center;
+  row-gap: 0;
+}
+.node-line.split-role {
+  column-gap: 0;
+}
+.split-role .wallet-text {
+  flex-basis: 100%;
+}
+.model-text {
+  font: 520 min(18px, var(--ag-vi-body-size, 14px)) / 22px var(--frame-mono);
+}
+.wallet-text {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  gap: 4px;
+  font: 450 min(16px, var(--ag-vi-control-size, 13px)) / 20px var(--frame-mono);
+  color: var(--muted);
+}
+.wallet-unlinked,
+.node-role {
+  flex: none;
+  font: 600 min(15px, var(--ag-vi-hint-size, 12px)) / 18px var(--frame-mono);
+}
+.node-role,
+.node-status {
+  margin-inline-start: auto;
+}
+.node-status {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  font: 650 min(16px, var(--ag-vi-control-size, 13px)) / 20px var(--frame-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.node-status svg {
+  width: 16px;
+  height: 16px;
+}
+[data-state='active'] .node-status svg {
+  width: 22px;
+  color: var(--ag-vi-run, var(--frame-ink));
+}
+[data-state='done'] .node-status {
+  color: var(--ag-vi-ok, var(--ag-good-ink));
+  font-weight: 550;
+}
+[data-state='failed'] .node-status,
+.wallet-text.missing {
+  color: var(--frame-issue);
+}
+.wallet-text.missing {
+  font-weight: 550;
+}
+[data-state='waiting'] .node-status,
+[data-state='skipped'] .node-status {
+  color: var(--muted);
+}
+
+/* The target grows in world units as the camera retreats. The visible
+   socket stays centred on the real edge endpoint at every zoom. */
+.board-node .port {
+  position: absolute;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: var(--port-hit);
+  height: var(--port-hit);
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  cursor: crosshair;
+  background: transparent;
+  touch-action: none;
+}
+.port::before {
+  content: '';
+  box-sizing: border-box;
+  grid-area: 1/1;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--frame-ink);
+  background: var(--frame-paper);
+}
+.inlet {
+  left: 0;
+}
+.outlet {
+  left: 100%;
+}
+.outlet::before {
+  width: 12px;
+  height: 12px;
+  background: var(--frame-ink);
+}
+.board-node .port:hover:enabled {
+  background: transparent;
+}
+.port:hover::before,
+.board-node.linking .outlet::before,
+.board-node.canDrop.receiving .inlet::before,
+.board-node.canDrop .inlet:focus-visible::before,
+.board-node.canDrop:has(.drag-face:focus-visible) .inlet::before {
+  outline: 2px solid var(--frame-ink);
+  outline-offset: 4px;
+}
+.board-node.refused :is(.drag-face, .inlet) {
+  cursor: not-allowed;
+}
+.board-node.canDrop .drag-face {
+  cursor: crosshair;
+}
+.board-node.refused:not(.linking) .inlet::before,
+.linking .inlet:is(:hover, :focus-visible)::before {
+  width: 22px;
+  height: 22px;
+  border-color: var(--frame-issue);
+  background: var(--ag-vi-bad-paper, var(--frame-paper));
+  outline: none;
+}
+.inlet svg {
+  grid-area: 1/1;
+  width: 17px;
+  height: 17px;
+  stroke-width: 2.5;
+  color: var(--frame-issue);
+  pointer-events: none;
+}
+.linking .inlet:not(:hover, :focus-visible) svg {
+  display: none;
+}
+.board-node .port:focus-visible {
+  outline: var(--ring) solid var(--frame-focus);
+  outline-offset: var(--isolation);
+  box-shadow: 0 0 0 var(--isolation) var(--ag-vi-paper-edge, var(--frame-paper));
+}
+.canvas-foot {
+  border-top: 1px solid var(--field-edge);
+  padding: 4px 10px;
+  gap: 3px;
+  min-height: 44px;
+  flex: none;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+  background: var(--frame-paper);
+}
+.canvas-foot .muted {
+  min-width: 0;
+  font: var(--meta-type);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  margin-left: auto;
+  padding-right: 7px;
+}
+.percent {
+  padding: 0 5px;
+  font: var(--meta-type);
+  font-family: var(--frame-mono);
+  font-variant-numeric: tabular-nums;
+  min-width: 46px;
+}
+.empty-board {
+  position: absolute;
+  /* The sibling viewport and this overlay share .network-window. Its
+     bounds exclude the zoom bar, tool rows and inspector. */
+  inset: 0;
+  margin: auto;
+  width: max-content;
+  height: max-content;
+  max-width: calc(100% - 16px);
+  max-height: 100%;
+  overflow: auto;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 16px;
+  padding: min(20px, 3cqw);
+  background: var(--frame-paper);
+  font: var(--ag-vi-section-weight, 600) var(--ag-vi-section-size, 16px) /
+    var(--ag-vi-section-line, 24px) var(--frame-font);
+  overflow-wrap: anywhere;
+}
+.empty-board > svg {
+  width: 24px;
+  height: 24px;
+}
+.empty-board .border {
+  font: var(--control-type);
+  min-height: var(--ag-vi-common-hit, 32px);
+  background: var(--ag-vi-action, var(--frame-ink));
+  color: var(--ag-vi-on-action, var(--frame-paper));
+  white-space: normal;
+}
+.empty-board .primary:hover:enabled {
+  background: var(--ag-vi-action-over, var(--frame-ink));
+}
+.empty-board .primary:active:enabled {
+  background: var(--ag-vi-action-press, var(--frame-ink));
+  transform: none;
+  transition: none;
+}
+
+.family-index {
+  display: flex;
+  gap: 6px 16px;
+  flex-wrap: wrap;
+  font: var(--meta-type);
+  margin: 10px 15px;
+  overflow-wrap: anywhere;
+}
+.provider-swatch {
+  display: inline-block;
+  vertical-align: 1px;
+  background: var(--provider);
+  width: 9px;
+  height: 9px;
+  margin-right: 9px;
+}
+.canvas-foot button {
+  flex: none;
+  min-height: var(--ag-vi-compact-hit, 28px);
+}
+.canvas-foot button.icon {
+  width: var(--ag-vi-common-hit, 32px);
+  height: var(--ag-vi-common-hit, 32px);
+  padding: 0;
+}
+.canvas-foot button[aria-pressed='true'] {
+  background: var(--node-tint);
+  box-shadow: inset 0 -2px 0 var(--frame-ink);
+}
+:is(.network-panel, .canvas-foot) button:disabled {
+  opacity: 1;
+  color: var(--ag-vi-disabled, var(--muted));
+  background: var(--frame-plane);
+}
+:is(.network-panel, .canvas-foot) button:hover:enabled,
+.region-title:hover:enabled {
+  background: var(--graph-over);
+}
+:is(.network-panel, .canvas-foot) button:active:enabled,
+.region-title:active:enabled {
+  background: var(--graph-press);
+  box-shadow: inset 0 0 0 1px var(--frame-ink);
+  transition: none;
+}
+:is(.network-panel, .canvas-foot, .empty-board) button:focus-visible,
+.region-title:focus-visible,
+.search-row input:focus-visible {
+  outline: var(--graph-focus-width) solid var(--frame-focus);
+  outline-offset: var(--graph-focus-offset);
+}
+.canvas-foot button:focus-visible,
+.result-list button:focus-visible {
+  outline-offset: calc(-1 * var(--graph-focus-width));
+}
+.canvas-foot .split {
+  background: var(--fine);
+  height: 20px;
+  width: 1px;
+  margin-inline: 5px;
+  flex: none;
+}
+.empty-board .border svg,
+.network-panel svg,
+.canvas-foot button svg {
+  width: var(--graph-icon);
+  height: var(--graph-icon);
+}
+.canvas-foot .guide {
+  margin-left: 4px;
+}
+.panel-overlay {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--ag-vi-overlay, var(--frame-plane)) 45%, transparent);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 16px;
+  z-index: 4;
+}
+.network-panel {
+  background: var(--frame-paper);
+  width: min(100%, 590px);
+  max-height: 100%;
+  border: 1px solid var(--frame-ink);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font: var(--control-type);
+}
+.network-panel > :not(.result-list, dl) {
+  flex: none;
+}
+.network-panel button {
+  min-height: var(--ag-vi-compact-hit, 28px);
+  font: var(--control-type);
+}
+.network-panel button.icon {
+  width: var(--ag-vi-common-hit, 32px);
+  height: var(--ag-vi-common-hit, 32px);
+}
+.search-row {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--fine);
+}
+.search-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--ag-vi-common-hit, 32px);
+  font: var(--control-type);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 2px 6px;
+}
+.search-row:focus-within {
+  border-bottom-color: var(--frame-ink);
+}
+.result-list,
+.help dl {
+  margin: 0;
+  min-height: var(--ag-vi-menu-row, 34px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.result-list button {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) minmax(0, 0.9fr);
+  width: 100%;
+  min-height: var(--ag-vi-menu-row, 34px);
+  text-align: left;
+  border-top: 1px solid var(--fine);
+  padding: 4px 12px;
+}
+.result-list .chosen {
+  position: relative;
+  background: var(--node-tint);
+}
+.result-list .chosen::before {
+  content: '';
+  position: absolute;
+  inset-block: 6px;
+  inset-inline-start: 5px;
+  border-inline-start: 3px solid var(--frame-ink);
+  pointer-events: none;
+}
+.result-list small,
+.search-actions {
+  font: var(--meta-type);
+  color: var(--muted);
+}
+.search-actions {
+  padding: 3px 12px;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.search-actions button {
+  color: var(--frame-ink);
+  min-height: var(--ag-vi-compact-hit, 28px);
+  padding-inline: 5px;
+}
+.help {
+  max-width: 420px;
+}
+.help .spread,
+.help dl div {
+  padding: 7px 15px;
+  border-bottom: 1px solid var(--fine);
+}
+.help dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.help dt {
+  font-weight: 550;
+}
+.help dd {
+  margin: 0;
+  color: var(--muted);
+}
+@container (max-width:620px) {
+  .canvas-foot .muted {
+    display: none;
+  }
+  .canvas-foot .guide {
+    margin-left: auto;
+  }
+}
+@container (max-width:450px) {
+  .canvas-foot {
+    gap: 1px;
+    padding-inline: 4px;
+  }
+  .canvas-foot .split {
+    margin-inline: 2px;
+  }
+  .canvas-foot button.icon {
+    width: var(--ag-vi-compact-hit, 28px);
+  }
+  .panel-overlay {
+    padding: 6px;
+  }
+}
+@container (max-width:400px) {
+  .canvas-foot {
+    gap: 0;
+    padding-inline: 2px;
+  }
+  .canvas-foot .percent {
+    min-width: 42px;
+  }
+  .canvas-foot .split {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drawing button {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .viewport {
+    --frame-ink: CanvasText;
+    --frame-paper: Canvas;
+    --frame-plane: Canvas;
+    --frame-issue: CanvasText;
+    --graph-over: Canvas;
+    --graph-press: Canvas;
+    --muted: CanvasText;
+    --fine: CanvasText;
+    background: Canvas;
+    forced-color-adjust: none;
+  }
+  .board-node::after {
+    border-color: CanvasText;
+  }
+  .board-node.current .name {
+    background: Highlight;
+    color: HighlightText;
+  }
+  .board-node.current .name small::after {
+    background: HighlightText;
+  }
+  .provider-swatch,
+  .region::before {
+    background: CanvasText;
+  }
+  .marquee {
+    outline: 2px dashed Highlight;
+    background: transparent;
+  }
+  .canvas-foot button[aria-pressed='true'] {
+    border: 2px solid Highlight;
+  }
+  .result-list .chosen {
+    border-color: Highlight;
+  }
+  .result-list .chosen::before {
+    border-color: ButtonText;
+  }
+}

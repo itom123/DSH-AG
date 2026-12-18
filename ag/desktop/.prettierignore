@@ -1,0 +1,3 @@
+# Derived from the pinned upstream shell and AG workbench plugin.
+runtime/desktop-host.mjs
+runtime/ag-ui/client.js

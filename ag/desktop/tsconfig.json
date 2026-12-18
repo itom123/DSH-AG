@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023", "DOM", "DOM.Iterable", "DOM.AsyncIterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "isolatedModules": true,
+    "allowImportingTsExtensions": true,
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["node", "vite/client"],
+    "noUnusedLocals": true,
+    "paths": { "vue": ["./node_modules/vue"], "@brand/*": ["../frontend/src/components/brand/*"] }
+  },
+  "include": ["src/**/*.ts", "src/**/*.vue", "tests/*.ts", "vite.config.ts"]
+}

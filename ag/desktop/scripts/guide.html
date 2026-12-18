@@ -1,0 +1,819 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>AG_&gt; · 一张指挥图，两名子智能体</title>
+    <style>
+      :root {
+        --paper: #fff;
+        --ink: #101010;
+        --sub: #5f6265;
+        --line: #d4d5d5;
+        --base: #f6f7f7;
+        --brand: #ff9a3c;
+        --accent: #006b60;
+        --mono: Consolas, 'SFMono-Regular', ui-monospace, monospace;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #101112;
+          --ink: #f6f6f4;
+          --sub: #b3b6b9;
+          --line: #414348;
+          --base: #18191b;
+          --accent: #6bd9c8;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          15px/1.72 -apple-system,
+          BlinkMacSystemFont,
+          'Segoe UI',
+          'Microsoft YaHei UI',
+          'PingFang SC',
+          sans-serif;
+        overflow-wrap: anywhere;
+      }
+      button,
+      a {
+        border-radius: 0;
+        cursor: pointer;
+        color: inherit;
+        font: inherit;
+        text-decoration: none;
+      }
+      button,
+      .action {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--line);
+        background: var(--paper);
+        min-height: 42px;
+        padding: 8px 14px;
+        line-height: 1.45;
+        font-size: 14px;
+        font-weight: 550;
+        gap: 10px;
+      }
+      button:hover,
+      .action:hover {
+        background: var(--base);
+        border-color: var(--ink);
+      }
+      button[aria-pressed='true'],
+      .solid,
+      .solid:hover {
+        color: var(--paper);
+        background: var(--ink);
+        border-color: var(--ink);
+      }
+      :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      button:disabled {
+        cursor: default;
+        border-color: var(--line);
+        color: var(--sub);
+        opacity: 0.6;
+      }
+      header,
+      .row,
+      footer,
+      .pager,
+      .platform,
+      figcaption,
+      .actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header {
+        border-bottom: 1px solid var(--line);
+        padding: 12px clamp(16px, 3vw, 56px);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font: 600 16px/1.5 var(--mono);
+      }
+      .brand span {
+        white-space: nowrap;
+      }
+      .brand em {
+        color: var(--brand);
+        font-style: normal;
+      }
+      .brand::before {
+        content: '';
+        width: 9px;
+        height: 17px;
+        background: var(--brand);
+      }
+      .picker {
+        margin-left: auto;
+      }
+      .platform {
+        gap: 0;
+      }
+      .platform button {
+        font: 500 13px/1.4 var(--mono);
+        padding: 8px 14px;
+        min-height: 38px;
+      }
+      main {
+        width: min(1520px, 94%);
+        margin: 0 auto;
+        padding: clamp(20px, 3vw, 48px) 0 28px;
+      }
+      h1,
+      h2,
+      p,
+      figure {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(24px, 2.3vw, 36px);
+        line-height: 1.32;
+        letter-spacing: -0.025em;
+        font-weight: 650;
+      }
+      .subline,
+      figcaption,
+      .tip,
+      footer {
+        font-size: 13px;
+        color: var(--sub);
+      }
+      .subline {
+        margin: 8px 0 22px;
+        font-size: 14px;
+      }
+      nav {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        border: 1px solid var(--line);
+        margin-bottom: 24px;
+      }
+      nav button {
+        position: relative;
+        justify-content: flex-start;
+        padding: 14px clamp(9px, 1.2vw, 20px);
+        border: 0;
+        gap: 10px;
+        min-height: 48px;
+      }
+      nav button + button {
+        border-left: 1px solid var(--line);
+      }
+      nav button[aria-current='step'] {
+        background: var(--base);
+        font-weight: 650;
+      }
+      nav button[aria-current='step']::after {
+        content: '';
+        height: 3px;
+        position: absolute;
+        inset: auto 0 0;
+        background: var(--brand);
+      }
+      nav span {
+        font: 13px var(--mono);
+        color: var(--sub);
+      }
+      .stage {
+        display: grid;
+        grid-template-columns: minmax(298px, 31fr) minmax(0, 69fr);
+        align-items: start;
+        gap: clamp(20px, 3vw, 54px);
+      }
+      h2 {
+        font-size: clamp(20px, 1.5vw, 25px);
+        line-height: 1.42;
+        letter-spacing: -0.01em;
+      }
+
+      p + p,
+      h2 + p,
+      .actions,
+      .example {
+        margin-top: 15px;
+      }
+      article {
+        max-width: 40em;
+      }
+      article p b {
+        font-weight: 650;
+      }
+      .tip {
+        border-left: 3px solid var(--accent);
+        padding: 2px 0 2px 13px;
+        line-height: 1.65;
+        margin-top: 22px;
+      }
+      .actions {
+        justify-content: flex-start;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .screenshot {
+        padding: 0;
+        position: relative;
+        display: block;
+        width: 100%;
+        cursor: zoom-in;
+        overflow: hidden;
+        background: var(--base);
+      }
+      .screenshot img {
+        width: 100%;
+        max-height: 640px;
+        object-fit: contain;
+        display: block;
+      }
+      figcaption {
+        margin-top: 9px;
+        gap: 10px;
+        font-size: 12px;
+        line-height: 1.55;
+      }
+      figure {
+        min-width: 0;
+      }
+      figcaption span:last-child {
+        flex-shrink: 0;
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding-top: 16px;
+        margin-top: 24px;
+      }
+      .pager {
+        gap: 6px;
+        flex: none;
+      }
+      .counter {
+        font: 13px var(--mono);
+        min-width: 58px;
+        text-align: center;
+      }
+      dialog {
+        margin: auto;
+        padding: 0;
+        max-width: none;
+        max-height: none;
+        width: 98vw;
+        height: 96%;
+        border: 1px solid var(--line);
+        color: var(--ink);
+        background: var(--paper);
+      }
+      dialog::backdrop {
+        background: #111c;
+      }
+      dialog[open] {
+        display: flex;
+        flex-direction: column;
+      }
+      dialog .row {
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--line);
+        font-size: 13px;
+      }
+      dialog .row button {
+        flex: none;
+      }
+      .view {
+        flex: 1;
+        overflow: auto;
+        display: grid;
+        place-items: center;
+        background: var(--base);
+      }
+      .view img {
+        display: block;
+      }
+      .example {
+        padding: 12px;
+        white-space: normal;
+        border: 1px solid var(--line);
+        background: var(--base);
+        font-size: 14px;
+        line-height: 1.65;
+        user-select: all;
+      }
+      #feedback {
+        color: var(--accent);
+        font-size: 13px;
+      }
+      code {
+        font-family: var(--mono);
+        font-size: 0.95em;
+      }
+      @media (max-width: 980px) {
+        .stage {
+          grid-template-columns: 1fr;
+          gap: 20px;
+        }
+        article {
+          max-width: 100%;
+        }
+        nav {
+          grid-template-columns: repeat(3, 1fr);
+        }
+        nav button:nth-child(4) {
+          border-left: 0;
+        }
+        nav button:nth-child(n + 4) {
+          border-top: 1px solid var(--line);
+        }
+        nav button {
+          padding: 10px 12px;
+        }
+        .screenshot img {
+          max-height: none;
+        }
+        .brand .version {
+          display: none;
+        }
+        footer {
+          flex-wrap: wrap;
+        }
+        .tip {
+          margin-top: 14px;
+        }
+        footer .pager {
+          order: -1;
+          width: 100%;
+          justify-content: space-between;
+        }
+        main {
+          width: auto;
+          margin: 0 18px;
+        }
+      }
+      @media (max-width: 670px) {
+        header {
+          flex-wrap: wrap;
+        }
+        .platform button {
+          min-height: 44px;
+          padding-inline: 8px;
+        }
+      }
+      @media (max-width: 460px) {
+        [data-system] {
+          width: 100%;
+        }
+        [data-system] button {
+          flex: 1;
+        }
+      }
+      @media (max-width: 580px) {
+        header {
+          padding: 12px 14px;
+          gap: 8px;
+        }
+        .brand {
+          font-size: 15px;
+          gap: 6px;
+        }
+        .brand::before {
+          width: 7px;
+          height: 14px;
+        }
+        .platform button {
+          min-height: 44px;
+          padding: 6px 10px;
+          font-size: 12px;
+        }
+        main {
+          margin: 0 14px;
+        }
+        nav {
+          margin-bottom: 20px;
+        }
+        nav button {
+          font-size: 13px;
+          gap: 4px;
+          justify-content: center;
+          min-height: 44px;
+          padding: 9px 2px;
+        }
+        nav span {
+          font-size: 11px;
+        }
+        h1 {
+          font-size: 22px;
+        }
+        .subline {
+          margin-bottom: 16px;
+        }
+        figcaption {
+          align-items: flex-start;
+          flex-direction: column;
+          gap: 3px;
+        }
+        .pager button,
+        .actions button,
+        .action {
+          min-height: 44px;
+        }
+        dialog {
+          height: 98%;
+        }
+      }
+      @media (max-width: 360px) {
+        nav span {
+          display: none;
+        }
+        .platform button {
+          font-size: 11px;
+          padding: 6px 8px;
+        }
+      }
+      @media (forced-colors: active) {
+        nav button[aria-current='step'],
+        button[aria-pressed='true'] {
+          outline: 2px solid Highlight;
+          outline-offset: -4px;
+        }
+      }
+      @media print {
+        main {
+          width: auto;
+          margin: 0;
+        }
+        nav,
+        .platform,
+        .pager,
+        .actions,
+        figure,
+        dialog,
+        footer {
+          display: none;
+        }
+        article[hidden] {
+          display: block;
+        }
+        article {
+          break-inside: avoid;
+          max-width: none;
+          margin-bottom: 26px;
+        }
+        .tip {
+          margin-top: 10px;
+        }
+        h2 + p,
+        p + p {
+          margin-top: 7px;
+        }
+        .subline {
+          margin-bottom: 26px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <span>AG<em>_</em>&gt;</span><span class="version">· __VERSION__</span>
+      </div>
+      <div class="platform picker" role="group" aria-label="图解语言">
+        <button type="button" lang="zh-CN" data-language="zh">中文</button>
+        <button type="button" lang="en" data-language="en">English</button>
+      </div>
+      <div class="platform" data-system role="group" aria-label="切换图示平台">
+        <button type="button" data-platform="native" aria-pressed="true">Windows</button
+        ><button type="button" data-platform="mac" aria-pressed="false">Apple Silicon</button>
+      </div>
+    </header>
+    <main>
+      <h1>一张指挥图，两名子智能体</h1>
+      <p class="subline">用一份小表试试并行复核。先在画布里选好模型和权限，再让两名子智能体各写一份结果。</p>
+      <nav aria-label="使用步骤"></nav>
+      <div class="stage">
+        <section aria-label="操作说明" aria-live="polite">
+          <article
+            data-key="group"
+            data-label="选分组"
+            data-photo="hub-account"
+            data-alt="账户设置里的默认分组、模型和统一余额"
+          >
+            <h2>把文件放进空白工作区</h2>
+            <p>
+              下载示例表，放入一个空文件夹。打开 AG_&gt;，登录自己的 AG
+              账户，核对配对码，选中要用的分组。回到桌面，选择这个文件夹。
+            </p>
+            <p>
+              在输入框旁选本次会话的分组。两名子智能体从<b>同一步</b>接受委派时，选同组内两款支持工具调用的模型，例如交响组里的
+              GPT 和 Claude。不同节点可分别选组。
+            </p>
+            <div class="actions">
+              <a class="action solid" id="csv" href="__CSV__" download="花卉 数据 #1.csv">下载示例 CSV ↓</a>
+            </div>
+            <p class="tip">
+              点左下角头像可更改新会话的默认值。按量分组共用账户余额，订阅额度单列。图解不会调用模型。
+            </p>
+          </article>
+          <article
+            data-key="graph"
+            data-label="画指挥图"
+            data-photo="service-gateway-bounds"
+            data-alt="起草、核对与定稿两个节点，右上角盾牌展开全图权限"
+          >
+            <h2>让第二步拿到第一步的结果</h2>
+            <p>
+              在输入框旁点<b>指挥画布</b>，选「起草与复核」。先点「起草」，在右侧选第一款模型。再点「核对与定稿」，选同一分组的第二款模型。
+            </p>
+            <p>
+              保留从第一个节点连到第二个节点的线。第一个节点读取表格，第二个节点接收结果，再调用两名子智能体独立复算。
+            </p>
+            <p class="tip">
+              右上角盾牌集中管理整张图、子智能体和模型。接下来只需根据当前设置补齐缺少的权限。
+            </p>
+          </article>
+          <article
+            data-key="agents"
+            data-label="子智能体"
+            data-photo="diagram-team"
+            data-alt="盾牌中的子智能体页可调整递归深度和并行数量"
+          >
+            <h2>给两名子智能体留出位置</h2>
+            <p>
+              点<b>盾牌 → 子智能体</b>。这次由最后一步的主会话直接委派，最大递归深度至少为
+              1，并行时要有两个空位。已有足够容量就跳过。
+            </p>
+            <p>
+              如果要让中间分支继续委派，点「允许二级委派」，核对层级和并行上限，再点「保存插件设置」。分支本身也占用一层。
+            </p>
+            <p class="tip">
+              层级和并行上限是本机当前账户的原生插件设置，会影响其他会话。未保存的修改不会生效。
+            </p>
+          </article>
+          <article
+            data-key="models"
+            data-label="模型授权"
+            data-photo="diagram-authorize"
+            data-alt="同组模型清单可一次勾选并授权两个模型"
+          >
+            <h2>一起授权图里的两款模型</h2>
+            <p>
+              在<b>模型授权</b>里核对分组和模型，勾选要开放的项，点「授权 2
+              个模型」。数量随待授权清单变化。保存后，本图会开启同组委派。
+            </p>
+            <p>
+              模型已获原生插件授权时，只需勾选「本图允许同组委派」。只用父步骤的同一款模型时，保留默认值即可。
+            </p>
+            <p class="tip">
+              批量授权会更新本机当前账户的插件清单，可点「撤销本次授权」。图内委派仍受 AG
+              分组权限约束。列表为空时，检查图中是否有同一已连接分组下的两款不同模型。
+            </p>
+          </article>
+          <article
+            data-key="access"
+            data-label="全图权限"
+            data-photo="diagram-menu"
+            data-alt="全图权限集中展示会话模式、五种权限和每步请求上限"
+          >
+            <h2>本轮统一允许工作区内修改</h2>
+            <p>
+              回到<b>全图权限</b>，先把每步上限调到 16，再选「工作区内修改」。两步合计最多 32
+              次图内模型请求，含子智能体和自动审查。标题等原生功能可能另外计费。
+            </p>
+            <p>
+              点「应用到本轮」。输入框会保留
+              <code>/ag</code
+              >，下一步把任务接在它后面。发送时核对分组、文件范围和上限，确认「运行一次」。所有节点都可能收到原任务与附件。
+            </p>
+            <p class="tip">
+              整图授权只对本轮生效。不需要完全访问。越界请求或「每次询问」仍须单独决定。选中多个节点还可一次禁用它们的工具。
+            </p>
+          </article>
+          <article
+            data-key="run"
+            data-label="核对结果"
+            data-photo="service-gateway-trace"
+            data-alt="执行图中核对与定稿步骤的请求数、两名子智能体与所用模型"
+          >
+            <h2>核对执行图和两个文件</h2>
+            <p>
+              保留 <code>/ag</code> 和后面的空格，把下面这段放到输入框。只在愿意按 AG 实际用量付费时发送。
+            </p>
+            <div class="example" id="task" tabindex="0">
+              起草时读取「花卉 数据 #1.csv」，列出 items
+              数值并求和。复核时并行委派两名子智能体，各用图内同组的一款不同模型独立重读表格并复算。一名只新建「west·复核
+              01.txt」，另一名只新建「east·复核
+              01.txt」，分别写出算式和合计。等两人返回后核对两份文件，在对话里汇报。权限或委派不足时说明原因，别代替子智能体写文件。
+            </div>
+            <div class="actions">
+              <button class="solid" id="copy" type="button">复制任务</button
+              ><span id="feedback" role="status"></span>
+            </div>
+            <p class="tip">
+              点进度栏查看执行图，核对两名子智能体与实际模型。两份文件都应算出 17 + 26 =
+              43。若显示「需核对」，点它定位受限步骤。实际模型可能采取不同操作。
+            </p>
+          </article>
+        </section>
+        <figure>
+          <button class="screenshot" type="button" aria-label="放大查看原始截图" aria-haspopup="dialog">
+            <img alt="" id="photo" />
+          </button>
+          <figcaption><span id="caption"></span><span>点击放大 ↗</span></figcaption>
+        </figure>
+      </div>
+      <footer>
+        <span>AG_&gt; · 离线图解 · 截图使用隔离账户与协议回放，模型和金额仅作演示。</span>
+        <div class="pager">
+          <button id="prev" type="button">← 上一步</button><span class="counter"></span
+          ><button class="solid" id="next" type="button">下一步 →</button>
+        </div>
+      </footer>
+    </main>
+    <dialog aria-labelledby="detail">
+      <div class="row"><span id="detail"></span><button type="button" autofocus>关闭 ×</button></div>
+      <div class="view"><img id="original" alt="" /></div>
+    </dialog>
+    <script>
+      const pictures = __SHOTS__
+      const get = selector => document.querySelector(selector)
+      const steps = Array.from(document.querySelectorAll('article'))
+      const systems = Array.from(document.querySelectorAll('[data-platform]'))
+      const number = i => String(i + 1).padStart(2, '0')
+      const dialog = get('dialog')
+      const tabs = steps.map((section, i) => {
+        const button = document.createElement('button')
+        button.type = 'button'
+        const badge = document.createElement('span')
+        badge.textContent = number(i)
+        button.append(badge, section.dataset.label)
+        button.onclick = () => openStep(i)
+        get('nav').append(button)
+        return button
+      })
+      let active = 0,
+        platform = 'native'
+      // The guide is portable. Never fetch a locale or a screenshot.
+      // Save the name the reader downloaded even if they change languages.
+      const english = __ENGLISH__
+      const languages = Array.from(document.querySelectorAll('[data-language]'))
+      const sample = get('#csv')
+      const zhFile = sample.download
+      const enFile = 'flower counts #1.csv'
+      let downloaded,
+        en = false
+      sample.addEventListener('click', () => {
+        downloaded = sample.download
+      })
+      const labels = [
+        ['title', 'AG_> · Two subagents, one graph'],
+        ['.picker', 'Guide language', 'aria-label'],
+        ['[data-system]', 'Screenshot platform', 'aria-label'],
+        ['h1', 'Two subagents, one graph'],
+        [
+          '.subline',
+          'Check a small table in parallel. Choose the models and permissions, then have each subagent write its own result.'
+        ],
+        ['nav', 'Steps', 'aria-label'],
+        ['section', 'Instructions', 'aria-label'],
+        ['#csv', 'Download sample CSV ↓'],
+        ['#copy', 'Copy task'],
+        ['.screenshot', 'Enlarge screenshot', 'aria-label'],
+        ['figcaption span:last-child', 'Click to enlarge ↗'],
+        [
+          'footer > span',
+          'AG_> · Offline guide. Screens use test accounts and simulated replies. Models and amounts are examples.'
+        ],
+        ['#prev', '← Previous'],
+        ['dialog button', 'Close ×']
+      ].map(([selector, value, attribute]) => {
+        const node = get(selector)
+        const original = attribute ? node.getAttribute(attribute) : node.textContent
+        return () => {
+          const text = en ? value : original
+          if (attribute) node.setAttribute(attribute, text)
+          else node.textContent = text
+        }
+      })
+      const pages = steps.map((article, i) => {
+        const title = article.querySelector('h2')
+        const fields = Array.from(article.querySelectorAll('p, #task'))
+        const original = {
+          ...article.dataset,
+          title: title.textContent,
+          body: fields.map(field => field.innerHTML)
+        }
+        return () => {
+          const current = en ? english[i] : original
+          for (const key of ['label', 'photo', 'alt']) article.dataset[key] = current[key]
+          title.textContent = current.title
+          // Only local, build-checked markup with emphasis and command names.
+          fields.forEach((field, n) => {
+            field.innerHTML = current.body[n]
+            if (field.id === 'task')
+              field.textContent = field.textContent
+                .trim()
+                .replace(/\s+/g, ' ')
+                .replace(en ? enFile : zhFile, sample.download)
+          })
+          tabs[i].lastChild.textContent = current.label
+        }
+      })
+      function changeLanguage(mode) {
+        en = mode === 'en'
+        document.documentElement.lang = en ? 'en' : 'zh-CN'
+        sample.download = downloaded || (en ? enFile : zhFile)
+        for (const button of languages)
+          button.setAttribute('aria-pressed', String(button.dataset.language === mode))
+        for (const translate of [...labels, ...pages]) translate()
+        openStep(active, false)
+      }
+      for (const button of languages) button.onclick = () => changeLanguage(button.dataset.language)
+      function paint() {
+        const entry = steps[active].dataset
+        const os = systems.find(button => button.dataset.platform === platform).textContent
+        for (const button of systems)
+          button.setAttribute('aria-pressed', String(button.dataset.platform === platform))
+        const uri = pictures[platform][entry.photo]
+        const img = get('#photo')
+        img.alt = os + ' · ' + entry.alt
+        img.src = uri
+        get('#caption').textContent = img.alt
+      }
+      function openStep(index, focus = true) {
+        active = Math.max(0, Math.min(steps.length - 1, index))
+        for (const [i, step] of steps.entries()) {
+          step.hidden = i !== active
+          if (i === active) tabs[i].setAttribute('aria-current', 'step')
+          else tabs[i].removeAttribute('aria-current')
+        }
+        get('.counter').textContent = number(active) + ' / ' + number(steps.length - 1)
+        get('#prev').disabled = !active
+        get('#next').textContent =
+          active === steps.length - 1 ? (en ? 'Start over ↑' : '回到开头 ↑') : en ? 'Next →' : '下一步 →'
+        get('#feedback').textContent = ''
+        paint()
+        if (focus) {
+          tabs[active].focus({ preventScroll: true })
+          window.scrollTo(0, 0)
+        }
+      }
+      for (const button of systems)
+        button.onclick = () => {
+          platform = button.dataset.platform
+          paint()
+        }
+      get('#prev').onclick = () => openStep(active - 1)
+      get('#next').onclick = () => openStep((active + 1) % steps.length)
+      get('.screenshot').onclick = () => {
+        get('#original').src = get('#photo').src
+        get('#original').alt = get('#detail').textContent = get('#photo').alt
+        dialog.showModal()
+        get('.view').scrollTo(0, 0)
+      }
+      dialog.querySelector('button').onclick = () => dialog.close()
+      document.addEventListener('keydown', e => {
+        if (dialog.open || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || getSelection()?.toString())
+          return
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault()
+          openStep(active + (e.key === 'ArrowRight' ? 1 : -1))
+        }
+      })
+      get('#copy').onclick = async () => {
+        const field = get('#task')
+        try {
+          await navigator.clipboard.writeText(field.innerText)
+          get('#feedback').textContent = en ? 'Copied. Paste after /ag.' : '已复制，粘贴到 /ag 后面'
+        } catch {
+          const range = document.createRange()
+          range.selectNodeContents(field)
+          const selection = getSelection()
+          selection.removeAllRanges()
+          selection.addRange(range)
+          get('#feedback').textContent = en
+            ? 'Selected. Press Ctrl+C or ⌘C.'
+            : '已选中文字，请按 Ctrl+C 或 ⌘C'
+        }
+      }
+      changeLanguage(navigator.language.toLowerCase().startsWith('zh') ? 'zh' : 'en')
+    </script>
+  </body>
+</html>

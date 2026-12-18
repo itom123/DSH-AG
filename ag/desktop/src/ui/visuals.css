@@ -1,0 +1,112 @@
+.visual-block {
+  margin: 15px 0;
+  border: 1px solid var(--fine);
+  container-type: inline-size;
+  font: var(--control-type);
+}
+.visual-toolbar {
+  gap: 0;
+  border-bottom: 1px solid var(--fine);
+  padding-inline: 7px;
+}
+.visual-toolbar button {
+  font: inherit;
+  min-height: 36px;
+  padding: 0 9px;
+}
+.visual-toolbar button[aria-pressed='true'] {
+  box-shadow: inset 0 -2px var(--ag-ink);
+  font-weight: 700;
+}
+.reading .visual-block > .table-scroll,
+.reading .visual-block > pre {
+  margin: 0;
+}
+.reading .visual-block > pre {
+  border: none;
+}
+.visual-block .table-scroll {
+  padding: 9px;
+}
+.chart-view {
+  padding: 12px 15px 15px;
+}
+.chart-heading {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.chart-heading select {
+  font: inherit;
+  max-width: 100%;
+  min-height: 32px;
+  padding: 0 7px;
+  color: var(--ag-ink);
+  background: var(--ag-paper);
+  border: 1px solid var(--ag-rule);
+}
+.reading .chart-view ul {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.reading .chart-view li + li {
+  margin-top: 12px;
+}
+.chart-view li .row {
+  flex-wrap: wrap;
+  gap: 0 7px;
+}
+.bar-track {
+  position: relative;
+  height: 12px;
+  background: var(--ag-paper-2);
+  margin-top: 4px;
+}
+.bar-fill {
+  position: absolute;
+  inset-block: 0;
+  background: var(--ag-zone-connect);
+}
+.bar-track i {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  border-left: 1px solid var(--ag-ink);
+}
+.diagram-view {
+  overflow: auto;
+  max-height: min(480px, 55vh);
+  padding-block: 5px;
+}
+.diagram-canvas {
+  position: relative;
+  margin: auto;
+}
+.diagram-canvas svg {
+  position: absolute;
+  inset: 0;
+}
+.diagram-step {
+  display: grid;
+  align-content: center;
+  text-align: center;
+  border: 1px solid var(--ag-ink);
+  box-shadow: inset 3px 0 var(--ag-zone-connect);
+  position: absolute;
+  font: var(--control-type);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+  padding-inline: 7px;
+}
+.visual-block :focus-visible {
+  outline: 2px solid var(--ag-ink);
+  outline-offset: -2px;
+}
+@media (forced-colors: active) {
+  .bar-fill,
+  .visual-toolbar button[aria-pressed='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

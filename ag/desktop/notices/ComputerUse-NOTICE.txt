@@ -1,0 +1,53 @@
+AG_> 0.6 · optional Computer Use
+
+On macOS the original DSH Computer Use.app comes from the official
+@deepseek-ai/dsh-cua-macos package and retains its upstream signature.
+The animation helper uses the macOS source in @deepseek-ai/dsh-cua-animations.
+See DeepSeek-Harness-LICENSE.txt.
+
+The following notices apply on Windows.
+
+The official @deepseek-ai/dsh-cua-windows executable and CuaProtocol are
+provided by DeepSeek Harness. AG builds the official animation helper from
+@deepseek-ai/dsh-cua-animations. See DeepSeek-Harness-LICENSE.txt.
+
+The service update to System.Text.Json, System.Text.Encodings.Web,
+System.IO.Pipelines and Microsoft.Bcl.AsyncInterfaces 11.0.1 is included
+in both components. For exact upstream file hashes and packaged versions
+see resources/runtime/ag-computer-use.json and the corresponding
+cua-helper.json and dsh-cua-animator.json inside resources/runtime.
+
+The following components use the MIT license in DotNet-LICENSE.txt.
+The copyright notices for the respective components are listed below.
+
+Vortice.Windows 2.4.2 · Vortice.Mathematics 1.4.25
+Copyright © Amer Koleci and Contributors
+https://github.com/amerkoleci/Vortice.Windows
+https://github.com/amerkoleci/Vortice.Mathematics
+
+SharpGen.Runtime and SharpGen.Runtime.COM 2.0.0-beta.13
+Copyright (c) 2010–2017 Alexandre Mutel, 2017–2018 Jeremy Koritzinsky
+https://github.com/SharpGenTools/SharpGenTools
+
+System.* and Microsoft.Bcl.*
+© Microsoft Corporation. All rights reserved.
+Copyright (c) .NET Foundation and Contributors
+https://github.com/dotnet/runtime
+https://github.com/dotnet/maintenance-packages
+https://github.com/dotnet/command-line-api
+See DotNet-THIRD-PARTY-NOTICES.txt and Bcl-THIRD-PARTY-NOTICES.txt.
+
+Humanizer.Core 3.0.10
+Copyright © 2012–2026 .NET Foundation and Contributors
+https://github.com/Humanizr/Humanizer
+
+Json.More.Net 3.0.1, JsonPointer.Net 7.0.2, JsonSchema.Net 9.4.0
+Copyright (c) .NET Foundation and Contributors
+https://github.com/json-everything/json-everything
+These libraries are included in the official DeepSeek Windows helper.
+The upstream NuGet packages also include a binary maintenance agreement.
+See json-everything-OSMFEULA.txt for its scope and payment terms.
+
+WindowsAPICodePack 8.0.15.2
+https://github.com/Wagnerp/Windows-API-CodePack-NET
+See WindowsAPICodePack-LICENSE.txt for the full attribution and terms.

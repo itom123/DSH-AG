@@ -1,0 +1,134 @@
+{
+  "note": "Synthetic subset of the frozen DESKTOP-DELIVERY-V1 fixture. No real account, key or credential.",
+  "source": {
+    "contract_sha256": "6bd8f770f8129bc1994eb4a72197c80c7a0e28344a03a90d752e02d26e9e1cb9",
+    "fixture_sha256": "4f7641daf9666e0562e3ce7262380d5c263a9199a4d9994bcbda47d6cedba656",
+    "baseline": "5d0e4c9b00a09bf0804abc5692c7cafbd547c6a3"
+  },
+  "synthetic_only": true,
+  "inputs": {
+    "delivery_id": "0123456789abcdef0123456789abcdef",
+    "delivery_secret": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+    "receipt_secret_digest": "6oZqdX5MOLq_qBJ8vppAnT4fk6AP8UiP9zX8-Rev_9A",
+    "grant_id": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8",
+    "time": 1797206400
+  },
+  "derivation": [
+    {
+      "purpose": "access",
+      "group_id": 31,
+      "message_utf8_hex": "41472d4465736b746f702d44656c69766572792d76310a494345694979516c4a69636f4b536f724c4330754c7a41784d6a4d304e5459334f446b364f7a7739506a380a6163636573730a3331",
+      "nonce": "S4-GyTHaa0QV8QMkOX34FE0C2g8g2IJM2NZzklWLqvs",
+      "token": "agd1.ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8.S4-GyTHaa0QV8QMkOX34FE0C2g8g2IJM2NZzklWLqvs",
+      "token_digest": "ixv1ONyHmnurIisxZP4Q9lwocVvYexgC8f29W_6olQo"
+    },
+    {
+      "purpose": "refresh",
+      "group_id": 31,
+      "message_utf8_hex": "41472d4465736b746f702d44656c69766572792d76310a494345694979516c4a69636f4b536f724c4330754c7a41784d6a4d304e5459334f446b364f7a7739506a380a726566726573680a3331",
+      "nonce": "p-MdqwS44LsHaTp2uDdtpihxqlhmGfc9QKKgIPQ9Dz0",
+      "token": "agdr1.ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8.p-MdqwS44LsHaTp2uDdtpihxqlhmGfc9QKKgIPQ9Dz0",
+      "token_digest": "8LisMvAXXaXqAm-dQUxXj0Q6QOCSGZk89O4rjHeilh4"
+    },
+    {
+      "purpose": "wallet",
+      "group_id": 7,
+      "message_utf8_hex": "41472d4465736b746f702d44656c69766572792d76310a494345694979516c4a69636f4b536f724c4330754c7a41784d6a4d304e5459334f446b364f7a7739506a380a77616c6c65740a37",
+      "nonce": "NWV_r7RFnhtNDIccDtmowlk4GYOR_H8KUcezPNpZIW8",
+      "token": "agd1.ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8.NWV_r7RFnhtNDIccDtmowlk4GYOR_H8KUcezPNpZIW8",
+      "token_digest": "hMr1DuK1unLrux_MLLWTVWlLx63Xeei_vEsNcYK2zPo"
+    }
+  ],
+  "examples": {
+    "pending": {
+      "version": 1,
+      "delivery_id": "0123456789abcdef0123456789abcdef",
+      "grant_id": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8",
+      "phase": "pending",
+      "ack_deadline": 1797206700,
+      "grant_expires": 0,
+      "profile": {
+        "user_id": 45,
+        "label": "SYNTHETIC PERSONAL ACCOUNT",
+        "group_id": 31,
+        "group_name": "Fixture composite",
+        "group_platform": "composite",
+        "image_group_ids": [
+          31
+        ],
+        "wallets": [
+          {
+            "group_id": 7,
+            "group_name": "Fixture OpenAI",
+            "group_platform": "openai"
+          }
+        ]
+      },
+      "session": null,
+      "initial_refresh_usable": false,
+      "runtime_available": false
+    },
+    "ack_active": {
+      "version": 1,
+      "delivery_id": "0123456789abcdef0123456789abcdef",
+      "grant_id": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8",
+      "phase": "active",
+      "ack_deadline": 1797206700,
+      "grant_expires": 1799798410,
+      "profile": {
+        "user_id": 45,
+        "label": "SYNTHETIC PERSONAL ACCOUNT",
+        "group_id": 31,
+        "group_name": "Fixture composite",
+        "group_platform": "composite",
+        "image_group_ids": [
+          31
+        ],
+        "wallets": [
+          {
+            "group_id": 7,
+            "group_name": "Fixture OpenAI",
+            "group_platform": "openai"
+          }
+        ]
+      },
+      "session": {
+        "image_group_ids": [
+          31
+        ],
+        "access_token": "agd1.ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8.S4-GyTHaa0QV8QMkOX34FE0C2g8g2IJM2NZzklWLqvs",
+        "refresh_token": "agdr1.ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8.p-MdqwS44LsHaTp2uDdtpihxqlhmGfc9QKKgIPQ9Dz0",
+        "expires_in": 600,
+        "grant_expires": 1799798410,
+        "user_id": 45,
+        "label": "SYNTHETIC PERSONAL ACCOUNT",
+        "group_id": 31,
+        "group_name": "Fixture composite",
+        "group_platform": "composite",
+        "key_id": 1234,
+        "protocol": "openai-completions",
+        "wallets": [
+          {
+            "group_id": 7,
+            "group_name": "Fixture OpenAI",
+            "group_platform": "openai",
+            "access_token": "agd1.ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8.NWV_r7RFnhtNDIccDtmowlk4GYOR_H8KUcezPNpZIW8"
+          }
+        ]
+      },
+      "initial_refresh_usable": true,
+      "runtime_available": true
+    },
+    "cancel": {
+      "version": 1,
+      "delivery_id": "0123456789abcdef0123456789abcdef",
+      "phase": "cancelled"
+    }
+  },
+  "forbidden_sentinels": [
+    "PRIVATE_OWNER_BALANCE_9137.42",
+    "PRIVATE_SUBSCRIPTION_7281",
+    "RAW_UPSTREAM_ERROR_5043.22",
+    "OTHER_DEVICE_KEY_8821"
+  ]
+}
