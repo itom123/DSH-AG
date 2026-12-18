@@ -2203,7 +2203,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         'cua-native.mjs': '8072138a8560df8a26065c4546f2c7b0f5899be57563dfda32a93fe463be84e1',
         'cua-offline.mjs': '51efbee7281a9f8e90efecad4ad780e380033406d7735bd31029a6e20ae7fee5',
         'primary.mjs': '1a17c6586269e070d0a94a908dd47f058043f1633454b5a7a3053bdd2f7cedf3',
-        'upstream.mjs': 'a75e950c6ddf5ce5c81b93a81732131569e6a8ef941e7aa11b751182d4fb3061',
+        'upstream.mjs': '278113a2f6820b8608ec98ba15df81f0af993e5b4af9d7d1d7513727f6e2468e',
         'voice-assets.mjs': '83df85b3e74c9fb3bdcd53e4c2358f5cb23b875a46369c098b21733e05decc07',
         'voice-copy.mjs': 'fb0585e179b79cca2d970974832503fd940c9c03d9ae9b3270adfa4e71462f9c',
         'media-choice.mjs': 'cd8e5ada72f9fc733de3ca7be255f87d39cf20797c11140de79eef41d52a63e7',
