@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test, { type TestContext } from 'node:test'
 import { c as createArchive } from 'tar'
-import { checkPin, materialize } from '../scripts/upstream.mjs'
+const { checkPin, materialize } = await import(new URL('../scripts/upstream.mjs', import.meta.url).href)
 
 const digest = (data: string | Buffer) => createHash('sha256').update(data).digest('hex')
 const ref = 'a'.repeat(40)

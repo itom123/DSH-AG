@@ -1,6 +1,6 @@
 # AG Desktop development
 
-This branch stages a DSH core upgrade. It is not the source revision of the 0.8.2 installers. The selected upstream revision is `9e7a0955611d0ce6ad198b8b750cbb90ee1d120b`. Its package metadata says 0.3.0-rc.4, but it is 258 commits beyond the release tag. The desktop runtime still pins 0.3.0-rc.1. Do not package that combination.
+AG Desktop builds from the published DSH release in `ag/desktop/scripts/dsh-sources.json` (currently `dsh-v0.3.0-rc.1`), matching the runtime dependencies. The tree outside `ag/` is pinned separately by `tracking.ref`. Where its files differ, builds use the release copies, not the checkout copies. These checks do not certify the runtime or any installer.
 
 ## Branches
 
@@ -29,8 +29,8 @@ Push the feature branch explicitly and target a pull request at **itom123/DSH-AG
 ## Upgrade procedure
 
 1. Fetch the official master branch through a read-only upstream remote. Compare it with origin/ag/desktop-current outside ag/. If the sync is stale or the trees differ, inspect upstream workflow changes and path collisions before starting.
-2. Create a new upgrade branch from ag/develop. Merge the selected upstream commit normally, preserving AG history. Never reset development to the automatic branch. Require an empty `git diff --name-only <upstream-sha> HEAD -- . ':(exclude)ag/**'` after integration.
-3. Verify the archive digest, source list and all module hashes. For this revision seven frame-forwarding inputs moved and five desktop inputs changed. Run the source check above. It checks the working files against Git objects and does not execute upstream code.
+2. Create a new upgrade branch from ag/develop. Merge the selected upstream commit normally, preserving AG history. Never reset development to the automatic branch. Require an empty `git diff --name-only <tracking.ref> HEAD -- . ':(exclude)ag/**'` after integration.
+3. Run the source check above with `--archive <path>` to verify the pinned source hashes against the release Git objects and cross-check the archive without extracting it. Review the reported drift between the release and tracking inputs.
 4. Build the exact upstream workspace in isolation with its pinned package manager. Verify the entire dependency graph, native binaries and platform helpers against that commit. Regenerate the desktop manifest and lock together in an isolated AG project. Do not substitute a same-version registry package or manually change a runtime stamp.
 5. Review the DSH session, permissions, context, subagent, plugin, connector and IPC changes. Preserve the AG update settings and retired Graph behavior. Run the native UI, package and regression checks, including old-write/new-append/old-read continuity, revocation, account switching and interrupted upgrade recovery.
 6. Build both editions on Windows x64 and macOS arm64 from one reviewed source revision. Pin the new predecessor inventories and validate real setup and rollback on disposable machines. Keep test packages in an unpublished draft. Publish production updates only with platform signing, approved offline update signatures, independent verification and authenticated service acceptance.
