@@ -1,8 +1,6 @@
-// Validate a development snapshot independently of the released package graph.
-// A shared package version does not identify a Git snapshot.
 import { createHash } from 'node:crypto'
-import { readFile, mkdir, writeFile, stat, realpath } from 'node:fs/promises'
-import { join, resolve, dirname } from 'node:path'
+import { readFile, mkdir, writeFile, stat, realpath, lstat, mkdtemp, rename } from 'node:fs/promises'
+import { join, resolve, isAbsolute } from 'node:path'
 import { x as extract } from 'tar'
 import { windowsOffline } from './build-pnpm.mjs'
 import pin from './dsh-sources.json' with { type: 'json' }
@@ -14,32 +12,73 @@ export const source = path => {
   if (!Object.hasOwn(pin.files, path)) throw Error('Unpinned DSH module: ' + path)
   return join(base, path)
 }
-export async function ready() {
+export function checkPin(pin, manifest) {
+  if (!/^[a-f0-9]{40}$/.test(pin.ref)) throw Error('Expected full Git ID for DSH release')
+  if (!/^[a-f0-9]{64}$/.test(pin.sha256)) throw Error('Expected SHA-256 for DSH archive')
   if (pin.release.startsWith('snapshot-'))
     throw Error(
       'DSH development snapshot requires an exact-source dependency build and reviewed runtime policy'
     )
+  const release = /^dsh-v(\d+\.\d+\.\d+(?:-[a-z]+\.\d+)?)$/.exec(pin.release)
+  if (!release) throw Error('Invalid DSH release label')
+  const versions = ['dependencies', 'devDependencies', 'optionalDependencies'].flatMap(group =>
+    Object.entries(manifest[group] ?? {})
+      .filter(([name]) => name === '@deepseek-ai/dsh' || name.startsWith('@deepseek-ai/dsh-'))
+      .map(([, version]) => version)
+  )
+  if (
+    manifest.dependencies?.['@deepseek-ai/dsh'] !== release[1] ||
+    versions.some(version => version !== release[1])
+  )
+    throw Error('Mixed DSH releases')
+}
+
+export async function ready() {
   const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
-  if ('dsh-v' + manifest.dependencies['@deepseek-ai/dsh'] !== pin.release)
-    throw Error('Mismatched DSH releases')
-  return materialize()
+  checkPin(pin, manifest)
+  return materialize(base, pin)
 }
 
 // Allow source verification without granting runtime or packaging approval.
 export async function verifySnapshot() {
   if (!/^[a-f0-9]{40}$/.test(pin.ref) || pin.release !== 'snapshot-' + pin.ref)
     throw Error('Expected an exact DSH development snapshot')
-  await materialize()
+  await materialize(base, pin)
   return { ref: pin.ref, files: Object.keys(pin.files).length }
 }
 
-async function materialize() {
+export async function materialize(base, pin, offline = windowsOffline) {
   await mkdir(base, { recursive: true })
   if ((await realpath(base)) !== base) throw Error('Unexpected upstream directory')
+  const top = new Set()
+  for (const name of Object.keys(pin.files)) {
+    const parts = name.split('/')
+    if (isAbsolute(name) || parts.some(part => !part || part === '.' || part === '..' || /[\\:]/.test(part)))
+      throw Error('Invalid DSH input path: ' + name)
+    if (/^(pin\.json|.*\.tar\.gz|\.stale-.*)$/i.test(parts[0]))
+      throw Error('Invalid DSH cache input: ' + name)
+    top.add(parts[0])
+  }
+  const stampPath = join(base, 'pin.json')
+  const stamp = JSON.stringify({ ref: pin.ref, sha256: pin.sha256 })
+  const ifPresent = e => {
+    if (e.code !== 'ENOENT') throw e
+  }
+  const oldStamp = await readFile(stampPath, 'utf8').catch(ifPresent)
+  if (oldStamp !== stamp) {
+    // Move aside only extracted inputs and the old stamp, leaving archives reusable.
+    let stale
+    for (const entry of ['pin.json', ...top]) {
+      const path = join(base, entry)
+      if (!(await lstat(path).catch(ifPresent))) continue
+      stale ??= await mkdtemp(join(base, '.stale-'))
+      await rename(path, join(stale, entry))
+    }
+  }
   const missing = new Set()
   for (const name of Object.keys(pin.files)) {
     if (
-      !(await stat(source(name)).catch(e => {
+      !(await stat(join(base, name)).catch(e => {
         if (e.code !== 'ENOENT') throw e
       }))
     )
@@ -52,7 +91,7 @@ async function materialize() {
       data = await readFile(archive)
     } catch (e) {
       if (e.code !== 'ENOENT') throw e
-      if (windowsOffline()) throw Error('Offline build needs the pinned DSH sources or archive')
+      if (offline()) throw Error('Offline build needs the pinned DSH sources or archive')
       const result = await fetch(
         'https://codeload.github.com/deepseek-ai/deepseek-harness/tar.gz/' + pin.ref,
         { redirect: 'error', signal: AbortSignal.timeout(120000) }
@@ -75,9 +114,10 @@ async function materialize() {
     })
   }
   for (const [name, digest] of Object.entries(pin.files)) {
-    const path = source(name)
+    const path = join(base, name)
     if ((await realpath(path)) !== path || hash(await readFile(path)) !== digest)
       throw Error('Unexpected DSH input: ' + name)
   }
+  if (oldStamp !== stamp) await writeFile(stampPath, stamp, { flag: 'wx' })
   return base
 }
