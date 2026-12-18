@@ -391,9 +391,11 @@ export class DeliveryController {
     const record = parseRecord(saved, this.origin)
     if (record.restart === 'once' || !sameRecord(record, parseRecord(this.#store.record(), this.origin)))
       throw new DeliveryProblem('conflict')
+    if (this.#shutdown.signal.aborted || this.#quitTransport.signal.aborted) return 'pending'
     const run = this.#open({ id: record.id, secret: record.secret }, record.binding, undefined, record)
     try {
       const outcome = await this.#cancel(run)
+      if (outcome === 'idle') return 'pending'
       return outcome === 'pending' || outcome === 'unconfirmed' ? outcome : 'cancelled'
     } finally {
       this.#close(run)

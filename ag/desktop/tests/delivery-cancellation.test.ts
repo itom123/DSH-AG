@@ -121,3 +121,15 @@ test('interruption without a cancel keeps the approved handoff recoverable', asy
   assert.deepEqual(h.calls, ['prepare', 'ack', 'status', 'ack'])
   assert.equal(h.commits(), 1)
 })
+
+test('abandon during shutdown does not report an unsent cancel as complete', async t => {
+  const h = await hold(t, 'login', 'ack')
+  const closing = h.controller.close(false)
+  const record = h.disk()
+  assert.ok(record)
+  assert.equal(await h.controller.abandon(record), 'pending')
+  await closing
+  await h.result
+  assert.deepEqual(h.disk(), record)
+  assert.deepEqual(h.calls, ['prepare', 'ack'])
+})
