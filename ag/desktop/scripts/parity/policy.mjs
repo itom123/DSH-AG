@@ -2213,7 +2213,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         '../runtime/presets.mjs': '4b70f8f939c6b1466f707831ba9ceae23b8f8cae145097ae321c7fc581ca8dc7',
         '../src/graph-access.ts': 'd14108a5bd3e7dcf5ab2db40334b4ce11d543a9a66481c822819ccbc26e31f72',
         '../src/shared.ts': 'a5c69d5fbfe0164573c267e334713302c8e6a237e66f9e8a4be1e0df0533235f',
-        '../src/startup-recovery.ts': 'a76360f28cad590e1be68bc98452e75855c7fb4dd37f15d2327c40c3e637afb1',
+        '../src/startup-recovery.ts': '003760e9d9ecd73958fe77a8bc0a13862f531322213b34f0aa09a2fe7bab5f82',
         '../src/ui/App.vue': '4e6f64509b7c3a2e1b1eed09cb77a0757e2d6352f5c117fbb70c05b808166f09',
         '../src/ui/DeliveryChoice.vue': 'e9286efbf2de99b58f74ddbd3c5c8daac74530ce04fd445111c5fce5dc5f10b2',
         '../src/ui/style.css': '88381957cd9e8773de7efcf67a5ebb14b8032385c4f6bd1b8b331e4df3701f06',
@@ -2251,7 +2251,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         '../src/main/native.ts': 'b1fae2bbb1d50ac67a379dccb33ccec4139376c881adf156d52707d3d8bed910',
         '../src/main/native-view.ts': '341a0c678746c1ade02d7c10f4824be2651acc496df897fa0affec78b970ae34',
         '../src/main/workbench-load.ts': '60ce4bafec98a8dbe1002601bc53ebe6798ff76649c466a997705ad84484ca8b',
-        '../src/main/workbench.ts': '3feb021b49ae5c9f3e027395d46b4f01f34b201e311bbae7e164fdd0588fc271',
+        '../src/main/workbench.ts': 'b2dfddc40016ebff9d8c430514fb15fe76dec2c22b35ed2f764e1bc598d0fa76',
         // Validate scoped catalogue data and bind device refusals to their delivery phase.
         '../src/main/catalog.ts': 'c6fe1edef044ceca980e360ee08f9a1e69e484a16f276d347e823af1465b05ff',
         '../src/main/delivery-transport.ts': 'c1c0d896248e446bc0ab5b19105ad1b9c95ad91e6f99c7a800b0ee960ba94624',

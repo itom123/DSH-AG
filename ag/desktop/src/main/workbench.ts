@@ -2475,7 +2475,7 @@ export class Workbench {
     const model = s.model
     if (!this.#ready || this.#closing || !connection || !s.workspace || !s.walletId)
       throw new Problem('workspace')
-    if (!model) throw new Problem('model')
+    if (!model) throw new Problem(s.issue === 'noModels' ? 'noModels' : 'model')
     if (connection.catalogStatus(s.walletId).revision && chatOnlyModel(model)) throw new Problem('model')
     const groups = Object.entries({ ...s.catalogs, [s.walletId]: s.models }).map(([key, models]) => ({
       id: Number(key),
