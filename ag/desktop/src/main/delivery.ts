@@ -393,8 +393,8 @@ export class DeliveryController {
     }
   }
 
-  // Application exit: stop local work, send nothing more. A durable record
-  // stays for the next resume, as after a crash.
+  // Application exit stops ordinary delivery without requesting a cancel.
+  // An already accepted cancellation still owns its result.
   async close(seal = true) {
     this.#shutdown.abort()
     const run = this.#run
@@ -727,11 +727,13 @@ export class DeliveryController {
   }
 
   #cancel(run: Run): Promise<CancelOutcome> {
+    if (run.cancellation) return run.cancellation
+    if (run.closed || this.#shutdown.signal.aborted) return Promise.resolve('idle')
     this.#trusted = undefined
     this.#review = undefined
     run.cancelled = true
     run.stop.abort()
-    return (run.cancellation ??= this.#cancelNow(run))
+    return (run.cancellation = this.#cancelNow(run))
   }
   async #cancelNow(run: Run): Promise<CancelOutcome> {
     if (run.committing) {
@@ -797,19 +799,15 @@ export class DeliveryController {
   }
   async #sendCancel(run: Run) {
     const body = controlBody(run.identity)
-    for (let attempt = 0; attempt < this.#timing.attempts; attempt++) {
-      if (attempt)
-        await sleep(pauseFor(this.#timing, attempt - 1), undefined, { signal: this.#shutdown.signal }).catch(
-          () => undefined
-        )
-      if (this.#shutdown.signal.aborted) break
-      const reply = await deliveryPost(
-        this.origin,
-        'cancel',
-        body,
-        this.#shutdown.signal,
-        this.#timing.request
-      )
+    const { attempts, request } = this.#timing
+    // The accepted Stop owns a transport budget separate from both the
+    // ordinary run abort and application shutdown, including retry pauses.
+    const pauses = Array.from({ length: attempts - 1 }, (_, i) => pauseFor(this.#timing, i))
+    const signal = AbortSignal.timeout(attempts * request + pauses.reduce((total, delay) => total + delay, 0))
+    for (let attempt = 0; attempt < attempts; attempt++) {
+      if (attempt) await sleep(pauses[attempt - 1], undefined, { signal }).catch(() => undefined)
+      if (signal.aborted) break
+      const reply = await deliveryPost(this.origin, 'cancel', body, signal, request)
       if (reply.kind === 'ok') {
         try {
           parseCancel(reply.data, run.identity.id)

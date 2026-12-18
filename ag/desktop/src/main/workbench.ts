@@ -2537,7 +2537,9 @@ export class Workbench {
     this.#closing = true
     // Quit keeps a recoverable receipt. Detach before legacy cancellation.
     const stopDelivery = () => this.#delivery.close(false)
-    void this.#track(this.#discarding ? this.#discarding.then(stopDelivery, stopDelivery) : stopDelivery())
+    const delivery = this.#track(
+      this.#discarding ? this.#discarding.then(stopDelivery, stopDelivery) : stopDelivery()
+    )
     this.#renewal?.stop.abort()
     if (this.#saveDraft) {
       clearTimeout(this.#saveDraft)
@@ -2575,6 +2577,8 @@ export class Workbench {
       ])
       timer.abort()
     }
+    // Exact delivery Stop has its own retry budget, independent of legacy exchanges.
+    await delivery
     this.#closed = true
     // Turn cancellation and verified worker cleanup are independent outcomes.
     if (this.#workerStopFailures || signOutFailed) throw new Problem('engine')

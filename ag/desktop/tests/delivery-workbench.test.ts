@@ -1955,6 +1955,9 @@ for (const point of ['status', 'ack'] as const) {
       const reached = gate(),
         reply = gate()
       ag.plan[point] = [{ after: reached.open, answer: reply.promise }]
+      const cancelling = gate(),
+        cancelReply = gate()
+      ag.plan.cancel = [{ after: cancelling.open, answer: cancelReply.promise }]
       const original = held.device.delivery!
       ag.arrive.cancel = body =>
         body.delivery_id === original.id && body.delivery_secret === original.secret
@@ -1970,7 +1973,15 @@ for (const point of ['status', 'ack'] as const) {
       await bench.action({ type: 'cancelDelivery', ticket })
       const closing = bench.close()
       reply.open()
-      await Promise.all([job, closing])
+      try {
+        assert.equal(
+          await Promise.race([cancelling.promise.then(() => 'cancel'), closing.then(() => 'quit')]),
+          'cancel'
+        )
+      } finally {
+        cancelReply.open()
+        await Promise.all([job, closing])
+      }
       assert.ok(saved.equals(await env.bytes()))
       assert.equal(active(await env.disk()), held.prior)
       assert.equal(ag.calls.cancel, 1)
