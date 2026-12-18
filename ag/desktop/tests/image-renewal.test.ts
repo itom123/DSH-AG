@@ -38,6 +38,7 @@ function fakeAG() {
     images: [] as number[],
     wallets: [] as { group_id: number; group_name: string }[],
     probe: 200,
+    keyId: 7,
     revokeFails: false,
     newest: '',
     reuse: '',
@@ -53,7 +54,7 @@ function fakeAG() {
       group_id: 1,
       group_name: 'Projects',
       group_platform: 'openai',
-      key_id: 7,
+      key_id: ag.keyId,
       protocol: 'openai-completions',
       expires_in: 600,
       grant_expires: Math.floor(Date.now() / 1000) + 6000,
@@ -381,6 +382,8 @@ test('a confirmed replacement is adopted in place and the old grant is revoked o
   browser.during = () => {
     code = bench.product().renewal?.code ?? ''
   }
+  assert.equal(connection.imageAccess(1), undefined)
+  ag.keyId++
   ag.images = [1]
   const result = await bench.renewImages()
   assert.match(code, /^[A-Z0-9_-]{6}$/)
@@ -389,6 +392,7 @@ test('a confirmed replacement is adopted in place and the old grant is revoked o
   assert.equal(bench.harness(dir, () => {}).connection, connection)
   assert.ok(!connection.signal.aborted)
   const next = connection.session
+  assert.equal(next.account.keyId, ag.keyId)
   assert.equal(grantOf(next.refresh), ag.newest)
   assert.notEqual(grantOf(next.refresh), grantOf(first.refresh))
   assert.deepEqual(next.imageGroupIds, [1])
@@ -400,9 +404,7 @@ test('a confirmed replacement is adopted in place and the old grant is revoked o
   assert.equal(bench.state.tasks[0].title, 'kept')
   assert.equal(await bench.unsent(dir, 'session-1'), 'still here')
   assert.equal(bench.product().renewal, undefined)
-  // Image access is the new grant's, then the group's actual catalogue.
-  assert.deepEqual(connection.imageAccess(1), [])
-  await connection.models()
+  // Image access comes from the new grant and its freshly read catalogue.
   assert.deepEqual(connection.imageAccess(1), ['gpt-image-2'])
   // Work that may hold an old access token keeps the old grant alive.
   await pause(200)

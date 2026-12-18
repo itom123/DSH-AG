@@ -539,7 +539,7 @@ export class Workbench {
         this.#savingRenewal()
         await write
       })
-      this.#adopted()
+      await this.#adopted(connection, signal)
     } finally {
       this.#busy = false
     }
@@ -1300,7 +1300,7 @@ export class Workbench {
           const adopted = next
           await connection.adopt(adopted, retired => this.#commit(adopted, retired), device)
           next = undefined
-          this.#adopted()
+          await this.#adopted(connection, signal)
         } finally {
           this.#busy = false
         }
@@ -1361,17 +1361,18 @@ export class Workbench {
   // Keep the workspace, conversations, drafts and attachments. Only account
   // labels and group-scoped caches follow the new consent. Usage counters
   // belong to the replaced keys and are read again.
-  #adopted() {
+  async #adopted(connection: Connection, signal: AbortSignal) {
     const s = this.state
-    const next = this.#connection!.session
+    const next = connection.session
+    const wallet = s.walletId
+    const model = s.model ?? this.#preferred
     s.account = next.account
     s.wallets = allowedWallets(next)
-    const granted = new Set(s.wallets.map(w => w.groupId))
     // Even a retained group ID can now belong to a different key or grant.
-    // Keep only the intended selection while its new catalogue is loading.
+    // Only the intended model ID survives; all route terms must be read again.
     const loaded = Object.keys(s.catalogs ?? {}).map(Number)
     this.#catalogSequence++
-    this.#preferred = s.walletId ? this.#choice(s.walletId) : undefined
+    this.#preferred = undefined
     s.catalogs = {}
     s.models = []
     s.model = undefined
@@ -1379,12 +1380,35 @@ export class Workbench {
     s.walletUsage = undefined
     s.usage = undefined
     const remembered = this.#profile.defaultWallet
-    s.defaultWallet = remembered !== undefined && granted.has(remembered) ? remembered : next.account.groupId
-    if (s.walletId === undefined || !granted.has(s.walletId)) {
-      s.walletId = s.defaultWallet
-      this.#preferred = undefined
-    }
+    const granted = (id: number | undefined) => s.wallets!.some(w => w.groupId === id)
+    s.defaultWallet = remembered !== undefined && granted(remembered) ? remembered : next.account.groupId
+    s.walletId = granted(wallet) ? wallet : s.defaultWallet
     for (const group of loaded) for (const notify of this.#catalogListeners) notify(group)
+    // Cold recovery restores the workspace and its route in #sync(true).
+    if (!this.#ready || this.#closing) return
+    const group = s.walletId!
+    const intended = group === wallet ? model : undefined
+    const sameGrant = connection.catalogGuard(group, false)
+    const current = () =>
+      !this.#closing &&
+      !signal.aborted &&
+      this.#connection === connection &&
+      s.walletId === group &&
+      sameGrant()
+    try {
+      // A passive catalogue read cannot bind an unlinked wallet.
+      const rows = await connection.models(signal, group)
+      if (!current() || s.catalogs?.[group] !== rows) return
+      if (intended && rows.some(row => row.id === intended)) s.model = intended
+      else s.issue = 'model'
+      this.#preferred = intended
+    } catch (error) {
+      // The replacement is already durable. A failed read is not a failed consent.
+      if (current()) {
+        this.#preferred = intended
+        s.issue = issue(error) === 'noGroup' ? 'model' : issue(error)
+      }
+    }
   }
   #owner() {
     if (!this.#connection) throw new Problem('expired')
@@ -1737,13 +1761,20 @@ export class Workbench {
         const updated = await this.#track(
           this.#decideDelivery(a.ticket, a.decision, connection ? 'renewal' : 'login')
         )
-        if (
-          connection &&
-          this.#connection === connection &&
-          !this.#closing &&
-          (updated || (!this.state.workspace && (a.decision === 'later' || a.decision === 'discard')))
-        )
-          await this.#sync(!this.state.workspace)
+        if (connection && this.#connection === connection && !this.#closing) {
+          if (updated && this.state.workspace) {
+            // Adoption already verified the route (or left it unset). Read
+            // usage without letting startup's model suggestion run again.
+            const group = this.state.walletId
+            if (group && this.#wallet(group).keyId) {
+              const current = connection.catalogGuard(group, false)
+              const billed = await connection.usage(group)
+              if (!this.#closing && this.#connection === connection && current())
+                this.#recordUsage(group, billed)
+            }
+          } else if (!this.state.workspace && (updated || a.decision === 'later' || a.decision === 'discard'))
+            await this.#sync(true)
+        }
       } catch (e) {
         if (connection === this.#connection && issue(e) !== 'busy') await this.#handle(e)
       }
@@ -2441,11 +2472,10 @@ export class Workbench {
   harness(directory: string, onExit: () => void): NativeConfig {
     const connection = this.#connection
     const s = this.state
-    // An existing Host can retain its connection during in-place grant
-    // replacement. nativeGroups still requires an actual listed model to open.
-    const model = s.model ?? (s.walletId && !s.catalogs?.[s.walletId] ? this.#preferred : undefined)
-    if (!this.#ready || this.#closing || !connection || !s.workspace || !model || !s.walletId)
+    const model = s.model
+    if (!this.#ready || this.#closing || !connection || !s.workspace || !s.walletId)
       throw new Problem('workspace')
+    if (!model) throw new Problem('model')
     if (connection.catalogStatus(s.walletId).revision && chatOnlyModel(model)) throw new Problem('model')
     const groups = Object.entries({ ...s.catalogs, [s.walletId]: s.models }).map(([key, models]) => ({
       id: Number(key),
