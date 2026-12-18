@@ -6,6 +6,7 @@ import ts from 'typescript'
 import * as Vue from 'vue'
 import { compileScript, parse } from 'vue/compiler-sfc'
 import type { EmployeeView, ManagedBridge } from '../src/managed-desktop.ts'
+import { modelOptions } from '../src/model-options.ts'
 import { translate } from '../src/ui/managed/copy.ts'
 import english from '../src/en.json' with { type: 'json' }
 
@@ -48,15 +49,28 @@ function snapshot(revision: number, patch: Partial<EmployeeView> = {}): Employee
       revocation: 'none',
       lastError: null
     },
-    models: ['a', 'gpt-legacy', 'c', 'b', 'a'],
+    models: [
+      'claude-haiku-5-5',
+      'deepseek-flash',
+      'claude-opus-5-5',
+      'claude-sonnet-5-5',
+      'claude-haiku-5-5',
+      'kimi-k2.6'
+    ],
     catalog: {
       groupName: 'Assigned group',
       models: [
-        { id: 'a', vendor: 'Studio', vendorId: 'one', label: 'Same', priceText: 'Published unit price' },
-        { id: 'gpt-legacy', label: 'gpt-legacy' },
-        { id: 'c', vendor: 'Studio', vendorId: 'two', label: 'Same' },
-        { id: 'b', vendor: 'Studio', vendorId: 'one', label: long },
-        { id: 'a', vendor: 'Duplicate', label: 'Discarded', priceText: 'Second price' },
+        {
+          id: 'claude-haiku-5-5',
+          vendor: 'Studio',
+          vendorId: 'one',
+          label: 'Same',
+          priceText: 'Published unit price'
+        },
+        { id: 'deepseek-flash' },
+        { id: 'kimi-k2.6' },
+        { id: 'claude-opus-5-5', vendor: 'Studio', vendorId: 'two', label: 'Same' },
+        { id: 'claude-sonnet-5-5', vendor: 'Studio', vendorId: 'one', label: long },
         { id: 'outside', vendor: 'Withdrawn', priceText: 'Private' }
       ]
     },
@@ -99,6 +113,8 @@ function mount(locale: 'zh' | 'en' = 'en') {
     '../../i18n.ts': { tr: (key: string) => (uiLanguage.value === 'zh' ? key : dictionary[key]) },
     '../reactive-language.ts': { uiLanguage },
     './copy.ts': { translate },
+    '../../model-options.ts': { modelOptions },
+    '../ClosePreference.vue': { __esModule: true, default: { name: 'ClosePreference' } },
     '../StartupStatus.vue': { __esModule: true, default: startup },
     './ManagedDevice.vue': { __esModule: true, default: device }
   }
@@ -184,7 +200,7 @@ for (const lang of ['en', 'zh'] as const) {
         pinSet: false
       }
       page.watch(snapshot(3, { status, models: [], catalog: undefined, folder: false }))
-      page.reads[1].resolve(snapshot(2, { selected: 'a' }))
+      page.reads[1].resolve(snapshot(2, { selected: 'claude-haiku-5-5' }))
       await done
       retry()
       assert.equal(page.all(device)[0].props?.status.phase, 'revoked')
@@ -242,7 +258,7 @@ test('successful retry follows real startup and workspace progress without repla
   assert.equal(page.all(device).length, 0)
   page.watch(snapshot(2, { busy: 'refreshQuota' }))
   assert.equal(page.all(startup).length, 0)
-  page.watch(snapshot(3, { busy: 'workspace', selected: 'a' }))
+  page.watch(snapshot(3, { busy: 'workspace', selected: 'claude-haiku-5-5' }))
   assert.equal(page.all(startup)[0].props?.label, 'Opening workspace')
   assert.ok(!page.all('div').some(v => v.props?.role === 'status'))
   assert.equal(page.all(device).length, 0)
@@ -267,47 +283,47 @@ test('vendor groups retain model identity, order, disclosed prices and only sync
   )
   assert.deepEqual(
     page.all('optgroup').map(v => v.props?.label),
-    ['Studio', 'Other models', 'Studio']
+    ['Studio', 'DeepSeek', 'Studio']
   )
   assert.deepEqual(
     page.all('option').map(v => v.props?.value),
-    ['', 'a', 'b', 'gpt-legacy', 'c']
+    ['', 'claude-haiku-5-5', 'claude-sonnet-5-5', 'deepseek-flash', 'claude-opus-5-5']
   )
   assert.deepEqual(
     page
       .all('option')
       .slice(1)
       .map(v => v.children),
-    ['Same · a', long + ' · b', 'gpt-legacy', 'Same · c']
+    ['Same · Claude Haiku 5.5', long, 'DeepSeek V4.1 Flash', 'Same · Claude Opus 5.5']
   )
   assert.equal(page.select()['aria-describedby'], 'managed-group')
   assert.equal(page.select()['aria-label'], 'Chat model')
   assert.equal(page.button('Open workspace').disabled, true)
   const choose = page.select()['onUpdate:modelValue']
-  choose('b')
-  assert.equal(page.select().title, long + ' · b')
+  choose('claude-sonnet-5-5')
+  assert.equal(page.select().title, long)
   assert.ok(page.all('span').some(v => v.children === 'Unit price unavailable'))
   page.uiLanguage.value = 'zh'
-  assert.equal(page.all('optgroup')[1].props?.label, '其他模型')
+  assert.equal(page.all('optgroup')[1].props?.label, 'DeepSeek')
   assert.equal(page.select()['aria-label'], '对话模型')
   assert.ok(page.all('span').some(v => v.children === '单价暂不可用'))
-  choose('a')
+  choose('claude-haiku-5-5')
   assert.equal(page.all('span').filter(v => v.children === 'Published unit price').length, 1)
-  assert.ok(!page.all('span').some(v => v.children === 'Second price' || v.children === 'Private'))
+  assert.ok(!page.all('span').some(v => v.children === 'Private'))
   assert.equal(page.select().onKeydown, undefined)
   assert.equal(page.select().onPointerdown, undefined)
   assert.deepEqual(page.actions, [])
   const sync = page.button('同步').onClick
   const first = sync()
   sync()
-  choose('b')
-  page.watch(snapshot(5, { selected: 'a' }))
+  choose('claude-sonnet-5-5')
+  page.watch(snapshot(5, { selected: 'claude-haiku-5-5' }))
   await first
-  assert.equal(page.select().title, long + ' · b')
+  assert.equal(page.select().title, long)
   assert.deepEqual(page.actions, [[7, 'catalog']])
-  choose('a')
+  choose('claude-haiku-5-5')
   await page.button('打开工作区').onClick()
-  assert.deepEqual(page.actions.at(-1), [7, 'workspace', 'a'])
+  assert.deepEqual(page.actions.at(-1), [7, 'workspace', 'claude-haiku-5-5'])
   page.watch(snapshot(6, { busy: 'workspace' }))
   assert.equal(page.all(startup).length, 1)
   assert.equal(page.all(startup)[0].props?.label, '正在打开工作区')
@@ -327,10 +343,10 @@ test('vendor groups retain model identity, order, disclosed prices and only sync
 test('a fixed selection, expiry, removal and a different assignment never choose a replacement', async t => {
   const page = mount()
   t.after(page.close)
-  page.reads[0].resolve(snapshot(1, { selected: 'a', routeActive: true }))
+  page.reads[0].resolve(snapshot(1, { selected: 'claude-haiku-5-5', routeActive: true }))
   await Promise.resolve()
   assert.equal(page.select().disabled, true)
-  assert.equal(page.select().title, 'Same · a')
+  assert.equal(page.select().title, 'Same · Claude Haiku 5.5')
   const open = page.button('Open workspace').onClick
   page.watch(snapshot(2, { models: [], catalog: undefined, problem: 'catalogue' }))
   assert.equal(page.all('optgroup').length, 0)
@@ -338,10 +354,10 @@ test('a fixed selection, expiry, removal and a different assignment never choose
   assert.equal(page.select().title, undefined)
   await open()
   assert.deepEqual(page.actions, [])
-  page.watch(snapshot(3, { models: ['c'], selected: 'a' }))
+  page.watch(snapshot(3, { models: ['claude-opus-5-5'], selected: 'claude-haiku-5-5' }))
   assert.equal(page.select().disabled, false)
   assert.equal(page.button('Open workspace').disabled, true)
-  page.select()['onUpdate:modelValue']('c')
+  page.select()['onUpdate:modelValue']('claude-opus-5-5')
   assert.equal(page.button('Open workspace').disabled, false)
   page.watch(snapshot(4, { status: { ...snapshot(4).status, group: { id: 18, name: '' } } }))
   assert.equal(page.button('Open workspace').disabled, true)
@@ -349,6 +365,23 @@ test('a fixed selection, expiry, removal and a different assignment never choose
   assert.equal(page.button('Sync').disabled, false)
   assert.equal(page.all('option').length, 1)
   assert.ok(page.all('option')[0].props?.disabled !== undefined)
+  assert.equal(page.button('Open workspace').disabled, true)
+  assert.deepEqual(page.actions, [])
+})
+
+test('contradictory catalogue rows do not offer a new route or either price', t => {
+  const page = mount()
+  t.after(page.close)
+  const view = snapshot(1)
+  const catalog = view.catalog!
+  page.watch({
+    ...view,
+    catalog: { ...catalog, models: [...catalog.models, { ...catalog.models[0], priceText: 'Second price' }] }
+  })
+  assert.ok(!page.all('option').some(v => v.props?.value === 'claude-haiku-5-5'))
+  assert.ok(
+    !page.all('span').some(v => v.children === 'Published unit price' || v.children === 'Second price')
+  )
   assert.equal(page.button('Open workspace').disabled, true)
   assert.deepEqual(page.actions, [])
 })
