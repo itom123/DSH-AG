@@ -148,8 +148,13 @@ const advice: Record<StartupFailure, () => string> = {
   workspace: () => tr('无法打开当前工作区。请确认文件夹仍然存在且可以访问，或选择其他文件夹。'),
   storage: () => tr('无法读写本机工作台数据。请检查磁盘剩余空间和用户文件夹权限后重新打开。'),
   plugins: () =>
-    tr('插件或其设置导致启动失败。请暂停插件，在“插件”页排查。若重置后仍失败，请检查本账户 DSH 主目录中的 cordis.patch.yml。'),
-  profile: () => tr('无法读取工作台插件设置。请先暂停插件。若重置后仍失败，请检查本账户 DSH 主目录中的 cordis.patch.yml。'),
+    tr(
+      '插件或其设置导致启动失败。请暂停插件，在“插件”页排查。若重置后仍失败，请检查本账户 DSH 主目录中的 cordis.patch.yml。'
+    ),
+  profile: () =>
+    tr(
+      '无法读取工作台插件设置。请先暂停插件。若重置后仍失败，请检查本账户 DSH 主目录中的 cordis.patch.yml。'
+    ),
   port: () => tr('本机端口暂时不可用。请稍后重新打开工作台。'),
   integration: () => tr('AG 组件未能启动。请重新打开工作台。如仍失败，请更新或重新安装 AG_>。'),
   setup: () => tr('客户端与本地引擎不匹配。请更新或重新安装 AG_>。'),
@@ -176,7 +181,9 @@ export function startupAdvice(result: HarnessResult): StartupAdvice {
     text: !retried
       ? advice[failure]()
       : failure === 'profile'
-        ? tr('暂停插件后仍无法读取设置。可重置工作台插件设置。若仍失败，请检查本账户 DSH 主目录中的 cordis.patch.yml。')
+        ? tr(
+            '暂停插件后仍无法读取设置。可重置工作台插件设置。若仍失败，请检查本账户 DSH 主目录中的 cordis.patch.yml。'
+          )
         : tr('暂停插件后仍无法打开，问题可能不在插件。请更新或重新安装 AG_>，会话和设置保存在独立位置。'),
     safe: !safe && pausable.includes(failure),
     reset: failure === 'profile' || (failure === 'plugins' && !safe),

@@ -14,8 +14,8 @@ import type { GraphAccess } from '../shared.ts'
 const props = defineProps<{
   limits?: TeamLimits
   routes: DiagramRoute[]
-  alternatives?: (ReturnType<typeof delegateOptions>[number] & {priceText?: string})[]
-  delegates?: {wallet: number; model: string}[]
+  alternatives?: (ReturnType<typeof delegateOptions>[number] & { priceText?: string })[]
+  delegates?: { wallet: number; model: string }[]
   busy?: boolean
   groupDelegation?: boolean
   access?: GraphAccess

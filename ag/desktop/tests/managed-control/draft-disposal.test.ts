@@ -192,7 +192,9 @@ for (const op of ['signOut', 'lock'] as const) {
 test('shutdown reports a failed protected-store drain even when the Host closed', async t => {
   const { rig, act, open, app } = await setup(t, true)
   await open()
-  rig.store.write = async () => { throw Error('synthetic write failure') }
+  rig.store.write = async () => {
+    throw Error('synthetic write failure')
+  }
   await act('lock')
   assert.equal(await app.lifecycle.storageSettled(), false)
 })

@@ -27,21 +27,45 @@ export type DecisionView = {
   dark: boolean
   lang: 'zh' | 'en'
 }
-export const decisionURL = 'data:text/html;charset=utf-8,' + encodeURIComponent(
-  `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>AG_&gt;</title></head><body></body></html>`
-)
+export const decisionURL =
+  'data:text/html;charset=utf-8,' +
+  encodeURIComponent(
+    `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><title>AG_&gt;</title></head><body></body></html>`
+  )
 export function presentation(
-  id: string, box: DecisionBox, dark: boolean, lang: DecisionView['lang']
+  id: string,
+  box: DecisionBox,
+  dark: boolean,
+  lang: DecisionView['lang']
 ): DecisionView {
   const request = 'purpose' in box
   const graph = !request && 'signal' in box
-  if (!box.buttons.length || !Number.isSafeInteger(box.cancelId) || box.cancelId < 0 ||
-    box.cancelId >= box.buttons.length) throw Error('Invalid decision')
+  if (
+    !box.buttons.length ||
+    !Number.isSafeInteger(box.cancelId) ||
+    box.cancelId < 0 ||
+    box.cancelId >= box.buttons.length
+  )
+    throw Error('Invalid decision')
   return {
-    id, kind: request ? 'request' : graph ? 'graph' : 'lifecycle', title: box.message, detail: box.detail,
-    labels: [...box.buttons], cancel: box.cancelId, dark, lang,
+    id,
+    kind: request ? 'request' : graph ? 'graph' : 'lifecycle',
+    title: box.message,
+    detail: box.detail,
+    labels: [...box.buttons],
+    cancel: box.cancelId,
+    dark,
+    lang,
     // Detail navigation is never consent. Lifecycle indices come from QuitDecision.
-    primary: request ? -1 : graph ? (box.type === 'question' ? box.buttons.length - 1 : -1) : box.cancelId === 2 ? 0 : -1,
+    primary: request
+      ? -1
+      : graph
+        ? box.type === 'question'
+          ? box.buttons.length - 1
+          : -1
+        : box.cancelId === 2
+          ? 0
+          : -1,
     danger: request || graph ? -1 : box.cancelId - 1
   }
 }
@@ -51,8 +75,14 @@ export function presentation(
 export function decisionGate(view: DecisionView) {
   let open = true
   return (id: unknown, index: unknown, trusted: boolean) => {
-    const valid = open && trusted && id === view.id && typeof index === 'number' &&
-      Number.isSafeInteger(index) && index >= 0 && index < view.labels.length
+    const valid =
+      open &&
+      trusted &&
+      id === view.id &&
+      typeof index === 'number' &&
+      Number.isSafeInteger(index) &&
+      index >= 0 &&
+      index < view.labels.length
     open = false
     return valid ? index : view.cancel
   }

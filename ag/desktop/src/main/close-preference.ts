@@ -26,7 +26,9 @@ export function closePreference(folder: string, platform: string) {
         writeFileSync(temp, next, { mode: 0o600, flag: 'wx' })
         renameSync(temp, path)
       } catch (error) {
-        try { unlinkSync(temp) } catch {}
+        try {
+          unlinkSync(temp)
+        } catch {}
         throw error
       }
       saved = next

@@ -22,17 +22,26 @@ function fixture() {
     getSnapshot: () => state
   }
   const seat = { getSnapshot: () => block, subscribe: () => () => {} }
-  const stop = watchSelection(store, {
-    storeFor: () => seat,
-    set: (_, value) => { block = value }
-  }, 'session', 'syncing')
+  const stop = watchSelection(
+    store,
+    {
+      storeFor: () => seat,
+      set: (_, value) => {
+        block = value
+      }
+    },
+    'session',
+    'syncing'
+  )
   return {
     update(fields: Partial<typeof state>) {
       Object.assign(state, fields)
       for (const change of changes) change()
       return block?.reason
     },
-    state, store, stop
+    state,
+    store,
+    stop
   }
 }
 
@@ -83,7 +92,10 @@ test('memory is scoped to an authorised group, never a fallback or authority for
   const p = {
     groups: [{ groupId: 7, group: 'A', linked: true }],
     catalogs: { 7: [{ id: old.model }, { id: next.model }] },
-    selected: 7, defaultGroup: 7, model: old.model, modelMemory: { 7: { selected: next.model } }
+    selected: 7,
+    defaultGroup: 7,
+    model: old.model,
+    modelMemory: { 7: { selected: next.model } }
   }
   assert.equal(suggested(p, 7), next.model)
   assert.equal(suggested(p, 7, old.model), old.model)

@@ -25,17 +25,20 @@ async function entry(file: string, employee = true) {
     minifySyntax: true,
     format: file === 'managed/main' ? 'esm' : 'cjs',
     define: { __AG_EMPLOYEE__: String(employee), __AG_REVIEW__: 'false' },
-    plugins: [{
-      name: 'stock-preload-fixture',
-      setup(builder) {
-        builder.onResolve({ filter: /^@dsh-shell\/preload-app\.ts$/ }, () => ({
-          path: 'preload-app', namespace: 'fixture'
-        }))
-        builder.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({
-          contents: 'export function createProductApi() { return {} }'
-        }))
+    plugins: [
+      {
+        name: 'stock-preload-fixture',
+        setup(builder) {
+          builder.onResolve({ filter: /^@dsh-shell\/preload-app\.ts$/ }, () => ({
+            path: 'preload-app',
+            namespace: 'fixture'
+          }))
+          builder.onLoad({ filter: /.*/, namespace: 'fixture' }, () => ({
+            contents: 'export function createProductApi() { return {} }'
+          }))
+        }
       }
-    }]
+    ]
   })
   return result.outputFiles[0].text
 }
@@ -60,7 +63,10 @@ test('managed verification follows real ESM and CJS bindings and refuses mixed e
   assert.ok(binding)
   for (const bad of [
     main.replace('employeeFields[operation]', 'employeeFields[other]'),
-    main.replace('Object.keys(arg).some((key) => !' + binding + '.includes(key))', 'Object.keys(arg).some((key) => !other.includes(key))'),
+    main.replace(
+      'Object.keys(arg).some((key) => !' + binding + '.includes(key))',
+      'Object.keys(arg).some((key) => !other.includes(key))'
+    ),
     main.replace('!' + binding + ' || args.length > 1', 'false || args.length > 1')
   ]) {
     assert.notEqual(main, bad)
@@ -71,9 +77,14 @@ test('managed verification follows real ESM and CJS bindings and refuses mixed e
   check(main, renamed, shell)
   const local = main.match(/\b(ipcMain\d*)\.handle\(name,/)?.[1]
   assert.ok(local)
-  const alias = main.replace(/import\s*\{[^}]*\}\s*from "electron"/g, block =>
-    block.replace(local === 'ipcMain' ? /\bipcMain\b(?! as )/ : 'ipcMain as ' + local, 'ipcMain as employeeIpc')
-  ).replaceAll(local + '.', 'employeeIpc.')
+  const alias = main
+    .replace(/import\s*\{[^}]*\}\s*from "electron"/g, block =>
+      block.replace(
+        local === 'ipcMain' ? /\bipcMain\b(?! as )/ : 'ipcMain as ' + local,
+        'ipcMain as employeeIpc'
+      )
+    )
+    .replaceAll(local + '.', 'employeeIpc.')
   assert.ok(alias.includes('ipcMain as employeeIpc'))
   check(alias)
   const change = (source: string, from: string, to: string) => {
@@ -90,7 +101,11 @@ test('managed verification follows real ESM and CJS bindings and refuses mixed e
   check(withUsage(block))
   check(withUsage(block.replaceAll('session3', 'session5')))
   check(withUsage(block.replaceAll('session3', 'session6')))
-  check(withUsage(block.replaceAll('session: session3', 'session').replace('sessionRef(session3)', 'sessionRef(session)')))
+  check(
+    withUsage(
+      block.replaceAll('session: session3', 'session').replace('sessionRef(session3)', 'sessionRef(session)')
+    )
+  )
   for (const wrong of [
     block.replaceAll('session3', 'session2'),
     current.replace('sessionRef(session4)', 'sessionRef(session3)'),
@@ -106,8 +121,13 @@ test('managed verification follows real ESM and CJS bindings and refuses mixed e
     assert.throws(() => check(withUsage(wrong) + '\n// sessionRef(session3)'))
   }
   for (const marker of [
-    'employee:input', 'wc.mainFrame', 'employeeOperations.has',
-    'lifetime.send', 'ag:review-usage', 'desktop.secret', 'watchHost(proc)'
+    'employee:input',
+    'wc.mainFrame',
+    'employeeOperations.has',
+    'lifetime.send',
+    'ag:review-usage',
+    'desktop.secret',
+    'watchHost(proc)'
   ]) {
     const changed = change(main, marker, 'absent')
     assert.throws(() => check(changed), marker)
@@ -116,7 +136,12 @@ test('managed verification follows real ESM and CJS bindings and refuses mixed e
     const changed = change(shell, marker, 'absent')
     assert.throws(() => check(main, host, changed), marker)
   }
-  for (const marker of ['createProductApi()', 'request("refreshModels")', 'draftStatus', 'location.hostname']) {
+  for (const marker of [
+    'createProductApi()',
+    'request("refreshModels")',
+    'draftStatus',
+    'location.hostname'
+  ]) {
     const changed = change(host, marker, 'absent')
     assert.throws(() => check(main, changed), marker)
   }
@@ -133,7 +158,11 @@ test('managed verification follows real ESM and CJS bindings and refuses mixed e
     assert.throws(() => check(change(main, guard, 'false')))
   }
   for (const target of ['{}', 'value, {}', 'value.group']) {
-    const replaced = change(host, 'request("rememberModel", value)', 'request("rememberModel", ' + target + ')')
+    const replaced = change(
+      host,
+      'request("rememberModel", value)',
+      'request("rememberModel", ' + target + ')'
+    )
     assert.throws(() => check(main, replaced))
   }
   const fields = '["group", "model", "sequence", "effort", "category", "favourite"]'
@@ -148,19 +177,36 @@ test('managed build matches the exact customer manifest, packed files and render
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'ag-managed-check-')))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   const entry = {
-    name: 'ag-desktop-managed', productName: 'AG Desktop Managed', displayName: 'AG_>',
-    main: 'main/index.mjs', type: 'module', version: '1.2.3'
+    name: 'ag-desktop-managed',
+    productName: 'AG Desktop Managed',
+    displayName: 'AG_>',
+    main: 'main/index.mjs',
+    type: 'module',
+    version: '1.2.3'
   }
   writeFileSync(join(root, 'package.json'), JSON.stringify({ version: entry.version }))
   const files = {
     'package.json': {},
-    main: { files: { 'index.mjs': {}, 'harness.cjs': {}, 'decision.cjs': {}, 'preload.cjs': {}, 'ag.png': {}, 'ag-dark.png': {} } },
+    main: {
+      files: {
+        'index.mjs': {},
+        'harness.cjs': {},
+        'decision.cjs': {},
+        'preload.cjs': {},
+        'ag.png': {},
+        'ag-dark.png': {}
+      }
+    },
     ui: { files: { 'index.html': {}, assets: { files: { 'app.js': {} } } } }
   }
   const html = '<meta name="ag-edition" content="managed"><script src="./assets/app.js"></script>'
   const build = join(root, 'dist/managed')
   const extract = (name: string) => readFileSync(join(build, name))
-  for (const name of [...Object.keys(files.main.files).map(key => 'main/' + key), 'ui/index.html', 'ui/assets/app.js']) {
+  for (const name of [
+    ...Object.keys(files.main.files).map(key => 'main/' + key),
+    'ui/index.html',
+    'ui/assets/app.js'
+  ]) {
     const path = join(build, name)
     mkdirSync(dirname(path), { recursive: true })
     const client = 'window.employeeLanguage.watch(apply); const api = window.employee'
@@ -170,9 +216,21 @@ test('managed build matches the exact customer manifest, packed files and render
   verifyManagedBuild(entry, extract, root, header())
   for (const mismatch of [{ name: 'ag-desktop' }, { type: 'commonjs' }, { productName: 'AG Desktop Review' }])
     assert.throws(() => verifyManagedBuild({ ...entry, ...mismatch }, extract, root, header()))
-  for (const name of ['main/preload.cjs', 'main/index.mjs', 'main/harness.cjs', 'main/decision.cjs', 'ui/assets/app.js'])
-    assert.throws(() => verifyManagedBuild(entry,
-      (file: string) => file === name ? Buffer.from('personal') : extract(file), root, header()))
+  for (const name of [
+    'main/preload.cjs',
+    'main/index.mjs',
+    'main/harness.cjs',
+    'main/decision.cjs',
+    'ui/assets/app.js'
+  ])
+    assert.throws(() =>
+      verifyManagedBuild(
+        entry,
+        (file: string) => (file === name ? Buffer.from('personal') : extract(file)),
+        root,
+        header()
+      )
+    )
   writeFileSync(join(build, 'ui/index.html'), html.replace('managed', 'personal'))
   assert.throws(() => verifyManagedBuild(entry, extract, root, header()))
   writeFileSync(join(build, 'ui/index.html'), html)

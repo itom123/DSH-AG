@@ -1,10 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
-import {
-  AG_MARK_A,
-  AG_MARK_G
-} from '../../frontend/src/components/brand/agMark.ts'
+import { AG_MARK_A, AG_MARK_G } from '../../frontend/src/components/brand/agMark.ts'
 
 const read = (name: string) => readFileSync(new URL('../' + name, import.meta.url), 'utf8')
 const html = read('index.html')
@@ -13,10 +10,15 @@ const status = read('src/ui/StartupStatus.vue')
 const css = read('src/ui/startup.css')
 
 test('first paint shares the exact Studio paths and the shell owns the real native opening interval', () => {
-  assert.deepEqual([...html.matchAll(/<path d="([^"]+)"/g)].map(m => m[1]), [AG_MARK_A, AG_MARK_G])
+  assert.deepEqual(
+    [...html.matchAll(/<path d="([^"]+)"/g)].map(m => m[1]),
+    [AG_MARK_A, AG_MARK_G]
+  )
   for (const first of [html, status]) {
     assert.ok(first.includes('viewBox="-12 -12 221.53 124"'))
-    assert.ok(first.includes('<span class="ag-opening-stroke">_</span><span class="ag-opening-cursor">&gt;</span>'))
+    assert.ok(
+      first.includes('<span class="ag-opening-stroke">_</span><span class="ag-opening-cursor">&gt;</span>')
+    )
     assert.equal(first.split('class="ag-opening-terminal"').length, 2)
     assert.equal(first.split('class="ag-opening-mark"').length, 2)
     assert.doesNotMatch(first, />\s*AG\s*<|<bdi|folder|workspaceName|groupName/)
@@ -46,12 +48,18 @@ test('first paint shares the exact Studio paths and the shell owns the real nati
     /surface\.value = 'opening'[\s\S]*?\.harness\(true,[\s\S]*?result\.ready \? 'ready' : 'error'/
   )
   assert.match(app, /v-if="!ready" class="start ag-startup"[^>]*>\s*<StartupStatus/)
-  assert.match(app, /<StartupStatus\s+v-else-if="surface === 'opening'"\s+role="status"\s+:label="tr\('正在打开工作区'\)"\s*\/>/)
+  assert.match(
+    app,
+    /<StartupStatus\s+v-else-if="surface === 'opening'"\s+role="status"\s+:label="tr\('正在打开工作区'\)"\s*\/>/
+  )
   assert.equal(app.match(/<StartupStatus\b/g)?.length, 2)
   assert.match(status, /:d="AG_MARK_A"[\s\S]*?:d="AG_MARK_G"/)
   assert.match(status, /defineProps<\{ label: string \}>/)
   const managed = read('src/ui/managed/ManagedShell.vue')
-  assert.match(managed, /v-if="initialLabel \|\| opening"[\s\S]*?<StartupStatus role="status" :label="initialLabel \|\| tr\('正在打开工作区'\)" \/>/)
+  assert.match(
+    managed,
+    /v-if="initialLabel \|\| opening"[\s\S]*?<StartupStatus role="status" :label="initialLabel \|\| tr\('正在打开工作区'\)" \/>/
+  )
   for (const tag of (app + managed).match(/<StartupStatus[^>]*>/g)!) {
     assert.doesNotMatch(tag, /group|folder|workspace\.|identity|session|account|:title/)
   }

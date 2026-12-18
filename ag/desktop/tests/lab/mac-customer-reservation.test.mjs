@@ -19,16 +19,31 @@ import { holdCustomer, reserveCustomer } from './mac-customer-reservation.mjs'
 import { fixture } from './mac-prepared-checks.test.mjs'
 import { exercise } from './mac-prepared-dispatch.test.mjs'
 
-const { trusted, io, base, uid, host, preflight: { root }, node, records, build, paths, p, rows } = fixture
+const {
+  trusted,
+  io,
+  base,
+  uid,
+  host,
+  preflight: { root },
+  node,
+  records,
+  build,
+  paths,
+  p,
+  rows
+} = fixture
 const { pins, instance } = trusted
 const tools = JSON.parse(trusted.witness).tools
 const manifest = JSON.parse(trusted.manifest)
 const customer = '--origin-customer=' + pins.buildSHA
 const observation = { ...trusted, tools }
-const inventorySHA = sha(JSON.stringify(
-  [instance.attempt, instance.witnessSHA, instance.temp, instance.root, instance.home, instance.members],
-  (_, v) => typeof v === 'bigint' ? String(v) : v
-))
+const inventorySHA = sha(
+  JSON.stringify(
+    [instance.attempt, instance.witnessSHA, instance.temp, instance.root, instance.home, instance.members],
+    (_, v) => (typeof v === 'bigint' ? String(v) : v)
+  )
+)
 const approval = { pins, inventorySHA }
 const key = crypto.generateKeyPairSync('x25519')
 const publicKey = key.publicKey.export({ format: 'jwk' }).x
@@ -36,7 +51,9 @@ const source = name => readFileSync(new URL(name + '.mjs', import.meta.url), 'ut
 const evaluate = (text, ports) =>
   compileFunction("'use strict'\n" + text, Object.keys(ports))(...Object.values(ports))
 const moduleText = source('mac-customer-reservation')
-const client = moduleText.slice(moduleText.indexOf('const domain =')).replaceAll('export function ', 'function ')
+const client = moduleText
+  .slice(moduleText.indexOf('const domain ='))
+  .replaceAll('export function ', 'function ')
 assert.doesNotMatch(client, /\b(?:spawn|require|import|execFileSync)\s*\(/)
 assert.throws(() => reserveCustomer(manifest, pins.manifestSHA, pins.buildSHA), /HOLD/)
 
@@ -58,8 +75,13 @@ assert.doesNotMatch(capture, /\b(?:spawn|import|require)\s*\(/)
 
 let refused = 0
 const phases = [
-  'reserve', 'arm', 'ready', 'take', 'intake',
-  ...rows.flatMap((_, i) => ['before' + i, 'after' + i]), 'finish'
+  'reserve',
+  'arm',
+  'ready',
+  'take',
+  'intake',
+  ...rows.flatMap((_, i) => ['before' + i, 'after' + i]),
+  'finish'
 ]
 
 async function attempt(test = {}) {
@@ -67,7 +89,10 @@ async function attempt(test = {}) {
   const log = { phases: [], events: [], folders: [], requests: [], frames: [], used: [], launches: 0 }
   const event = s => log.events.push(s)
   const operator = {
-    disk: io, uid, base, records,
+    disk: io,
+    uid,
+    base,
+    records,
     spend(actual, inventory) {
       assert.deepEqual(actual, pins)
       assert.equal(inventory, inventorySHA)
@@ -87,34 +112,76 @@ async function attempt(test = {}) {
   }
   const changed = test.observation ?? observation
   let age = 0n
-  const hold = fault === 'expired' ? evaluate(client + '\nreturn holdCustomer', {
-    ...crypto, ...checks, serialize, deserialize, same, sha, hashPattern, process: { hrtime: { bigint: () => age } }
-  }) : holdCustomer
+  const hold =
+    fault === 'expired'
+      ? evaluate(client + '\nreturn holdCustomer', {
+          ...crypto,
+          ...checks,
+          serialize,
+          deserialize,
+          same,
+          sha,
+          hashPattern,
+          process: { hrtime: { bigint: () => age } }
+        })
+      : holdCustomer
   const server = hold(approval, changed, key.privateKey, operator)
-  const control = { channel: 'control' }, delivery = { channel: 'delivery' }, ticket = { channel: 'ticket' }
+  const control = { channel: 'control' },
+    delivery = { channel: 'delivery' },
+    ticket = { channel: 'ticket' }
   let tick = 0n
   function port(wrapper) {
-    const argv = wrapper ? [node, root + '/scripts/test-mac.mjs', customer]
-      : [node, root + '/scripts/qa-origin.mjs', 'capture-customer', 'manifest', pins.manifestSHA, pins.buildSHA]
+    const argv = wrapper
+      ? [node, root + '/scripts/test-mac.mjs', customer]
+      : [
+          node,
+          root + '/scripts/qa-origin.mjs',
+          'capture-customer',
+          'manifest',
+          pins.manifestSHA,
+          pins.buildSHA
+        ]
     const process = {
       ...host,
-      argv, execPath: node, execArgv: [], versions: { node: tools.node }, cwd: () => root,
+      argv,
+      execPath: node,
+      execArgv: [],
+      versions: { node: tools.node },
+      cwd: () => root,
       hrtime: { bigint: () => tick },
       ...(wrapper ? test.wrapper : test.coordinator)
     }
-    const fds = new Map(wrapper ? [[3, delivery], [4, ticket]]
-      : [[3, control], [4, delivery], [5, ticket], [6, ticket]])
+    const fds = new Map(
+      wrapper
+        ? [
+            [3, delivery],
+            [4, ticket]
+          ]
+        : [
+            [3, control],
+            [4, delivery],
+            [5, ticket],
+            [6, ticket]
+          ]
+    )
     const adapter = {
       protect(fd) {
         log.used.push([wrapper, fd])
         return fds.has(fd) && !(fault === 'unguarded' && fd === 4)
       },
-      pair: () => fault === 'alias' ? [5, 5] : [5, 6]
+      pair: () => (fault === 'alias' ? [5, 5] : [5, 6])
     }
-    const choice = mode === 'default' ? customerCopy : {
-      mode, publicKey: fault === 'wrong-key' ? crypto.generateKeyPairSync('x25519').publicKey.export({ format: 'jwk' }).x : publicKey,
-      adapter: fault === 'missing' ? undefined : adapter
-    }
+    const choice =
+      mode === 'default'
+        ? customerCopy
+        : {
+            mode,
+            publicKey:
+              fault === 'wrong-key'
+                ? crypto.generateKeyPairSync('x25519').publicKey.export({ format: 'jwk' }).x
+                : publicKey,
+            adapter: fault === 'missing' ? undefined : adapter
+          }
     function writeSync(fd, data, offset, length) {
       const ep = fds.get(fd)
       const n = Math.min(57, length)
@@ -165,16 +232,27 @@ async function attempt(test = {}) {
         tick += 31000000000n
         throw Object.assign(Error(), { code: 'EAGAIN' })
       }
-      if (!ep.reply?.length && ep !== ticket && !ep.closed)
-        throw Object.assign(Error(), { code: 'EAGAIN' })
+      if (!ep.reply?.length && ep !== ticket && !ep.closed) throw Object.assign(Error(), { code: 'EAGAIN' })
       const n = Math.min(89, length, ep.reply.length)
       ep.reply.copy(dest, offset, 0, n)
       ep.reply = ep.reply.subarray(n)
       return n
     }
     const reservation = evaluate(client + '\nreturn { reserveCustomer, customerCustody }', {
-      ...crypto, ...checks, root, hashPattern, sha, policy, process, serialize, deserialize, same,
-      customerCopy: choice, readSync, writeSync, closeSync: fd => assert.ok(fds.delete(fd))
+      ...crypto,
+      ...checks,
+      root,
+      hashPattern,
+      sha,
+      policy,
+      process,
+      serialize,
+      deserialize,
+      same,
+      customerCopy: choice,
+      readSync,
+      writeSync,
+      closeSync: fd => assert.ok(fds.delete(fd))
     })
     return { process, choice, reservation }
   }
@@ -204,15 +282,25 @@ async function attempt(test = {}) {
     return { status: 0 }
   }
   const gate = evaluate('async ' + run + '\n' + capture + '\nreturn capture', {
-    assert, process, root, screenChecks, screenFrames, checkScreenObserver, coverage,
-    host: () => keyName, paths: () => locations, join: path.join, work: () => scratch,
-    realpathSync: f => f, existsSync: () => fault === 'scratch',
+    assert,
+    process,
+    root,
+    screenChecks,
+    screenFrames,
+    checkScreenObserver,
+    coverage,
+    host: () => keyName,
+    paths: () => locations,
+    join: path.join,
+    work: () => scratch,
+    realpathSync: f => f,
+    existsSync: () => fault === 'scratch',
     mkdirSync(file) {
       if (fault === 'folder' || log.folders.includes(file)) throw Error('existing folder')
       log.folders.push(file)
       event(file)
     },
-    pinned: file => file.endsWith('build.json') ? build : {},
+    pinned: file => (file.endsWith('build.json') ? build : {}),
     readdirSync: () => Object.keys(records),
     save(file) {
       if (file.endsWith('source.json')) event('save')
@@ -227,9 +315,15 @@ async function attempt(test = {}) {
       assert.equal(name, '../tests/lab/mac-customer-reservation.mjs')
       return reservation
     },
-    spawnSync: launch, now: () => 1, time: () => 1, json: () => ({}),
-    checkRun: () => 1, checkRoster: () => event('roster'), checkEvidence: () => event('reread'),
-    identity: () => ({}), target: () => ({})
+    spawnSync: launch,
+    now: () => 1,
+    time: () => 1,
+    json: () => ({}),
+    checkRun: () => 1,
+    checkRoster: () => event('roster'),
+    checkEvidence: () => event('reread'),
+    identity: () => ({}),
+    target: () => ({})
   })
   const call = () => gate(test.manifest ?? manifest, pins.manifestSHA, pins.buildSHA, full)
   if (test.error) {
@@ -248,17 +342,37 @@ const spent = new Set()
 const ok = await attempt({ spent })
 assert.deepEqual(ok.phases, phases)
 assert.deepEqual(ok.events, [
-  'live', 'reserve', 'arm', 'ready', p.customerEvidence, root + '/' + customerScratch,
-  'wrapper', ...phases.slice(3), 'live', 'roster', 'save', 'reread'
+  'live',
+  'reserve',
+  'arm',
+  'ready',
+  p.customerEvidence,
+  root + '/' + customerScratch,
+  'wrapper',
+  ...phases.slice(3),
+  'live',
+  'roster',
+  'save',
+  'reread'
 ])
 assert.deepEqual(ok.seen.groups, rows)
 assert.deepEqual(ok.seen.actions, ['preflight', 'open'])
-assert.deepEqual(ok.seen.outputs, screenChecks.map(row => row.name))
+assert.deepEqual(
+  ok.seen.outputs,
+  screenChecks.map(row => row.name)
+)
 assert.equal(ok.seen.shells, 44)
 assert.equal(ok.seen.sources, 23)
 assert.equal(ok.launches, 1)
 assert.equal(new Set(ok.requests.map(req => JSON.parse(req)[1])).size, phases.length)
-assert.deepEqual(ok.used, [[false, 3], [false, 4], [false, 5], [false, 6], [true, 3], [true, 4]])
+assert.deepEqual(ok.used, [
+  [false, 3],
+  [false, 4],
+  [false, 5],
+  [false, 6],
+  [true, 3],
+  [true, 4]
+])
 
 async function before(test, error = /HOLD/) {
   const log = await attempt({ ...test, error })
@@ -275,20 +389,42 @@ await before({ fault: 'drop-delivery', at: 'ready' })
 await before({ fault: 'reorder', at: 'arm' })
 await before({ fault: 'expired', at: 'ready' })
 await before({ fault: 'folder' }, /existing folder/)
-for (const fault of ['missing', 'spent', 'wrong-key', 'unguarded', 'alias', 'write-block']) await before({ fault })
+for (const fault of ['missing', 'spent', 'wrong-key', 'unguarded', 'alias', 'write-block'])
+  await before({ fault })
 for (const at of phases.slice(0, 3))
-  for (const fault of ['silent', 'broken', 'late', 'truncate', 'extra', 'oversize', 'flip', 'lane', 'lost', 'async'])
+  for (const fault of [
+    'silent',
+    'broken',
+    'late',
+    'truncate',
+    'extra',
+    'oversize',
+    'flip',
+    'lane',
+    'lost',
+    'async'
+  ])
     await before({ fault, at })
 for (const field of ['commit', 'tree']) await before({ manifest: { ...manifest, [field]: 'd'.repeat(40) } })
-for (const field of ['AG_HEADLESS_SHELL', 'AG_SCREEN_MAC_SHA256', 'AG_SCREEN_PLIST_SHA256', 'AG_SCREEN_BUILD_SHA256'])
+for (const field of [
+  'AG_HEADLESS_SHELL',
+  'AG_SCREEN_MAC_SHA256',
+  'AG_SCREEN_PLIST_SHA256',
+  'AG_SCREEN_BUILD_SHA256'
+])
   await before({ coordinator: { env: { ...host.env, [field]: sha('other') } } })
 for (const coordinator of [{ execArgv: ['unreviewed'] }, { cwd: () => '/' }, { argv: [node, 'other'] }])
   await before({ coordinator })
-for (const field of ['manifest', 'witness']) await before({ observation: { ...observation, [field]: Buffer.from('other') } })
+for (const field of ['manifest', 'witness'])
+  await before({ observation: { ...observation, [field]: Buffer.from('other') } })
 await before({ observation: { ...observation, tools: { ...tools, ditto: sha('other') } } })
 
 for (const item of ['set', 'attempt', 'commit', 'tree', 'manifestSHA', 'buildSHA', 'witnessSHA']) {
-  assert.throws(() => holdCustomer({ ...approval, pins: { ...pins, [item]: sha(item) } }, observation, key.privateKey, {}), /HOLD/)
+  assert.throws(
+    () =>
+      holdCustomer({ ...approval, pins: { ...pins, [item]: sha(item) } }, observation, key.privateKey, {}),
+    /HOLD/
+  )
   refused++
 }
 for (const field of ['root', 'home', 'members', 'temp', 'attempt', 'witnessSHA']) {
@@ -305,11 +441,14 @@ for (const test of [
   ...['take', 'intake', 'before0', 'after0', 'before1', 'after10', 'finish'].flatMap(at =>
     ['old', 'silent', 'flip', 'lost', 'reorder'].map(fault => ({ at, fault }))
   ),
-  { wrapper: { execArgv: ['other'] } }, { wrapper: { argv: [node, 'wrong', customer] } },
+  { wrapper: { execArgv: ['other'] } },
+  { wrapper: { argv: [node, 'wrong', customer] } },
   { wrapper: { argv: [node, root + '/scripts/test-mac.mjs', customer, '--voice'] } },
   { wrapper: { argv: [node, root + '/scripts/test-mac.mjs', '--origin-customer=' + sha('other')] } },
   { wrapper: { env: { ...host.env, AG_SCREEN_MAC_SHA256: sha('wrong') } } },
-  { dispatch: 'exit' }, { dispatch: 'output' }, { dispatch: 'helpers' }
+  { dispatch: 'exit' },
+  { dispatch: 'output' },
+  { dispatch: 'helpers' }
 ]) {
   const once = new Set()
   const result = await attempt({ ...test, spent: once, error: /HOLD|Command failed|output refused/ })
@@ -334,8 +473,13 @@ async function pair(full, fault) {
   const expected = full ? 'customer' : 'ordinary'
   const sides = []
   const cli = evaluate(section('async function verify(', 'if (import.meta.main)') + '\nreturn main', {
-    assert, process, sha, coverage, join: path.join, realpathSync: f => f,
-    host: () => fault === 'host' ? 'mac' : 'win',
+    assert,
+    process,
+    sha,
+    coverage,
+    join: path.join,
+    realpathSync: f => f,
+    host: () => (fault === 'host' ? 'mac' : 'win'),
     manifestAt: () => manifest,
     paths: key => ({ evidence: key + '/ordinary', customerEvidence: key + '/customer' }),
     pinned(file, digest) {
@@ -350,7 +494,8 @@ async function pair(full, fault) {
         id: fault === 'id' ? 'same' : key,
         artifacts: {
           executable: fault === 'exe' ? 'same' : sha(key),
-          clients: fault === 'clients' ? sha(key) : sha('clients'), transfer: sha('package')
+          clients: fault === 'clients' ? sha(key) : sha('clients'),
+          transfer: sha('package')
         }
       }
     },
@@ -360,7 +505,7 @@ async function pair(full, fault) {
       sides.push([key, p.evidence])
     },
     live: () => sides.push('live'),
-    macTransfer: () => fault === 'transfer' ? sha('changed') : sha('package'),
+    macTransfer: () => (fault === 'transfer' ? sha('changed') : sha('package')),
     readSide: key => ({
       captures: new Map([['row', { receipt: { bytes: Buffer.from(fault === 'changed' ? 'other' : key) } }]])
     }),
@@ -370,8 +515,13 @@ async function pair(full, fault) {
     }
   })
   const mac = fault === 'mixed' ? 'ordinary' : expected
-  const result = await cli([full ? 'pair-customer' : 'pair', 'manifest', pins.manifestSHA,
-    sha('win' + expected), sha('mac' + mac)])
+  const result = await cli([
+    full ? 'pair-customer' : 'pair',
+    'manifest',
+    pins.manifestSHA,
+    sha('win' + expected),
+    sha('mac' + mac)
+  ])
   assert.deepEqual(sides, [['win', 'win/' + expected], 'live', ['mac', 'mac/' + expected]])
   assert.equal(process.exitCode, fault === 'mismatch' ? 1 : undefined)
   assert.equal(result.allCustomer, full && fault !== 'mismatch')
@@ -383,7 +533,15 @@ for (const fault of ['host', 'mixed', 'id', 'exe', 'clients', 'transfer', 'chang
   await assert.rejects(() => pair(true, fault), assert.AssertionError)
   refused++
 }
-console.log(JSON.stringify({
-  syntheticCustody: true, requests: phases.length, takes: ok.phases.filter(p => p === 'take').length,
-  groups: rows.length, shells: ok.seen.shells, sources: ok.seen.sources, pairCases: 10, refused
-}))
+console.log(
+  JSON.stringify({
+    syntheticCustody: true,
+    requests: phases.length,
+    takes: ok.phases.filter(p => p === 'take').length,
+    groups: rows.length,
+    shells: ok.seen.shells,
+    sources: ok.seen.sources,
+    pairCases: 10,
+    refused
+  })
+)

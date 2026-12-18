@@ -166,7 +166,10 @@ export function parseCatalogue(input: unknown, context: BindingContext): Parsed<
 export type ReferenceIndex = Readonly<Record<string, readonly unknown[]>>
 /** Authenticated per-model metadata (e.g. declared by the managed /v1/models rows), keyed by exact ID. */
 export type AuthenticatedModelMetadata = Readonly<
-  Record<string, Readonly<{ efforts?: readonly unknown[]; defaultEffort?: unknown; maxOutputTokens?: unknown }>>
+  Record<
+    string,
+    Readonly<{ efforts?: readonly unknown[]; defaultEffort?: unknown; maxOutputTokens?: unknown }>
+  >
 >
 export type ChoiceSources = Readonly<{ metadata?: AuthenticatedModelMetadata; reference?: ReferenceIndex }>
 export type EffortSource = 'authenticated' | 'reference' | 'none'
@@ -215,9 +218,13 @@ export function modelChoices(catalogue: ManagedCatalogue, sources: ChoiceSources
     // index can supply efforts, never an authenticated output ceiling.
     const limit = meta && Object.hasOwn(meta, 'maxOutputTokens') ? meta.maxOutputTokens : undefined
     return {
-      id, efforts, effortSource, limitedByGroupCeiling: efforts.length < offered.length,
+      id,
+      efforts,
+      effortSource,
+      limitedByGroupCeiling: efforts.length < offered.length,
       ...(typeof limit === 'number' && Number.isSafeInteger(limit) && limit > 0 && limit <= 100_000_000
-        ? { maxOutput: limit } : {})
+        ? { maxOutput: limit }
+        : {})
     }
   })
   return {

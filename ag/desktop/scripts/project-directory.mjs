@@ -22,7 +22,8 @@ async function agProjectDirectory(cwd, registered) {
     await mkdir(cwd, { recursive: true })
     info = await stat(cwd)
   }
-  if (!info.isDirectory()) throw Object.assign(new Error('ENOTDIR: expected a project directory'), { code: 'ENOTDIR' })
+  if (!info.isDirectory())
+    throw Object.assign(new Error('ENOTDIR: expected a project directory'), { code: 'ENOTDIR' })
   if (registered && (await realpath(cwd)) !== cwd) throw new Error('Registered project directory changed')
 }
 
@@ -32,7 +33,10 @@ export function projectDirectoryHost(source) {
     assert.equal(source.split(match).length, count + 1, match)
     source = source.replaceAll(match, () => replacement)
   }
-  edit('import { mkdir } from "node:fs/promises";', 'import { mkdir, realpath, stat } from "node:fs/promises";')
+  edit(
+    'import { mkdir } from "node:fs/promises";',
+    'import { mkdir, realpath, stat } from "node:fs/promises";'
+  )
   const controller = 'var ApiSessionAgentController = class {'
   edit(controller, agProjectDirectory.toString() + '\n' + controller)
   // Carry the Host's registration decision through asynchronous preset
@@ -43,7 +47,10 @@ export function projectDirectoryHost(source) {
   edit('this.createAgent(sessionId, request.cwd,', 'this.createAgent(sessionId, request,')
   edit('createMinted(cwd, composition)', 'createMinted(request, composition)')
   edit('), cwd, composition);', '), request, composition);')
-  edit('async createAgent(sessionId, cwd, composition)', 'async createAgent(sessionId, { cwd, registered }, composition)')
+  edit(
+    'async createAgent(sessionId, cwd, composition)',
+    'async createAgent(sessionId, { cwd, registered }, composition)'
+  )
   edit('await mkdir(cwd, { recursive: true });', 'await agProjectDirectory(cwd, registered);')
   // Named blank Sessions can be reused without entering createAgent. Run
   // inside the per-session claim queue, including when a claim is retried.

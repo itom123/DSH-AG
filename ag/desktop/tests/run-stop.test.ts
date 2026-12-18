@@ -15,8 +15,7 @@ function requests() {
     resolve: (reply?: unknown) => void
     reject: (error: Error) => void
   }[] = []
-  const send = (...args: unknown[]) =>
-    new Promise((resolve, reject) => calls.push({ args, resolve, reject }))
+  const send = (...args: unknown[]) => new Promise((resolve, reject) => calls.push({ args, resolve, reject }))
   return { calls, send }
 }
 
@@ -77,7 +76,10 @@ test('Studio stops only the displayed command, with one explicit retry and no br
   await stop('other')
   const first = stop('a')
   await stop('a')
-  assert.deepEqual(s.calls.map(c => c.args), [['s', 'a']])
+  assert.deepEqual(
+    s.calls.map(c => c.args),
+    [['s', 'a']]
+  )
   s.publish({ ...s.summary, session: 'other', done: true })
   assert.equal(s.render().stopState, 'pending')
   s.calls[0].reject(Error('private detail'))
@@ -119,7 +121,10 @@ for (const phase of ['done', 'failed', 'stopped']) {
 test('a failed graph keeps the host explanation and partial results when a shorter saved trace arrives', async () => {
   const s = studio()
   s.publish({ ...s.summary, done: true, phase: 'failed', error: 'Check tools and usage' })
-  await s.reply(1, { summary: { ...s.summary, done: true, phase: 'failed', error: 'failed' }, answer: 'partial' })
+  await s.reply(1, {
+    summary: { ...s.summary, done: true, phase: 'failed', error: 'failed' },
+    answer: 'partial'
+  })
   assert.equal(s.render().hostIssue, 'Check tools and usage')
   assert.equal(s.render().turn.answer, 'partial')
   assert.equal(s.closed(), 0)
@@ -152,7 +157,10 @@ test('a dismissed Studio map cannot close its replacement on acknowledgement', a
 for (const phase of ['done', 'failed', 'stopped']) {
   test('Studio reconciles a missed ' + phase + ' publication after subscribing', async () => {
     const s = studio()
-    assert.deepEqual(s.traces.map(c => c.args), [['s', true]])
+    assert.deepEqual(
+      s.traces.map(c => c.args),
+      [['s', true]]
+    )
     const answer = phase === 'done' ? 'saved result' : ''
     await s.reply(0, {
       summary: { ...s.summary, done: true, phase, rows: [{ id: 'first', steps: 4 }] },

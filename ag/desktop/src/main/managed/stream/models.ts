@@ -186,10 +186,19 @@ function chatModel(input: Record<string, unknown>, choices: ModelChoices): strin
     throw invalid()
   const choice = choices.chat.find(c => c.id === model)
   if (!choice) throw unavailable()
-  if (choice.vision === false && messages.some(m =>
-    m.content != null && typeof m.content !== 'string' && (!Array.isArray(m.content) ||
-      m.content.some((part: unknown) => !isObj(part) || part.type !== 'text' || typeof part.text !== 'string'))
-  )) throw unavailable()
+  if (
+    choice.vision === false &&
+    messages.some(
+      m =>
+        m.content != null &&
+        typeof m.content !== 'string' &&
+        (!Array.isArray(m.content) ||
+          m.content.some(
+            (part: unknown) => !isObj(part) || part.type !== 'text' || typeof part.text !== 'string'
+          ))
+    )
+  )
+    throw unavailable()
   if (choice.maxOutput !== undefined) {
     for (const limit of [input.max_tokens, input.max_completion_tokens])
       if (limit !== undefined && (!isCount(limit) || limit > choice.maxOutput)) throw unavailable()

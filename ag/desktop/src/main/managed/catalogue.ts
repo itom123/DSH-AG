@@ -10,8 +10,12 @@ import { createManagedStream, type ModelChoices, type Scope } from './stream/ind
 import { current } from './stream/gateway.ts'
 import { hasForbiddenField, PRESENCE_CUTOFF_MS } from './contract.ts'
 import {
-  projectMetadata, sameBinding, withinCeiling,
-  type ChatMetadata, type EffortCeiling, type EffortLevel
+  projectMetadata,
+  sameBinding,
+  withinCeiling,
+  type ChatMetadata,
+  type EffortCeiling,
+  type EffortLevel
 } from './stream/models.ts'
 import { isObj } from './stream/reply.ts'
 
@@ -30,17 +34,43 @@ export type EmployeeCatalogue = {
 }
 
 const catalogFields = new Set([
-  'mode', 'employee_id', 'device_id', 'group_id', 'group_name', 'group_platform', 'version',
-  'revision', 'observed_at', 'valid_until', 'availability', 'max_reasoning_effort'
+  'mode',
+  'employee_id',
+  'device_id',
+  'group_id',
+  'group_name',
+  'group_platform',
+  'version',
+  'revision',
+  'observed_at',
+  'valid_until',
+  'availability',
+  'max_reasoning_effort'
 ])
 const legacyFields = [
-  'id', 'object', 'owned_by', 'supported_endpoints', 'output_modalities', 'supports_image_generation',
-  'reasoning_efforts', 'context_window', 'max_output_tokens'
+  'id',
+  'object',
+  'owned_by',
+  'supported_endpoints',
+  'output_modalities',
+  'supports_image_generation',
+  'reasoning_efforts',
+  'context_window',
+  'max_output_tokens'
 ]
 const rowFields = new Set([
-  ...legacyFields, 'display_name', 'vendor_id', 'vendor_name', 'supports_tools', 'supports_streaming',
-  'supports_vision', 'supports_reasoning', 'input_modalities', 'max_context_window',
-  'default_reasoning_effort', 'pricing'
+  ...legacyFields,
+  'display_name',
+  'vendor_id',
+  'vendor_name',
+  'supports_tools',
+  'supports_streaming',
+  'supports_vision',
+  'supports_reasoning',
+  'input_modalities',
+  'max_context_window',
+  'default_reasoning_effort',
+  'pricing'
 ])
 
 function protocol(): never {
@@ -67,15 +97,21 @@ function legacy(
   const models = choices.chat.map(({ id, efforts, effortSource, maxOutput }): Model => {
     const { context, contextSource } = capabilities(id, { context_window: metadata?.[id]?.contextWindow })
     return {
-      id, images: false, context, contextSource,
+      id,
+      images: false,
+      context,
+      contextSource,
       ...(maxOutput !== undefined ? { maxOutput } : {}),
       ...(efforts.length ? { efforts: [...efforts] } : {}),
       ...(effortSource === 'reference' ? { effortSource } : {})
     }
   })
   return {
-    choices, models, observed: flat.observedAtMs,
-    deadline: Infinity, validUntil: flat.observedAtMs + PRESENCE_CUTOFF_MS,
+    choices,
+    models,
+    observed: flat.observedAtMs,
+    deadline: Infinity,
+    validUntil: flat.observedAtMs + PRESENCE_CUTOFF_MS,
     presentation: { groupName, models: models.map(display), images: choices.images.map(id => ({ id })) }
   }
 }
@@ -88,32 +124,57 @@ function ceilingFor(max: EffortLevel | undefined, prior: EffortCeiling): EffortC
 // The common parser handles rate values and units. An employee reply must
 // additionally omit private fields, including rates behind a hidden price.
 function checkDisclosure(price: unknown) {
-  if (!isObj(price) || Object.keys(price).some(k => !['status', 'currency', 'rates'].includes(k)) ||
-      !Array.isArray(price.rates) || (price.status !== 'effective' && price.rates.length) ||
-      price.rates.some(rate => !isObj(rate) || Object.keys(rate).some(k => !['kind', 'unit', 'amount', 'size'].includes(k))))
+  if (
+    !isObj(price) ||
+    Object.keys(price).some(k => !['status', 'currency', 'rates'].includes(k)) ||
+    !Array.isArray(price.rates) ||
+    (price.status !== 'effective' && price.rates.length) ||
+    price.rates.some(
+      rate => !isObj(rate) || Object.keys(rate).some(k => !['kind', 'unit', 'amount', 'size'].includes(k))
+    )
+  )
     protocol()
 }
 
 export function projectEmployeeCatalog(
-  data: Record<string, unknown>, flat: ManagedCatalogue, start: number, tick: number, firstRead?: number
+  data: Record<string, unknown>,
+  flat: ManagedCatalogue,
+  start: number,
+  tick: number,
+  firstRead?: number
 ): EmployeeCatalogue {
   const h = data.ag_catalog
   const { binding } = flat
-  if (hasForbiddenField(data) || !isObj(h) || h.mode !== 'managed' || h.group_platform !== 'composite' ||
-      h.employee_id !== binding.employeeId || h.device_id !== binding.deviceId ||
-      h.group_id !== binding.groupId || Object.keys(h).some(key => !catalogFields.has(key)) ||
-      data.object !== 'list' || Object.keys(data).length !== 3 || !Array.isArray(data.data)) protocol()
-  // Do not echo binding IDs or managed credential material in any display field.
-  const privateText = (v: unknown) => typeof v === 'string' && (
-    v.includes(binding.employeeId) || v.includes(binding.deviceId) || /hg[a-z]1\.|^\d{8}$/i.test(v)
+  if (
+    hasForbiddenField(data) ||
+    !isObj(h) ||
+    h.mode !== 'managed' ||
+    h.group_platform !== 'composite' ||
+    h.employee_id !== binding.employeeId ||
+    h.device_id !== binding.deviceId ||
+    h.group_id !== binding.groupId ||
+    Object.keys(h).some(key => !catalogFields.has(key)) ||
+    data.object !== 'list' ||
+    Object.keys(data).length !== 3 ||
+    !Array.isArray(data.data)
   )
+    protocol()
+  // Do not echo binding IDs or managed credential material in any display field.
+  const privateText = (v: unknown) =>
+    typeof v === 'string' &&
+    (v.includes(binding.employeeId) || v.includes(binding.deviceId) || /hg[a-z]1\.|^\d{8}$/i.test(v))
   if (privateText(h.group_name)) protocol()
   const raw = new Map<string, Record<string, unknown>>()
   for (const row of data.data) {
-    if (!isObj(row) || typeof row.id !== 'string' || raw.has(row.id) ||
-        [row.id, row.display_name, row.vendor_name, row.vendor_id].some(privateText) ||
-        (row.owned_by !== undefined && row.owned_by !== 'managed') ||
-        Object.keys(row).some(key => !rowFields.has(key))) protocol()
+    if (
+      !isObj(row) ||
+      typeof row.id !== 'string' ||
+      raw.has(row.id) ||
+      [row.id, row.display_name, row.vendor_name, row.vendor_id].some(privateText) ||
+      (row.owned_by !== undefined && row.owned_by !== 'managed') ||
+      Object.keys(row).some(key => !rowFields.has(key))
+    )
+      protocol()
     checkDisclosure(row.pricing)
     raw.set(row.id, row)
   }
@@ -128,8 +189,13 @@ export function projectEmployeeCatalog(
   for (const model of chat) {
     const id = model.id
     const row = raw.get(id)
-    if (!row || !allowed.has(id) || media.has(id) ||
-        (Array.isArray(row.input_modalities) && !row.input_modalities.includes('text'))) continue
+    if (
+      !row ||
+      !allowed.has(id) ||
+      media.has(id) ||
+      (Array.isArray(row.input_modalities) && !row.input_modalities.includes('text'))
+    )
+      continue
     const offered = model.efforts ?? []
     const efforts = offered.filter(level => withinCeiling(level, ceiling))
     const projected: Model = routeModel(model)
@@ -145,9 +211,12 @@ export function projectEmployeeCatalog(
     if (model.pricing) chatPrices.set(id, model.pricing)
     visible.push(display(model))
     selected.push({
-      id, efforts, limitedByGroupCeiling: efforts.length < offered.length,
+      id,
+      efforts,
+      limitedByGroupCeiling: efforts.length < offered.length,
       effortSource: model.effortSource ?? (row.reasoning_efforts !== undefined ? 'authenticated' : 'none'),
-      vision: model.images, maxOutput: model.maxOutput
+      vision: model.images,
+      maxOutput: model.maxOutput
     })
   }
   // catalogRows already requires the single generation endpoint, affirmative
@@ -185,14 +254,22 @@ type Negotiation = {
 export function stillPermitted(c: EmployeeCatalogue, flat: ManagedCatalogue) {
   const chat = new Set(flat.chatModels)
   const images = new Set(flat.imageModels)
-  return sameBinding(c.choices.binding, flat.binding) &&
-    c.choices.chat.every(m => chat.has(m.id) && (!c.revision || !images.has(m.id)) &&
-      m.efforts.every(e => withinCeiling(e, flat.maxReasoningEffort))) &&
+  return (
+    sameBinding(c.choices.binding, flat.binding) &&
+    c.choices.chat.every(
+      m =>
+        chat.has(m.id) &&
+        (!c.revision || !images.has(m.id)) &&
+        m.efforts.every(e => withinCeiling(e, flat.maxReasoningEffort))
+    ) &&
     c.choices.images.every(id => images.has(id))
+  )
 }
 
 export async function employeeCatalogue(
-  client: ManagedClient, scope: Scope, negotiation: Negotiation
+  client: ManagedClient,
+  scope: Scope,
+  negotiation: Negotiation
 ): Promise<EmployeeCatalogue> {
   const { lifecycle, wire } = client
   const { groupName, extended } = negotiation
@@ -216,10 +293,19 @@ export async function employeeCatalogue(
       }
       // Only a known managed v1 projection can be legacy. An invalid envelope,
       // transport failure or lost extension is never permission to fall back.
-      if (extended || Object.keys(value).length !== 2 || !Array.isArray(value.data) ||
-          value.data.some(item => !isObj(item) || Object.keys(item).some(k => !legacyFields.includes(k)) ||
+      if (
+        extended ||
+        Object.keys(value).length !== 2 ||
+        !Array.isArray(value.data) ||
+        value.data.some(
+          item =>
+            !isObj(item) ||
+            Object.keys(item).some(k => !legacyFields.includes(k)) ||
             (item.object !== undefined && item.object !== 'model') ||
-            (item.owned_by !== undefined && item.owned_by !== 'managed'))) protocol()
+            (item.owned_by !== undefined && item.owned_by !== 'managed')
+        )
+      )
+        protocol()
       return legacy(flat, groupName, projectMetadata(value, base))
     })
     if (!reply.ok || !current(scope, flat.binding, 'chat')) throw new Problem('model')
@@ -234,20 +320,30 @@ export async function employeeCatalogue(
     catalog.imagePrices?.clear()
   }
   const { now, tick, limit } = lifecycle.catalogueClock()
-  catalog.deadline = Math.min(catalog.deadline, limit,
-    tick + (Math.min(catalog.validUntil, flat.observedAtMs + PRESENCE_CUTOFF_MS) - now))
+  catalog.deadline = Math.min(
+    catalog.deadline,
+    limit,
+    tick + (Math.min(catalog.validUntil, flat.observedAtMs + PRESENCE_CUTOFF_MS) - now)
+  )
   // Only a first, in-flight Web quote may seed a display across the UTC
   // boundary. Its actual deadline still gates every admission and price.
   const seed = firstRead !== undefined && !!catalog.revision
-  if (!(tick < limit) || (!seed && !(tick < catalog.deadline)) ||
-      !(now >= (catalog.metadataTime ?? catalog.observed) - 30_000) ||
-      !(now >= flat.observedAtMs - 30_000 && now < flat.observedAtMs + PRESENCE_CUTOFF_MS)) protocol()
+  if (
+    !(tick < limit) ||
+    (!seed && !(tick < catalog.deadline)) ||
+    !(now >= (catalog.metadataTime ?? catalog.observed) - 30_000) ||
+    !(now >= flat.observedAtMs - 30_000 && now < flat.observedAtMs + PRESENCE_CUTOFF_MS)
+  )
+    protocol()
   const localExpiry = Math.floor(now + (catalog.deadline - tick))
   catalog.validUntil = Math.min(catalog.validUntil, localExpiry)
   return catalog
 }
 
-export function adoptedCatalogue(c: EmployeeCatalogue, saved: { models: { id: string }[]; images: readonly string[] }) {
+export function adoptedCatalogue(
+  c: EmployeeCatalogue,
+  saved: { models: { id: string }[]; images: readonly string[] }
+) {
   const ids = new Set(saved.models.map(m => m.id))
   const chat = (m: { id: string }) => ids.has(m.id)
   const image = (id: string) => saved.images.includes(id)
@@ -255,20 +351,32 @@ export function adoptedCatalogue(c: EmployeeCatalogue, saved: { models: { id: st
     ...c,
     choices: { ...c.choices, chat: c.choices.chat.filter(chat), images: c.choices.images.filter(image) },
     models: c.models.filter(chat),
-    presentation: { ...c.presentation, models: c.presentation.models.filter(chat),
-      images: c.presentation.images.filter(m => image(m.id)) },
+    presentation: {
+      ...c.presentation,
+      models: c.presentation.models.filter(chat),
+      images: c.presentation.images.filter(m => image(m.id))
+    },
     chatPrices: c.chatPrices && new Map([...c.chatPrices].filter(([id]) => ids.has(id))),
     imagePrices: c.imagePrices && new Map([...c.imagePrices].filter(([id]) => image(id)))
   }
 }
 export function catalogueTerms(c: EmployeeCatalogue) {
-  const order = (a: { id: string }, b: { id: string }) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0
-  const rates = (prices?: Map<string, ModelPricing>) => prices &&
-    [...prices].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0).map(([id, p]) =>
-      [id, p.status, p.currency, p.rates.map(r => JSON.stringify(r)).sort()])
-  return JSON.stringify([!!c.revision, c.choices.binding, c.choices.ceiling, [...c.choices.chat].sort(order),
-    [...c.choices.images].sort(), c.models.map(({ label, vendor, ...m }) => m).sort(order),
-    rates(c.chatPrices), rates(c.imagePrices)])
+  const order = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+  const rates = (prices?: Map<string, ModelPricing>) =>
+    prices &&
+    [...prices]
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([id, p]) => [id, p.status, p.currency, p.rates.map(r => JSON.stringify(r)).sort()])
+  return JSON.stringify([
+    !!c.revision,
+    c.choices.binding,
+    c.choices.ceiling,
+    [...c.choices.chat].sort(order),
+    [...c.choices.images].sort(),
+    c.models.map(({ label, vendor, ...m }) => m).sort(order),
+    rates(c.chatPrices),
+    rates(c.imagePrices)
+  ])
 }
 
 export function sameCatalogue(a: EmployeeCatalogue, b: EmployeeCatalogue) {

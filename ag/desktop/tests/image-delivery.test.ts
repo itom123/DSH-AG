@@ -127,14 +127,20 @@ for (const change of [
       access: async () => '',
       imageAccess: () => (state === 'expired' ? [] : group.generation),
       imageListing: () => group.generation,
-      catalogGuard: change === 'no grant guard' ? undefined : (_group: number, revision = true) => {
-        const original = grant
-        return () => original === grant && account.keyId === 7 && (!revision || state === 'live')
-      },
-      imageDeliveryGuard: change === 'no delivery guard' ? undefined : (id: number, model: string) => {
-        assert.deepEqual([id, model, approvals, posts], [1, 'image', 1, 0])
-        return () => state
-      }
+      catalogGuard:
+        change === 'no grant guard'
+          ? undefined
+          : (_group: number, revision = true) => {
+              const original = grant
+              return () => original === grant && account.keyId === 7 && (!revision || state === 'live')
+            },
+      imageDeliveryGuard:
+        change === 'no delivery guard'
+          ? undefined
+          : (id: number, model: string) => {
+              assert.deepEqual([id, model, approvals, posts], [1, 'image', 1, 0])
+              return () => state
+            }
     }
     function expire() {
       state = 'expired'

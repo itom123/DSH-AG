@@ -1,11 +1,15 @@
 /* VI-00020–35, VI-00146. Set DSH typography at its existing seats.
    The transcript, its scroll anchor, virtual rows and editor stay mounted. */
 body [data-chat-flow] {
-  --dsw-font-markdown-base: var(--ag-vi-body-weight) var(--ag-vi-body-size)/var(--ag-vi-body-line) var(--ag-vi-font);
-  --dsw-font-markdown-h1: var(--ag-vi-page-weight) var(--ag-vi-page-size)/var(--ag-vi-page-line) var(--ag-vi-font);
-  --dsw-font-markdown-h2: var(--ag-vi-section-weight) var(--ag-vi-section-size)/var(--ag-vi-section-line) var(--ag-vi-font);
+  --dsw-font-markdown-base: var(--ag-vi-body-weight) var(--ag-vi-body-size)/var(--ag-vi-body-line)
+    var(--ag-vi-font);
+  --dsw-font-markdown-h1: var(--ag-vi-page-weight) var(--ag-vi-page-size)/var(--ag-vi-page-line)
+    var(--ag-vi-font);
+  --dsw-font-markdown-h2: var(--ag-vi-section-weight) var(--ag-vi-section-size)/var(--ag-vi-section-line)
+    var(--ag-vi-font);
   --dsw-font-markdown-h3: var(--dsw-font-markdown-h2);
-  --dsw-font-markdown-h4: var(--ag-vi-question-weight) var(--ag-vi-question-size)/var(--ag-vi-question-line) var(--ag-vi-font);
+  --dsw-font-markdown-h4: var(--ag-vi-question-weight) var(--ag-vi-question-size)/var(--ag-vi-question-line)
+    var(--ag-vi-font);
   color: var(--ag-vi-ink);
 }
 body [data-chat-flow] [data-message-bubble] {
@@ -99,8 +103,10 @@ body [data-chat-flow] [data-tool] pre {
 /* DSH owns wrapping, numbering, syntax, sticky banner and copy text.
    The PRE remains the only horizontal scroller even for unbroken lines. */
 body .md-code-block {
-  --dsl-code-block-content-font: var(--ag-vi-code-weight) var(--ag-vi-code-size)/var(--ag-vi-code-line) var(--ag-vi-mono);
-  --dsl-code-block-banner-font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size)/var(--ag-vi-hint-line) var(--ag-vi-font);
+  --dsl-code-block-content-font: var(--ag-vi-code-weight) var(--ag-vi-code-size)/var(--ag-vi-code-line)
+    var(--ag-vi-mono);
+  --dsl-code-block-banner-font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size)/var(--ag-vi-hint-line)
+    var(--ag-vi-font);
   min-inline-size: 0;
   max-inline-size: 100%;
   border-radius: 0;
@@ -462,7 +468,9 @@ body .ag-visual-zoom[open] {
   direction: ltr;
 }
 .ag-visual-scroll:active,
-.ag-image-canvas:active { cursor: grabbing; }
+.ag-image-canvas:active {
+  cursor: grabbing;
+}
 .ag-visual-fit,
 body .ag-image-canvas > img {
   margin: auto;
@@ -511,9 +519,15 @@ body .ag-image-viewer > .ag-visual-bar {
   padding: 4px 8px;
   background: var(--ag-vi-paper);
 }
-.ag-image-fit:hover { background: var(--ag-vi-over); }
-.ag-image-fit:active { background: var(--ag-vi-press); }
-.ag-image-fit:focus-visible, .ag-visual-scroll:focus-visible, .ag-image-canvas:focus-visible {
+.ag-image-fit:hover {
+  background: var(--ag-vi-over);
+}
+.ag-image-fit:active {
+  background: var(--ag-vi-press);
+}
+.ag-image-fit:focus-visible,
+.ag-visual-scroll:focus-visible,
+.ag-image-canvas:focus-visible {
   outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
   outline-offset: -2px;
 }
@@ -524,7 +538,9 @@ body .ag-image-viewer > .ag-visual-bar {
   }
 }
 @container ag-photo (width < 254px) {
-  .ag-image-fit { display: none; }
+  .ag-image-fit {
+    display: none;
+  }
 }
 body .ag-visual-fit > :is(img, .ag-visual-plot) {
   height: 100%;
@@ -584,9 +600,21 @@ body .ag-visual[data-ready='error'] .ag-visual-bar {
 body .ag-visual[data-ready='error'] [role='status'] span {
   overflow: visible;
 }
-body :is([data-clock], [data-queue-dock], [data-code-block-banner], [data-question-key],
-    [data-approval-key], [data-plan-review-key], .ag-request-format, .ag-recovery, .ag-held-draft,
-    .ag-composer, .ag-visual-bar) button:focus-visible,
+body
+  :is(
+    [data-clock],
+    [data-queue-dock],
+    [data-code-block-banner],
+    [data-question-key],
+    [data-approval-key],
+    [data-plan-review-key],
+    .ag-request-format,
+    .ag-recovery,
+    .ag-held-draft,
+    .ag-composer,
+    .ag-visual-bar
+  )
+  button:focus-visible,
 body [data-question-scroll] [class*='_field']:has(> textarea:focus-visible),
 body [data-ag-permission-trigger]:focus-visible,
 body .ag-visual-grid:focus-visible {

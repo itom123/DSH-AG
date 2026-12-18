@@ -29,8 +29,7 @@ function checkpoints(sizes, lines) {
     const names = [...order]
     return done => {
       const next = large.get(names[done])
-      if (done > 1 && done !== names.length && done % interval && !next && !large.has(names[done - 1]))
-        return
+      if (done > 1 && done !== names.length && done % interval && !next && !large.has(names[done - 1])) return
       // AGVerify also expands into the removal program. No presentation
       // instructions or callbacks may be emitted into that expansion.
       if (verify) lines.push('  !if "${PREFIX}" == ""')
@@ -157,5 +156,11 @@ export function installerPlan(entries, employee = false, { progress = true } = {
   }
   readback('')
   lines.push('!macroend')
-  return { files, folders: order.slice(1), required: expected, maxFolder, include: '\ufeff' + lines.join('\r\n') + '\r\n' }
+  return {
+    files,
+    folders: order.slice(1),
+    required: expected,
+    maxFolder,
+    include: '\ufeff' + lines.join('\r\n') + '\r\n'
+  }
 }

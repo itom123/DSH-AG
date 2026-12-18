@@ -58,7 +58,11 @@ test('group and vendor identity survive duplicate display names and a filtered f
   const one = modelHeadings(sections.slice(3), jsx)
   assert.deepEqual(
     one.title,
-    jsx('h2', { 'data-ag-model-group': 'ag-2', title: '交响 · #2', dir: 'auto', children: '交响 · #2' }, 'ag-2')
+    jsx(
+      'h2',
+      { 'data-ag-model-group': 'ag-2', title: '交响 · #2', dir: 'auto', children: '交响 · #2' },
+      'ag-2'
+    )
   )
   assert.deepEqual(one.list([4]), [4])
   assert.equal(modelHeadings([], jsx).title, null)
@@ -92,12 +96,7 @@ test('an open menu keeps aged rows and rejects superseded and detached routes', 
   assert.ok(menu.issue(group, 'claude-haiku-5-5'))
   receive({ ...profile, groups: [{ ...account(1), validUntil: 1, needsVerification: true }] })
   assert.equal(menu.issue(group, 'claude-haiku-5-5'), undefined)
-  for (const change of [
-    { revision: 'two' },
-    { stale: true },
-    { paused: true },
-    { linked: false }
-  ]) {
+  for (const change of [{ revision: 'two' }, { stale: true }, { paused: true }, { linked: false }]) {
     receive({ ...profile, groups: [{ ...account(1), ...change }] })
     assert.ok(menu.issue(group, 'claude-haiku-5-5'))
   }
@@ -130,7 +129,12 @@ test('the menu confirms only a live exact model, including a pause or close duri
   const menu = useModelDisplay(hooks, {}, true, api, async () => ({ profile }))
   const results: string[] = []
   const confirm = () =>
-    menu.confirm(group, 'claude-haiku-5-5', () => results.push('selected'), (message: string) => results.push(message))
+    menu.confirm(
+      group,
+      'claude-haiku-5-5',
+      () => results.push('selected'),
+      (message: string) => results.push(message)
+    )
   receive(profile)
   const pause = { ...profile, groups: [{ ...account(1), paused: true }] }
   const pending = confirm()
@@ -168,7 +172,10 @@ test('the menu confirms only a live exact model, including a pause or close duri
   close()
   reply({ result: profile })
   await late
-  assert.deepEqual(results.filter(s => s === 'selected'), ['selected', 'selected'])
+  assert.deepEqual(
+    results.filter(s => s === 'selected'),
+    ['selected', 'selected']
+  )
 })
 
 test('scoped menu hides unrelated providers, rejects detached assignments and leaves public presets intact', () => {
@@ -176,10 +183,16 @@ test('scoped menu hides unrelated providers, rejects detached assignments and le
   const groups = [provider(2), preset, provider(1)]
   const profile = { employee: true, groups: [account(1)], catalogs: { 1: catalogue, 2: catalogue } }
   const [assigned] = modelDisplay(groups, profile)
-  assert.deepEqual(modelDisplay(groups, profile).map((g: Row) => g.id), ['ag-1'])
+  assert.deepEqual(
+    modelDisplay(groups, profile).map((g: Row) => g.id),
+    ['ag-1']
+  )
   assert.equal(modelIssue(assigned.agGroup, 'claude-haiku-5-5', profile), undefined)
   assert.match(modelIssue(undefined, 'claude-haiku-5-5', profile), /catalogue/)
-  assert.match(modelIssue(assigned.agGroup, 'claude-haiku-5-5', { ...profile, groups: [account(2)] }), /catalogue/)
+  assert.match(
+    modelIssue(assigned.agGroup, 'claude-haiku-5-5', { ...profile, groups: [account(2)] }),
+    /catalogue/
+  )
   for (const invalid of [[], [account(1), account(2)], [{ ...account(1), linked: false }], [account(0)]]) {
     assert.deepEqual(modelDisplay(groups, { ...profile, groups: invalid }), [])
     assert.deepEqual(groupModels({ ...profile, groups: invalid }), [])
@@ -191,7 +204,10 @@ test('scoped menu hides unrelated providers, rejects detached assignments and le
   assert.equal(modelDisplay(groups, ordinary)[1], preset)
   assert.equal(modelIssue(undefined, 'claude-haiku-5-5', ordinary), undefined)
   assert.deepEqual(modelDisplay(groups, undefined, modelScope(undefined, true)), [])
-  assert.deepEqual(modelDisplay(groups, ordinary, modelScope(ordinary, true)).map((g: Row) => g.id), ['ag-1'])
+  assert.deepEqual(
+    modelDisplay(groups, ordinary, modelScope(ordinary, true)).map((g: Row) => g.id),
+    ['ag-1']
+  )
 })
 
 // Exercise the real pinned contribution with a synthetic directory and
@@ -250,7 +266,10 @@ function contribution(language = 'en') {
   }
   const load = (entry: Row) => entry.factory((name: string) => modules[name]).apply(ctx)
   const document = { documentElement: { dataset: { agLocale: language } } }
-  new Function('window', 'globalThis', stage(raw))({ __ModuleLoader__: { load } }, { __AG_PRODUCT__: api, document })
+  new Function('window', 'globalThis', stage(raw))(
+    { __ModuleLoader__: { load } },
+    { __AG_PRODUCT__: api, document }
+  )
   return { ui, profile, api, snapshot, requests, selected }
 }
 
@@ -270,11 +289,14 @@ test('both editions star the exact visible model without selecting it, syncing o
     const item = rows.agView.favourite(rows[0])
     assert.equal(item.starred, false)
     assert.equal(rows.agView.favourite(rows[1]).starred, true)
-    const control = useFavouriteControl({
-      createElement: (type: string, props: Row, ...children: unknown[]) => ({ type, props, children }),
-      useState: (value: unknown) => [value, () => {}],
-      useRef: (current: unknown) => ({ current })
-    }, item)
+    const control = useFavouriteControl(
+      {
+        createElement: (type: string, props: Row, ...children: unknown[]) => ({ type, props, children }),
+        useState: (value: unknown) => [value, () => {}],
+        useRef: (current: unknown) => ({ current })
+      },
+      item
+    )
     const key = { code: 'KeyF', altKey: true, shiftKey: true, stopPropagation() {}, preventDefault() {} }
     assert.equal(control.key({ ...key, nativeEvent: { isComposing: true } }), false)
     assert.equal(control.key({ ...key, keyCode: 229 }), false)
@@ -298,7 +320,10 @@ test('/model opens locally and rechecks the exact opaque route before applying',
   const abort = new AbortController()
   assert.deepEqual(requests, [])
   const rows = await ui.options(session, abort.signal)
-  assert.deepEqual(rows.map((r: Row) => r.id), ['ag-1/claude-haiku-5-5', 'ag-1/gpt-6-luna', 'failure/ag-7'])
+  assert.deepEqual(
+    rows.map((r: Row) => r.id),
+    ['ag-1/claude-haiku-5-5', 'ag-1/gpt-6-luna', 'failure/ag-7']
+  )
   const [a, b, failure] = rows
   assert.notEqual(a.group.name, b.group.name)
   assert.equal(a.group.label.props.children, 'Studio')
@@ -326,7 +351,10 @@ test('/model opens locally and rechecks the exact opaque route before applying',
 })
 
 test('/model keeps a paused option inert, even after resume, with the native language and no quote', async () => {
-  for (const [language, message] of [['zh', '分组已暂停'], ['en', 'Group paused']]) {
+  for (const [language, message] of [
+    ['zh', '分组已暂停'],
+    ['en', 'Group paused']
+  ]) {
     const { ui, profile, selected } = contribution(language)
     const session = { sessionId: 'A' }
     profile.catalogs[1] = [{ ...catalogue[0], priceText: 'USD 0.0025 / request' }]
@@ -349,18 +377,39 @@ test('/model keeps a paused option inert, even after resume, with the native lan
 test('model paging uses actual variable row extents, preserves the search caret and skips IME', () => {
   const visits: number[] = []
   let highlighted = 1
-  const rows = [[0, 36], [86, 166], [166, 206], [240, 290], [290, 345]].map(([top, bottom], n) => ({
+  const rows = [
+    [0, 36],
+    [86, 166],
+    [166, 206],
+    [240, 290],
+    [290, 345]
+  ].map(([top, bottom], n) => ({
     getBoundingClientRect: () => ({ top, bottom }),
     focus: () => assert.fail('The search input owns keyboard focus'),
-    scrollIntoView: (options: {block: string}) => {
+    scrollIntoView: (options: { block: string }) => {
       assert.equal(options.block, 'nearest')
       visits.push(n)
     }
   }))
   const search = { value: '', focus: () => {} }
-  const press = (key: string, extra = {}) => modelListKey({
-    key, target: search, preventDefault() {}, stopPropagation() {}, ...extra
-  }, {clientHeight: 128}, rows, highlighted, (i: number) => { highlighted = i }, search, false)
+  const press = (key: string, extra = {}) =>
+    modelListKey(
+      {
+        key,
+        target: search,
+        preventDefault() {},
+        stopPropagation() {},
+        ...extra
+      },
+      { clientHeight: 128 },
+      rows,
+      highlighted,
+      (i: number) => {
+        highlighted = i
+      },
+      search,
+      false
+    )
   assert.equal(press('PageDown'), true)
   assert.equal(highlighted, 2)
   assert.equal(press('End'), true)
@@ -510,7 +559,10 @@ test('/model enforces the single employee assignment, including legacy replaceme
     profile.catalogs[2] = catalogue
     snapshot.groups.unshift({ ...provider(3), id: 'deepseek-account' }, provider(2))
     const rows = await ui.options(session)
-    assert.deepEqual(rows.map((row: Row) => row.id), ['ag-1/claude-haiku-5-5', 'ag-1/gpt-6-luna'])
+    assert.deepEqual(
+      rows.map((row: Row) => row.id),
+      ['ag-1/claude-haiku-5-5', 'ag-1/gpt-6-luna']
+    )
     await assert.rejects(ui.onSelect({ ...rows[0], id: 'ag-2/claude-haiku-5-5' }, session), /catalogue/)
     await assert.rejects(ui.onSelect({ ...rows[0], id: 'ag-1/gpt-6-luna' }, session), /catalogue/)
     profile.catalogSequence++
@@ -558,7 +610,10 @@ test('Settings never labels a surviving model as a withdrawn default', () => {
     selected: 1,
     model: 'gpt-6-luna'
   }
-  const defaults = (p: Row) => groupModels(p)[0].models.filter((m: Row) => m.isDefault).map((m: Row) => m.id)
+  const defaults = (p: Row) =>
+    groupModels(p)[0]
+      .models.filter((m: Row) => m.isDefault)
+      .map((m: Row) => m.id)
   assert.deepEqual(defaults(profile), ['gpt-6-luna'])
   assert.deepEqual(defaults({ ...profile, preferred: { 1: 'gpt-6-luna' } }), ['gpt-6-luna'])
   assert.deepEqual(defaults({ ...profile, preferred: { 1: 'claude-haiku-5-5' } }), [])

@@ -286,7 +286,12 @@ test('an output folder passes only with a fresh, private, well-sized receipt and
     assert.throws(() => verifyApprovalOutput(dir, { since: Date.now() - 5000 }), /Stale output for en-screen/)
     stage(dir, take(), [2500, 1538])
     assert.throws(() => verifyApprovalOutput(dir), /is not 1250x769/)
-    for (const leak of ['Bearer abc', 'C:\\Users\\fixture-user\\profile', '/Users/fixture-user/profile', '/private/tmp/x']) {
+    for (const leak of [
+      'Bearer abc',
+      'C:\\Users\\fixture-user\\profile',
+      '/Users/fixture-user/profile',
+      '/private/tmp/x'
+    ]) {
       const r = take()
       r.result.slash[0].label += ' ' + leak
       stage(dir, r)

@@ -7,8 +7,7 @@ import { installerEdition } from './installer-editions.mjs'
 const personal = installerEdition(false)
 const managed = installerEdition(true)
 const source = personal.guard
-const readKey = arp =>
-  'advapi32::RegOpenKeyExW(p 0x80000001, w "' + arp + '", i 0, i 0x20119, *p.r2)i.r3'
+const readKey = arp => 'advapi32::RegOpenKeyExW(p 0x80000001, w "' + arp + '", i 0, i 0x20119, *p.r2)i.r3'
 const probeExe = 'kernel32::GetFileAttributesW(w r3)i.r4 ?e'
 const tokens = line => line.match(/"[^"]*"|'[^']*'|\S+/g)
 const old = 'C:\\Tools\\AG Desktop'
@@ -148,7 +147,10 @@ function machine({ remove = false, text = source, system, calls = {}, com }) {
 
 test('each guard expansion defines exactly the local labels its jumps use', () => {
   const skip = { Goto: 0, IfErrors: 0, IfSilent: 0, StrCmp: 2, StrCmpS: 2, IntCmp: 2 }
-  for (const [text, remove] of [personal, managed].flatMap(({ guard }) => [[guard, false], [guard, true]])) {
+  for (const [text, remove] of [personal, managed].flatMap(({ guard }) => [
+    [guard, false],
+    [guard, true]
+  ])) {
     const { functions } = machine({ remove, text })
     for (const [name, ops] of functions) {
       if (name.startsWith('un.') !== remove) continue
@@ -188,13 +190,29 @@ test('AGHold still reports rejection after a successful handle close in both exp
 
 function route(
   root,
-  { remove = false, fault = '', edition = personal, text = edition.guard, peer = old, foreign, recheck = false } = {}
+  {
+    remove = false,
+    fault = '',
+    edition = personal,
+    text = edition.guard,
+    peer = old,
+    foreign,
+    recheck = false
+  } = {}
 ) {
   const created = []
   const seen = []
   const ids = new Map()
   const dirs = new Set([
-    'C:\\', 'C:\\Tools', old, alias, 'D:\\', 'D:\\Other', 'C:\\TOOLS~1', 'C:\\Own', 'C:\\Copy'
+    'C:\\',
+    'C:\\Tools',
+    old,
+    alias,
+    'D:\\',
+    'D:\\Other',
+    'C:\\TOOLS~1',
+    'C:\\Own',
+    'C:\\Copy'
   ])
   const values = new Map([['InstallLocation', foreign]])
   const read = registry(values, fault, '41')
@@ -292,7 +310,10 @@ function route(
 }
 
 test('opposite ARP is read-only and both physical roots stay disjoint on install and removal', () => {
-  for (const [edition, remove] of [personal, managed].flatMap(item => [[item, false], [item, true]])) {
+  for (const [edition, remove] of [personal, managed].flatMap(item => [
+    [item, false],
+    [item, true]
+  ])) {
     const options = { edition, remove, peer: null, foreign: old }
     for (const root of [old, old + '\\nested', alias, 'C:\\TOOLS~1', 'D:\\Other']) {
       const result = route(root, options)
@@ -493,7 +514,8 @@ function publish(fault = '', text, edition = personal) {
         case 'RegCreateKeyExW':
           assert.equal(
             line,
-            'advapi32::RegCreateKeyExW(p 0x80000001, w "' + edition.arp +
+            'advapi32::RegCreateKeyExW(p 0x80000001, w "' +
+              edition.arp +
               '", i 0, p 0, i 0, i 0x3011f, p 0, *p.r2, *i.r4)i.r3'
           )
           reserved = true
@@ -579,7 +601,11 @@ function registeredCheck(edition, values, fault = '', text = edition.guard) {
     }
   })
   Object.assign(r, {
-    $INSTDIR: 'C:\\Tools\\' + edition.name, $AGKey: '31', $AGWritten: '8', $AGRegistered: '1', $AGFiles: '1'
+    $INSTDIR: 'C:\\Tools\\' + edition.name,
+    $AGKey: '31',
+    $AGWritten: '8',
+    $AGRegistered: '1',
+    $AGFiles: '1'
   })
   return run('un.AGRevalidate')
 }

@@ -180,11 +180,7 @@ test('a delayed lock delivery cannot kill the next session (nonce quiet window)'
   held.release()
   await settle()
   const late = w.server.log.filter(entry => entry.op === 'lock')
-  assert.equal(
-    late.at(-1)?.code,
-    'MANAGED_PROOF_INVALID',
-    'the stale lock arrived with an expired nonce'
-  )
+  assert.equal(late.at(-1)?.code, 'MANAGED_PROOF_INVALID', 'the stale lock arrived with an expired nonce')
   assert.equal(w.server.liveSessions(deviceId).length, 1, 'the new session survived')
   assert.equal(w.server.liveSessions(deviceId)[0]?.id, live[0]!.id)
   assert.equal(desk.phase(), 'active')

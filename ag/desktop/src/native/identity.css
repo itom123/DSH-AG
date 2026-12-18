@@ -100,11 +100,13 @@ body [data-ag-composer-action] {
 body [data-ag-composer-action]:enabled:active {
   transition: none;
 }
-body :is([data-composer-card], [data-search-field], [data-plugin-config], .ag-settings, .ag-group-popover)
+body
+  :is([data-composer-card], [data-search-field], [data-plugin-config], .ag-settings, .ag-group-popover)
   :is(input, textarea, [contenteditable='true']) {
   caret-color: var(--ag-vi-cursor);
 }
-body :is([data-composer-card], [data-search-field], [data-plugin-config], .ag-settings, .ag-group-popover)
+body
+  :is([data-composer-card], [data-search-field], [data-plugin-config], .ag-settings, .ag-group-popover)
   :is(input, textarea, [contenteditable='true'])::selection {
   background: var(--ag-vi-select-bg);
   color: var(--ag-vi-select-ink);
@@ -218,7 +220,9 @@ body [data-plugin] div:has(> div > div > [contenteditable='true'][role='textbox'
 body [data-plugin] div:has(> div > div > [contenteditable='true'][role='textbox']:focus-visible) {
   outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
   outline-offset: var(--ag-vi-focus-offset);
-  box-shadow: inset 0 0 0 1px var(--ag-vi-ink), 0 0 0 var(--ag-vi-focus-offset) var(--ag-vi-paper-edge);
+  box-shadow:
+    inset 0 0 0 1px var(--ag-vi-ink),
+    0 0 0 var(--ag-vi-focus-offset) var(--ag-vi-paper-edge);
 }
 
 /* Product-owned surfaces. Keep the native preference and focus modality. */
@@ -269,7 +273,10 @@ body [data-plugin] div:has(> div > div > [contenteditable='true'][role='textbox'
   cursor: default;
 }
 :is(.ag-launcher, .ag-settings, .ag-composer, .ag-progress, .ag-group-popover)
-  :is(button:not([role='switch']), input:not([type='checkbox']), select, textarea):is(:disabled, [aria-disabled='true']) {
+  :is(button:not([role='switch']), input:not([type='checkbox']), select, textarea):is(
+    :disabled,
+    [aria-disabled='true']
+  ) {
   color: var(--ag-vi-disabled);
   background-color: var(--ag-vi-plane);
   opacity: 1;

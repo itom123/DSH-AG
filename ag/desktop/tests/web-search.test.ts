@@ -73,41 +73,86 @@ test('arguments are the query and a declared count within its bounds', () => {
 
 test('query-only webSearch and web_search use one bounded count and reject incompatible shapes', () => {
   const servers = ['sample']
-  for (const [name, key] of [['webSearch', 'count'], ['web_search', 'top_k']]) {
+  for (const [name, key] of [
+    ['webSearch', 'count'],
+    ['web_search', 'top_k']
+  ]) {
     const publicName = 'mcp__sample__' + name
-    const shape = linked.searchTool(tool(publicName, schema({
-      [key]: { type: 'integer', minimum: 1, maximum: 5 }, filters: { type: 'object' }
-    })), servers)
+    const shape = linked.searchTool(
+      tool(
+        publicName,
+        schema({
+          [key]: { type: 'integer', minimum: 1, maximum: 5 },
+          filters: { type: 'object' }
+        })
+      ),
+      servers
+    )
     assert.equal(shape.tool, name)
     assert.equal(shape.count, key)
     for (const n of [1, 4, 9]) {
-      assert.deepEqual(linked.searchArguments(shape, { query: 'test', maxResults: n, filters: {}, history: 'private' }),
-        { query: 'test', [key]: Math.min(n, 5) })
+      assert.deepEqual(
+        linked.searchArguments(shape, { query: 'test', maxResults: n, filters: {}, history: 'private' }),
+        { query: 'test', [key]: Math.min(n, 5) }
+      )
     }
-    assert.equal(linked.searchTool(tool(publicName, schema({
-      [key]: { type: 'number', minimum: 2.1, maximum: 2.9 }
-    })), servers), undefined)
-    assert.equal(linked.searchTool(tool(publicName, schema({
-      [key]: { type: 'integer' }, filters: { type: 'object' }
-    }, ['query', 'filters'])), servers), undefined)
+    assert.equal(
+      linked.searchTool(
+        tool(
+          publicName,
+          schema({
+            [key]: { type: 'number', minimum: 2.1, maximum: 2.9 }
+          })
+        ),
+        servers
+      ),
+      undefined
+    )
+    assert.equal(
+      linked.searchTool(
+        tool(
+          publicName,
+          schema(
+            {
+              [key]: { type: 'integer' },
+              filters: { type: 'object' }
+            },
+            ['query', 'filters']
+          )
+        ),
+        servers
+      ),
+      undefined
+    )
   }
 })
 
 test('search_result text accepts only web links and never turns a refusal or conflicting envelope into an answer', () => {
   const row = { title: '网页', link: 'https://fixture.invalid/a' }
-  const search_result = [row, row, { title: 'bad', link: 'file:///invalid' },
-    { title: 'bad', link: 'https://name@fixture.invalid/x' }]
+  const search_result = [
+    row,
+    row,
+    { title: 'bad', link: 'file:///invalid' },
+    { title: 'bad', link: 'https://name@fixture.invalid/x' }
+  ]
   const payload = text(JSON.stringify({ search_result }))
   assert.deepEqual(linked.normalize({ ...payload, isError: false }), {
-    sources: [{ url: row.link, title: row.title }], truncated: false
+    sources: [{ url: row.link, title: row.title }],
+    truncated: false
   })
   for (const rows of [[], search_result.slice(2)]) {
-    assert.deepEqual(linked.normalize(text(JSON.stringify({ search_result: rows }))),
-      { sources: [], truncated: false })
+    assert.deepEqual(linked.normalize(text(JSON.stringify({ search_result: rows }))), {
+      sources: [],
+      truncated: false
+    })
   }
   assert.throws(() => linked.normalize({ ...payload, isError: true }), { code: 'MCP_TOOL_ERROR' })
-  for (const conflict of [{ search_result: row }, { search_result, error: { message: 'refused' } },
-    { search_result, isError: true }, { search_result, results: [] }]) {
+  for (const conflict of [
+    { search_result: row },
+    { search_result, error: { message: 'refused' } },
+    { search_result, isError: true },
+    { search_result, results: [] }
+  ]) {
     assert.throws(() => linked.normalize(text(JSON.stringify(conflict))), { code: 'MCP_INVALID_RESULT' })
   }
 })
@@ -176,28 +221,54 @@ test('Excerpts stay with each labeled source, including multiline highlights, te
   const pair = [
     'Answer: Search overview',
     '',
-    'Title: First', 'URL: https://one.fixture.invalid/', 'Published: 2026-03-10', 'Author: Lee',
-    'Highlights:', '- First highlight', '- Another highlight',
-    '', '---', '',
-    'Title: Second', 'URL: https://two.fixture.invalid/', 'Published: 2026-03-11', 'Author: Doe',
-    'Text: Second excerpt', 'Answer: words on the page', 'URL: https://quoted.fixture.invalid/',
+    'Title: First',
+    'URL: https://one.fixture.invalid/',
+    'Published: 2026-03-10',
+    'Author: Lee',
+    'Highlights:',
+    '- First highlight',
+    '- Another highlight',
+    '',
+    '---',
+    '',
+    'Title: Second',
+    'URL: https://two.fixture.invalid/',
+    'Published: 2026-03-11',
+    'Author: Doe',
+    'Text: Second excerpt',
+    'Answer: words on the page',
+    'URL: https://quoted.fixture.invalid/',
     'Continues here'
   ]
   const parsed = linked.normalize(text(pair.join('\r\n')))
   assert.equal(parsed.content, 'Search overview')
   assert.deepEqual(parsed.sources, [
-    { title: 'First', url: 'https://one.fixture.invalid/', publishedAt: '2026-03-10',
-      summary: '- First highlight - Another highlight' },
-    { title: 'Second', url: 'https://two.fixture.invalid/', publishedAt: '2026-03-11',
-      summary: 'Second excerpt Answer: words on the page URL: https://quoted.fixture.invalid/ Continues here' }
+    {
+      title: 'First',
+      url: 'https://one.fixture.invalid/',
+      publishedAt: '2026-03-10',
+      summary: '- First highlight - Another highlight'
+    },
+    {
+      title: 'Second',
+      url: 'https://two.fixture.invalid/',
+      publishedAt: '2026-03-11',
+      summary: 'Second excerpt Answer: words on the page URL: https://quoted.fixture.invalid/ Continues here'
+    }
   ])
-  const old = linked.normalize(text('Title: Earlier\nPublished Date: 2026-01-01\nURL: https://old.fixture.invalid/\nText: First line\nSecond line'))
+  const old = linked.normalize(
+    text(
+      'Title: Earlier\nPublished Date: 2026-01-01\nURL: https://old.fixture.invalid/\nText: First line\nSecond line'
+    )
+  )
   assert.equal(old.sources[0].summary, 'First line Second line')
   assert.equal(old.sources[0].publishedAt, '2026-01-01')
   const noHits = 'No results found. Please try a different query.'
   assert.deepEqual(linked.normalize(text(noHits)), { content: noHits, sources: [], truncated: false })
-  assert.deepEqual(linked.normalize({ content: [], structuredContent: { results: [] } }),
-    { sources: [], truncated: false })
+  assert.deepEqual(linked.normalize({ content: [], structuredContent: { results: [] } }), {
+    sources: [],
+    truncated: false
+  })
 })
 
 test('the selection is read defensively and fails closed', () => {

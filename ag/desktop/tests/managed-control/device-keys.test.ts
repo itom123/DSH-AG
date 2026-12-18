@@ -6,7 +6,11 @@ import { mcpFixture } from '../mcp-fixture.ts'
 import { PIN, assertNoLeaks, device, enrolAndSignIn, pair, settle, world } from './sim/composed-rig.ts'
 
 const input = (invitation: string) => ({
-  invitation, alias: 'Desk', hostname: '', os: 'windows' as const, appVersion: '1.0.0'
+  invitation,
+  alias: 'Desk',
+  hostname: '',
+  os: 'windows' as const,
+  appVersion: '1.0.0'
 })
 const denial = (code: string) => ({ code, message: code })
 
@@ -21,15 +25,28 @@ test('MCP opens only the current enrolment across refresh, lock, login, restart 
     const binding = d.controller.binding()!
     assert.ok(binding)
     assert.deepEqual(Object.keys(binding).sort(), ['deviceId', 'employeeId', 'epoch', 'groupId'])
-    assert.equal(employeeMcp({ ...binding }, p.store(), () => true), undefined)
+    assert.equal(
+      employeeMcp({ ...binding }, p.store(), () => true),
+      undefined
+    )
     return employeeMcp(binding, p.store(), () => true)!(() => true)
   }
   const key = 'mcp-client/service-client-' + 'd'.repeat(64)
   const read = { action: 'read', key }
-  const write = { action: 'put', key, version: null, record: { kind: 'grant', payload: {
-    version: 1, type: 'mcp-oauth-client', issuer: 'https://issuer.fixture.invalid',
-    information: { client_id: 'fixture' }
-  } } }
+  const write = {
+    action: 'put',
+    key,
+    version: null,
+    record: {
+      kind: 'grant',
+      payload: {
+        version: 1,
+        type: 'mcp-oauth-client',
+        issuer: 'https://issuer.fixture.invalid',
+        information: { client_id: 'fixture' }
+      }
+    }
+  }
   const original = access(first)
   assert.ok(Object(await original(write)).version)
   const id = first.controller.binding()!.deviceId
@@ -51,7 +68,9 @@ test('MCP opens only the current enrolment across refresh, lock, login, restart 
   for (const cancel of [false, true]) {
     await next.controller.signOut()
     await settle()
-    const attempt = await next.controller.startPairing(input(w.server.invite(employee, cancel ? id : undefined)))
+    const attempt = await next.controller.startPairing(
+      input(w.server.invite(employee, cancel ? id : undefined))
+    )
     assert.equal(attempt.ok, cancel)
     if (cancel) next.controller.cancelPairing()
     assert.ok((await next.controller.signIn(PIN)).ok)
@@ -96,8 +115,10 @@ test('old capabilities cannot start new pairing and do not orphan a legacy insta
   w.server.capabilities = { ...(w.server.capabilities as object), features: { employee_key_quota: true } }
   const fresh = device(w, 'new')
   await fresh.controller.start()
-  assert.deepEqual(await fresh.controller.startPairing(input(w.server.invite(employee))),
-    { ok: false, code: 'MANAGED_DEVICE_KEY_UPGRADE_REQUIRED' })
+  assert.deepEqual(await fresh.controller.startPairing(input(w.server.invite(employee))), {
+    ok: false,
+    code: 'MANAGED_DEVICE_KEY_UPGRADE_REQUIRED'
+  })
   assert.equal(w.net.ops('new').includes('pair-start'), false)
   assert.deepEqual(await old.controller.signIn(PIN), { ok: true })
   assert.ok((await old.controller.readDevice('quota')).ok)
@@ -227,9 +248,18 @@ test('signed allowance has exact scope, optional windows and dates, no private f
   assert.equal(allowance({ ...bare, history_locator_v1: locator }, binding), undefined)
   for (const value of [null, false, 0, [locator], locator.toUpperCase(), '../' + locator, locator + '0'])
     assert.equal(allowance({ ...json, history_locator_v1: value }, binding), undefined)
-  for (const patch of [{ employee_id: 'other' }, { device_id: '' }, { group_id: 0 }, { used: -1 },
-    { issued_at: json.observed_at }, { limit: null }, { key_id: 1 }, { expires_at: 'invalid' },
-    { windows: [row.windows[0], row.windows[0]] }]) assert.equal(allowance({ ...bare, ...patch }, binding), undefined)
+  for (const patch of [
+    { employee_id: 'other' },
+    { device_id: '' },
+    { group_id: 0 },
+    { used: -1 },
+    { issued_at: json.observed_at },
+    { limit: null },
+    { key_id: 1 },
+    { expires_at: 'invalid' },
+    { windows: [row.windows[0], row.windows[0]] }
+  ])
+    assert.equal(allowance({ ...bare, ...patch }, binding), undefined)
   const { limit: _, remaining: __, ...open } = json
   const unlimited = allowance(open, binding)!
   assert.ok(!('limit' in unlimited) && !('remaining' in unlimited))

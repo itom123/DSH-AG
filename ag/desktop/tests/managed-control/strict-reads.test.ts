@@ -11,15 +11,23 @@ test('strict quota and catalogue checks apply to original response bytes, before
   assert.equal((await readQuota(c)).ok, true)
   assert.equal((await readCatalogue(c)).ok, true)
   const routed = globalThis.fetch
-  t.after(() => { globalThis.fetch = routed; c.dispose() })
+  t.after(() => {
+    globalThis.fetch = routed
+    c.dispose()
+  })
   const secret = 'PRIVATE_SYNTHETIC_RAW_DIAGNOSTIC'
-  for (const [op, field] of [['quota', '"us\\u0065d":900,'], ['quota', '"unexpected":"' +secret+ '",'], ['models', '"chat_models":[],'], ['models', '"extra":null,']] as const) {
+  for (const [op, field] of [
+    ['quota', '"us\\u0065d":900,'],
+    ['quota', '"unexpected":"' + secret + '",'],
+    ['models', '"chat_models":[],'],
+    ['models', '"extra":null,']
+  ] as const) {
     globalThis.fetch = async (input, init) => {
       const response = await routed(input, init)
-      if (!String(input).endsWith('/device/' +op)) return response
-      return new Response((await response.text()).replace('{', '{' +field), { headers: response.headers })
+      if (!String(input).endsWith('/device/' + op)) return response
+      return new Response((await response.text()).replace('{', '{' + field), { headers: response.headers })
     }
-    const result = desk.keep(await (op === 'quota'?readQuota(c): readCatalogue(c)))
+    const result = desk.keep(await (op === 'quota' ? readQuota(c) : readCatalogue(c)))
     assert.equal(result.ok, false, op)
   }
   assertNoLeaks(w, [desk], [PIN, secret])
@@ -30,12 +38,15 @@ test('duplicate or conflicting error codes never trigger a destructive transitio
   const desk = device(w, 'desk')
   await enrolAndSignIn(w, desk, w.server.addEmployee())
   const routed = globalThis.fetch
-  t.after(() => { globalThis.fetch = routed;desk.controller.dispose() })
+  t.after(() => {
+    globalThis.fetch = routed
+    desk.controller.dispose()
+  })
   for (const raw of [
     '{"code":"MANAGED_LIMIT_REACHED","co\\u0064e":"MANAGED_DEVICE_REVOKED"}',
     '{"code":"MANAGED_DEVICE_REVOKED","error":{"code":"MANAGED_PIN_REQUIRED"}}'
   ]) {
-    globalThis.fetch = async(input, init) => {
+    globalThis.fetch = async (input, init) => {
       const response = await routed(input, init)
       if (!String(input).endsWith('/device/quota')) return response
       return new Response(raw, { status: 403, headers: response.headers })

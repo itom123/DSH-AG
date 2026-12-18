@@ -5,7 +5,22 @@ import { tr } from '../i18n.ts'
 import { randomUUID } from 'node:crypto'
 import { basename, dirname } from 'node:path'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { initial, issue, Problem, type Action, type DeliveryDecision, type Issue, type Usage, type Model, type Snapshot, type SessionPreferences, type Task, type Turn, type WorkflowTrace, type Theme } from '../shared.ts'
+import {
+  initial,
+  issue,
+  Problem,
+  type Action,
+  type DeliveryDecision,
+  type Issue,
+  type Usage,
+  type Model,
+  type Snapshot,
+  type SessionPreferences,
+  type Task,
+  type Turn,
+  type WorkflowTrace,
+  type Theme
+} from '../shared.ts'
 import type { NativeConfig } from './native.ts'
 import { checkedRoutes } from '../routing.ts'
 import { permission, validPermission } from '../workspace.ts'
@@ -14,7 +29,16 @@ import { Decisions, finishOperations } from './decisions.ts'
 import { requestedDocument } from '../document.ts'
 import { Connection, revoke, allowedWallets, grantOf, request, type Session } from './client.ts'
 import { priceText, routeModel } from './catalog.ts'
-import { observe, personalScope, remember, savedModels, tuningBook, visibleMemory, type Remember, type SavedModels } from './model-memory.ts'
+import {
+  observe,
+  personalScope,
+  remember,
+  savedModels,
+  tuningBook,
+  visibleMemory,
+  type Remember,
+  type SavedModels
+} from './model-memory.ts'
 import { validRemark, type Installation } from './installation.ts'
 import { exchangeTiming, pairPersonal } from './pair.ts'
 import { DeliveryController, sameRecord, type DeliveryTiming } from './delivery.ts'
@@ -548,7 +572,10 @@ export class Workbench {
       if (rows) {
         const prior = this.#selectionEpoch.get(group)
         if (!prior?.current())
-          this.#selectionEpoch.set(group, { since: this.#catalogSequence, current: connection.catalogGuard(group, true, 'run') })
+          this.#selectionEpoch.set(group, {
+            since: this.#catalogSequence,
+            current: connection.catalogGuard(group, true, 'run')
+          })
         if (!error) {
           const key = this.#modelKey(group)
           const previous = this.#memory(group)
@@ -598,8 +625,12 @@ export class Workbench {
   }
   #modelKey(group: number) {
     const session = this.#connection?.session
-    if (session) return personalScope(session.owner, session.deviceId,
-      allowedWallets(session).find(w => w.groupId === group))
+    if (session)
+      return personalScope(
+        session.owner,
+        session.deviceId,
+        allowedWallets(session).find(w => w.groupId === group)
+      )
   }
   #memory(group: number) {
     const key = this.#modelKey(group)
@@ -616,13 +647,19 @@ export class Workbench {
     // from an authenticated empty shortlist to the full provider directory.
     return status.revision ? modelOptions(rows, task).options : offered(rows)
   }
-  #storeProfile(profile?: Profile, edit?: {
-    key: string
-    current: () => boolean
-    change: (saved: SavedModels) => SavedModels
-  }) {
+  #storeProfile(
+    profile?: Profile,
+    edit?: {
+      key: string
+      current: () => boolean
+      change: (saved: SavedModels) => SavedModels
+    }
+  ) {
     const connection = this.#connection
-    const valid = () => !!connection && this.#connection === connection && !connection.signal.aborted &&
+    const valid = () =>
+      !!connection &&
+      this.#connection === connection &&
+      !connection.signal.aborted &&
       (!edit || edit.current())
     const write = this.#profileWrites.then(async () => {
       if (!valid()) throw new Problem('catalogChanged')
@@ -651,20 +688,42 @@ export class Workbench {
     const check = this.#connection?.catalogGuard(group, !preference)
     const epoch = this.#selectionEpoch.get(group)
     if (!key || !check?.() || this.#connection?.paused(group)) throw new Problem('catalogChanged')
-    return { key, change, current: () => key === this.#modelKey(group) && check() &&
-      !this.#connection?.paused(group) && epoch === this.#selectionEpoch.get(group) }
+    return {
+      key,
+      change,
+      current: () =>
+        key === this.#modelKey(group) &&
+        check() &&
+        !this.#connection?.paused(group) &&
+        epoch === this.#selectionEpoch.get(group)
+    }
   }
   async rememberModel(arg: Remember) {
     const { group, sequence } = arg
-    if (typeof group !== 'number' || typeof sequence !== 'number' || !Number.isSafeInteger(sequence) ||
-        sequence > this.#catalogSequence || sequence < (this.#selectionEpoch.get(group)?.since ?? Infinity))
+    if (
+      typeof group !== 'number' ||
+      typeof sequence !== 'number' ||
+      !Number.isSafeInteger(sequence) ||
+      sequence > this.#catalogSequence ||
+      sequence < (this.#selectionEpoch.get(group)?.since ?? Infinity)
+    )
       throw new Problem('catalogChanged')
     const rows = this.state.catalogs?.[group] ?? []
-    await this.#storeProfile(undefined, this.#editModel(group, saved => remember(saved, rows, arg), true))
+    await this.#storeProfile(
+      undefined,
+      this.#editModel(group, saved => remember(saved, rows, arg), true)
+    )
   }
   async #updateProfile(profile: Profile, choice?: { group: number; model: string }) {
-    await this.#storeProfile(profile, choice && this.#editModel(choice.group, saved =>
-      ({ ...saved, defaultModel: choice.model, selected: choice.model })))
+    await this.#storeProfile(
+      profile,
+      choice &&
+        this.#editModel(choice.group, saved => ({
+          ...saved,
+          defaultModel: choice.model,
+          selected: choice.model
+        }))
+    )
     this.#profile = profile
     this.state.personalMemory = profile.memory
     this.state.templates = profile.templates
@@ -1325,8 +1384,7 @@ export class Workbench {
       s.walletId = s.defaultWallet
       this.#preferred = undefined
     }
-    for (const group of loaded)
-      for (const notify of this.#catalogListeners) notify(group)
+    for (const group of loaded) for (const notify of this.#catalogListeners) notify(group)
   }
   #owner() {
     if (!this.#connection) throw new Problem('expired')
@@ -1419,8 +1477,12 @@ export class Workbench {
     }
     if (billing.status === 'rejected') error ??= issue(billing.reason)
     else if (billing.value) this.#recordUsage(wallet, billing.value)
-    if (!discover && catalog.status === 'fulfilled' && (restore || !this.state.workspace) &&
-        (this.state.models.length || c.catalogStatus(wallet).revision)) {
+    if (
+      !discover &&
+      catalog.status === 'fulfilled' &&
+      (restore || !this.state.workspace) &&
+      (this.state.models.length || c.catalogStatus(wallet).revision)
+    ) {
       const dir = await this.#host.store.last(this.#owner(), this.#device)
       if (dir) {
         await this.#restore(dir)
@@ -1431,13 +1493,7 @@ export class Workbench {
     }
     this.state.issue = error ?? this.state.issue
   }
-  async #start({
-    text,
-    task: id,
-    workflow: choice,
-    chatOnly,
-    graph
-  }: Extract<Action, { type: 'run' }>) {
+  async #start({ text, task: id, workflow: choice, chatOnly, graph }: Extract<Action, { type: 'run' }>) {
     const s = this.state
     const connection = this.#connection
     if (!connection || !s.workspace) throw new Problem('workspace')
@@ -1743,7 +1799,8 @@ export class Workbench {
         const current = this.#connection.catalogGuard(wallet)
         if (!current()) throw new Problem('catalogChanged')
         if (this.state.workspace) await this.#edit(this.state.currentTask, { preferredModel: choice.id })
-        if (!current() || !this.state.models.some(m => m.id === choice.id)) throw new Problem('catalogChanged')
+        if (!current() || !this.state.models.some(m => m.id === choice.id))
+          throw new Problem('catalogChanged')
         this.state.model = this.#preferred = choice.id
         await this.#updateProfile(this.#profile, { group: wallet, model: choice.id })
       } else if (a.type === 'run') {
@@ -1810,11 +1867,17 @@ export class Workbench {
   // A native session has its own layout and book. It must never inherit
   // the graph, conversation or permission grant of the old task surface.
   async nativeSettings(
-    session: string, edit?: Pick<SessionPreferences, 'graph' | 'memory'>
+    session: string,
+    edit?: Pick<SessionPreferences, 'graph' | 'memory'>
   ): Promise<Pick<SessionPreferences, 'graph' | 'memory'>> {
     const connection = this.#connection
-    const current = () => !!connection && connection === this.#connection &&
-      !connection.signal.aborted && !this.#closing && !this.#signingOut && !this.#loggingOut &&
+    const current = () =>
+      !!connection &&
+      connection === this.#connection &&
+      !connection.signal.aborted &&
+      !this.#closing &&
+      !this.#signingOut &&
+      !this.#loggingOut &&
       connection.session.account.expires > Date.now()
     if (!current()) throw new Problem('expired')
     if (typeof session !== 'string' || !/^[a-zA-Z0-9_.:-]{1,180}$/.test(session)) throw new Problem('invalid')
@@ -1870,7 +1933,9 @@ export class Workbench {
             : tuneModels(Number(k), v, tuningBook(Number(k), this.#memory(Number(k)))).map(m =>
                 this.#connection?.catalogStatus(Number(k)).needsVerification
                   ? routeModel(m)
-                  : m.pricing ? { ...m, priceText: priceText(m.pricing) } : m
+                  : m.pricing
+                    ? { ...m, priceText: priceText(m.pricing) }
+                    : m
               )
         ])
       ) as Record<number, Model[]>,
@@ -1886,14 +1951,18 @@ export class Workbench {
         name,
         count: graph.nodes.length
       })),
-      modelMemory: Object.fromEntries(groups.flatMap(g => {
-        const saved = this.#memory(g.groupId)
-        return !saved || g.stale || g.paused || !g.linked ? [] : [[g.groupId, visibleMemory(saved)]]
-      })),
-      preferred: Object.fromEntries(groups.flatMap(g => {
-        const id = this.#memory(g.groupId)?.defaultModel
-        return id && !g.stale && !g.paused ? [[g.groupId, id]] : []
-      })) as Record<number, string>,
+      modelMemory: Object.fromEntries(
+        groups.flatMap(g => {
+          const saved = this.#memory(g.groupId)
+          return !saved || g.stale || g.paused || !g.linked ? [] : [[g.groupId, visibleMemory(saved)]]
+        })
+      ),
+      preferred: Object.fromEntries(
+        groups.flatMap(g => {
+          const id = this.#memory(g.groupId)?.defaultModel
+          return id && !g.stale && !g.paused ? [[g.groupId, id]] : []
+        })
+      ) as Record<number, string>,
       pins: this.#profile.pins ?? [],
       replies: this.#profile.replies ?? [],
       // The Cancel handle lives only on this attempt and its public snapshots.
@@ -2120,7 +2189,10 @@ export class Workbench {
     const value = checkedTuning(m, cap, child)
     this.#busy = true
     try {
-      await this.#storeProfile(undefined, this.#editModel(group, saved => remember(saved, [m], { model: id }, value)))
+      await this.#storeProfile(
+        undefined,
+        this.#editModel(group, saved => remember(saved, [m], { model: id }, value))
+      )
       return this.product()
     } finally {
       this.#busy = false
@@ -2349,11 +2421,22 @@ export class Workbench {
   // Re-display an already mounted, authenticated personal view only. No
   // substitute model, fresh Host, or authority to send follows from this.
   canResumeWorkspace(connection: Connection, workspace: string) {
-    return this.#ready && !this.#closing && !this.#signingOut && !this.#loggingOut && !this.#pairing &&
-      !this.state.deliveryChoice && !this.state.restoreBlocked && !!this.state.account &&
-      connection === this.#connection && !connection.signal.aborted &&
-      connection.session.account.expires > Date.now() && this.#client?.owner === connection.session.owner &&
-      !!workspace && this.state.workspace === workspace
+    return (
+      this.#ready &&
+      !this.#closing &&
+      !this.#signingOut &&
+      !this.#loggingOut &&
+      !this.#pairing &&
+      !this.state.deliveryChoice &&
+      !this.state.restoreBlocked &&
+      !!this.state.account &&
+      connection === this.#connection &&
+      !connection.signal.aborted &&
+      connection.session.account.expires > Date.now() &&
+      this.#client?.owner === connection.session.owner &&
+      !!workspace &&
+      this.state.workspace === workspace
+    )
   }
   harness(directory: string, onExit: () => void): NativeConfig {
     const connection = this.#connection
@@ -2373,9 +2456,17 @@ export class Workbench {
     return {
       directory,
       connection,
-      mcpScope: this.#host.store.mcpScope?.('personal', owner, () =>
-        this.#ready && !this.#closing && connection === this.#connection && sameGrant() &&
-        connection.session.owner === owner && connection.session.account.expires > Date.now()),
+      mcpScope: this.#host.store.mcpScope?.(
+        'personal',
+        owner,
+        () =>
+          this.#ready &&
+          !this.#closing &&
+          connection === this.#connection &&
+          sameGrant() &&
+          connection.session.owner === owner &&
+          connection.session.account.expires > Date.now()
+      ),
       workspace: s.workspace,
       toolLinks: this.#profile.toolLinks,
       environment: this.hostEnvironment(),

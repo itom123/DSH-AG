@@ -90,7 +90,15 @@ for (const platform of ['win32', 'darwin']) {
       ...Object.keys(scope),
       source + 'return dispose } catch (error) { throw error } } return mountServices'
     )(...Object.values(scope))
-    const dispose = mount(win, { webContents: contents, getVisible: () => true }, {}, undefined, undefined, undefined, scope.ask)
+    const dispose = mount(
+      win,
+      { webContents: contents, getVisible: () => true },
+      {},
+      undefined,
+      undefined,
+      undefined,
+      scope.ask
+    )
     const press = (extra = {}, handled = false) => {
       const event = new Event('before-input-event', { cancelable: true })
       if (handled) event.preventDefault()

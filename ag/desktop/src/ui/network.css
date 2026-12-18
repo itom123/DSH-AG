@@ -123,8 +123,7 @@
 }
 .region-title {
   position: absolute;
-  font: var(--ag-vi-question-weight, 650) min(20px, var(--ag-vi-question-size, 15px)) / 22px
-    var(--frame-mono);
+  font: var(--ag-vi-question-weight, 650) min(20px, var(--ag-vi-question-size, 15px)) / 22px var(--frame-mono);
   height: 37px;
   min-height: 37px;
   padding: 5px 20px 0;
@@ -249,8 +248,7 @@
   gap: 10px;
   padding-inline: 16px;
   border-bottom: 1px solid var(--fine);
-  font: var(--ag-vi-question-weight, 650) min(20px, var(--ag-vi-question-size, 15px)) / 22px
-    var(--frame-mono);
+  font: var(--ag-vi-question-weight, 650) min(20px, var(--ag-vi-question-size, 15px)) / 22px var(--frame-mono);
 }
 .name small {
   flex: none;
@@ -482,8 +480,8 @@
   gap: 16px;
   padding: min(20px, 3cqw);
   background: var(--frame-paper);
-  font: var(--ag-vi-section-weight, 600) var(--ag-vi-section-size, 16px) /
-    var(--ag-vi-section-line, 24px) var(--frame-font);
+  font: var(--ag-vi-section-weight, 600) var(--ag-vi-section-size, 16px) / var(--ag-vi-section-line, 24px)
+    var(--frame-font);
   overflow-wrap: anywhere;
 }
 .empty-board > svg {

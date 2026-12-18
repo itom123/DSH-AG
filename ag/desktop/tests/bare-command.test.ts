@@ -805,7 +805,11 @@ test('history keeps inline words literal, and navigation cannot mark unrelated d
 // rows, RPC and projection are doubles (the native risk UI has its own suite).
 async function permissionPicker(lang: string, tail: string, restore = false) {
   const word = lang === 'zh' ? '/权限' : '/permission'
-  const row = { name: 'permission', definitionId: '@deepseek-ai/dsh-permission-presets', input: { hint: '<preset>' } }
+  const row = {
+    name: 'permission',
+    definitionId: '@deepseek-ai/dsh-permission-presets',
+    input: { hint: '<preset>' }
+  }
   const text = word + tail
   const saved = restore ? { text, references: [], command: { token: word + ' ' } } : undefined
   const f = fixture(row, lang, saved)
@@ -818,7 +822,11 @@ async function permissionPicker(lang: string, tail: string, restore = false) {
       kind: 'popupSelect',
       agPermissionEpoch: () => 1,
       options: async () =>
-        ['workspace-write', 'read-only', 'always-ask'].map(id => ({ id, label: id, active: id === 'workspace-write' }))
+        ['workspace-write', 'read-only', 'always-ask'].map(id => ({
+          id,
+          label: id,
+          active: id === 'workspace-write'
+        }))
     }
   })
   const popup = f.ctx.commandUi.popupFor(f.binding.ctx)
@@ -846,29 +854,32 @@ async function permissionPicker(lang: string, tail: string, restore = false) {
 }
 
 for (const lang of ['en', 'zh']) {
-  test(lang + ' reselecting permission highlights the sole preset and consumes it only after confirmation', async () => {
-    for (const restore of [false, true]) {
-      for (const target of ['read-only', 'always-ask']) {
-        const f = await permissionPicker(lang, ' read-only', restore)
-        assert.equal(f.state().options[f.state().active].id, 'read-only')
-        assert.equal(f.state().options.find((row: Port) => row.active).id, 'workspace-write')
-        if (target === 'always-ask') f.popup.move(1)
-        const pending = f.popup.select(f.state().active)
-        await settle()
-        assert.equal(f.shell.snapshot.draft, f.text)
-        assert.deepEqual(f.calls, ['/permission ' + target])
-        f.project(target)
-        await pending
-        assert.equal(f.state().open, false)
-        assert.equal(f.shell.snapshot.draft, '')
-        await f.send()
-        assert.deepEqual(f.calls, ['/permission ' + target])
-        f.shell.editor.dispatchCommand(f.runtime.undo)
-        await settle()
-        assert.equal(f.shell.snapshot.draft, f.text)
+  test(
+    lang + ' reselecting permission highlights the sole preset and consumes it only after confirmation',
+    async () => {
+      for (const restore of [false, true]) {
+        for (const target of ['read-only', 'always-ask']) {
+          const f = await permissionPicker(lang, ' read-only', restore)
+          assert.equal(f.state().options[f.state().active].id, 'read-only')
+          assert.equal(f.state().options.find((row: Port) => row.active).id, 'workspace-write')
+          if (target === 'always-ask') f.popup.move(1)
+          const pending = f.popup.select(f.state().active)
+          await settle()
+          assert.equal(f.shell.snapshot.draft, f.text)
+          assert.deepEqual(f.calls, ['/permission ' + target])
+          f.project(target)
+          await pending
+          assert.equal(f.state().open, false)
+          assert.equal(f.shell.snapshot.draft, '')
+          await f.send()
+          assert.deepEqual(f.calls, ['/permission ' + target])
+          f.shell.editor.dispatchCommand(f.runtime.undo)
+          await settle()
+          assert.equal(f.shell.snapshot.draft, f.text)
+        }
       }
     }
-  })
+  )
 }
 
 test('permission does not expand the menu span over arbitrary text or across paragraphs', async () => {

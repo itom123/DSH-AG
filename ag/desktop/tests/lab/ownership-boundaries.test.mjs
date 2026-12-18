@@ -330,7 +330,10 @@ test('pinned Chromium pipe guards both directions and leaves the binary transpor
   const stdio = 'const stdio = launchedProcess.stdio;\n            ' + browserTransport
   assert.equal(changed.split(stdio).length, 2)
   assert.ok(section(changed, server).includes(accept), 'Chromium must gate dispatch on its owned reader')
-  assert.equal(section(changed, server), pipe.replace(pipeRead, () => accept).replace(pipeWrite, () => send))
+  assert.equal(
+    section(changed, server),
+    pipe.replace(pipeRead, () => accept).replace(pipeWrite, () => send)
+  )
   assert.equal(section(changed, binary), section(bundle, binary))
   assert.equal(changed.split(lab + '.protocol(').length, 3)
   for (const [name, isBrowser] of [

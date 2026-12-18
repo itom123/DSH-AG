@@ -47,7 +47,9 @@ export function installVisuals(ctx, React, { Icon }, { useModalLayer }) {
             <tr>
               <th scope="col">{chart.unit || '#'}</th>
               {chart.series.map((s, i) => (
-                <th scope="col" key={i}>{s.name}</th>
+                <th scope="col" key={i}>
+                  {s.name}
+                </th>
               ))}
             </tr>
           </thead>
@@ -120,14 +122,14 @@ export function installVisuals(ctx, React, { Icon }, { useModalLayer }) {
       >
         <div className="ag-visual-bar">
           <strong title={model.title}>{model.title}</strong>
-          <button
-            type="button"
-            onClick={() => controller.current?.step('-')}
-            aria-label={tr('缩小')}
-          >
+          <button type="button" onClick={() => controller.current?.step('-')} aria-label={tr('缩小')}>
             −
           </button>
-          <button type="button" onClick={() => controller.current?.step(1)} title={language() === 'zh' ? '原始尺寸' : 'Actual size'}>
+          <button
+            type="button"
+            onClick={() => controller.current?.step(1)}
+            title={language() === 'zh' ? '原始尺寸' : 'Actual size'}
+          >
             {Math.round(scale * 100)}%
           </button>
           <button
@@ -138,7 +140,9 @@ export function installVisuals(ctx, React, { Icon }, { useModalLayer }) {
           >
             +
           </button>
-          <button type="button" onClick={() => controller.current?.step('fit')}>{tr('适应窗口')}</button>
+          <button type="button" onClick={() => controller.current?.step('fit')}>
+            {tr('适应窗口')}
+          </button>
           <button type="button" aria-label={tr('关闭')} onClick={dismiss}>
             <Icon name="close" />
           </button>

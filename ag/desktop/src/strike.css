@@ -200,15 +200,20 @@ body {
   --ag-vi-amount-line: var(--ag-vi-page-line);
   --ag-vi-amount-weight: 600;
 
-  --ag-vi-display-type: var(--ag-vi-display-weight) var(--ag-vi-display-size)/var(--ag-vi-display-line) var(--ag-vi-font);
+  --ag-vi-display-type: var(--ag-vi-display-weight) var(--ag-vi-display-size)/var(--ag-vi-display-line)
+    var(--ag-vi-font);
   --ag-vi-page-type: var(--ag-vi-page-weight) var(--ag-vi-page-size)/var(--ag-vi-page-line) var(--ag-vi-font);
-  --ag-vi-section-type: var(--ag-vi-section-weight) var(--ag-vi-section-size)/var(--ag-vi-section-line) var(--ag-vi-font);
-  --ag-vi-question-type: var(--ag-vi-question-weight) var(--ag-vi-question-size)/var(--ag-vi-question-line) var(--ag-vi-font);
+  --ag-vi-section-type: var(--ag-vi-section-weight) var(--ag-vi-section-size)/var(--ag-vi-section-line)
+    var(--ag-vi-font);
+  --ag-vi-question-type: var(--ag-vi-question-weight) var(--ag-vi-question-size)/var(--ag-vi-question-line)
+    var(--ag-vi-font);
   --ag-vi-body-type: var(--ag-vi-body-weight) var(--ag-vi-body-size)/var(--ag-vi-body-line) var(--ag-vi-font);
-  --ag-vi-control-type: var(--ag-vi-control-weight) var(--ag-vi-control-size)/var(--ag-vi-control-line) var(--ag-vi-font);
+  --ag-vi-control-type: var(--ag-vi-control-weight) var(--ag-vi-control-size)/var(--ag-vi-control-line)
+    var(--ag-vi-font);
   --ag-vi-hint-type: var(--ag-vi-hint-weight) var(--ag-vi-hint-size)/var(--ag-vi-hint-line) var(--ag-vi-font);
   --ag-vi-code-type: var(--ag-vi-code-weight) var(--ag-vi-code-size)/var(--ag-vi-code-line) var(--ag-vi-mono);
-  --ag-vi-amount-type: var(--ag-vi-amount-weight) var(--ag-vi-amount-size)/var(--ag-vi-amount-line) var(--ag-vi-mono);
+  --ag-vi-amount-type: var(--ag-vi-amount-weight) var(--ag-vi-amount-size)/var(--ag-vi-amount-line)
+    var(--ag-vi-mono);
 
   --ag-vi-icon: 16px;
   --ag-vi-focus-width: 2px;

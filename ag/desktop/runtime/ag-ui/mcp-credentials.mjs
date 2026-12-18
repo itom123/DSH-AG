@@ -15,10 +15,15 @@ export function mcpRows(composeEntries, layers) {
   if (original.disabled) return [{ id: 'credentials', disabled: true }]
   return [
     { id: 'credentials', disabled: true },
-    { insert: [{
-      id: 'ag-mcp-credentials', name: import.meta.url,
-      ...(original.config ? { config: original.config } : {})
-    }] }
+    {
+      insert: [
+        {
+          id: 'ag-mcp-credentials',
+          name: import.meta.url,
+          ...(original.config ? { config: original.config } : {})
+        }
+      ]
+    }
   ]
 }
 
@@ -35,7 +40,9 @@ export function startMcp(peer, ipc = process) {
   } catch {
     return
   }
-  let pending, closed = false, tail = Promise.resolve()
+  let pending,
+    closed = false,
+    tail = Promise.resolve()
   const close = () => {
     closed = true
     channel.close()
@@ -61,7 +68,10 @@ export function startMcp(peer, ipc = process) {
       close()
     }
   }
-  const send = data => ipc.send({ type: 'ag:mcp-record', ...data }, error => { if (error) close() })
+  const send = data =>
+    ipc.send({ type: 'ag:mcp-record', ...data }, error => {
+      if (error) close()
+    })
   try {
     channel.start(peer)
     ipc.on('message', receive)
@@ -72,15 +82,18 @@ export function startMcp(peer, ipc = process) {
     return
   }
   access = request => {
-    const result = tail.then(() => new Promise((resolve, reject) => {
-      if (closed || !ipc.connected) return reject(failure(stale))
-      pending = { resolve, reject, timer: setTimeout(close, 30000) }
-      try {
-        send({ frame: channel.seal(request) })
-      } catch {
-        close()
-      }
-    }))
+    const result = tail.then(
+      () =>
+        new Promise((resolve, reject) => {
+          if (closed || !ipc.connected) return reject(failure(stale))
+          pending = { resolve, reject, timer: setTimeout(close, 30000) }
+          try {
+            send({ frame: channel.seal(request) })
+          } catch {
+            close()
+          }
+        })
+    )
     tail = result.catch(() => {})
     return result
   }
@@ -94,8 +107,14 @@ export default class ProtectedCredentials extends LocalCredentialProvider {
     if (this.isClosed()) throw failure(stale)
     if (!access) throw failure(unavailable)
     const base = key.replace(/-client-[a-f0-9]{64}$/, '')
-    if ((await super.listRecords()).some(row => row.key === base || row.key === key ||
-      (row.key.startsWith(base + '-client-') && /^[a-f0-9]{64}$/.test(row.key.slice(base.length + 8)))))
+    if (
+      (await super.listRecords()).some(
+        row =>
+          row.key === base ||
+          row.key === key ||
+          (row.key.startsWith(base + '-client-') && /^[a-f0-9]{64}$/.test(row.key.slice(base.length + 8)))
+      )
+    )
       throw failure(legacy)
   }
   async readRecord(key) {
@@ -108,14 +127,18 @@ export default class ProtectedCredentials extends LocalCredentialProvider {
   async describeRecord(key) {
     if (!owns(key)) return super.describeRecord(key)
     const record = await this.readRecord(key)
-    return record ? { configured: true, kind: record.kind, writable: true } : { configured: false, writable: true }
+    return record
+      ? { configured: true, kind: record.kind, writable: true }
+      : { configured: false, writable: true }
   }
   async listRecords() {
     const rows = await super.listRecords()
     if (!access || this.isClosed()) return rows
     // An unavailable key provider must not disable unrelated credentials.
     const { keys } = await access({ action: 'index' }).catch(() => ({ keys: [] }))
-    return rows.concat(keys.filter(key => !rows.some(r => r.key === key)).map(key => ({ key, kind: 'grant' })))
+    return rows.concat(
+      keys.filter(key => !rows.some(r => r.key === key)).map(key => ({ key, kind: 'grant' }))
+    )
   }
   modifyRecord(key, mutate) {
     if (!owns(key)) return super.modifyRecord(key, mutate)

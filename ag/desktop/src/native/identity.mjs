@@ -48,10 +48,11 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         ctx.effect(() => installStrikeMotion(document))
         windowRow(ctx, React, window.__AG_PRODUCT__)
-        ctx.slots.inject('shell.bottom', () => ctx.slots.register(
-          { name: 'shell.bottom', id: 'ag-dsh-credit', order: 1000 },
-          () => h('small', { className: 'ag-dsh-credit' }, 'powered by DSH')
-        ))
+        ctx.slots.inject('shell.bottom', () =>
+          ctx.slots.register({ name: 'shell.bottom', id: 'ag-dsh-credit', order: 1000 }, () =>
+            h('small', { className: 'ag-dsh-credit' }, 'powered by DSH')
+          )
+        )
         ctx.slots.inject('sidebar.brand.mark', () =>
           ctx.slots.inject('sidebar.brand.name', function* () {
             yield ctx.slots.register({ name: 'sidebar.brand.mark' }, Section)

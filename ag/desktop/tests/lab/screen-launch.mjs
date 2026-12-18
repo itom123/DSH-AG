@@ -170,7 +170,7 @@ export function takeAppearanceStart(phase) {
       appearance === active &&
         !active.pending &&
         active.next < 4 &&
-        dark === (active.next >= 2) &&
+        dark === active.next >= 2 &&
         size === active.next % 2
     )
     // A request alone is not a successful sample. Only its own readback

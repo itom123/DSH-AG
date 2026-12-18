@@ -102,14 +102,20 @@ function completionQuota403(data: Json, err: Json) {
 // does not establish that reducing the conversation can help.
 const contextStatus = (status: number) => status === 400 || status === 413 || status === 422
 function contextRefusal(data: Json, err: Json) {
-  if (Object.keys(data).length !== 1 || !Object.hasOwn(data, 'error') ||
-      Object.keys(err).some(k => !['code', 'type', 'param', 'message'].includes(k)) ||
-      (err.message !== undefined && typeof err.message !== 'string') ||
-      (err.param != null && !['messages', 'prompt', 'input'].some(k => k === err.param))) return false
-  const context = (value: unknown) => typeof value === 'string' &&
-    /^(?:context_length_exceeded|context_window_exceeded)$/i.test(value)
-  return (context(err.code) && (err.type == null || err.type === 'invalid_request_error' || context(err.type))) ||
+  if (
+    Object.keys(data).length !== 1 ||
+    !Object.hasOwn(data, 'error') ||
+    Object.keys(err).some(k => !['code', 'type', 'param', 'message'].includes(k)) ||
+    (err.message !== undefined && typeof err.message !== 'string') ||
+    (err.param != null && !['messages', 'prompt', 'input'].some(k => k === err.param))
+  )
+    return false
+  const context = (value: unknown) =>
+    typeof value === 'string' && /^(?:context_length_exceeded|context_window_exceeded)$/i.test(value)
+  return (
+    (context(err.code) && (err.type == null || err.type === 'invalid_request_error' || context(err.type))) ||
     (err.code == null && context(err.type))
+  )
 }
 
 export function errorFor(status: number, data: Json, source: RefusalSource = 'request'): Issue {
@@ -155,8 +161,7 @@ export function errorFor(status: number, data: Json, source: RefusalSource = 're
   if (status === 403 || /model_forbidden/i.test(code)) return 'modelForbidden'
   if (status === 404 || /model_not_found|model_unavailable/i.test(code)) return 'modelUnavailable'
   if (/unsupported|not_supported/i.test(code)) return 'modelUnsupported'
-  if (source === 'completion' && contextStatus(status) && contextRefusal(data, err))
-    return 'contextOverflow'
+  if (source === 'completion' && contextStatus(status) && contextRefusal(data, err)) return 'contextOverflow'
   if (status === 400 || /invalid_model/i.test(code)) return 'model'
   return 'service'
 }
@@ -196,9 +201,16 @@ export async function smallJSON(
 export async function rejectResponse(res: Response, source: RefusalSource = 'completion'): Promise<never> {
   // Lossy decoding could hide a usage cap while leaving a rate type intact.
   const windowCandidate = source === 'completion' && contextStatus(res.status)
-  const data = await smallJSON(res, 65536,
-    (source === 'completion' && res.status === 429) || windowCandidate, windowCandidate).catch(() => ({}))
-  if (windowCandidate && res.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json')
+  const data = await smallJSON(
+    res,
+    65536,
+    (source === 'completion' && res.status === 429) || windowCandidate,
+    windowCandidate
+  ).catch(() => ({}))
+  if (
+    windowCandidate &&
+    res.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json'
+  )
     throw new Problem(errorFor(res.status, data, 'request'))
   throw new Problem(errorFor(res.status, data, source))
 }
@@ -412,7 +424,9 @@ function quoteBasis(data: Json, parsed: ReturnType<typeof catalogRows>, imagesAl
     // A malformed card with a missing amount must never match this shape.
     return ['effective', { ...row, pricing: { ...price, rates } }]
   })
-  return createHash('sha256').update(JSON.stringify([imagesAllowed, { ...data, ag_catalog: scope, data: rows }])).digest('hex')
+  return createHash('sha256')
+    .update(JSON.stringify([imagesAllowed, { ...data, ag_catalog: scope, data: rows }]))
+    .digest('hex')
 }
 
 export class QuoteConflict extends Problem {}
@@ -443,14 +457,19 @@ export class Connection {
   // The only chat directory remains Workbench.state.catalogs. These stamps
   // fence every consumer of models(), including graph and workflow reads.
   #freshness = new Map<number, Freshness>()
-  #reading = new Map<number, {
-    ticket: symbol
-    sync: boolean
-    current: () => boolean
-    result: Promise<Model[]>
-  }>()
+  #reading = new Map<
+    number,
+    {
+      ticket: symbol
+      sync: boolean
+      current: () => boolean
+      result: Promise<Model[]>
+    }
+  >()
   onCatalog?: (group: number, rows?: Model[], error?: Issue, aged?: boolean) => void
-  membership?: (walletId: number) => { models: { id: string }[]; images: string[]; known?: string[] } | undefined
+  membership?: (
+    walletId: number
+  ) => { models: { id: string }[]; images: string[]; known?: string[] } | undefined
   #device?: Installation
   constructor(
     origin: string,
@@ -711,7 +730,10 @@ export class Connection {
         keys.some(k => k.paused !== (this.#pauses.get(k.groupId)?.remote ?? false)))
     )
       throw new Problem('deviceConflict')
-    this.#setPauses('remote', keys.filter(k => k.paused).map(k => k.groupId))
+    this.#setPauses(
+      'remote',
+      keys.filter(k => k.paused).map(k => k.groupId)
+    )
     this.#deviceRevision = version
     return { id: deviceId, note, managed: managed === true, revision: version, keys, remote: true }
   }
@@ -776,22 +798,38 @@ export class Connection {
     const h = state?.header
     return !!h && (state?.aged === true || performance.now() >= h.deadline || Date.now() >= h.validUntil)
   }
-  catalogStatus(group: number): { stale?: boolean; needsVerification?: boolean; quoteIssue?: true; revision?: string; routeRevision?: string; validUntil?: number } {
+  catalogStatus(group: number): {
+    stale?: boolean
+    needsVerification?: boolean
+    quoteIssue?: true
+    revision?: string
+    routeRevision?: string
+    validUntil?: number
+  } {
     const value = this.#freshness.get(group)
     if (!value) return {}
     if (value.stale || this.session.account.expires <= Date.now()) return { stale: true }
     const h = value.header
     if (h && value.disputedAt !== undefined)
-      return { revision: h.revision, routeRevision: value.routeRevision, needsVerification: true, quoteIssue: true }
-    return h ? { revision: h.revision, routeRevision: value.routeRevision,
-      validUntil: h.validUntil, needsVerification: this.#elapsed(group) } : {}
+      return {
+        revision: h.revision,
+        routeRevision: value.routeRevision,
+        needsVerification: true,
+        quoteIssue: true
+      }
+    return h
+      ? {
+          revision: h.revision,
+          routeRevision: value.routeRevision,
+          validUntil: h.validUntil,
+          needsVerification: this.#elapsed(group)
+        }
+      : {}
   }
   wallets() {
     return allowedWallets(this.session).map(w => {
       const value = this.#freshness.get(w.groupId)
-      return value?.header && !value.stale
-        ? { ...w, group: value.header.groupName }
-        : w
+      return value?.header && !value.stale ? { ...w, group: value.header.groupName } : w
     })
   }
   // Callers keep the closure in main only. Rotation in the same grant is
@@ -806,13 +844,23 @@ export class Connection {
     const identity = () => {
       const s = this.session
       const w = allowedWallets(s).find(w => w.groupId === group)
-      return JSON.stringify([s.owner, s.deviceId, !!s.managed, grantOf(s.access), group, w?.keyId, w?.platform])
+      return JSON.stringify([
+        s.owner,
+        s.deviceId,
+        !!s.managed,
+        grantOf(s.access),
+        group,
+        w?.keyId,
+        w?.platform
+      ])
     }
     const before = identity()
     const original = lifetime === 'review' ? this.#freshness.get(group)?.header : undefined
     const token = () => {
       const state = this.#freshness.get(group)
-      return lifetime === 'run' || lifetime === 'route' ? state?.continuity ?? state?.generation : state?.generation
+      return lifetime === 'run' || lifetime === 'route'
+        ? (state?.continuity ?? state?.generation)
+        : state?.generation
     }
     const generation = token()
     const pause = this.#pauses.get(group)
@@ -835,7 +883,8 @@ export class Connection {
   // A timer alone cannot cancel its delivery. Explicit withdrawals still win.
   deliveryAllowed(group: number, model: string) {
     const expired =
-      this.#freshness.get(group)?.deliveredImages ?? (this.#elapsed(group) ? this.#images.get(group) : undefined)
+      this.#freshness.get(group)?.deliveredImages ??
+      (this.#elapsed(group) ? this.#images.get(group) : undefined)
     return (
       expired?.includes(model) &&
       this.session.account.expires > Date.now() &&
@@ -900,7 +949,14 @@ export class Connection {
     const locale = language()
     const scope = this.catalogGuard(walletId, false)
     const current = () => !active.aborted && locale === language() && scope()
-    const result = this.#loadCatalog(active, wallet, ticket, locale, mode === 'link' && !wallet.keyId, mode === 'sync')
+    const result = this.#loadCatalog(
+      active,
+      wallet,
+      ticket,
+      locale,
+      mode === 'link' && !wallet.keyId,
+      mode === 'sync'
+    )
     this.#reading.set(walletId, { ticket, current, result, sync: mode === 'sync' })
     return result
   }
@@ -916,11 +972,7 @@ export class Connection {
     let same = this.catalogGuard(walletId, false)
     const current = () => {
       if (active.aborted) throw new Problem('cancelled')
-      if (
-        this.#reading.get(walletId)?.ticket !== ticket ||
-        locale !== language() ||
-        !same()
-      )
+      if (this.#reading.get(walletId)?.ticket !== ticket || locale !== language() || !same())
         throw new Problem('catalogChanged')
     }
     try {
@@ -943,15 +995,24 @@ export class Connection {
         throw new Problem('protocol')
       const basis = parsed && quoteBasis(data, parsed, !!issued.imageGroupIds?.includes(walletId))
       let chat = parsed?.chat ?? models(data)
-      let images = issued.imageGroupIds?.includes(walletId) ? (parsed?.images ?? imageModels(data)) : undefined
+      let images = issued.imageGroupIds?.includes(walletId)
+        ? (parsed?.images ?? imageModels(data))
+        : undefined
       // A hash is an equality hint, never an ordering counter. Keep a local
       // generation across identical reads only, including legacy catalogues.
       const signature = createHash('sha256')
         .update(
-          JSON.stringify([header?.revision, header?.groupName, chat, images, parsed && [...parsed.imagePrices]])
+          JSON.stringify([
+            header?.revision,
+            header?.groupName,
+            chat,
+            images,
+            parsed && [...parsed.imagePrices]
+          ])
         )
         .digest('hex')
-      const inconsistent = header && old && old.header?.revision === header.revision && old.signature !== signature
+      const inconsistent =
+        header && old && old.header?.revision === header.revision && old.signature !== signature
       // AG Web supplies the complete key scope. Restoration and transaction
       // checks can narrow the adopted directory. Only explicit Sync can add.
       const membership = !sync && this.membership?.(walletId)
@@ -965,10 +1026,17 @@ export class Connection {
       // verification or explicit withdrawal always destroys continuity.
       const displayed = new Map(chat.map(({ label, vendor, ...m }) => [m.id, JSON.stringify(m)] as const))
       const policy = JSON.stringify([!!header, header?.max])
-      const sameTerms = !!old && !old.stale && old.policy === policy && !!old.displayed &&
+      const sameTerms =
+        !!old &&
+        !old.stale &&
+        old.policy === policy &&
+        !!old.displayed &&
         [...old.displayed].every(([id, row]) => displayed.get(id) === row) &&
-        (this.#images.get(walletId) ?? []).every(id =>
-          images?.includes(id) && JSON.stringify(old.imagePrices?.get(id)) === JSON.stringify(prices?.get(id)))
+        (this.#images.get(walletId) ?? []).every(
+          id =>
+            images?.includes(id) &&
+            JSON.stringify(old.imagePrices?.get(id)) === JSON.stringify(prices?.get(id))
+        )
       if (old && header && inconsistent) {
         // A valid scope contradicting an adopted quote is not a transport
         // failure. Retain the selection, but retire every previous approval
@@ -976,8 +1044,14 @@ export class Connection {
         if (!sameTerms && !old.stale && basis && basis === old.quoteBasis && !this.paused(walletId)) {
           clearTimeout(old.timer)
           this.#freshness.set(walletId, {
-            ...old, disputedAt: header.observed, aged: true, timer: undefined,
-            generation: Symbol(), continuity: undefined, displayed: undefined, imagePrices: undefined
+            ...old,
+            disputedAt: header.observed,
+            aged: true,
+            timer: undefined,
+            generation: Symbol(),
+            continuity: undefined,
+            displayed: undefined,
+            imagePrices: undefined
           })
           this.onCatalog?.(walletId, undefined, undefined, true)
           throw new QuoteConflict('protocol')
@@ -986,9 +1060,18 @@ export class Connection {
         throw new Problem('protocol')
       }
       const generation = sameTerms && !this.#elapsed(walletId) ? old.generation : Symbol()
-      const continuity = sameTerms ? old.continuity ?? old.generation : generation
+      const continuity = sameTerms ? (old.continuity ?? old.generation) : generation
       const routeRevision = sameTerms ? old.routeRevision : header?.revision
-      const value: Freshness = { header, signature, quoteBasis: basis, generation, continuity, displayed, policy, routeRevision }
+      const value: Freshness = {
+        header,
+        signature,
+        quoteBasis: basis,
+        generation,
+        continuity,
+        displayed,
+        policy,
+        routeRevision
+      }
       if (images?.length) {
         // Keep delivery independent of labels, prices and catalogue order.
         // The original listing identity still fences a late broker refusal.
@@ -1028,8 +1111,11 @@ export class Connection {
       if (reason === 'catalogChanged' && this.#elapsed(walletId)) throw e
       // A failed discovery is not a withdrawal. Never adopt the failed
       // response, move the old deadline or cancel work already underway.
-      if (sync && !['expired', 'noGroup', 'modelForbidden', 'keyPaused', 'deviceApproval'].includes(reason) &&
-          !(reason === 'protocol' && this.#freshness.get(walletId)?.disputedAt !== undefined))
+      if (
+        sync &&
+        !['expired', 'noGroup', 'modelForbidden', 'keyPaused', 'deviceApproval'].includes(reason) &&
+        !(reason === 'protocol' && this.#freshness.get(walletId)?.disputedAt !== undefined)
+      )
         throw e
       if (
         this.#freshness.get(walletId)?.header ||

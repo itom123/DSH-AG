@@ -101,8 +101,15 @@ watch(
     if (!hadFocus || !el) return
     nextTick(() => {
       const current = el.ownerDocument.activeElement
-      if (!panel.value || (current && current !== previouslyFocused && current !== el.ownerDocument.body && current !== el)) return
-      const target = el.querySelector<HTMLElement>('input') ?? el.querySelector<HTMLElement>('button:not(:disabled)') ?? el.querySelector('h2')
+      if (
+        !panel.value ||
+        (current && current !== previouslyFocused && current !== el.ownerDocument.body && current !== el)
+      )
+        return
+      const target =
+        el.querySelector<HTMLElement>('input') ??
+        el.querySelector<HTMLElement>('button:not(:disabled)') ??
+        el.querySelector('h2')
       target?.focus()
     })
   }
@@ -184,7 +191,9 @@ watch(
           data-replace
           :disabled="blocked"
           @click="replacePairing(!replacing)"
-        >{{ t(replacing ? 'cancel' : 'replacePairing') }}</button>
+        >
+          {{ t(replacing ? 'cancel' : 'replacePairing') }}
+        </button>
         <div v-if="view.canEnd" class="md-session">
           <h3>{{ t('session') }}</h3>
           <label v-if="view.step === 'active' && lockOnSleep !== null">
@@ -198,7 +207,10 @@ watch(
           </label>
           <p>{{ t('signOutHint') }}</p>
         </div>
-        <div v-if="!replacing && (view.canEnd || view.cancel || view.retry || view.canDisconnect)" class="md-actions">
+        <div
+          v-if="!replacing && (view.canEnd || view.cancel || view.retry || view.canDisconnect)"
+          class="md-actions"
+        >
           <button
             v-if="view.cancel"
             type="button"

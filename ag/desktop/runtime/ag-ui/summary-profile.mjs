@@ -4,19 +4,30 @@
 // command-line patch instead shadows the user's own preset permanently.
 import { randomUUID } from 'node:crypto'
 import {
-  lstatSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmdirSync, unlinkSync, writeFileSync
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmdirSync,
+  unlinkSync,
+  writeFileSync
 } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import {
-  loadProfileDirectory, readProfileManifest, resolveBundleDir, writeProfileBundles
+  loadProfileDirectory,
+  readProfileManifest,
+  resolveBundleDir,
+  writeProfileBundles
 } from '@deepseek-ai/dsh-app-boot'
 import { summaryPatches } from '../presets.mjs'
 
 const web = '@deepseek-ai/dsh-web-app'
 const name = '@getag/desktop-summary-defaults'
 const file = 'defaults.patch.yml'
-const identity = JSON.stringify({ name, private: true, version: '1.0.0', dsh: { bundle: { patch: file } } }) + '\n'
+const identity =
+  JSON.stringify({ name, private: true, version: '1.0.0', dsh: { bundle: { patch: file } } }) + '\n'
 const conflict = () => Error('Unable to verify the desktop summary configuration')
 
 function directory(path, create = false) {
@@ -57,13 +68,15 @@ export function desktopSummaryProfile(profile, providers, installAnchor) {
   const before = read(manifestPath)
   const manifest = readProfileManifest('dsh', dir)
   const selected = manifest.dsh?.profile?.bundles
-  if (!Array.isArray(selected) || selected.filter(id => id === web).length !== 1 ||
-    selected.filter(id => id === name).length > 1) throw conflict()
-  if (selected.includes(name) && selected.indexOf(name) !== selected.indexOf(web) + 1)
+  if (
+    !Array.isArray(selected) ||
+    selected.filter(id => id === web).length !== 1 ||
+    selected.filter(id => id === name).length > 1
+  )
     throw conflict()
+  if (selected.includes(name) && selected.indexOf(name) !== selected.indexOf(web) + 1) throw conflict()
   const stock = createRequire(installAnchor).resolve(web + '/package.json')
-  if (profile.layers.find(layer => layer.packageName === web)?.packageDir !== dirname(stock))
-    throw conflict()
+  if (profile.layers.find(layer => layer.packageName === web)?.packageDir !== dirname(stock)) throw conflict()
   const expected = summaryPatches(profile, providers)
   // The parent is private to this DSH_HOME. Keep AG's data outside the
   // profile's pnpm-managed dependencies, never in the DSH installation.
@@ -107,7 +120,12 @@ export function desktopSummaryProfile(profile, providers, installAnchor) {
   const current = loadProfileDirectory('dsh', dir, installAnchor)
   const at = current.layers.findIndex(row => row.packageName === web)
   const layer = current.layers[at + 1]
-  if (at < 0 || layer?.packageName !== name || layer.packageDir !== path ||
-    JSON.stringify(layer.patches) !== JSON.stringify(expected)) throw conflict()
+  if (
+    at < 0 ||
+    layer?.packageName !== name ||
+    layer.packageDir !== path ||
+    JSON.stringify(layer.patches) !== JSON.stringify(expected)
+  )
+    throw conflict()
   return current
 }

@@ -33,41 +33,51 @@ const AUTH: Record<string, string> = {
   'Bearer hga1 + proof': 'hga1'
 }
 
-test('the restated contract equals the frozen wire and fixture files', { skip: dir ? false : 'HARNESS_MANAGED_DOCS not set' }, async () => {
-  const base = dir ?? ''
-  const fixtureRaw = await readFile(join(base, FIXTURE_FILE))
-  const wireRaw = await readFile(join(base, WIRE_FILE))
-  assert.equal(sha256(fixtureRaw), FIXTURE_SHA256, 'frozen fixture has changed')
-  assert.equal(sha256(wireRaw), WIRE_SHA256, 'frozen wire supplement has changed')
-  const fixture = JSON.parse(fixtureRaw.toString('utf8')) as Record<string, unknown>
-  assert.equal(fixture['base_path'], B)
-  assert.deepEqual(fixture['proof_vectors'], [VECTOR])
-  assert.deepEqual(fixture['errors'], ERRORS)
-  assert.deepEqual(fixture['employee_forbidden_fields'], FORBIDDEN_FIELDS)
-  assert.deepEqual(fixture['employee_forbidden_paths'], FORBIDDEN_PATHS)
-  assert.deepEqual(Object.values(fixture['synthetic_private_source_only'] as object), SENTINELS)
-  assert.deepEqual(fixture['capabilities'], CAPABILITIES)
-  assert.deepEqual(fixture['model_example'], MODEL_EXAMPLE)
-  const { employee_id: _employee, ...quota } = fixture['quota_limited'] as Record<string, unknown>
-  assert.deepEqual(quota, QUOTA_LIMITED)
+test(
+  'the restated contract equals the frozen wire and fixture files',
+  { skip: dir ? false : 'HARNESS_MANAGED_DOCS not set' },
+  async () => {
+    const base = dir ?? ''
+    const fixtureRaw = await readFile(join(base, FIXTURE_FILE))
+    const wireRaw = await readFile(join(base, WIRE_FILE))
+    assert.equal(sha256(fixtureRaw), FIXTURE_SHA256, 'frozen fixture has changed')
+    assert.equal(sha256(wireRaw), WIRE_SHA256, 'frozen wire supplement has changed')
+    const fixture = JSON.parse(fixtureRaw.toString('utf8')) as Record<string, unknown>
+    assert.equal(fixture['base_path'], B)
+    assert.deepEqual(fixture['proof_vectors'], [VECTOR])
+    assert.deepEqual(fixture['errors'], ERRORS)
+    assert.deepEqual(fixture['employee_forbidden_fields'], FORBIDDEN_FIELDS)
+    assert.deepEqual(fixture['employee_forbidden_paths'], FORBIDDEN_PATHS)
+    assert.deepEqual(Object.values(fixture['synthetic_private_source_only'] as object), SENTINELS)
+    assert.deepEqual(fixture['capabilities'], CAPABILITIES)
+    assert.deepEqual(fixture['model_example'], MODEL_EXAMPLE)
+    const { employee_id: _employee, ...quota } = fixture['quota_limited'] as Record<string, unknown>
+    assert.deepEqual(quota, QUOTA_LIMITED)
 
-  const wire = wireRaw.toString('utf8')
-  const rows = wire
-    .split('\n')
-    .filter(line => /^\| (GET|POST) \//.test(line))
-    .map(line => line.split('|').map(cell => cell.trim()).slice(1, 4))
-  assert.equal(rows.length, DEVICE_TABLE.length)
-  rows.forEach(([operation = '', auth = '', body = ''], i) => {
-    const [method, path, expectedAuth, bodies] = DEVICE_TABLE[i] ?? []
-    assert.equal(operation, `${method} ${path}`)
-    assert.equal(AUTH[auth], expectedAuth, operation)
-    const groups = [...body.matchAll(/\{([^}]*)\}/g)].map(m =>
-      (m[1] ?? '')
-        .split(',')
-        .map(field => field.split(':')[0]?.trim() ?? '')
-        .filter(Boolean)
-    )
-    assert.deepEqual(groups.length ? groups : null, bodies ?? null, operation)
-  })
-  for (const [method, path] of GATEWAY_TABLE) assert.ok(wire.includes(`- ${method} ${path}`), `${method} ${path}`)
-})
+    const wire = wireRaw.toString('utf8')
+    const rows = wire
+      .split('\n')
+      .filter(line => /^\| (GET|POST) \//.test(line))
+      .map(line =>
+        line
+          .split('|')
+          .map(cell => cell.trim())
+          .slice(1, 4)
+      )
+    assert.equal(rows.length, DEVICE_TABLE.length)
+    rows.forEach(([operation = '', auth = '', body = ''], i) => {
+      const [method, path, expectedAuth, bodies] = DEVICE_TABLE[i] ?? []
+      assert.equal(operation, `${method} ${path}`)
+      assert.equal(AUTH[auth], expectedAuth, operation)
+      const groups = [...body.matchAll(/\{([^}]*)\}/g)].map(m =>
+        (m[1] ?? '')
+          .split(',')
+          .map(field => field.split(':')[0]?.trim() ?? '')
+          .filter(Boolean)
+      )
+      assert.deepEqual(groups.length ? groups : null, bodies ?? null, operation)
+    })
+    for (const [method, path] of GATEWAY_TABLE)
+      assert.ok(wire.includes(`- ${method} ${path}`), `${method} ${path}`)
+  }
+)

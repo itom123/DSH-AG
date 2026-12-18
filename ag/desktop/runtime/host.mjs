@@ -179,11 +179,7 @@ async function launch(message) {
   } catch {
     // DSH reports an unreadable home patch itself. Nothing is carried.
   }
-  const layers = [
-    ...profile.layers.map(layer => layer.patches),
-    profile.patches,
-    homePatches
-  ]
+  const layers = [...profile.layers.map(layer => layer.patches), profile.patches, homePatches]
   const resume = resumeSettings(composeEntries, layers)
   const rows = [
     ...patch(primary, model, port, language, resume, safe),

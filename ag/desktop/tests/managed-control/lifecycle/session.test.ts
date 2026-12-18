@@ -250,7 +250,9 @@ test('metered grants: route allowlist, exact proof, single use, isolation, no re
   // A late failure from the old session (answered after a new sign-in) changes nothing.
   const refreshes = w.net.ops('desk').filter(op => op === 'refresh').length
   const late = w.net.hold('gateway', 'response', 'desk')
-  w.server.forceNext('gateway', 401, { error: { code: 'MANAGED_SESSION_EXPIRED', type: 'managed_error', message: 'MANAGED_SESSION_EXPIRED' } })
+  w.server.forceNext('gateway', 401, {
+    error: { code: 'MANAGED_SESSION_EXPIRED', type: 'managed_error', message: 'MANAGED_SESSION_EXPIRED' }
+  })
   const stale = desk.controller.gateway('chat', { body: chat })
   await settle()
   const live = w.server.liveSessions(desk.controller.status().device?.id).length

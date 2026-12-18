@@ -45,9 +45,7 @@ export function automaticPlan(
   const selected = compatible.find(m => m.id === current)
   if (!selected) throw new Problem('model')
   if (images && !selected.images) throw new Problem('image')
-  const ids = compatible
-    .filter(m => m.id !== current && (!images || m.images))
-    .map(m => m.id)
+  const ids = compatible.filter(m => m.id !== current && (!images || m.images)).map(m => m.id)
   const family = (id: string) =>
     id.toLowerCase().match(/claude|gpt|kimi|deepseek|jev|gemini|qwen|glm|grok/)?.[0] ??
     id.toLowerCase().split(/[-.:/]/)[0]

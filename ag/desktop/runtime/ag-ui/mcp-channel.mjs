@@ -2,13 +2,21 @@
 // once during init, before loading the profile. Later listeners see only
 // authenticated frames. This is not isolation from arbitrary in-process code.
 import {
-  createCipheriv, createDecipheriv, createPublicKey, diffieHellman, generateKeyPairSync, hkdfSync
+  createCipheriv,
+  createDecipheriv,
+  createPublicKey,
+  diffieHellman,
+  generateKeyPairSync,
+  hkdfSync
 } from 'node:crypto'
 
 export function mcpChannel(role) {
   let pair = generateKeyPairSync('x25519')
   const hello = pair.publicKey.export({ type: 'spki', format: 'der' }).toString('base64')
-  let tx, rx, sent = 0, received = 0
+  let tx,
+    rx,
+    sent = 0,
+    received = 0
   const iv = n => {
     const bytes = Buffer.alloc(12)
     bytes.writeUInt32BE(n, 8)
@@ -21,7 +29,8 @@ export function mcpChannel(role) {
     tx = rx = undefined
   }
   return {
-    hello, close,
+    hello,
+    close,
     start(peer) {
       const local = pair
       pair = undefined
@@ -39,7 +48,9 @@ export function mcpChannel(role) {
       const data = JSON.stringify(value)
       if (!tx || Buffer.byteLength(data) > 262144) throw Error('AG_MCP_STALE')
       const cipher = createCipheriv('aes-256-gcm', tx, iv(++sent))
-      return Buffer.concat([cipher.update(data, 'utf8'), cipher.final(), cipher.getAuthTag()]).toString('base64')
+      return Buffer.concat([cipher.update(data, 'utf8'), cipher.final(), cipher.getAuthTag()]).toString(
+        'base64'
+      )
     },
     open(frame) {
       try {
@@ -48,7 +59,9 @@ export function mcpChannel(role) {
         if (bytes.length <= 16 || bytes.toString('base64') !== frame) throw Error()
         const cipher = createDecipheriv('aes-256-gcm', rx, iv(++received))
         cipher.setAuthTag(bytes.subarray(-16))
-        return JSON.parse(Buffer.concat([cipher.update(bytes.subarray(0, -16)), cipher.final()]).toString('utf8'))
+        return JSON.parse(
+          Buffer.concat([cipher.update(bytes.subarray(0, -16)), cipher.final()]).toString('utf8')
+        )
       } catch {
         close()
         throw Error('AG_MCP_STALE')

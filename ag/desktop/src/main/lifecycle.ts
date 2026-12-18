@@ -143,7 +143,8 @@ export class QuitDecision {
     if (this.#disposed) return Promise.resolve('stay')
     if (this.#pending) return this.#decide('close')
     const mode = this.#options.preference?.()
-    if (mode === 'background' || (!mode && this.#options.platform === 'darwin')) return Promise.resolve('background')
+    if (mode === 'background' || (!mode && this.#options.platform === 'darwin'))
+      return Promise.resolve('background')
     return this.#decide(mode === 'quit' ? 'quitOnClose' : 'close')
   }
   /**

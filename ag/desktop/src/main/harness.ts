@@ -126,7 +126,8 @@ if (process.isMainFrame && location.protocol === 'http:' && location.hostname ==
     platform: process.platform,
     windowPreference: (value?: 'ask' | 'background' | 'quit') =>
       ipcRenderer.invoke('ag:window-controls', 'preference', value),
-    windowAction: (value: 'device' | 'lock' | 'restore') => ipcRenderer.invoke('ag:window-controls', 'action', value),
+    windowAction: (value: 'device' | 'lock' | 'restore') =>
+      ipcRenderer.invoke('ag:window-controls', 'action', value),
     workbenchMounted: () => {
       mounted = true
       acknowledge()
@@ -143,48 +144,55 @@ if (process.isMainFrame && location.protocol === 'http:' && location.hostname ==
     draftStatus: (listener: unknown) => drafts.status(listener),
     draftSettled: () => drafts.settle(),
     admissionSaved: () => drafts.save(),
-    onProfile: (fn: (value: unknown) => void) => listen('ag:profile', data => {
-      if (!acceptProfile(data)) return
-      if (__AG_EMPLOYEE__) ++notifications
-      fn(data)
-    }),
+    onProfile: (fn: (value: unknown) => void) =>
+      listen('ag:profile', data => {
+        if (!acceptProfile(data)) return
+        if (__AG_EMPLOYEE__) ++notifications
+        fn(data)
+      })
   }
-  contextBridge.exposeInMainWorld('__AG_PRODUCT__', __AG_EMPLOYEE__ ? { ...shared, employee: true } : {
-    ...shared,
-    tools: (action: unknown) => request('tools', action),
-    // Status holds names, booleans and counts only. Turning a choice on also needs a real input
-    // event and the native dialog in the main process; this call alone cannot do it.
-    environment: () => request('environment'),
-    setEnvironment: (choice: string, enabled: boolean) => request('setEnvironment', { choice, enabled }),
-    device: () => request('device'),
-    registerDevice: () => request('registerDevice'),
-    setDevice: (note: string, paused: number[], revision: number) =>
-      request('setDevice', { note, paused, revision }),
-    theme: (theme: string) => request('theme', { theme }),
-    hideSidebarUsage: (hidden: boolean) => request('sidebarUsage', { hidden }),
-    connect: (group: number) => request('connect', { group }),
-    renewImages: () => request('renewImages'),
-    chooseRenewal: (ticket: string, decision: string) => request('chooseRenewal', { ticket, decision }),
-    cancelRenewal: (attempt: string) => request('cancelRenewal', { attempt }),
-    retryCancellation: () => request('retryCancellation'),
-    localSources: () => request('localSources'),
-    localSessions: (source: string) => request('localSessions', { source }),
-    localPreview: (key: string) => request('localPreview', { key }),
-    localImport: (ticket: string) => request('localImport', { ticket }),
-    localClear: () => request('localClear'),
-    forkSaved: (id: string, command: string, through: number) =>
-      request('forkSaved', { id, command, through }),
-    pin: (id: string, pin: boolean) => request('pin', { id, pin }),
-    replyTo: (id: string, from: string) => request('reply', { id, from }),
-    tuning: (group: number, model: string, cap?: number, child?: string) =>
-      request('tuning', { group, model, cap, child }),
-    setDefault: (group: number, model: string) => request('default', { group, model }),
-    manage: () => request('manage'),
-    openProfile: () => request('openProfile'),
-    logout: () => request('logout'),
-    archive: () => request('archive'),
-    onReviewUsage: (fn: (value: unknown) => void) => listen('ag:review-usage', fn)
-  })
+  contextBridge.exposeInMainWorld(
+    '__AG_PRODUCT__',
+    __AG_EMPLOYEE__
+      ? { ...shared, employee: true }
+      : {
+          ...shared,
+          tools: (action: unknown) => request('tools', action),
+          // Status holds names, booleans and counts only. Turning a choice on also needs a real input
+          // event and the native dialog in the main process; this call alone cannot do it.
+          environment: () => request('environment'),
+          setEnvironment: (choice: string, enabled: boolean) =>
+            request('setEnvironment', { choice, enabled }),
+          device: () => request('device'),
+          registerDevice: () => request('registerDevice'),
+          setDevice: (note: string, paused: number[], revision: number) =>
+            request('setDevice', { note, paused, revision }),
+          theme: (theme: string) => request('theme', { theme }),
+          hideSidebarUsage: (hidden: boolean) => request('sidebarUsage', { hidden }),
+          connect: (group: number) => request('connect', { group }),
+          renewImages: () => request('renewImages'),
+          chooseRenewal: (ticket: string, decision: string) => request('chooseRenewal', { ticket, decision }),
+          cancelRenewal: (attempt: string) => request('cancelRenewal', { attempt }),
+          retryCancellation: () => request('retryCancellation'),
+          localSources: () => request('localSources'),
+          localSessions: (source: string) => request('localSessions', { source }),
+          localPreview: (key: string) => request('localPreview', { key }),
+          localImport: (ticket: string) => request('localImport', { ticket }),
+          localClear: () => request('localClear'),
+          forkSaved: (id: string, command: string, through: number) =>
+            request('forkSaved', { id, command, through }),
+          pin: (id: string, pin: boolean) => request('pin', { id, pin }),
+          replyTo: (id: string, from: string) => request('reply', { id, from }),
+          tuning: (group: number, model: string, cap?: number, child?: string) =>
+            request('tuning', { group, model, cap, child }),
+          setDefault: (group: number, model: string) => request('default', { group, model }),
+          manage: () => request('manage'),
+          openProfile: () => request('openProfile'),
+          logout: () => request('logout'),
+          archive: () => request('archive'),
+          onReviewUsage: (fn: (value: unknown) => void) => listen('ag:review-usage', fn)
+        }
+  )
   contextBridge.exposeInMainWorld('__DSH_DIRECTORY_PICKER__', {
     pick: () => ipcRenderer.invoke(DESKTOP_IPC.directoryPick)
   })

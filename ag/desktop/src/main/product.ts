@@ -23,7 +23,7 @@ const employeeFields: Record<string, string[]> = {
   refreshModels: [],
   verifyModels: [],
   rememberModel: ['group', 'model', 'sequence', 'effort', 'category', 'favourite'],
-  unsent: ['id', 'text'],
+  unsent: ['id', 'text']
 }
 export type ToolReview = {
   kind: 'skill' | 'mcp' | 'instructions'
@@ -147,9 +147,7 @@ export class Product {
     this.#unwatch =
       'employee' in bench
         ? () => {}
-        : bench.activity(() =>
-            this.#picture ? 'picture' : host.busy ? 'busy' : undefined
-          )
+        : bench.activity(() => (this.#picture ? 'picture' : host.busy ? 'busy' : undefined))
     const changed = (id: number) => {
       if (lifetime.aborted) return
       if (!('employeeRoute' in connection) && connection.catalogStatus?.(id).needsVerification) {
@@ -287,7 +285,9 @@ export class Product {
         () => this.#post({ type: 'ag:done', id, error: 'catalogChanged' })
       )
     } else if (data.type === 'ag:generate') {
-      try { requireNativeImage(data) } catch {
+      try {
+        requireNativeImage(data)
+      } catch {
         this.#post({ type: 'ag:done', id, error: issues.invalid, submitted: false })
         return true
       }
@@ -305,45 +305,47 @@ export class Product {
         mayHaveBeenBilled = false,
         withdrawn = false
       const prepare = this.#verify(Number(data.group))
-      void prepare.then(() => {
-        stop.signal.throwIfAborted()
-        return generatePicture(
-        this.#config,
-        this.#dialogs.images,
-        data,
-        AbortSignal.any([stop.signal, this.#life.signal, this.#config.connection.signal]),
-        {
-          valid: async (signal, delivery) => {
-            const checkOwner = () => {
-              if ('employee' in this.#workspace) return
-              if (!this.#connected()) throw new Problem('expired')
-            }
-            checkOwner()
-            const { valid } = await this.#call(
-              {
-                type: 'ag:image-review',
-                request: id,
-                ...(delivery === true && submitted ? { delivery: true } : {})
+      void prepare
+        .then(() => {
+          stop.signal.throwIfAborted()
+          return generatePicture(
+            this.#config,
+            this.#dialogs.images,
+            data,
+            AbortSignal.any([stop.signal, this.#life.signal, this.#config.connection.signal]),
+            {
+              valid: async (signal, delivery) => {
+                const checkOwner = () => {
+                  if ('employee' in this.#workspace) return
+                  if (!this.#connected()) throw new Problem('expired')
+                }
+                checkOwner()
+                const { valid } = await this.#call(
+                  {
+                    type: 'ag:image-review',
+                    request: id,
+                    ...(delivery === true && submitted ? { delivery: true } : {})
+                  },
+                  signal
+                )
+                checkOwner()
+                return valid === 'permission' || valid === true ? valid : false
               },
-              signal
-            )
-            checkOwner()
-            return valid === 'permission' || valid === true ? valid : false
-          },
-          submitted: () => {
-            // Last synchronous action before the image POST. Later delivery
-            // reviews keep their own custody checks for work already sent.
-            submitted = true
-          },
-          failed: uncertain => {
-            mayHaveBeenBilled = uncertain
-          },
-          withdrawn: () => {
-            withdrawn = true
-          }
-        }
-        )
-      }).then(
+              submitted: () => {
+                // Last synchronous action before the image POST. Later delivery
+                // reviews keep their own custody checks for work already sent.
+                submitted = true
+              },
+              failed: uncertain => {
+                mayHaveBeenBilled = uncertain
+              },
+              withdrawn: () => {
+                withdrawn = true
+              }
+            }
+          )
+        })
+        .then(
           picture => this.#post({ type: 'ag:done', id, picture, submitted }),
           e => {
             // Sent ahead of the tool result on the same channel.
@@ -374,10 +376,17 @@ export class Product {
   }
   async #verifyRequest(data: Message): Promise<Message> {
     const sid = data.session
-    const group = typeof data.provider === 'string' && /^ag-[1-9]\d*$/.test(data.provider)
-      ? Number(data.provider.slice(3)) : undefined
-    if (typeof sid !== 'string' || !/^[a-zA-Z0-9_.:-]{1,180}$/.test(sid) ||
-        !this.#connected() || group === undefined || !Number.isSafeInteger(group))
+    const group =
+      typeof data.provider === 'string' && /^ag-[1-9]\d*$/.test(data.provider)
+        ? Number(data.provider.slice(3))
+        : undefined
+    if (
+      typeof sid !== 'string' ||
+      !/^[a-zA-Z0-9_.:-]{1,180}$/.test(sid) ||
+      !this.#connected() ||
+      group === undefined ||
+      !Number.isSafeInteger(group)
+    )
       return { error: 'access' }
     try {
       await this.#verify(group)
@@ -465,20 +474,22 @@ export class Product {
     const profile = this.#current()
     const groups = profile.groups.filter(g => g.linked && profile.catalogs[g.groupId])
     const checks = groups.map(g => this.#personal.catalogGuard(g.groupId, false))
-    const loading: Promise<void> = Promise.resolve().then(async () => {
-      let failure: unknown
-      for (const [i, g] of groups.entries()) {
-        if (!checks[i]() || !this.#connected() || this.#refreshing !== loading) break
-        try {
-          await this.#connect(g.groupId, 'passive')
-        } catch (error) {
-          failure ??= error
+    const loading: Promise<void> = Promise.resolve()
+      .then(async () => {
+        let failure: unknown
+        for (const [i, g] of groups.entries()) {
+          if (!checks[i]() || !this.#connected() || this.#refreshing !== loading) break
+          try {
+            await this.#connect(g.groupId, 'passive')
+          } catch (error) {
+            failure ??= error
+          }
         }
-      }
-      if (failure) throw failure
-    }).finally(() => {
-      if (this.#refreshing === loading) this.#refreshing = undefined
-    })
+        if (failure) throw failure
+      })
+      .finally(() => {
+        if (this.#refreshing === loading) this.#refreshing = undefined
+      })
     this.#refreshing = loading
     return loading
   }
@@ -516,7 +527,11 @@ export class Product {
   async #afterRenewal(before: number[]) {
     this.#group.clear()
     this.#refreshing = undefined
-    const granted = new Set(this.#current().groups.filter(g => g.linked).map(g => g.groupId))
+    const granted = new Set(
+      this.#current()
+        .groups.filter(g => g.linked)
+        .map(g => g.groupId)
+    )
     for (const id of before) {
       try {
         if (granted.has(id)) await this.#connect(id)
@@ -825,8 +840,13 @@ export class Product {
         const valid = this.#personal.catalogGuard(group)
         const wallet = current.groups.find(g => g.groupId === group)
         const rows = current.catalogs[group] ?? []
-        if (!wallet?.linked || wallet.paused || wallet.stale || modelPolicy(model).hidden ||
-          !(wallet.revision ? modelOptions(rows, 'tools').options : rows).some(m => m.id === model))
+        if (
+          !wallet?.linked ||
+          wallet.paused ||
+          wallet.stale ||
+          modelPolicy(model).hidden ||
+          !(wallet.revision ? modelOptions(rows, 'tools').options : rows).some(m => m.id === model)
+        )
           throw new Problem('model')
         await this.#call(
           { type: 'ag:default', provider: 'ag-' + group, model },

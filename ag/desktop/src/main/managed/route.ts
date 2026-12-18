@@ -86,8 +86,13 @@ export class EmployeeRoute {
     return () => {
       if (!valid) return false
       const live = this.#read()
-      valid = !!live && authority === this.#authority && verification === this.#verification &&
-        catalogueTerms(adoptedCatalogue(live, { models: original.models, images: original.choices.images })) === terms &&
+      valid =
+        !!live &&
+        authority === this.#authority &&
+        verification === this.#verification &&
+        catalogueTerms(
+          adoptedCatalogue(live, { models: original.models, images: original.choices.images })
+        ) === terms &&
         this.#source.fresh(scope === 'run' && original.revision ? live : original)
       return valid
     }
@@ -106,18 +111,22 @@ export class EmployeeRoute {
     return {
       catalogSequence: this.#version,
       modelMemory: { [this.groupId]: this.#source.memory?.() },
-      groups: [{
-        groupId: this.groupId,
-        group: presentation?.groupName ?? retained?.presentation.groupName ?? 'AG_>',
-        linked: true,
-        revision: (catalog ?? retained)?.revision,
-        routeRevision: String(this.#authority),
-        validUntil: (catalog ?? retained)?.validUntil ?? 0,
-        needsVerification: !catalog && !!retained,
-        stale: !catalog && !retained,
-        paused: false,
-        generation: current(this.#scope, this.#binding, 'images') ? [...((catalog ?? retained)?.choices.images ?? [])] : []
-      }],
+      groups: [
+        {
+          groupId: this.groupId,
+          group: presentation?.groupName ?? retained?.presentation.groupName ?? 'AG_>',
+          linked: true,
+          revision: (catalog ?? retained)?.revision,
+          routeRevision: String(this.#authority),
+          validUntil: (catalog ?? retained)?.validUntil ?? 0,
+          needsVerification: !catalog && !!retained,
+          stale: !catalog && !retained,
+          paused: false,
+          generation: current(this.#scope, this.#binding, 'images')
+            ? [...((catalog ?? retained)?.choices.images ?? [])]
+            : []
+        }
+      ],
       catalogs: { [this.groupId]: models },
       presentation
     }
@@ -128,7 +137,9 @@ export class EmployeeRoute {
   watchCatalog(fn: (version: number) => void) {
     this.check()
     this.#watchers.add(fn)
-    return () => { this.#watchers.delete(fn) }
+    return () => {
+      this.#watchers.delete(fn)
+    }
   }
   catalogChanged(renewal = false, addition = false) {
     if (this.signal.aborted) return
@@ -178,9 +189,14 @@ export class EmployeeRoute {
     this.check()
   }
   async rememberModel(arg: Remember) {
-    const current = () => typeof arg.sequence === 'number' && Number.isSafeInteger(arg.sequence) &&
-      arg.sequence >= this.#selectionSince && arg.sequence <= this.#version && this.groupId === arg.group &&
-      !this.signal.aborted && !!(this.#read() ?? this.#source.retained?.())
+    const current = () =>
+      typeof arg.sequence === 'number' &&
+      Number.isSafeInteger(arg.sequence) &&
+      arg.sequence >= this.#selectionSince &&
+      arg.sequence <= this.#version &&
+      this.groupId === arg.group &&
+      !this.signal.aborted &&
+      !!(this.#read() ?? this.#source.retained?.())
     this.check()
     if (!current() || !this.#source.remember) throw new Problem('catalogChanged')
     await this.#source.remember(arg, current)
@@ -215,25 +231,32 @@ export class EmployeeRoute {
   ) {
     this.check()
     const scope = { ...this.#scope, signal: AbortSignal.any([signal, this.signal]) }
-    return managedChatHandler(scope, fields => {
-      const catalog = this.#read()
-      if (!catalog) return
-      const authority = this.#authority
-      const canDispatch = () => authority === this.#authority && !!this.#read()
-      const stream = createManagedStream({ ...scope, canDispatch }, catalog.choices, model => claim(fields, model))
-      return async (bytes, res, caller) => {
-        if (!canDispatch()) {
-          refuse(res, 'MANAGED_MODEL_UNAVAILABLE')
-          return { ok: false, code: 'MANAGED_MODEL_UNAVAILABLE' } as const
+    return managedChatHandler(
+      scope,
+      fields => {
+        const catalog = this.#read()
+        if (!catalog) return
+        const authority = this.#authority
+        const canDispatch = () => authority === this.#authority && !!this.#read()
+        const stream = createManagedStream({ ...scope, canDispatch }, catalog.choices, model =>
+          claim(fields, model)
+        )
+        return async (bytes, res, caller) => {
+          if (!canDispatch()) {
+            refuse(res, 'MANAGED_MODEL_UNAVAILABLE')
+            return { ok: false, code: 'MANAGED_MODEL_UNAVAILABLE' } as const
+          }
+          ++this.#pending
+          try {
+            return await stream.chat(bytes, res, caller)
+          } finally {
+            --this.#pending
+          }
         }
-        ++this.#pending
-        try {
-          return await stream.chat(bytes, res, caller)
-        } finally {
-          --this.#pending
-        }
-      }
-    }, port, proof)
+      },
+      port,
+      proof
+    )
   }
   imageAccess(group: number) {
     if (group !== this.groupId || !current(this.#scope, this.#binding, 'images')) return
@@ -247,9 +270,7 @@ export class EmployeeRoute {
     // typed disclosure by value, independently of its label and server revision.
     const price = catalog.imagePrices?.get(model)
     const priceText = imagePriceText(price, size === '1024x1024' ? '1K' : '2K')
-    const terms = JSON.stringify([
-      catalog.choices.binding, !!catalog.revision, model, size, price, priceText
-    ])
+    const terms = JSON.stringify([catalog.choices.binding, !!catalog.revision, model, size, price, priceText])
     return { catalog, terms, priceText }
   }
   /** Keep this exact object in main across the approval dialog. Never accept a renderer quote. */
@@ -275,8 +296,10 @@ export class EmployeeRoute {
       throw new Problem('imageDenied')
     // The image dialog can follow a catalogue renewal. Its own newer
     // deadline never extends the original graph approval.
-    const valid = () => approved.version === this.#authority &&
-      this.#imageReview(model, size)?.terms === approved.terms && (operation?.review?.() ?? true) &&
+    const valid = () =>
+      approved.version === this.#authority &&
+      this.#imageReview(model, size)?.terms === approved.terms &&
+      (operation?.review?.() ?? true) &&
       this.#source.fresh(approved.catalog)
     if (signal.aborted) throw new Problem('cancelled')
     if (!valid()) throw new Problem('catalogChanged')

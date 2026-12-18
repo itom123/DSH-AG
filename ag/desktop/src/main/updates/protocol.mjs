@@ -3,10 +3,18 @@
 import { createHash, verify } from 'node:crypto'
 
 const base = '/api/v1/desktop/updates/v1/'
-const common = ['schema', 'product', 'channel', 'edition', 'target', 'serial',
-  'issued_at', 'expires_at', 'state']
-const release = ['version', 'build', 'min_version', 'min_build', 'install_id',
-  'kind', 'size', 'sha256']
+const common = [
+  'schema',
+  'product',
+  'channel',
+  'edition',
+  'target',
+  'serial',
+  'issued_at',
+  'expires_at',
+  'state'
+]
+const release = ['version', 'build', 'min_version', 'min_build', 'install_id', 'kind', 'size', 'sha256']
 const keyPattern = /^[a-z0-9_-]{1,32}$/
 const utc = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/
 const freeze = Object.freeze
@@ -27,22 +35,27 @@ function version(v) {
 }
 
 function compare(a, b) {
-  const x = version(a), y = version(b)
+  const x = version(a),
+    y = version(b)
   return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]
 }
 
 export function laneOf(host) {
   const { platform, arch, edition, channel } = host
-  requireThat((platform === 'win32' && arch === 'x64') ||
-    (platform === 'darwin' && arch === 'arm64'), 'platform')
+  requireThat(
+    (platform === 'win32' && arch === 'x64') || (platform === 'darwin' && arch === 'arm64'),
+    'platform'
+  )
   requireThat(channel === 'stable' && ['personal', 'managed'].includes(edition), 'lane')
   const target = platform + '-' + arch
   return freeze({ channel, edition, target, route: base + channel + '/' + edition + '/' + target })
 }
 
 export function checkInstalled(host) {
-  requireThat(host.authenticated === true && positive(host.build) && hex(host.installId, 32),
-    'trusted-bootstrap-required')
+  requireThat(
+    host.authenticated === true && positive(host.build) && hex(host.installId, 32),
+    'trusted-bootstrap-required'
+  )
   version(host.version)
 }
 
@@ -54,7 +67,8 @@ function time(value) {
 }
 
 export function checkTime(payload, now) {
-  const start = time(payload.issued_at), end = time(payload.expires_at)
+  const start = time(payload.issued_at),
+    end = time(payload.expires_at)
   requireThat(positive(now), 'untrusted-clock')
   requireThat(start <= now && now < end && end - start <= 86_400_000, 'expired-or-future')
 }
@@ -70,9 +84,15 @@ function decode(value) {
 // alternate number spelling and escapes. Both schemas are flat and closed.
 function parse(bytes) {
   let obj
-  try { obj = JSON.parse(bytes.toString('utf8')) } catch { throw new Refused('json') }
-  requireThat(obj && typeof obj === 'object' && !Array.isArray(obj) &&
-    Buffer.from(JSON.stringify(obj)).equals(bytes), 'canonical-json')
+  try {
+    obj = JSON.parse(bytes.toString('utf8'))
+  } catch {
+    throw new Refused('json')
+  }
+  requireThat(
+    obj && typeof obj === 'object' && !Array.isArray(obj) && Buffer.from(JSON.stringify(obj)).equals(bytes),
+    'canonical-json'
+  )
   return obj
 }
 function fields(obj, names) {
@@ -81,9 +101,15 @@ function fields(obj, names) {
 }
 
 function checkRelease(p) {
-  requireThat(positive(p.build) && positive(p.min_build) && positive(p.size) &&
-    hex(p.install_id, 32) && hex(p.sha256, 64) &&
-    p.kind === (p.target === 'win32-x64' ? 'exe' : 'pkg'), 'release')
+  requireThat(
+    positive(p.build) &&
+      positive(p.min_build) &&
+      positive(p.size) &&
+      hex(p.install_id, 32) &&
+      hex(p.sha256, 64) &&
+      p.kind === (p.target === 'win32-x64' ? 'exe' : 'pkg'),
+    'release'
+  )
   requireThat(compare(p.version, p.min_version) >= 0 && p.build > p.min_build, 'minimum')
 }
 
@@ -96,15 +122,28 @@ export function signedManifest(raw, keys, lane, now) {
   requireThat(typeof id === 'string' && keyPattern.test(id), 'key-id')
   const key = keys.get(id)
   requireThat(key?.type === 'public' && key.asymmetricKeyType === 'ed25519', 'unknown-key')
-  const bytes = decode(envelope.payload), signature = decode(envelope.signature)
+  const bytes = decode(envelope.payload),
+    signature = decode(envelope.signature)
   const prefix = Buffer.from('AG Desktop Update v1\n' + id + '\n')
-  requireThat(signature.length === 64 && verify(null, Buffer.concat([prefix, bytes]), key, signature),
-    'signature')
+  requireThat(
+    signature.length === 64 && verify(null, Buffer.concat([prefix, bytes]), key, signature),
+    'signature'
+  )
   const p = parse(bytes)
   requireThat(['available', 'none', 'stopped', 'withdrawn'].includes(p.state), 'state')
-  fields(p, common.concat(p.state === 'available' ? release : p.state === 'withdrawn' ? ['through_build'] : []))
-  requireThat(p.schema === 1 && p.product === 'ag-desktop' && positive(p.serial) &&
-    p.channel === lane.channel && p.edition === lane.edition && p.target === lane.target, 'lane')
+  fields(
+    p,
+    common.concat(p.state === 'available' ? release : p.state === 'withdrawn' ? ['through_build'] : [])
+  )
+  requireThat(
+    p.schema === 1 &&
+      p.product === 'ag-desktop' &&
+      positive(p.serial) &&
+      p.channel === lane.channel &&
+      p.edition === lane.edition &&
+      p.target === lane.target,
+    'lane'
+  )
   checkTime(p, now)
   if (p.state === 'available') checkRelease(p)
   if (p.state === 'withdrawn') requireThat(positive(p.through_build), 'withdrawal')
@@ -122,14 +161,30 @@ export function initialRecord(lane) {
 }
 
 function validateRecord(last, lane) {
-  requireThat(last?.route === lane.route && Number.isSafeInteger(last.through) && last.through >= 0 &&
-    ((last.serial === 0 && last.digest === '' && last.issuedAt === '' && last.through === 0 && last.high === null) ||
-      (positive(last.serial) && hex(last.digest, 64) && Number.isFinite(time(last.issuedAt)))), 'checkpoint')
+  requireThat(
+    last?.route === lane.route &&
+      Number.isSafeInteger(last.through) &&
+      last.through >= 0 &&
+      ((last.serial === 0 &&
+        last.digest === '' &&
+        last.issuedAt === '' &&
+        last.through === 0 &&
+        last.high === null) ||
+        (positive(last.serial) && hex(last.digest, 64) && Number.isFinite(time(last.issuedAt)))),
+    'checkpoint'
+  )
   if (last.high !== null) {
     const h = last.high
-    requireThat(h?.edition === lane.edition && h.target === lane.target && h.channel === lane.channel &&
-      h.state === 'available' && positive(h.serial) && h.serial <= last.serial &&
-      time(h.issued_at) <= time(last.issuedAt), 'checkpoint')
+    requireThat(
+      h?.edition === lane.edition &&
+        h.target === lane.target &&
+        h.channel === lane.channel &&
+        h.state === 'available' &&
+        positive(h.serial) &&
+        h.serial <= last.serial &&
+        time(h.issued_at) <= time(last.issuedAt),
+      'checkpoint'
+    )
     checkRelease(h)
   }
 }
@@ -140,8 +195,11 @@ export function decide(host, manifest, last) {
   const lane = laneOf(host)
   validateRecord(last, lane)
   const { payload: p, digest } = manifest
-  requireThat(p.issued_at >= last.issuedAt &&
-    (p.serial > last.serial || (p.serial === last.serial && digest === last.digest)), 'replay')
+  requireThat(
+    p.issued_at >= last.issuedAt &&
+      (p.serial > last.serial || (p.serial === last.serial && digest === last.digest)),
+    'replay'
+  )
   const record = { ...last, serial: p.serial, issuedAt: p.issued_at, digest }
   const result = code => freeze({ code, record: freeze(record) })
   if (p.state === 'withdrawn') {
@@ -152,8 +210,13 @@ export function decide(host, manifest, last) {
   if (p.build <= last.through) return result('withdrawn')
   const high = last.high
   if (high && (p.build < high.build || compare(p.version, high.version) < 0)) return result('regression')
-  if (high && (p.build === high.build ? !sameRelease(p, high) :
-    p.install_id === high.install_id || p.sha256 === high.sha256)) return result('replaced')
+  if (
+    high &&
+    (p.build === high.build
+      ? !sameRelease(p, high)
+      : p.install_id === high.install_id || p.sha256 === high.sha256)
+  )
+    return result('replaced')
   record.high = p
   if (p.build === host.build)
     return result(p.version === host.version && p.install_id === host.installId ? 'current' : 'conflict')
@@ -165,22 +228,48 @@ export function decide(host, manifest, last) {
 
 export function makeRequest(origin, lane, artifact) {
   let url
-  try { url = new URL(origin) } catch { throw new Refused('origin') }
+  try {
+    url = new URL(origin)
+  } catch {
+    throw new Refused('origin')
+  }
   requireThat(url.protocol === 'https:' && url.origin === origin, 'origin')
   if (artifact) {
-    requireThat(artifact.state === 'available' && artifact.channel === lane.channel &&
-      artifact.edition === lane.edition && artifact.target === lane.target, 'lane')
+    requireThat(
+      artifact.state === 'available' &&
+        artifact.channel === lane.channel &&
+        artifact.edition === lane.edition &&
+        artifact.target === lane.target,
+      'lane'
+    )
     checkRelease(artifact)
   }
   const path = artifact ? base + 'objects/' + artifact.sha256 + '.' + artifact.kind : lane.route
-  return freeze({ method: 'GET', url: origin + path, redirect: 'error', credentials: 'omit',
-    referrerPolicy: 'no-referrer', cache: 'no-store', maxBytes: artifact ? artifact.size : 8192 })
+  return freeze({
+    method: 'GET',
+    url: origin + path,
+    redirect: 'error',
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+    cache: 'no-store',
+    maxBytes: artifact ? artifact.size : 8192
+  })
 }
 
 export function requireResponse(request, response, manifest = false) {
   // request is the broker's local correlation object, never a wire value.
-  requireThat(response?.request === request && response.tlsVerified === true && response.url === request.url &&
-    response.redirected === false && response.status === 200 && response.setCookie === false, 'transport')
-  if (manifest) requireThat(response.contentType === 'application/json' &&
-    response.cacheControl === 'private, no-store', 'manifest-headers')
+  requireThat(
+    response?.request === request &&
+      response.tlsVerified === true &&
+      response.url === request.url &&
+      response.redirected === false &&
+      response.status === 200 &&
+      response.setCookie === false,
+    'transport'
+  )
+  if (manifest)
+    requireThat(
+      response.contentType === 'application/json' && response.cacheControl === 'private, no-store',
+      'manifest-headers'
+    )
 }

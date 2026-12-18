@@ -112,11 +112,11 @@ const icons = {
   /* VI-00086. The open execution map owns the one moving signal. */
   --muted: var(--ag-vi-quiet, color-mix(in srgb, var(--ag-ink) 69%, var(--ag-paper)));
   --fine: var(--ag-vi-rule, color-mix(in srgb, var(--ag-ink) 18%, var(--ag-paper)));
-  --meta-type: var(--ag-vi-hint-weight, 450) var(--ag-vi-hint-size, 12px) /
-    var(--ag-vi-hint-line, 18px) var(--ag-vi-font, var(--ag-font));
+  --meta-type: var(--ag-vi-hint-weight, 450) var(--ag-vi-hint-size, 12px) / var(--ag-vi-hint-line, 18px)
+    var(--ag-vi-font, var(--ag-font));
   color: var(--ag-vi-ink, var(--ag-ink));
-  font: var(--ag-vi-control-weight, 550) var(--ag-vi-control-size, 13px) /
-    var(--ag-vi-control-line, 20px) var(--ag-vi-font, var(--ag-font));
+  font: var(--ag-vi-control-weight, 550) var(--ag-vi-control-size, 13px) / var(--ag-vi-control-line, 20px)
+    var(--ag-vi-font, var(--ag-font));
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }

@@ -25,7 +25,8 @@ export async function collectClientState(route: EmployeeRoute | undefined, close
 type Store = Pick<
   LocalStore,
   'clientState' | 'saveClientState' | 'native' | 'saveNative' | 'trace' | 'saveTrace'
-> & Partial<Pick<LocalStore, 'mcpScope'>>
+> &
+  Partial<Pick<LocalStore, 'mcpScope'>>
 export function employeeNamespace({ deviceId, employeeId, groupId }: SessionBinding) {
   return checksum(JSON.stringify(['employee-v1', deviceId, employeeId, groupId]))
 }
@@ -35,7 +36,7 @@ export const employeeOperations = new Set([
   'refreshModels',
   'verifyModels',
   'rememberModel',
-  'unsent',
+  'unsent'
 ])
 
 // Only local DSH workspace services. No personal grant, identity, OAuth,
@@ -118,7 +119,8 @@ export class EmployeeBench {
     if (typeof id !== 'string' || !/^[a-zA-Z0-9_.:-]{1,180}$/.test(id)) throw new Problem('invalid')
   }
   async nativeSettings(
-    id: string, edit?: Pick<SessionPreferences, 'graph' | 'memory'>
+    id: string,
+    edit?: Pick<SessionPreferences, 'graph' | 'memory'>
   ): Promise<Pick<SessionPreferences, 'graph' | 'memory'>> {
     this.#session(id)
     // Employee mode has no editable personal memory, and Graph is retired.

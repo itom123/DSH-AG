@@ -46,8 +46,13 @@ function memory(t) {
     const { bytes, tick, ino, links } = get(path)
     const big = options?.bigint
     return {
-      isFile: () => true, dev: 1n, ino, nlink: big ? links : Number(links),
-      size: big ? BigInt(bytes.length) : bytes.length, mtimeMs: ms(tick), mtimeNs: BigInt(ms(tick)) * 1000000n
+      isFile: () => true,
+      dev: 1n,
+      ino,
+      nlink: big ? links : Number(links),
+      size: big ? BigInt(bytes.length) : bytes.length,
+      mtimeMs: ms(tick),
+      mtimeNs: BigInt(ms(tick)) * 1000000n
     }
   })
   syncBuiltinESMExports()
@@ -81,7 +86,7 @@ function png(n, pixels, edit = () => {}) {
       const i = y * stride + x
       const left = x >= 4 ? pixels[i - 4] : 0
       const up = pixels[i - stride] ?? 0
-      const corner = x >= 4 ? pixels[i - stride - 4] ?? 0 : 0
+      const corner = x >= 4 ? (pixels[i - stride - 4] ?? 0) : 0
       const distance = v => Math.abs(left + up - corner - v)
       const [nearest] = [left, up, corner].sort((a, b) => distance(a) - distance(b))
       raw[p + x + 1] = pixels[i] - [0, left, up, (left + up) >> 1, nearest][y % 5]
@@ -91,8 +96,11 @@ function png(n, pixels, edit = () => {}) {
   edit(parts)
   const data = deflateSync(parts[1], { level: 0 })
   return Buffer.concat([
-    Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', header),
-    chunk('IDAT', data.subarray(0, 7)), chunk('IDAT', data.subarray(7)), chunk('IEND', Buffer.alloc(0))
+    Buffer.from('89504e470d0a1a0a', 'hex'),
+    chunk('IHDR', header),
+    chunk('IDAT', data.subarray(0, 7)),
+    chunk('IDAT', data.subarray(7)),
+    chunk('IEND', Buffer.alloc(0))
   ])
 }
 
@@ -142,9 +150,15 @@ function ico(dark) {
 }
 
 function appearance(put, scratch) {
-  const ink = dark => dark ? 'rgb(255, 255, 255)' : 'rgb(0, 0, 0)'
-  const records = {}, shellFrames = {}, signIns = [], loaders = []
-  for (const [theme, dark] of [['light', false], ['dark', true]]) {
+  const ink = dark => (dark ? 'rgb(255, 255, 255)' : 'rgb(0, 0, 0)')
+  const records = {},
+    shellFrames = {},
+    signIns = [],
+    loaders = []
+  for (const [theme, dark] of [
+    ['light', false],
+    ['dark', true]
+  ]) {
     const sample = { name: theme, mark: ink(dark), caption: ink(dark), paper: ink(!dark) }
     signIns.push({ ...sample, cover: ink(!dark), coverPaper: ink(dark) })
     loaders.push(sample)
@@ -153,13 +167,24 @@ function appearance(put, scratch) {
       const icon = dark ? 'ag-dark.ico' : 'ag.ico'
       records[key] = {
         body: {
-          theme: black ? 'dark' : 'light', paper: black ? '#000' : '#ffffff', phase: 'rest',
-          visible: true, reduced: true, glyph: ink(black), hero: ink(black), word: ink(black)
+          theme: black ? 'dark' : 'light',
+          paper: black ? '#000' : '#ffffff',
+          phase: 'rest',
+          visible: true,
+          reduced: true,
+          glyph: ink(black),
+          hero: ink(black),
+          word: ink(black)
         },
         front: { visible: true, paper: ink(!black), mark: ink(black), viewBox: '-8 -8 213.53 116' },
         host: {
-          packaged: true, simulated: /^(shell|follow)-/.test(key), effective: black, integrated: dark,
-          background: black ? '#000000' : '#ffffff', icon, about: black ? 'ag-dark.png' : 'ag.png',
+          packaged: true,
+          simulated: /^(shell|follow)-/.test(key),
+          effective: black,
+          integrated: dark,
+          background: black ? '#000000' : '#ffffff',
+          icon,
+          about: black ? 'ag-dark.png' : 'ag.png',
           relaunch: { path: icon, index: 0, sameCommand: true, id: 'org.getag.desktop', title: 'AG_>' }
         }
       }
@@ -169,13 +194,23 @@ function appearance(put, scratch) {
       const bytes = png(n, bitmap(n, dark))
       put(join(scratch, 'window-art-' + theme + '-' + label + '.png'), bytes, 85 + 2 * Number(dark) + i)
       return {
-        width: n, height: n, label, sha256: sha(bytes), plate: dark ? 0 : 255,
-        a: dark ? 255 : 0, g: dark ? 255 : 0, cornerAlpha: 0
+        width: n,
+        height: n,
+        label,
+        sha256: sha(bytes),
+        plate: dark ? 0 : 255,
+        a: dark ? 255 : 0,
+        g: dark ? 255 : 0,
+        cornerAlpha: 0
       }
     })
   }
   const widths = [670, 890, 990, 1024, 1120, 1180, 1250].map(requested => ({
-    requested, overflow: 0, mark: true, last: 0, balance: null
+    requested,
+    overflow: 0,
+    mark: true,
+    last: 0,
+    balance: null
   }))
   return { platform: 'win32', records, shellFrames, signIns, loaders, widths }
 }
@@ -191,23 +226,35 @@ function fixture(t, full = false) {
   const src = {}
   for (const key of inputs) src[key.includes('.') ? key : key + '/fixture'] = sha(key)
   for (const name of [
-    'appearance-host.cjs', 'appearance-inputs.json', 'appearance-binding.cjs',
-    'screen-launch.mjs', 'screen-appearance.mjs'
+    'appearance-host.cjs',
+    'appearance-inputs.json',
+    'appearance-binding.cjs',
+    'screen-launch.mjs',
+    'screen-appearance.mjs'
   ]) {
     const file = 'desktop/tests/lab/' + name
     src[file] = sha(put(join(base, file), Buffer.from('invented ' + name)).bytes)
   }
-  const guardSHA = sha(Buffer.concat(['customer-hostnet.cjs', 'customer-hostnet-preload.mjs'].map(name =>
-    put(join(import.meta.dirname, name), Buffer.from(name)).bytes
-  )))
+  const guardSHA = sha(
+    Buffer.concat(
+      ['customer-hostnet.cjs', 'customer-hostnet-preload.mjs'].map(
+        name => put(join(import.meta.dirname, name), Buffer.from(name)).bytes
+      )
+    )
+  )
   const manifest = resolve('fixture-manifest.json')
   const source = { version, commit: 'a'.repeat(40), tree: 'b'.repeat(40) }
   const blobs = Object.fromEntries(Object.keys(src).map(k => [k, src[k].slice(0, 40)]))
   const manifestSHA = sha(put(manifest, json({ ...source, schema: 'ag-origin/1', files: blobs })).bytes)
   const win = { platform: 'win32', arch: 'x64' }
   const identity = {
-    ...source, ...win, manifestSHA, task: 'package:win', harness: 'isolated development Electron',
-    peers: 'synthetic local account and model fixtures', installedLauncher: false
+    ...source,
+    ...win,
+    manifestSHA,
+    task: 'package:win',
+    harness: 'isolated development Electron',
+    peers: 'synthetic local account and model fixtures',
+    installedLauncher: false
   }
   const start = { ...identity, id: uuid(0), begin: at(0) }
   const artifacts = {}
@@ -215,8 +262,13 @@ function fixture(t, full = false) {
     artifacts[key] = sha(key)
   for (const key of ['app', 'runtime', 'dist']) artifacts[key] = { tree: sha(key), count: 1, bytes: 1 }
   const build = {
-    ...start, beginSHA: sha(put(strict('begin.json'), json(start)).bytes), end: at(10), exit: 0,
-    writes: { asar: ms(5), review: ms(6) }, files: src, artifacts
+    ...start,
+    beginSHA: sha(put(strict('begin.json'), json(start)).bytes),
+    end: at(10),
+    exit: 0,
+    writes: { asar: ms(5), review: ms(6) },
+    files: src,
+    artifacts
   }
   const buildSHA = sha(put(strict('build.json'), json(build)).bytes)
   const icons = {}
@@ -237,29 +289,54 @@ function fixture(t, full = false) {
     const hosts = Number(i > 1)
     const consent = Number(i === 2)
     const main = {
-      files: 1, view: hosts, fixture: consent * 4, callback: consent, ready: hosts, chat: 0, dials: consent
+      files: 1,
+      view: hosts,
+      fixture: consent * 4,
+      callback: consent,
+      ready: hosts,
+      chat: 0,
+      dials: consent
     }
     const host = hosts ? { init: 1, web: 1, inventory: 1, git: 'unavailable', chat: 0, dials: 0 } : null
     observations.push({
-      packaged: true, exactPage: true, inspector: false, identity: 'AG Desktop',
-      contained: true, isolated: true,
-      mainSHA: artifacts.customer, nodeSHA: artifacts.node, graphApprovals: 0,
+      packaged: true,
+      exactPage: true,
+      inspector: false,
+      identity: 'AG Desktop',
+      contained: true,
+      isolated: true,
+      mainSHA: artifacts.customer,
+      nodeSHA: artifacts.node,
+      graphApprovals: 0,
       traffic: { consent, callback: consent, exchanges: consent, refused: 0, chat: 0 }
     })
     return {
-      bootstrap: sha('bootstrap'), entrySHA: artifacts.asar, at: at(40 + 10 * i),
+      bootstrap: sha('bootstrap'),
+      entrySHA: artifacts.asar,
+      at: at(40 + 10 * i),
       ...(full && { profileSHA: run.profileSHA }),
       shutdown: { code: 0, signal: null, drained: true, hosts },
       network: {
-        screen: row.name, attempt: i, id: uuid(i), nodeSHA: artifacts.node, buildSHA,
-        guardSHA, main, host, os: 'unverified'
+        screen: row.name,
+        attempt: i,
+        id: uuid(i),
+        nodeSHA: artifacts.node,
+        buildSHA,
+        guardSHA,
+        main,
+        host,
+        os: 'unverified'
       }
     }
   })
   if (full) {
     report.customer = {
-      mode: run.mode, entry: run.entry, buildSHA, profileSHA: run.profileSHA,
-      freshProfile: true, observations,
+      mode: run.mode,
+      entry: run.entry,
+      buildSHA,
+      profileSHA: run.profileSHA,
+      freshProfile: true,
+      observations,
       requests: { capabilities: 1, token: 1, models: 1, usage: 1, chat: 0, refused: 0 }
     }
     run.runtime = artifacts.runtime
@@ -271,13 +348,23 @@ function fixture(t, full = false) {
     const tick = file === receipt ? 95 : 40 + launch * 10 + 1
     put(strict(file), frame, 110)
     run.files[file] = {
-      written: at(tick), mtimeMs: ms(tick), size: frame.length, sha256: sha(frame), savedMs: ms(110),
+      written: at(tick),
+      mtimeMs: ms(tick),
+      size: frame.length,
+      sha256: sha(frame),
+      savedMs: ms(110),
       ...(full && { launch })
     }
   }
   const capture = {
-    ...identity, runs, since: build.end, sourceDrift: [], buildSHA,
-    begin: at(20), end: at(120), ...coverage(full)
+    ...identity,
+    runs,
+    since: build.end,
+    sourceDrift: [],
+    buildSHA,
+    begin: at(20),
+    end: at(120),
+    ...coverage(full)
   }
   const counts = { frames: 111, receipts: 11, ...coverage(full) }
   const proof = { set, manifestSHA, exportSHA: digest(src), buildSHA, icons }
@@ -307,9 +394,10 @@ for (const full of [false, true]) {
   test('independent read and replay after scratch retirement, customer = ' + full, t => {
     const f = fixture(t, full)
     const { inventory, images } = readWindowArt(f.original)
-    assert.deepEqual([...images.keys()], [
-      first, 'window-art-light-large.png', 'window-art-dark-small.png', 'window-art-dark-large.png'
-    ])
+    assert.deepEqual(
+      [...images.keys()],
+      [first, 'window-art-light-large.png', 'window-art-dark-small.png', 'window-art-dark-large.png']
+    )
     const pin = sha(inventory)
     for (const [name, bytes] of images) f.put(join(held, name), bytes, 999)
     for (const name of f.files.keys()) if (dirname(name) === f.scratch) f.files.delete(name)
@@ -319,7 +407,10 @@ for (const full of [false, true]) {
     assert.equal(result.entrySHA, sha('asar'))
     assert.equal(result.profileSHA, full ? sha('appearance') : undefined)
     assert.equal(result.frames[0].sha256, result.frames[1].sha256)
-    assert.deepEqual(result.frames.map(v => v.width), [16, 16, 16, 20])
+    assert.deepEqual(
+      result.frames.map(v => v.width),
+      [16, 16, 16, 20]
+    )
     assert.equal(result.frames[3].rgbaSHA, sha(bitmap(20, true)))
     assert.throws(() => replayWindowArt(f.original, held, sha('wrong pin')))
     f.run.launches[3].network.id = uuid(5)
@@ -345,8 +436,13 @@ test('a row, package, origin listing or valid-looking metadata cannot replace fo
   const bad = f.get(file)
   const original = { ...bad }
   for (const change of [
-    { alias: 'other' }, { links: 2n }, { ino: f.get(join(f.scratch, 'window-art-light-large.png')).ino },
-    { tick: 78 }, { tick: 99 }, { bytes: Buffer.alloc(384 * 1024 + 1) }, { bytes: Buffer.from('old') }
+    { alias: 'other' },
+    { links: 2n },
+    { ino: f.get(join(f.scratch, 'window-art-light-large.png')).ino },
+    { tick: 78 },
+    { tick: 99 },
+    { bytes: Buffer.alloc(384 * 1024 + 1) },
+    { bytes: Buffer.from('old') }
   ]) {
     Object.assign(bad, change)
     assert.throws(check)
@@ -376,10 +472,15 @@ test('capture and verify must succeed for this seal, export, set and build', t =
   assert.throws(() => readWindowArt({ ...f.original, attemptSHA: sha('other') }))
   const wrong = sha('other')
   for (const [object, key, value] of [
-    [f.proof, 'manifestSHA', wrong], [f.proof, 'exportSHA', wrong], [f.proof, 'buildSHA', wrong],
-    [f.proof.capture, 'exit', 1], [f.proof.verify, 'exit', 1],
-    [f.proof.capture.result, 'key', 'mac'], [f.proof.capture.result, 'end', at(115)],
-    [f.proof.verify.result, 'verified', wrong], [f.proof.verify.result, 'allCustomer', true],
+    [f.proof, 'manifestSHA', wrong],
+    [f.proof, 'exportSHA', wrong],
+    [f.proof, 'buildSHA', wrong],
+    [f.proof.capture, 'exit', 1],
+    [f.proof.verify, 'exit', 1],
+    [f.proof.capture.result, 'key', 'mac'],
+    [f.proof.capture.result, 'end', at(115)],
+    [f.proof.verify.result, 'verified', wrong],
+    [f.proof.verify.result, 'allCustomer', true],
     [f.proof.icons, 'ag.ico', f.proof.icons['ag-dark.ico']]
   ]) {
     const previous = object[key]
@@ -397,14 +498,23 @@ test('the ASAR row must close four owned launches in order under the pinned shel
   const { shellFrames } = f.report.result
   const wrong = sha('other')
   for (const [object, key, value] of [
-    [f.run, 'shellSHA', wrong], [f.run, 'entry', 'dist/main/review.mjs'], [fourth, 'entrySHA', sha('review')],
-    [fourth, 'bootstrap', wrong], [fourth, 'profileSHA', wrong], [fourth.network, 'attempt', 3],
-    [fourth.shutdown, 'drained', false], [fourth.shutdown, 'hosts', 0], [f.run.files[receipt], 'launch', 3],
-    [f.report.customer, 'freshProfile', false], [f.report.customer, 'profileSHA', wrong],
+    [f.run, 'shellSHA', wrong],
+    [f.run, 'entry', 'dist/main/review.mjs'],
+    [fourth, 'entrySHA', sha('review')],
+    [fourth, 'bootstrap', wrong],
+    [fourth, 'profileSHA', wrong],
+    [fourth.network, 'attempt', 3],
+    [fourth.shutdown, 'drained', false],
+    [fourth.shutdown, 'hosts', 0],
+    [f.run.files[receipt], 'launch', 3],
+    [f.report.customer, 'freshProfile', false],
+    [f.report.customer, 'profileSHA', wrong],
     [f.report.result.records['shell-light'].host, 'icon', 'ag-dark.ico'],
     [f.report.result.records['shell-dark'].body, 'theme', 'light'],
-    [shellFrames.light[0], 'label', 'large'], [shellFrames.dark[0], 'sha256', shellFrames.light[0].sha256],
-    [shellFrames.light[0], 'plate', 220], [shellFrames.dark[0], 'g', 160],
+    [shellFrames.light[0], 'label', 'large'],
+    [shellFrames.dark[0], 'sha256', shellFrames.light[0].sha256],
+    [shellFrames.light[0], 'plate', 220],
+    [shellFrames.dark[0], 'g', 160],
     [f.report.result, 'shellFrames', { dark: shellFrames.dark, light: shellFrames.light }]
   ]) {
     const previous = object[key]
@@ -432,13 +542,26 @@ test('fresh hashes cannot hide malformed PNGs, false readbacks or unsampled pixe
   reject(good.subarray(0, -12), /PNG end/)
   reject(Buffer.concat([good, Buffer.of(0)]), /trailing PNG/)
   reject(png(20, bitmap(20, false)), /PNG dimensions/)
-  reject(png(16, pixels, ([header]) => (header[12] = 1)), /RGBA8/)
-  reject(png(16, pixels, ([, raw]) => (raw[0] = 5)), /filter/)
-  reject(png(16, pixels, parts => (parts[1] = Buffer.alloc(2000))), /longer|larger|size/i)
+  reject(
+    png(16, pixels, ([header]) => (header[12] = 1)),
+    /RGBA8/
+  )
+  reject(
+    png(16, pixels, ([, raw]) => (raw[0] = 5)),
+    /filter/
+  )
+  reject(
+    png(16, pixels, parts => (parts[1] = Buffer.alloc(2000))),
+    /longer|larger|size/i
+  )
   for (const [index, error] of [
-    [3, /Corner alpha/], [(4 * 16 + 8) * 4, /Plate/], [(8 * 16 + 4) * 4, /A glyph/],
-    [(8 * 16 + 11) * 4, /G glyph/], [(8 * 16 + 11) * 4 + 3, /Invisible/],
-    [(3 * 16 + 2) * 4 + 2, /ICO colour/], [(3 * 16 + 2) * 4 + 3, /ICO alpha/]
+    [3, /Corner alpha/],
+    [(4 * 16 + 8) * 4, /Plate/],
+    [(8 * 16 + 4) * 4, /A glyph/],
+    [(8 * 16 + 11) * 4, /G glyph/],
+    [(8 * 16 + 11) * 4 + 3, /Invisible/],
+    [(3 * 16 + 2) * 4 + 2, /ICO colour/],
+    [(3 * 16 + 2) * 4 + 3, /ICO alpha/]
   ]) {
     const changed = Buffer.from(pixels)
     changed[index] ^= 255

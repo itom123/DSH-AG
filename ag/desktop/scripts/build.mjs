@@ -24,7 +24,11 @@ const common = {
 }
 await mkdir(main, { recursive: true })
 await stageBrand(main)
-if (releaseInputs.enabled && createHash('sha256').update(readFileSync('src/main/updates/native-host.mjs')).digest('hex') !== releaseInputs.nativeHostSha256)
+if (
+  releaseInputs.enabled &&
+  createHash('sha256').update(readFileSync('src/main/updates/native-host.mjs')).digest('hex') !==
+    releaseInputs.nativeHostSha256
+)
   throw Error('Review native updater adapter provenance')
 // Separate detached Node entry: it must survive Electron shutdown.
 await build({
@@ -33,7 +37,9 @@ await build({
   format: 'esm',
   outfile: main + '/update-broker.mjs'
 })
-const brokerDigest = createHash('sha256').update(readFileSync(main + '/update-broker.mjs')).digest('hex')
+const brokerDigest = createHash('sha256')
+  .update(readFileSync(main + '/update-broker.mjs'))
+  .digest('hex')
 edition.__AG_UPDATE_BROKER_SHA256__ = JSON.stringify(brokerDigest)
 await build({
   ...common,

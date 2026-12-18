@@ -462,8 +462,14 @@ test('only local error copy and allowlisted fields survive the frozen privacy se
 
 test('scoped allowance shows configured zeroes, resets and time, hides on lock or stale receipt', async () => {
   const allowance = {
-    keyMode: 'dedicated', currency: 'USD', used: 2, remaining: 0, limit: 2,
-    issuedAtMs: now - 31 * 86400000, observedAtMs: now, expiresAtMs: now + 129600000,
+    keyMode: 'dedicated',
+    currency: 'USD',
+    used: 2,
+    remaining: 0,
+    limit: 2,
+    issuedAtMs: now - 31 * 86400000,
+    observedAtMs: now,
+    expiresAtMs: now + 129600000,
     windows: [{ name: '7d', used: 2, limit: 2, remaining: 0, resetsAtMs: now + 123456 }]
   } satisfies NonNullable<Parameters<typeof deviceView>[4]>
   const ui = mount({ status: active, locale: 'en', now, quota, allowance })
@@ -476,7 +482,10 @@ test('scoped allowance shows configured zeroes, resets and time, hides on lock o
   assert.match(ui.text, /7 天 · 重置时间/)
   await ui.update({ now: now + 180000 })
   assert.doesNotMatch(ui.text, /\$|30 天/)
-  await ui.update({ now, allowance: { keyMode: 'legacy', currency: 'USD', used: 0, windows: [], observedAtMs: now } })
+  await ui.update({
+    now,
+    allowance: { keyMode: 'legacy', currency: 'USD', used: 0, windows: [], observedAtMs: now }
+  })
   assert.match(ui.text, /已用 \$0\.00/)
   assert.doesNotMatch(ui.text, /剩余|到期时间|重置时间|30 天|不限额/)
   await ui.update({ status: status('locked') })
@@ -488,8 +497,14 @@ test('approved replacement invitation uses the existing input channel without di
   assert.equal(errorLabel('MANAGED_DEVICE_KEY_UPGRADE_REQUIRED'), 'keyUpgrade')
   for (const phase of ['signed_out', 'locked'] as const) {
     const sent: string[] = []
-    const ui = mount({ status: status(phase), canReplace: true, locale: 'en', now,
-      submitSecret(op) { sent.push(op) }
+    const ui = mount({
+      status: status(phase),
+      canReplace: true,
+      locale: 'en',
+      now,
+      submitSecret(op) {
+        sent.push(op)
+      }
     })
     const label = 'Use a replacement invitation'
     ui.button(label).fire('onClick')

@@ -113,10 +113,16 @@
   cursor: pointer;
   font: inherit;
 }
-.ag-rate-row:has([data-paged]) [data-rate-page] { display: block; }
-.ag-rate-row [data-rate-page]:hover { background: var(--ag-vi-over); }
+.ag-rate-row:has([data-paged]) [data-rate-page] {
+  display: block;
+}
+.ag-rate-row [data-rate-page]:hover {
+  background: var(--ag-vi-over);
+}
 @media (max-height: 560px) {
-  .ag-model-quote { max-height: calc(2 * var(--ag-vi-hint-line)); }
+  .ag-model-quote {
+    max-height: calc(2 * var(--ag-vi-hint-line));
+  }
 }
 [data-model-menu] [role='menuitemradio'][aria-disabled='true'],
 [data-ag-model-popup] [role='option'][aria-disabled='true'] {
@@ -143,22 +149,42 @@
   color: var(--ag-vi-ink);
   font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size) / var(--ag-vi-hint-line) var(--ag-vi-font);
 }
-.ag-model-favourite > button:hover { background: var(--ag-vi-over); border-color: var(--ag-vi-edge); }
-.ag-model-favourite > button:active { background: var(--ag-vi-press); }
+.ag-model-favourite > button:hover {
+  background: var(--ag-vi-over);
+  border-color: var(--ag-vi-edge);
+}
+.ag-model-favourite > button:active {
+  background: var(--ag-vi-press);
+}
 .ag-model-favourite > button:focus-visible {
   outline: var(--ag-vi-focus-width, 2px) solid var(--ag-vi-focus);
   outline-offset: var(--ag-vi-focus-offset, 2px);
 }
-.ag-model-favourite > button > span { font-size: 16px; }
-.ag-model-favourite [aria-pressed='true'] > span { color: var(--ag-vi-ink); }
-.ag-model-favourite > button > bdi { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ag-model-favourite kbd { color: var(--ag-vi-quiet); white-space: nowrap; }
-.ag-model-favourite [role='status']:not(:empty) { color: var(--ag-vi-failure); }
+.ag-model-favourite > button > span {
+  font-size: 16px;
+}
+.ag-model-favourite [aria-pressed='true'] > span {
+  color: var(--ag-vi-ink);
+}
+.ag-model-favourite > button > bdi {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ag-model-favourite kbd {
+  color: var(--ag-vi-quiet);
+  white-space: nowrap;
+}
+.ag-model-favourite [role='status']:not(:empty) {
+  color: var(--ag-vi-failure);
+}
 .ag-model-table [role='row'].ag-model-brand {
   display: block;
   font: var(--ag-vi-section-weight) var(--ag-vi-section-size) / var(--ag-vi-section-line) var(--ag-vi-font);
 }
-.ag-model-table .ag-model-brand > [role='rowheader'] { padding: 0; }
+.ag-model-table .ag-model-brand > [role='rowheader'] {
+  padding: 0;
+}
 
 /* Settings → Models. One headed table per group, fine inner rules, tabular
    figures aligned right. Below 470px each model stacks with its own labels. */

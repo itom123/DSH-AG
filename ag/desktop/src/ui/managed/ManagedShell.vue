@@ -23,8 +23,8 @@ const reading = ref(false)
 const now = ref(NaN)
 const en = computed(() => uiLanguage.value === 'en')
 const active = computed(() => state.value?.status.phase === 'active')
-const opening = computed(() =>
-  active.value && state.value?.busy === 'workspace' && !state.value.problem && !failed.value
+const opening = computed(
+  () => active.value && state.value?.busy === 'workspace' && !state.value.problem && !failed.value
 )
 const initialLabel = computed(() => {
   const view = state.value
@@ -49,9 +49,14 @@ const directory = computed(() => {
   const view = state.value
   const byId = new Map<string, Choice>()
   const sections = new Map<string, { key: string; vendor: string; models: Choice[] }>()
-  const display = active.value && view?.catalog
-    ? view.catalog.models.filter(row => view.models.includes(row.id)) : []
-  const { options, retained } = modelOptions(display, 'tools', selected.value || view?.selected, uiLanguage.value)
+  const display =
+    active.value && view?.catalog ? view.catalog.models.filter(row => view.models.includes(row.id)) : []
+  const { options, retained } = modelOptions(
+    display,
+    'tools',
+    selected.value || view?.selected,
+    uiLanguage.value
+  )
   if (active.value && view?.catalog) {
     for (const model of options) {
       byId.set(model.id, model)
@@ -67,8 +72,10 @@ const directory = computed(() => {
   }
   // Only the current, still-authorised route may be reopened outside of
   // the selection list. It is not offered as another new choice.
-  const existing = view?.selected && view.selected === selected.value && retained
-    ? display.find(m => m.id === view.selected) : undefined
+  const existing =
+    view?.selected && view.selected === selected.value && retained
+      ? display.find(m => m.id === view.selected)
+      : undefined
   const saved = existing && retained ? { ...existing, ...retained } : undefined
   return { byId, sections: [...sections.values()], retained, saved }
 })
@@ -87,8 +94,7 @@ async function syncModels() {
     const result = await api.action(current.generation, 'catalog')
     if (ticket !== syncTicket) return
     apply(result)
-    if (ticket === syncTicket)
-      sync.value = result.problem || !result.catalog ? 'failed' : 'success'
+    if (ticket === syncTicket) sync.value = result.problem || !result.catalog ? 'failed' : 'success'
   } catch {
     if (ticket === syncTicket) sync.value = 'failed'
   }
@@ -201,7 +207,12 @@ const changeLanguage = () => {
           <span class="edition">AG_&gt;</span>
         </div>
         <div class="trailing row">
-          <ClosePreference v-if="state?.workspace && closePreference" :save="closePreference" :mac="mac" compact />
+          <ClosePreference
+            v-if="state?.workspace && closePreference"
+            :save="closePreference"
+            :mac="mac"
+            compact
+          />
           <button v-if="state?.workspace" @click="action('device')">
             {{ en ? 'Device and quota' : '设备与额度' }}
           </button>
@@ -233,16 +244,16 @@ const changeLanguage = () => {
               ? 'We couldn’t verify which account the previous local history belongs to. The original files are still on this computer. Use the original system account and its saved app data. Ask your administrator to confirm the pairing, then sign in again.'
               : '暂时无法确认本机旧资料属于哪个账户，原文件已保留。请使用原系统账户及其保留的应用数据，请管理员确认配对后再登录。'
             : state?.problem === 'workspace'
-            ? en
-              ? 'Could not open the workspace. Check the folder and try again.'
-              : '无法打开工作区。请检查文件夹后重试。'
-            : state?.problem === 'catalogue'
               ? en
-                ? 'Could not load your models. Refresh to try again.'
-                : '无法载入模型，请刷新后重试。'
-              : en
-                ? 'Device access is unavailable. Try again later.'
-                : '暂时无法访问设备，请稍后重试。'
+                ? 'Could not open the workspace. Check the folder and try again.'
+                : '无法打开工作区。请检查文件夹后重试。'
+              : state?.problem === 'catalogue'
+                ? en
+                  ? 'Could not load your models. Refresh to try again.'
+                  : '无法载入模型，请刷新后重试。'
+                : en
+                  ? 'Device access is unavailable. Try again later.'
+                  : '暂时无法访问设备，请稍后重试。'
         }}
       </div>
       <div
@@ -250,7 +261,9 @@ const changeLanguage = () => {
         class="entry"
       >
         <template v-if="active">
-          <h2 v-if="state.catalog" id="managed-group" class="group" dir="auto">{{ state.catalog.groupName }}</h2>
+          <h2 v-if="state.catalog" id="managed-group" class="group" dir="auto">
+            {{ state.catalog.groupName }}
+          </h2>
           <button class="border" :disabled="!!state.busy" @click="action('choose')">
             {{ state.folder ? (en ? 'Change folder' : '更换文件夹') : en ? 'Choose folder' : '选择文件夹' }}
           </button>
@@ -259,10 +272,16 @@ const changeLanguage = () => {
             :aria-label="en ? 'Chat model' : '对话模型'"
             :aria-describedby="state.catalog ? 'managed-group' : undefined"
             :title="choice ? modelLabel(choice) : undefined"
-            :disabled="(!!state.routeActive && !!state.selected && state.models.includes(state.selected)) || !!state.busy || !state.catalog"
+            :disabled="
+              (!!state.routeActive && !!state.selected && state.models.includes(state.selected)) ||
+              !!state.busy ||
+              !state.catalog
+            "
           >
             <option value="" disabled>{{ en ? 'Choose a chat model' : '选择对话模型' }}</option>
-            <option v-if="directory.saved" :value="directory.saved.id" disabled>{{ modelLabel(directory.saved) }}</option>
+            <option v-if="directory.saved" :value="directory.saved.id" disabled>
+              {{ modelLabel(directory.saved) }}
+            </option>
             <optgroup
               v-for="section in directory.sections"
               :key="section.key"
@@ -278,7 +297,15 @@ const changeLanguage = () => {
             {{ sync === 'busy' ? (en ? 'Syncing…' : '同步中…') : en ? 'Sync' : '同步' }}
           </button>
           <small v-if="sync === 'success' || (sync === 'failed' && !state.problem)" role="status">
-            {{ sync === 'success' ? (en ? 'Models synced' : '模型已同步') : en ? 'Sync failed. Try again.' : '同步失败，请重试。' }}
+            {{
+              sync === 'success'
+                ? en
+                  ? 'Models synced'
+                  : '模型已同步'
+                : en
+                  ? 'Sync failed. Try again.'
+                  : '同步失败，请重试。'
+            }}
           </small>
           <button
             class="primary"
@@ -301,7 +328,11 @@ const changeLanguage = () => {
             <span>{{ choice.priceText ?? (en ? 'Unit price unavailable' : '单价暂不可用') }}</span>
           </template>
           <template v-else-if="state.selected">
-            {{ en ? 'Your previous model is unavailable. Choose another model.' : '原先的模型不可用，请重新选择。' }}
+            {{
+              en
+                ? 'Your previous model is unavailable. Choose another model.'
+                : '原先的模型不可用，请重新选择。'
+            }}
           </template>
         </div>
       </div>

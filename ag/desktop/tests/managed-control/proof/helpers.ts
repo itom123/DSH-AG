@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
 import { generateKeyPairSync, randomInt, type KeyObject } from 'node:crypto'
 import { inspect } from 'node:util'
-import { InstallationKey, ManagedError, type ErrorReason, type ManagedCode } from '../../../src/main/managed/proof/index.ts'
+import {
+  InstallationKey,
+  ManagedError,
+  type ErrorReason,
+  type ManagedCode
+} from '../../../src/main/managed/proof/index.ts'
 
 export const utf8 = (s: string) => new TextEncoder().encode(s)
 export const text = (b: Uint8Array) => new TextDecoder().decode(b)
@@ -37,7 +42,12 @@ export function surfaces(value: unknown): string {
   } catch {
     plain = ''
   }
-  return [JSON.stringify(value) ?? '', inspect(value, { depth: 10, showHidden: true, getters: true }), plain, cloned].join('\n')
+  return [
+    JSON.stringify(value) ?? '',
+    inspect(value, { depth: 10, showHidden: true, getters: true }),
+    plain,
+    cloned
+  ].join('\n')
 }
 
 /** Fails without printing the material it looked for. */

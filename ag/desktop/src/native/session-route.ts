@@ -90,9 +90,14 @@ type ModelStore = {
 // select() can report success for a superseded request. The next-turn
 // projection, including the absence of an explicit effort, is authoritative.
 export function applied(directory: Directory, target: Selection) {
-  return directory.status === 'ready' && !directory.pending && directory.routable === true &&
-    directory.current?.provider === target.provider && directory.current.model === target.model &&
+  return (
+    directory.status === 'ready' &&
+    !directory.pending &&
+    directory.routable === true &&
+    directory.current?.provider === target.provider &&
+    directory.current.model === target.model &&
     directory.current.reasoningEffort === target.reasoningEffort
+  )
 }
 
 // The RPC can resolve before the Host publishes its session projection.
@@ -107,7 +112,7 @@ export function projected(
     const state = models.store.getSnapshot()
     if (models.disposed || models.generation !== generation || state.status === 'error') return false
     if (applied(state, target)) return true
-    if (generation === undefined || state.routable === false && state.status === 'ready') return false
+    if (generation === undefined || (state.routable === false && state.status === 'ready')) return false
   }
   const immediate = result()
   if (immediate !== undefined) return Promise.resolve(immediate)

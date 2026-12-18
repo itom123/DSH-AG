@@ -20,21 +20,30 @@ export async function requestContext(exchange, message, signal, english, unavail
   // an IPC reply only. None of those inner timers or grants is renewed.
   const deadline = setTimeout(() => timer.abort(), employee ? 180000 : 60000)
   const waiting = signal ? AbortSignal.any([signal, timer.signal]) : timer.signal
-  const tooSlow = () => Error(english
-    ? 'Preparing this request timed out. Check the connection and try again.'
-    : '请求准备超时。请检查连接后重试。')
+  const tooSlow = () =>
+    Error(
+      english
+        ? 'Preparing this request timed out. Check the connection and try again.'
+        : '请求准备超时。请检查连接后重试。'
+    )
   try {
     const reply = await exchange(message, waiting)
     signal?.throwIfAborted()
     if (timer.signal.aborted || reply.error === 'timeout') throw tooSlow()
-    if (reply.error === 'offline') throw Error(english
-      ? 'Unable to reach AG to verify this request.' : '暂时无法连接 AG 核验本次请求。')
-    if (reply.error === 'quota') throw Error(english
-      ? 'The usage limit was reached. Check the available allowance.' : '用量已达限额，请检查可用额度。')
-    if (reply.error === 'access') throw Error(english
-      ? 'This group is not available. Check account access.' : '当前分组不可用，请检查账号权限。')
-    if (reply.error === 'memory') throw Error(english
-      ? 'Unable to load the saved session preferences.' : '无法读取已保存的会话偏好。')
+    if (reply.error === 'offline')
+      throw Error(english ? 'Unable to reach AG to verify this request.' : '暂时无法连接 AG 核验本次请求。')
+    if (reply.error === 'quota')
+      throw Error(
+        english
+          ? 'The usage limit was reached. Check the available allowance.'
+          : '用量已达限额，请检查可用额度。'
+      )
+    if (reply.error === 'access')
+      throw Error(
+        english ? 'This group is not available. Check account access.' : '当前分组不可用，请检查账号权限。'
+      )
+    if (reply.error === 'memory')
+      throw Error(english ? 'Unable to load the saved session preferences.' : '无法读取已保存的会话偏好。')
     if (reply.error || (message.verifyOnly && reply.verified !== true)) throw unavailable()
     return reply
   } catch (error) {
@@ -201,12 +210,20 @@ function plainFailure({ kind, failure }, output) {
   // limit) overflow. Only the bridge's structured, pre-stream refusal
   // can authorize recovery from an HTTP error. Keep native measurements
   // of a full window, but never resubmit output already in progress.
-  if (kind === 'error' && failure.code === 'CONTEXT_WINDOW_EXCEEDED' &&
-      (output || (failure.status !== undefined &&
+  if (
+    kind === 'error' &&
+    failure.code === 'CONTEXT_WINDOW_EXCEEDED' &&
+    (output ||
+      (failure.status !== undefined &&
         (![400, 413, 422].includes(failure.status) || refusal?.code !== 'context_length_exceeded')) ||
-        (failure.status === undefined && /^(?:[\w -]+ API error \(413\):|413(?:\s|:|$))/i.test(failure.message)))) {
-    return { ...failure, code: 'INVALID_REQUEST', message: output ? streamText('partial') :
-      refusal?.message ?? streamText('limit') }
+      (failure.status === undefined &&
+        /^(?:[\w -]+ API error \(413\):|413(?:\s|:|$))/i.test(failure.message)))
+  ) {
+    return {
+      ...failure,
+      code: 'INVALID_REQUEST',
+      message: output ? streamText('partial') : (refusal?.message ?? streamText('limit'))
+    }
   }
   if (
     kind === 'error' &&
@@ -217,7 +234,7 @@ function plainFailure({ kind, failure }, output) {
   )
     return { ...failure, code: 'QUOTA', message: refusal.message }
   const issue = streamIssue(kind, failure.code, output)
-  const message = issue === 'empty' ? emptyReply(false) : refusal?.message ?? streamText(issue)
+  const message = issue === 'empty' ? emptyReply(false) : (refusal?.message ?? streamText(issue))
   if (message !== undefined) return { ...failure, message }
 }
 
@@ -280,9 +297,14 @@ async function* plain(chunks, session, reportReview, employee) {
         if (chunk?.type === 'finish') finished = true
       }
       if (/-delta$/.test(chunk?.type) || chunk?.type === 'block-end') output = true
-      if ((chunk?.type === 'text-delta' && chunk.text?.trim()) ||
-          (chunk?.type === 'block-end' && (chunk.block?.type === 'text' ? chunk.block.text?.trim() :
-            chunk.block?.type === 'image' || chunk.block?.type === 'tool-call'))) answer = true
+      if (
+        (chunk?.type === 'text-delta' && chunk.text?.trim()) ||
+        (chunk?.type === 'block-end' &&
+          (chunk.block?.type === 'text'
+            ? chunk.block.text?.trim()
+            : chunk.block?.type === 'image' || chunk.block?.type === 'tool-call'))
+      )
+        answer = true
       const reason = chunk?.type === 'finish' ? chunk.reason : undefined
       // Reasoning alone is not a delivered answer. Keep every original
       // block, usage and stop/error code, including successful tool turns.

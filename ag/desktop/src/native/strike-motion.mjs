@@ -5,8 +5,11 @@ export function installStrikeMotion(doc) {
   const visibility = () => root.setAttribute('data-ag-motion', doc.hidden ? 'hidden' : 'running')
   // Prevent only our pseudo animation from reaching OngoingLoaderClock.
   const isolate = event => {
-    if (event.animationName === 'ag-loader-strike' && event.pseudoElement === '::after' &&
-        event.target?.matches?.('[data-state="ongoing"][aria-hidden="true"]'))
+    if (
+      event.animationName === 'ag-loader-strike' &&
+      event.pseudoElement === '::after' &&
+      event.target?.matches?.('[data-state="ongoing"][aria-hidden="true"]')
+    )
       event.stopImmediatePropagation()
   }
   doc.addEventListener('animationstart', isolate, true)

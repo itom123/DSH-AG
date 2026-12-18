@@ -71,13 +71,18 @@ test('Mac verifies the staged and reopened bundle with the same identity and sha
   assert.ok(verify.includes("employee ? 'ag-desktop-managed' : 'ag-desktop'"))
   assert.ok(verify.includes('verifyEntry(asar, false, employee)'))
   assert.ok(verify.includes('verifyManagedBuild(entry, path => extractFile(asar, path), root, header)'))
-  assert.ok(verify.includes("verifyReviewBridge(release, harness, employee, extractFile(asar, 'main/preload.cjs'))"))
+  assert.ok(
+    verify.includes("verifyReviewBridge(release, harness, employee, extractFile(asar, 'main/preload.cjs'))")
+  )
   assert.ok(verify.includes('else verifyReviewBridge(release, harness)'))
   assert.match(verify, /verifyRuntimeInputs\(runtime, root\)[\s\S]*verifyFuses\(product\)[\s\S]*'--strict'/)
   assert.ok(verify.includes("employee ? 'dist/managed/main' : 'dist/main'"))
   assert.ok(verify.includes("scope: 'managed-package-components-only'"))
   assert.ok(verify.includes("if (args.length) assert.deepEqual(args, ['--managed'])"))
-  assert.equal(JSON.parse(read('package.json')).scripts['verify:managed:mac'], 'node scripts/verify-mac.mjs --managed')
+  assert.equal(
+    JSON.parse(read('package.json')).scripts['verify:managed:mac'],
+    'node scripts/verify-mac.mjs --managed'
+  )
 })
 
 test('Windows components require a managed target and cannot write personal acceptance evidence', () => {
@@ -90,13 +95,26 @@ test('Windows components require a managed target and cannot write personal acce
     assert.match(text, /if \(args.includes\('--managed'\)\) \{[^}]*await [^}]+\} else \{/)
   }
   const native = script('verify-native')
-  const check = native.slice(native.indexOf('async function verifyManagedWindows()'), native.indexOf('const args ='))
+  const check = native.slice(
+    native.indexOf('async function verifyManagedWindows()'),
+    native.indexOf('const args =')
+  )
   for (const marker of [
-    'managedWindows()', 'verifyEntry(archive, false, true)', 'verifyManagedBuild(',
+    'managedWindows()',
+    'verifyEntry(archive, false, true)',
+    'verifyManagedBuild(',
     "verifyReviewBridge(read('main/index.mjs'), read('main/harness.cjs'), true, read('main/preload.cjs'))",
-    'verifyFuses(exe)', 'ELECTRONASAR', 'value: sha(header)', 'record.OriginalFilename',
-    'dist/managed/main', 'featurePaths(policy)', 'profileInventory(engine)', 'verifyBundles(true)', 'metadata.sha256'
-  ]) assert.ok(check.includes(marker), marker)
+    'verifyFuses(exe)',
+    'ELECTRONASAR',
+    'value: sha(header)',
+    'record.OriginalFilename',
+    'dist/managed/main',
+    'featurePaths(policy)',
+    'profileInventory(engine)',
+    'verifyBundles(true)',
+    'metadata.sha256'
+  ])
+    assert.ok(check.includes(marker), marker)
   assert.doesNotMatch(check, /writeFileSync|writeReport|fingerprint\(|review\.mjs|readJson\(join\(evidence/)
   assert.ok(script('profile-inventory').includes('verifyRuntimeInputs(runtime, root)'))
   const bundles = script('verify-bundles')
@@ -105,8 +123,17 @@ test('Windows components require a managed target and cannot write personal acce
   assert.ok(bundles.includes('assert.equal(realpathSync(path), path'))
   assert.ok(bundles.includes('verifyBundles(employee = false)'))
   assert.ok(bundles.includes('employee ? managedWindows() : personalWindows'))
-  for (const marker of ['assets(runtime)', 'voiceDefaults(', 'localVoiceStrings(', 'mediaChoice(',
-    'compactGuide(', 'describedLocale(', 'manifest.upstream', 'serviced', 'dependencyNotices'])
+  for (const marker of [
+    'assets(runtime)',
+    'voiceDefaults(',
+    'localVoiceStrings(',
+    'mediaChoice(',
+    'compactGuide(',
+    'describedLocale(',
+    'manifest.upstream',
+    'serviced',
+    'dependencyNotices'
+  ])
     assert.ok(bundles.includes(marker), marker)
 })
 
@@ -143,8 +170,14 @@ test('Strike retains both languages and real verification, completion and rollba
       for (const key of [prefix + 'Welcome', prefix + 'Intro', prefix + 'NotEmpty', 'AGStartMenu'])
         assert.ok(setup.includes('LangString ' + key + lang))
     }
-    assert.match(setup, /AGExtract[\s\S]*AG_PHASE Verify[\s\S]*AGVerify "" writeFailed[\s\S]*AG_PHASE Finalize/)
-    assert.match(setup, /un\.AGReference[\s\S]*un\.AGFile[\s\S]*AGVerify "un\." failed[\s\S]*un\.AGDisposition/)
+    assert.match(
+      setup,
+      /AGExtract[\s\S]*AG_PHASE Verify[\s\S]*AGVerify "" writeFailed[\s\S]*AG_PHASE Finalize/
+    )
+    assert.match(
+      setup,
+      /un\.AGReference[\s\S]*un\.AGFile[\s\S]*AGVerify "un\." failed[\s\S]*un\.AGDisposition/
+    )
     assert.equal(setup.match(/Call un\.AGRevalidate/g).length, 2)
     assert.equal(setup.match(/Call un\.AGReadback/g).length, 2)
     assert.equal(guard.split('"' + peerArp + '"').length - 1, 1)

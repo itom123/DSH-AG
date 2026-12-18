@@ -7,10 +7,16 @@ import ts from 'typescript'
 import * as decisions from '../src/main/decision.ts'
 import { closeBox, quitBox, idleWork } from '../src/main/lifecycle.ts'
 
-const graph = (signal: AbortSignal) => ({
-  type: 'question', message: 'Review', detail: 'Unique steps, attachments and unit rates',
-  buttons: ['Cancel', 'All assignments', 'Run once'], defaultId: 0, cancelId: 0, signal
-} as const)
+const graph = (signal: AbortSignal) =>
+  ({
+    type: 'question',
+    message: 'Review',
+    detail: 'Unique steps, attachments and unit rates',
+    buttons: ['Cancel', 'All assignments', 'Run once'],
+    defaultId: 0,
+    cancelId: 0,
+    signal
+  }) as const
 const work = { ...idleWork, active: true }
 test('each page owns exactly one choice, details, interruption and close decisions cannot approve a graph', () => {
   const signal = new AbortController().signal
@@ -59,10 +65,16 @@ class Page extends EventEmitter {
   mainFrame = { url: decisions.decisionURL }
   value!: decisions.DecisionView
   focused = false
-  isDestroyed() { return false }
-  getURL() { return this.mainFrame.url }
+  isDestroyed() {
+    return false
+  }
+  getURL() {
+    return this.mainFrame.url
+  }
   setWindowOpenHandler() {}
-  focus() { this.focused = true }
+  focus() {
+    this.focused = true
+  }
   send(name: string, data: decisions.DecisionView) {
     assert.equal(name, 'ag:decision-present')
     this.value = data
@@ -76,15 +88,34 @@ class Owner extends EventEmitter {
   visible = true
   focused = true
   destroyed = false
-  getBounds() { return bounds }
-  getContentBounds() { return bounds }
-  isVisible() { return this.visible }
-  isMinimized() { return false }
-  isFocused() { return this.focused }
-  isDestroyed() { return this.destroyed }
-  focus() { this.focused = true }
-  show() { this.visible = true }
-  destroy() { this.destroyed = true; this.emit('closed') }
+  getBounds() {
+    return bounds
+  }
+  getContentBounds() {
+    return bounds
+  }
+  isVisible() {
+    return this.visible
+  }
+  isMinimized() {
+    return false
+  }
+  isFocused() {
+    return this.focused
+  }
+  isDestroyed() {
+    return this.destroyed
+  }
+  focus() {
+    this.focused = true
+  }
+  show() {
+    this.visible = true
+  }
+  destroy() {
+    this.destroyed = true
+    this.emit('closed')
+  }
 }
 function setup() {
   const owner = new Owner()
@@ -109,26 +140,54 @@ function setup() {
   }
   let serial = 0
   const modules = new Map<string, unknown>([
-    ['./decision.ts', decisions], ['../i18n.ts', { language: () => 'en' }],
-    ['node:crypto', { randomUUID: () => String(++serial) }], ['node:path', { join: () => 'decision.cjs' }],
-    ['electron', {
-      BrowserWindow: Child,
-      nativeTheme: { shouldUseDarkColors: true },
-      screen: { getDisplayMatching: () => ({ workArea: bounds }) },
-      session: { fromPartition: () => ({ setPermissionCheckHandler() {}, setPermissionRequestHandler() {} }) }
-    }]
+    ['./decision.ts', decisions],
+    ['../i18n.ts', { language: () => 'en' }],
+    ['node:crypto', { randomUUID: () => String(++serial) }],
+    ['node:path', { join: () => 'decision.cjs' }],
+    [
+      'electron',
+      {
+        BrowserWindow: Child,
+        nativeTheme: { shouldUseDarkColors: true },
+        screen: { getDisplayMatching: () => ({ workArea: bounds }) },
+        session: {
+          fromPartition: () => ({ setPermissionCheckHandler() {}, setPermissionRequestHandler() {} })
+        }
+      }
+    ]
   ])
   const api = {} as {
-    showDecision: (parent: Owner, base: string, box: unknown, signal: AbortSignal, valid?: () => boolean, page?: Page)
-      => Promise<{ response: number }>
+    showDecision: (
+      parent: Owner,
+      base: string,
+      box: unknown,
+      signal: AbortSignal,
+      valid?: () => boolean,
+      page?: Page
+    ) => Promise<{ response: number }>
     focusDecision: (parent: Owner) => boolean
   }
-  evaluate(api, (id: string) => { assert.ok(modules.has(id)); return modules.get(id) })
+  evaluate(api, (id: string) => {
+    assert.ok(modules.has(id))
+    return modules.get(id)
+  })
   return { owner, dialogs, ...api }
 }
 
 test('current main frame, foreground and live permission are all required before a single dispatch', async () => {
-  for (const path of ['approve', 'blur', 'escape', 'abort', 'navigate', 'frame', 'id', 'policy', 'focus', 'hidden', 'crash']) {
+  for (const path of [
+    'approve',
+    'blur',
+    'escape',
+    'abort',
+    'navigate',
+    'frame',
+    'id',
+    'policy',
+    'focus',
+    'hidden',
+    'crash'
+  ]) {
     const { owner, dialogs, showDecision, focusDecision } = setup()
     const ctl = new AbortController()
     let current = true
@@ -137,7 +196,8 @@ test('current main frame, foreground and live permission are all required before
     assert.ok(child.visible && focusDecision(owner), path)
     const page = child.webContents
     if (path === 'blur') child.emit('blur')
-    if (path === 'escape') page.emit('before-input-event', { preventDefault() {} }, { type: 'keyDown', key: 'Escape' })
+    if (path === 'escape')
+      page.emit('before-input-event', { preventDefault() {} }, { type: 'keyDown', key: 'Escape' })
     if (path === 'abort') ctl.abort()
     if (path === 'navigate') owner.webContents.emit('did-start-navigation')
     if (path === 'frame') page.input('choice', 2, page.value.id, { ...page.mainFrame })

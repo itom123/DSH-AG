@@ -87,7 +87,14 @@ const lab = (
   'mac-capture-witness.mjs mac-capture-image.mjs mac-prepared-checks.mjs mac-prepared-live.mjs ' +
   'mac-prepared-copy.mjs mac-prepared-handoff.mjs'
 ).split(' ')
-const scripts = ['origin-probe', 'origin-inputs', 'qa-customer', 'qa-screens', 'screen-preflight', 'qa-origin']
+const scripts = [
+  'origin-probe',
+  'origin-inputs',
+  'qa-customer',
+  'qa-screens',
+  'screen-preflight',
+  'qa-origin'
+]
 const files = Object.fromEntries(
   [
     ...inputs.slice(1),

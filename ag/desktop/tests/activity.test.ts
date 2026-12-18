@@ -79,9 +79,16 @@ function graph(permitted = models, employee = false) {
       return next()
     }
   }
-  const routes = new Map([provider, 'ag-2', 'ag-3'].map(p => [p, {
-    models: catalogue, stamp: p === provider ? record.approvedRoute : Symbol(), revision: 'a'.repeat(64)
-  }]))
+  const routes = new Map(
+    [provider, 'ag-2', 'ag-3'].map(p => [
+      p,
+      {
+        models: catalogue,
+        stamp: p === provider ? record.approvedRoute : Symbol(),
+        revision: 'a'.repeat(64)
+      }
+    ])
+  )
   const scope = runInNewContext(hooks + '\ndelegateScope', {
     ctx,
     isAgentLoopRequest: () => false,
@@ -122,7 +129,10 @@ function graph(permitted = models, employee = false) {
   }
   function start(sessionId: string, model = 'first', purpose?: string) {
     const next = {}
-    assert.equal(listeners['llm/stream']({ sessionId, provider, model, purpose }, () => next), next)
+    assert.equal(
+      listeners['llm/stream']({ sessionId, provider, model, purpose }, () => next),
+      next
+    )
   }
   function emit(id: string, data: object, type = 'assistant/message') {
     const session = sessions.get(id)!
@@ -184,8 +194,25 @@ function graph(permitted = models, employee = false) {
     const result = iterator.next().then(item => item.value)
     return { waited, release, result, iterator }
   }
-  return { row, record, start, emit, listeners, sessions, activate, removePressure, request, reviews, dispatched,
-    routes, scope, authorize, setNative: (list?: Pair[]) => { native = list } }
+  return {
+    row,
+    record,
+    start,
+    emit,
+    listeners,
+    sessions,
+    activate,
+    removePressure,
+    request,
+    reviews,
+    dispatched,
+    routes,
+    scope,
+    authorize,
+    setNative: (list?: Pair[]) => {
+      native = list
+    }
+  }
 }
 
 const blue = { provider, model: 'first' }
@@ -200,7 +227,8 @@ test('a nested native delegate intersects exact pairs, rechecking its own provid
     f.activate(red.model, red.provider)
     f.activate(red.model, red.provider, 'other', 'child')
     const handle = f.request('other', {
-      ...red, signal: stop.signal,
+      ...red,
+      signal: stop.signal,
       ...(change === 'nonmatching URL' && { baseURL: 'http://127.0.0.1:1/ag-1/v1' })
     })
     await handle.waited
@@ -254,29 +282,42 @@ test('the pinned DSH subagent tool passes only the chosen native route into a Gr
   const plugin = { name: 'spawn', continuable: true, capabilities: { agentOptions: true, depthLimit: true } }
   const sent: Pair[] = []
   let allowed: Pair[] | undefined = [red, third]
-  let tool!: { execute: (args: Pair & { prompt: string; description: string }, exec: unknown) => Promise<unknown> }
-  apply({
-    get: () => ({ allowedRoutes: () => allowed, defaultRoute: () => undefined }),
-    on() {}, effect: (fn: () => void) => fn(),
-    systemPrompt: { context() {}, getContextOrder() {} },
-    tools: { register(value: typeof tool) { tool = value } },
-    subagents: {
-      resolveMaxDepth: () => 3,
-      getProvider: () => plugin,
-      async startActivation({ agentOptions }: { agentOptions: Pair }) {
-        const { provider, model } = agentOptions
-        f.activate(model, provider)
-        const pending = f.request('child', { model, provider })
-        pending.release()
-        assert.equal(await pending.result, f.record.id)
-        sent.push({ model, provider })
-        f.listeners['subagent/end']({ id: 'child', stopReason: 'completed' })
-        return { name: 'worker' }
+  let tool!: {
+    execute: (args: Pair & { prompt: string; description: string }, exec: unknown) => Promise<unknown>
+  }
+  apply(
+    {
+      get: () => ({ allowedRoutes: () => allowed, defaultRoute: () => undefined }),
+      on() {},
+      effect: (fn: () => void) => fn(),
+      systemPrompt: { context() {}, getContextOrder() {} },
+      tools: {
+        register(value: typeof tool) {
+          tool = value
+        }
+      },
+      subagents: {
+        resolveMaxDepth: () => 3,
+        getProvider: () => plugin,
+        async startActivation({ agentOptions }: { agentOptions: Pair }) {
+          const { provider, model } = agentOptions
+          f.activate(model, provider)
+          const pending = f.request('child', { model, provider })
+          pending.release()
+          assert.equal(await pending.result, f.record.id)
+          sent.push({ model, provider })
+          f.listeners['subagent/end']({ id: 'child', stopReason: 'completed' })
+          return { name: 'worker' }
+        }
       }
-    }
-  }, { provider: 'spawn', maxDepth: 3, modelSelection: true })
-  const choose = (pair: Pair) => tool.execute({ ...pair, description: 'Review step', prompt: 'Review' },
-    { agent: parent, signal: new AbortController().signal })
+    },
+    { provider: 'spawn', maxDepth: 3, modelSelection: true }
+  )
+  const choose = (pair: Pair) =>
+    tool.execute(
+      { ...pair, description: 'Review step', prompt: 'Review' },
+      { agent: parent, signal: new AbortController().signal }
+    )
   await choose(red)
   await choose(third)
   allowed = undefined
@@ -324,7 +365,10 @@ test('synchronous dispatch scopes the header waterfall and propagates its error 
   const request = { ...options, baseURL: 'http://127.0.0.1:1/ag-1/v1' }
   const local = new Headers()
   const headers = (next: () => Headers) => listeners['llm-pi-ai/request-headers'](request, local, next)
-  assert.equal(listeners['llm/stream'](options, () => headers(() => local)), local)
+  assert.equal(
+    listeners['llm/stream'](options, () => headers(() => local)),
+    local
+  )
   assert.equal(local.get('x-ag-graph-stage'), record.id)
   let calls = 0
   const fail = () => {
@@ -542,9 +586,15 @@ test('unconfirmed or partial updates cannot discard completed navigation', () =>
     assert.deepEqual(row, saved)
   }
   update([owner, { ...done, id: 'sibling' }])
-  assert.deepEqual(row.agents?.map(a => a.id), ['child', 'sibling'])
+  assert.deepEqual(
+    row.agents?.map(a => a.id),
+    ['child', 'sibling']
+  )
   update([owner, resumed, { ...done, id: 'sibling' }])
-  assert.deepEqual(row.agents?.map(a => a.id), ['sibling'])
+  assert.deepEqual(
+    row.agents?.map(a => a.id),
+    ['sibling']
+  )
 })
 
 test('distinguish reported zero from an all-zero placeholder or an empty final usage chunk', () => {

@@ -26,12 +26,27 @@ const dictionary: Record<string, string> = english
 const long = '模型'.repeat(60)
 function snapshot(revision: number, patch: Partial<EmployeeView> = {}): EmployeeView {
   return {
-    revision, generation: 7, inputEpoch: 0, now: 100, busy: null, quota: null,
-    folder: true, workspace: false, problem: null,
+    revision,
+    generation: 7,
+    inputEpoch: 0,
+    now: 100,
+    busy: null,
+    quota: null,
+    folder: true,
+    workspace: false,
+    problem: null,
     status: {
-      phase: 'active', employee: { id: 'employee', name: '' }, device: { id: 'device', alias: '' },
-      group: { id: 17, name: '' }, pinSet: true, pinLocked: false, images: false, request: null,
-      retirement: null, revocation: 'none', lastError: null
+      phase: 'active',
+      employee: { id: 'employee', name: '' },
+      device: { id: 'device', alias: '' },
+      group: { id: 17, name: '' },
+      pinSet: true,
+      pinLocked: false,
+      images: false,
+      request: null,
+      retirement: null,
+      revocation: 'none',
+      lastError: null
     },
     models: ['a', 'gpt-legacy', 'c', 'b', 'a'],
     catalog: {
@@ -61,7 +76,9 @@ function mount(locale: 'zh' | 'en' = 'en') {
     read: () => new Promise((resolve, reject) => reads.push({ resolve, reject })),
     watch: fn => {
       watch = fn
-      return () => { stopped = true }
+      return () => {
+        stopped = true
+      }
     },
     action: async (...args) => {
       actions.push(args)
@@ -72,18 +89,22 @@ function mount(locale: 'zh' | 'en' = 'en') {
   const imports: Record<string, unknown> = {
     vue: {
       ...Vue,
-      onBeforeUnmount: (fn: () => void) => { cleanup = fn },
+      onBeforeUnmount: (fn: () => void) => {
+        cleanup = fn
+      },
       withDirectives: (node: Vue.VNode) => node
     },
     '@brand/agMark': { AG_MARK_WIDTH: 100, AG_MARK_HEIGHT: 100 },
     '../../chrome.ts': { titleHeight: 32 },
-    '../../i18n.ts': { tr: (key: string) => uiLanguage.value === 'zh' ? key : dictionary[key] },
+    '../../i18n.ts': { tr: (key: string) => (uiLanguage.value === 'zh' ? key : dictionary[key]) },
     '../reactive-language.ts': { uiLanguage },
     './copy.ts': { translate },
     '../StartupStatus.vue': { __esModule: true, default: startup },
     './ManagedDevice.vue': { __esModule: true, default: device }
   }
-  const exports = {} as { default: { setup(props: object, ctx: object): (ctx: object, cache: unknown[]) => Vue.VNode } }
+  const exports = {} as {
+    default: { setup(props: object, ctx: object): (ctx: object, cache: unknown[]) => Vue.VNode }
+  }
   setup(
     exports,
     (name: string) => {
@@ -95,7 +116,9 @@ function mount(locale: 'zh' | 'en' = 'en') {
       assert.equal(ms, 1000)
       return ++timers
     },
-    () => { timers-- }
+    () => {
+      timers--
+    }
   )
   const render = exports.default.setup({}, { expose() {} })
   const cache: unknown[] = []
@@ -117,7 +140,12 @@ function mount(locale: 'zh' | 'en' = 'en') {
     return node.props
   }
   return {
-    reads, actions, watch, all, button, uiLanguage,
+    reads,
+    actions,
+    watch,
+    all,
+    button,
+    uiLanguage,
     select: () => all('select')[0].props!,
     close() {
       assert.equal(timers, 1)
@@ -129,47 +157,62 @@ function mount(locale: 'zh' | 'en' = 'en') {
 }
 
 for (const lang of ['en', 'zh'] as const) {
-  test(lang + ' device read retries only on demand and a late active reply cannot undo revocation', async t => {
-    const page = mount(lang)
-    t.after(page.close)
-    const label = lang === 'en' ? 'Retry' : '重试'
-    assert.equal(page.all(startup)[0].props?.label, lang === 'en' ? 'Loading device…' : '正在读取设备…')
-    assert.equal(page.reads.length, 1)
-    page.reads[0].reject(Error('private diagnostic'))
-    await Promise.resolve()
-    assert.equal(page.all(startup).length, 0)
-    assert.equal(page.all('div').filter(v => v.props?.role === 'alert').length, 1)
-    assert.equal(page.reads.length, 1)
-    const retry = page.button(label).onClick
-    const done = retry()
-    retry()
-    assert.equal(page.reads.length, 2)
-    assert.equal(page.all(startup).length, 1)
-    const status: EmployeeView['status'] = {
-      ...snapshot(3).status, phase: 'revoked', device: null, group: null, employee: null, pinSet: false
+  test(
+    lang + ' device read retries only on demand and a late active reply cannot undo revocation',
+    async t => {
+      const page = mount(lang)
+      t.after(page.close)
+      const label = lang === 'en' ? 'Retry' : '重试'
+      assert.equal(page.all(startup)[0].props?.label, lang === 'en' ? 'Loading device…' : '正在读取设备…')
+      assert.equal(page.reads.length, 1)
+      page.reads[0].reject(Error('private diagnostic'))
+      await Promise.resolve()
+      assert.equal(page.all(startup).length, 0)
+      assert.equal(page.all('div').filter(v => v.props?.role === 'alert').length, 1)
+      assert.equal(page.reads.length, 1)
+      const retry = page.button(label).onClick
+      const done = retry()
+      retry()
+      assert.equal(page.reads.length, 2)
+      assert.equal(page.all(startup).length, 1)
+      const status: EmployeeView['status'] = {
+        ...snapshot(3).status,
+        phase: 'revoked',
+        device: null,
+        group: null,
+        employee: null,
+        pinSet: false
+      }
+      page.watch(snapshot(3, { status, models: [], catalog: undefined, folder: false }))
+      page.reads[1].resolve(snapshot(2, { selected: 'a' }))
+      await done
+      retry()
+      assert.equal(page.all(device)[0].props?.status.phase, 'revoked')
+      assert.equal(page.all('select').length, 0)
+      assert.equal(page.all(startup).length, 0)
+      assert.equal(page.reads.length, 2)
+      assert.deepEqual(page.actions, [])
     }
-    page.watch(snapshot(3, { status, models: [], catalog: undefined, folder: false }))
-    page.reads[1].resolve(snapshot(2, { selected: 'a' }))
-    await done
-    retry()
-    assert.equal(page.all(device)[0].props?.status.phase, 'revoked')
-    assert.equal(page.all('select').length, 0)
-    assert.equal(page.all(startup).length, 0)
-    assert.equal(page.reads.length, 2)
-    assert.deepEqual(page.actions, [])
-  })
+  )
 }
 
 test('an unresolved history has its own recovery message without exposing a locator or changing device state', t => {
   const page = mount()
   t.after(page.close)
-  const alerts = () => page.all('div').filter(v => v.props?.role === 'alert').map(v => String(v.children))
+  const alerts = () =>
+    page
+      .all('div')
+      .filter(v => v.props?.role === 'alert')
+      .map(v => String(v.children))
   page.watch(snapshot(1))
   assert.deepEqual(alerts(), [])
   page.watch(snapshot(2, { problem: 'history', busy: 'workspace' }))
   assert.equal(page.all(startup).length, 0)
   assert.equal(alerts().length, 1)
-  assert.match(alerts()[0], /couldn’t verify.*original files.*original system account.*administrator.*sign in again/i)
+  assert.match(
+    alerts()[0],
+    /couldn’t verify.*original files.*original system account.*administrator.*sign in again/i
+  )
   assert.doesNotMatch(alerts()[0], /unpaired|reinstall|removed|restored|[a-f0-9]{64}/i)
   page.uiLanguage.value = 'zh'
   assert.match(alerts()[0], /暂时无法确认.*原文件已保留.*原系统账户.*管理员确认配对.*登录/)
@@ -186,7 +229,12 @@ test('successful retry follows real startup and workspace progress without repla
   await Promise.resolve()
   const done = page.button('Retry').onClick()
   const status: EmployeeView['status'] = {
-    ...snapshot(1).status, phase: 'starting', employee: null, device: null, group: null, pinSet: false
+    ...snapshot(1).status,
+    phase: 'starting',
+    employee: null,
+    device: null,
+    group: null,
+    pinSet: false
   }
   page.reads[1].resolve(snapshot(1, { status, catalog: undefined, models: [], folder: false }))
   await done
@@ -213,10 +261,25 @@ test('vendor groups retain model identity, order, disclosed prices and only sync
   page.reads[0].reject(Error('late failure'))
   await Promise.resolve()
   assert.ok(!page.all('div').some(v => v.props?.role === 'alert'))
-  assert.deepEqual(page.all('h2').map(v => v.children), ['Assigned group'])
-  assert.deepEqual(page.all('optgroup').map(v => v.props?.label), ['Studio', 'Other models', 'Studio'])
-  assert.deepEqual(page.all('option').map(v => v.props?.value), ['', 'a', 'b', 'gpt-legacy', 'c'])
-  assert.deepEqual(page.all('option').slice(1).map(v => v.children), ['Same · a', long + ' · b', 'gpt-legacy', 'Same · c'])
+  assert.deepEqual(
+    page.all('h2').map(v => v.children),
+    ['Assigned group']
+  )
+  assert.deepEqual(
+    page.all('optgroup').map(v => v.props?.label),
+    ['Studio', 'Other models', 'Studio']
+  )
+  assert.deepEqual(
+    page.all('option').map(v => v.props?.value),
+    ['', 'a', 'b', 'gpt-legacy', 'c']
+  )
+  assert.deepEqual(
+    page
+      .all('option')
+      .slice(1)
+      .map(v => v.children),
+    ['Same · a', long + ' · b', 'gpt-legacy', 'Same · c']
+  )
   assert.equal(page.select()['aria-describedby'], 'managed-group')
   assert.equal(page.select()['aria-label'], 'Chat model')
   assert.equal(page.button('Open workspace').disabled, true)

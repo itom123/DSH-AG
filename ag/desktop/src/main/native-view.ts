@@ -109,9 +109,17 @@ export class NativeView {
     // shell underneath. Electron bounds are DIPs: do not multiply by OS DPI.
     this.#view.setBounds({ x: 0, y: 0, width, height: Math.max(1, height) })
     const wc = this.#view.webContents
-    if (!wc.isDestroyed()) wc.send('ag:workbench-chrome', { ...workbenchChrome(
-      process.platform, wc.getZoomFactor(), win.isFullScreen(), win.webContents.getZoomFactor()
-    ), safe: this.safe, plugins: this.failedPlugins })
+    if (!wc.isDestroyed())
+      wc.send('ag:workbench-chrome', {
+        ...workbenchChrome(
+          process.platform,
+          wc.getZoomFactor(),
+          win.isFullScreen(),
+          win.webContents.getZoomFactor()
+        ),
+        safe: this.safe,
+        plugins: this.failedPlugins
+      })
   }
   /** Upstream Close Page and Settings menu commands, while the workbench is on screen. */
   menu() {
@@ -191,10 +199,21 @@ export class NativeView {
     // Only an authenticated, already mounted view may be revealed without a
     // default model. Starting a fresh Host still requires its original route.
     const live = this.#config
-    if (!employee && !refresh && !recovery && live && !('employeeRoute' in live.connection) &&
-        this.#host && this.#view && !this.#view.webContents.isDestroyed() && !win.isDestroyed() &&
-        !this.#closing && !this.#pending && this.#load?.ready &&
-        bench.canResumeWorkspace(live.connection, live.workspace)) {
+    if (
+      !employee &&
+      !refresh &&
+      !recovery &&
+      live &&
+      !('employeeRoute' in live.connection) &&
+      this.#host &&
+      this.#view &&
+      !this.#view.webContents.isDestroyed() &&
+      !win.isDestroyed() &&
+      !this.#closing &&
+      !this.#pending &&
+      this.#load?.ready &&
+      bench.canResumeWorkspace(live.connection, live.workspace)
+    ) {
       this.#hide = false
       this.#display()
       return
@@ -206,8 +225,8 @@ export class NativeView {
       }
     })
     if (
-      employee !== ('employeeRoute' in config.connection) ||
-      (this.#config && employee !== ('employeeRoute' in this.#config.connection)) ||
+      employee !== 'employeeRoute' in config.connection ||
+      (this.#config && employee !== 'employeeRoute' in this.#config.connection) ||
       config.connection.signal.aborted
     )
       throw new Problem('expired')
@@ -299,11 +318,23 @@ export class NativeView {
     const main = (address: string) => hostRequest(address, host.origin)
     const owner = wc.id
     const ask = (options: import('./decision.ts').RequestBox) => {
-      const current = () => this.#epoch === epoch && !this.#hide && !config.connection.signal.aborted &&
-        !wc.isDestroyed() && view.getVisible() && main(wc.getURL())
-      return showRequest(win, this.#base, options, options.signal
-        ? AbortSignal.any([config.connection.signal, options.signal])
-        : config.connection.signal, current, wc)
+      const current = () =>
+        this.#epoch === epoch &&
+        !this.#hide &&
+        !config.connection.signal.aborted &&
+        !wc.isDestroyed() &&
+        view.getVisible() &&
+        main(wc.getURL())
+      return showRequest(
+        win,
+        this.#base,
+        options,
+        options.signal
+          ? AbortSignal.any([config.connection.signal, options.signal])
+          : config.connection.signal,
+        current,
+        wc
+      )
     }
     // DSH layout, schedule and draft entries for this account, given to the
     // first document before its scripts run and read back while it is open.
@@ -357,28 +388,27 @@ export class NativeView {
       if (microphone) return respond(true)
       const requestGeneration = generation
       void ask({
-          title: displayName,
-          message: tr('允许当前工作区使用麦克风？'),
-          detail: tr(
-            '用于选择输入设备、预览音量和听写。默认在本机识别。手动选择云端后，录音会发送至该服务。关闭或重新加载工作区后需要再次允许。'
-          ),
-          buttons: [tr('取消'), tr('允许当前工作区')],
-          defaultId: 0,
-          cancelId: 0
-        })
-        .then(
-          ({ response }) => {
-            const valid =
-              response === 1 &&
-              this.#epoch === epoch &&
-              requestGeneration === generation &&
-              !wc.isDestroyed() &&
-              main(wc.getURL())
-            if (valid) microphone = true
-            respond(valid)
-          },
-          () => respond(false)
-        )
+        title: displayName,
+        message: tr('允许当前工作区使用麦克风？'),
+        detail: tr(
+          '用于选择输入设备、预览音量和听写。默认在本机识别。手动选择云端后，录音会发送至该服务。关闭或重新加载工作区后需要再次允许。'
+        ),
+        buttons: [tr('取消'), tr('允许当前工作区')],
+        defaultId: 0,
+        cancelId: 0
+      }).then(
+        ({ response }) => {
+          const valid =
+            response === 1 &&
+            this.#epoch === epoch &&
+            requestGeneration === generation &&
+            !wc.isDestroyed() &&
+            main(wc.getURL())
+          if (valid) microphone = true
+          respond(valid)
+        },
+        () => respond(false)
+      )
     })
     isolated.webRequest.onBeforeSendHeaders((info, cb) => {
       const owned = info.webContentsId === owner && this.#epoch === epoch && main(info.url)
@@ -412,13 +442,13 @@ export class NativeView {
       const address = new URL(url)
       if (address.username || address.password) return
       void ask({
-          type: 'question',
-          message: tr('在系统浏览器中打开链接？'),
-          detail: address.origin,
-          buttons: [tr('取消'), tr('打开')],
-          defaultId: 0,
-          cancelId: 0
-        })
+        type: 'question',
+        message: tr('在系统浏览器中打开链接？'),
+        detail: address.origin,
+        buttons: [tr('取消'), tr('打开')],
+        defaultId: 0,
+        cancelId: 0
+      })
         .then(({ response }) => {
           if (response === 1 && epoch === this.#epoch) return shell.openExternal(address.href)
         })
@@ -456,7 +486,10 @@ export class NativeView {
             if (image.isEmpty()) throw new Problem('protocol')
             return image.toPNG()
           },
-          approve: async ({ requester, group, model, prompt, size, tier, destination, priceText }, signal) => {
+          approve: async (
+            { requester, group, model, prompt, size, tier, destination, priceText },
+            signal
+          ) => {
             if (signal.aborted || this.#epoch !== epoch) return false
             const { response } = await ask({
               type: 'question',
@@ -590,24 +623,33 @@ export class NativeView {
     }
     powerMonitor.on('resume', resumed)
     product.signal.addEventListener('abort', () => powerMonitor.off('resume', resumed), { once: true })
-    this.#dispose = mountServices(win, view, host, this.#base, product, menu => {
-      if (this.#epoch !== epoch) return
-      this.#menu = menu
-      this.onMenu()
-    }, ask, {
-      preference: value => {
-        if (!this.windowPreference) throw Error('Unavailable')
-        return this.windowPreference(value)
+    this.#dispose = mountServices(
+      win,
+      view,
+      host,
+      this.#base,
+      product,
+      menu => {
+        if (this.#epoch !== epoch) return
+        this.#menu = menu
+        this.onMenu()
       },
-      action: action => {
-        if (action === 'restore') {
-          if ('employee' in bench || !this.safe) throw Error('Unavailable')
-          return this.show(bench, true)
+      ask,
+      {
+        preference: value => {
+          if (!this.windowPreference) throw Error('Unavailable')
+          return this.windowPreference(value)
+        },
+        action: action => {
+          if (action === 'restore') {
+            if ('employee' in bench || !this.safe) throw Error('Unavailable')
+            return this.show(bench, true)
+          }
+          if (!this.windowAction) throw Error('Unavailable')
+          return this.windowAction(action)
         }
-        if (!this.windowAction) throw Error('Unavailable')
-        return this.windowAction(action)
       }
-    })
+    )
     wc.on('render-process-gone', () => {
       if (this.#epoch === epoch) config.onExit()
     })
@@ -636,13 +678,19 @@ export class NativeView {
       if (current() && main(wc.getURL())) wc.send('ag:workbench-load', load.current)
       if (!current() || !main(wc.getURL())) return
       const generation = load.current
-      this.#editionInfo ??= releaseLabel(this.#base, dirname(config.runtime.worker), app.isPackaged, this.#review)
+      this.#editionInfo ??= releaseLabel(
+        this.#base,
+        dirname(config.runtime.worker),
+        app.isPackaged,
+        this.#review
+      )
       void this.#editionInfo.then(info => {
         if (current() && load.current === generation && main(wc.getURL())) wc.send('ag:release-label', info)
       })
     })
     wc.ipc.on('ag:workbench-mounted', (event, document: unknown) => {
-      if (!current() || event.sender !== wc || !event.senderFrame || event.senderFrame !== wc.mainFrame) return
+      if (!current() || event.sender !== wc || !event.senderFrame || event.senderFrame !== wc.mainFrame)
+        return
       if (main(event.senderFrame.url) && main(wc.getURL())) load.mounted(document)
     })
     load.begin()

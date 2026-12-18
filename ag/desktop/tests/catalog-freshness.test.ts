@@ -132,7 +132,11 @@ test('the scoped projection keeps explicit denials even for a known vision and r
     return catalogRows(data, performance.now()).chat[0]
   }
   assert.equal(project({ input_modalities: ['image'] }), undefined)
-  const denied = project({ supports_reasoning: false, supports_vision: false, input_modalities: ['text', 'image'] })
+  const denied = project({
+    supports_reasoning: false,
+    supports_vision: false,
+    input_modalities: ['text', 'image']
+  })
   assert.equal(denied.images, false)
   assert.equal(denied.efforts, undefined)
   const restricted = project({
@@ -348,7 +352,10 @@ test('a contradictory manual quote stops new dispatch, retains the choice and ne
   const { c, reply, calls, hold } = fixture(t)
   const rows = await c.models()
   const config = {
-    group: 1, model: 'chat', groups: [{ id: 1, models: rows }], connection: c
+    group: 1,
+    model: 'chat',
+    groups: [{ id: 1, models: rows }],
+    connection: c
   } as NativeConfig
   const path = '/ag-1/v1/chat/completions'
   const route = nativeGroups(config).get(path)!
@@ -402,7 +409,10 @@ test('a disputed rate leaves the selected model, local draft and delivered resul
   const store = new LocalStore(await scratch(t), origin, {
     isAsyncEncryptionAvailable: async () => true,
     encryptStringAsync: async text => Buffer.from(text).reverse(),
-    decryptStringAsync: async bytes => ({ result: Buffer.from(bytes).reverse().toString(), shouldReEncrypt: false })
+    decryptStringAsync: async bytes => ({
+      result: Buffer.from(bytes).reverse().toString(),
+      shouldReEncrypt: false
+    })
   })
   await store.write({ session: personal() })
   const selected = 'claude-haiku-5-5'
@@ -416,10 +426,17 @@ test('a disputed rate leaves the selected model, local draft and delivered resul
     return Response.json(data)
   })
   const app = new Workbench({
-    origin, runtime: {}, processEnv: {}, theme: () => false, notify() {}, store
+    origin,
+    runtime: {},
+    processEnv: {},
+    theme: () => false,
+    notify() {},
+    store
   } as unknown as Host)
   await app.init()
-  t.after(async () => { await app.close() })
+  t.after(async () => {
+    await app.close()
+  })
   app.state.workspace = 'fixture'
   const { connection } = app.harness('fixture', () => {})
   if ('employeeRoute' in connection) throw Error('expected personal grant')
@@ -428,10 +445,21 @@ test('a disputed rate leaves the selected model, local draft and delivered resul
   const mirror = await app.clientState(connection)
   mirror.apply(draft)
   await mirror.flush()
-  const answer = await app.nativeTrace('saved', {
-    id: 'done', model: selected, input: 'first', files: [], answer: 'delivered', phase: 'done',
-    drafts: [], steps: 1, at: Date.now()
-  }, connection)
+  const answer = await app.nativeTrace(
+    'saved',
+    {
+      id: 'done',
+      model: selected,
+      input: 'first',
+      files: [],
+      answer: 'delivered',
+      phase: 'done',
+      drafts: [],
+      steps: 1,
+      at: Date.now()
+    },
+    connection
+  )
   const sync = () => app.refreshModels(1, connection, new AbortController().signal, true)
   data.data[0].pricing.rates[0].amount = '1'
   await assert.rejects(sync(), rejects('protocol'))
@@ -450,7 +478,10 @@ test('a disputed rate leaves the selected model, local draft and delivered resul
     assert.equal(held.model, selected)
     assert.equal(held.groups[0].quoteIssue, true)
     assert.ok(!held.groups[0].stale && held.groups[0].needsVerification)
-    assert.deepEqual(held.catalogs[1].map(m => [m.id, m.pricing, m.priceText]), [[selected, undefined, undefined]])
+    assert.deepEqual(
+      held.catalogs[1].map(m => [m.id, m.pricing, m.priceText]),
+      [[selected, undefined, undefined]]
+    )
     assert.equal(connection.catalogGuard(1)(), false)
     assert.equal(connection.imagePrice(1, 'image'), undefined)
     assert.ok(!pending() && !previous())
@@ -472,12 +503,17 @@ test('a disputed rate leaves the selected model, local draft and delivered resul
 test('a disputed quote is scoped to its wallet even for identical model IDs and revisions', async t => {
   const root = grant()
   const other = 'agd1.' + root.access_token.split('.')[1] + '.' + nonce()
-  const session = parseSession({ ...root, group_platform: 'openai', wallets: [
-    { group_id: 2, group_name: 'Group a', group_platform: 'openai', key_id: 8, access_token: other }
-  ] })
+  const session = parseSession({
+    ...root,
+    group_platform: 'openai',
+    wallets: [
+      { group_id: 2, group_name: 'Group a', group_platform: 'openai', key_id: 8, access_token: other }
+    ]
+  })
   const c = new Connection(origin, session, async () => {})
   t.after(() => c.stop())
-  const first = listing(), second = listing()
+  const first = listing(),
+    second = listing()
   Object.assign(second.ag_catalog, { group_id: 2, key_id: 8 })
   second.data[0].pricing.rates[0].amount = '2'
   const visits: number[] = []
@@ -491,26 +527,41 @@ test('a disputed quote is scoped to its wallet even for identical model IDs and 
   const read = (group: number) => c.models(undefined, group, 'sync')
   await read(1)
   await read(2)
-  const a = c.catalogGuard(1, true, 'run'), b = c.catalogGuard(2, true, 'run')
+  const a = c.catalogGuard(1, true, 'run'),
+    b = c.catalogGuard(2, true, 'run')
   first.data[0].pricing.rates[0].amount = '3'
   await assert.rejects(read(1), rejects('protocol'))
   await assert.rejects(c.models(), rejects('protocol'))
   assert.ok(!a() && b() && !c.catalogStatus(2).quoteIssue)
   second.ag_catalog.revision = 'b'.repeat(64)
   const [otherModel] = await read(2)
-  const flow = commandPlan({
-    nodes: [{ id: 'B', wallet: 2, model: 'chat', x: 0, y: 0, label: 'B', instruction: 'B' }],
-    links: []
-  }, c.wallets())
+  const flow = commandPlan(
+    {
+      nodes: [{ id: 'B', wallet: 2, model: 'chat', x: 0, y: 0, label: 'B', instruction: 'B' }],
+      links: []
+    },
+    c.wallets()
+  )
   const sent: unknown[] = []
-  await runGraph({
-    connection: c, signal: c.signal, model: otherModel, blocks: [], phase() {}, delta() {},
-    runtime: { node: '', worker: '', scratch: '' }
-  }, flow, [], async () => {}, async stage => {
-    assert.ok(stage.currentCatalog?.() && b() && !a())
-    sent.push([stage.wallet, stage.model.id, stage.model.pricing?.rates[0]?.amount])
-    return { answer: 'B', drafts: [] }
-  })
+  await runGraph(
+    {
+      connection: c,
+      signal: c.signal,
+      model: otherModel,
+      blocks: [],
+      phase() {},
+      delta() {},
+      runtime: { node: '', worker: '', scratch: '' }
+    },
+    flow,
+    [],
+    async () => {},
+    async stage => {
+      assert.ok(stage.currentCatalog?.() && b() && !a())
+      sent.push([stage.wallet, stage.model.id, stage.model.pricing?.rates[0]?.amount])
+      return { answer: 'B', drafts: [] }
+    }
+  )
   assert.deepEqual(sent, [[2, 'chat', '2']])
   assert.ok(c.catalogStatus(1).quoteIssue && !c.catalogGuard(1)() && b())
   first.ag_catalog.revision = 'c'.repeat(64)
@@ -575,14 +626,22 @@ test('a first Web quote crossing UTC minute in transit seeds display only and le
     return Response.json(next)
   })
   const app = new Workbench({
-    origin, runtime: {}, processEnv: {}, theme: () => false, notify() {},
+    origin,
+    runtime: {},
+    processEnv: {},
+    theme: () => false,
+    notify() {},
     store: {
-      restore: async () => ({ device: { session } }), profile: async () => ({}),
-      last: async () => undefined, saveProfile: async () => {}
+      restore: async () => ({ device: { session } }),
+      profile: async () => ({}),
+      last: async () => undefined,
+      saveProfile: async () => {}
     }
   } as unknown as Host)
   await app.init()
-  t.after(async () => { await app.close() })
+  t.after(async () => {
+    await app.close()
+  })
   const profile = app.product()
   assert.equal(profile.model, selected)
   assert.ok(profile.groups[0].needsVerification)
@@ -602,10 +661,16 @@ test('a first Web quote crossing UTC minute in transit seeds display only and le
   assert.throws(() => catalogRows(old, performance.now(), Date.now()), rejects('catalogChanged'))
   await c.models()
   assert.ok(route.current())
-  assert.deepEqual(app.state.models.map(m => m.id), [selected])
+  assert.deepEqual(
+    app.state.models.map(m => m.id),
+    [selected]
+  )
   await app.action({ type: 'sync' })
   assert.equal(app.state.model, selected)
-  assert.deepEqual(app.state.models.map(m => m.id), [selected, 'new-model'])
+  assert.deepEqual(
+    app.state.models.map(m => m.id),
+    [selected, 'new-model']
+  )
   assert.equal(reads, 3)
 })
 
@@ -614,7 +679,8 @@ test('Web key scope survives idle and check-only GETs, only manual Sync admits n
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now })
   t.mock.method(performance, 'now', () => Date.now() - now)
   const { c, calls, reply, hold } = fixture(t)
-  const haiku = 'claude-haiku-5-5', opus = 'claude-opus-5-5'
+  const haiku = 'claude-haiku-5-5',
+    opus = 'claude-opus-5-5'
   let saved: { models: { id: string }[]; images: string[] } | undefined
   c.membership = () => saved
   c.onCatalog = (_, rows, error) => {
@@ -623,13 +689,19 @@ test('Web key scope survives idle and check-only GETs, only manual Sync admits n
   const original = listing('a', haiku, 1)
   original.data.push({ ...original.data[0], id: opus })
   reply(original)
-  assert.deepEqual((await c.models()).map(m => m.id), [haiku, opus])
+  assert.deepEqual(
+    (await c.models()).map(m => m.id),
+    [haiku, opus]
+  )
   const approved = c.catalogGuard(1, true, 'run')
   const pending = c.catalogGuard(1, true, 'review')
   t.mock.timers.tick(660001)
   assert.equal(calls.length, 1)
   assert.ok(!approved() && !pending() && c.catalogStatus(1).needsVerification)
-  assert.deepEqual(saved?.models.map(m => m.id), [haiku, opus])
+  assert.deepEqual(
+    saved?.models.map(m => m.id),
+    [haiku, opus]
+  )
   // Isolate catalogue traffic from a normal access-token rotation.
   c.session.renewAt = Date.now() + 500000
   const upstream = listing('b', opus)
@@ -637,7 +709,10 @@ test('Web key scope survives idle and check-only GETs, only manual Sync admits n
   upstream.data.push({ ...upstream.data[0], id: haiku }, { ...upstream.data[0], id: 'new-model' })
   reply(upstream)
   for (const rows of await Promise.all([c.models(), c.models()]))
-    assert.deepEqual(rows.map(m => m.id), [opus, haiku])
+    assert.deepEqual(
+      rows.map(m => m.id),
+      [opus, haiku]
+    )
   assert.ok(approved() && !pending())
   assert.equal(calls.length, 2)
   t.mock.timers.tick(120001)
@@ -672,98 +747,118 @@ test('Web key scope survives idle and check-only GETs, only manual Sync admits n
 })
 
 for (const saved of [undefined, 'historical-id', 'removed-id', 'kimi-k2.6']) {
-  test('a scoped first choice cannot replace workspace history or a saved route: ' + (saved ?? 'none'), async t => {
-    const root = await scratch(t)
-    const session = personal()
-    const allowed = 'claude-opus-5-5'
-    const old = saved === 'kimi-k2.6' ? saved : 'historical-id'
-    let data = listing('a', old)
-    if (!saved) data.data = []
-    if (saved === 'removed-id') data.data.push({ ...data.data[0], id: allowed })
-    let reads = 0
-    let offline = false
-    t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
-      assert.equal(init.method, 'GET')
-      if (url === origin + '/v1/usage') return Response.json({ mode: 'unrestricted', balance: 1 })
-      assert.equal(url, origin + '/v1/models')
-      reads++
-      return offline ? new Response('', { status: 503 }) : Response.json(data)
-    })
-    const draft = { preferredModel: saved }
-    const store = {
-      restore: async () => ({ device: { session } }), profile: async () => ({}),
-      last: async () => root, history: async () => ({ draft, tasks: [{ id: 'preserved', turns: [] }] }),
-      folder: async () => {}, saveProfile: async () => {}, save: async () => {},
-      clientState: async () => undefined, saveClientState: async () => {}
-    }
-    const app = new Workbench({
-      origin, runtime: {}, processEnv: {}, theme: () => false, notify() {}, store
-    } as unknown as Host)
-    await app.init()
-    t.after(async () => { await app.close() })
-    assert.equal(reads, 1)
-    assert.ok(app.state.account)
-    assert.equal(app.state.workspace, root)
-    assert.equal(app.state.tasks[0].id, 'preserved')
-    assert.equal(app.state.model, saved === old ? old : undefined)
-    assert.equal(app.state.issue, saved === old ? undefined : saved ? 'model' : 'noModels')
-    if (saved === 'kimi-k2.6') {
-      assert.throws(() => app.harness(root, () => {}), rejects('model'))
-      assert.equal(app.state.model, saved)
+  test(
+    'a scoped first choice cannot replace workspace history or a saved route: ' + (saved ?? 'none'),
+    async t => {
+      const root = await scratch(t)
+      const session = personal()
+      const allowed = 'claude-opus-5-5'
+      const old = saved === 'kimi-k2.6' ? saved : 'historical-id'
+      let data = listing('a', old)
+      if (!saved) data.data = []
+      if (saved === 'removed-id') data.data.push({ ...data.data[0], id: allowed })
+      let reads = 0
+      let offline = false
+      t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+        assert.equal(init.method, 'GET')
+        if (url === origin + '/v1/usage') return Response.json({ mode: 'unrestricted', balance: 1 })
+        assert.equal(url, origin + '/v1/models')
+        reads++
+        return offline ? new Response('', { status: 503 }) : Response.json(data)
+      })
+      const draft = { preferredModel: saved }
+      const store = {
+        restore: async () => ({ device: { session } }),
+        profile: async () => ({}),
+        last: async () => root,
+        history: async () => ({ draft, tasks: [{ id: 'preserved', turns: [] }] }),
+        folder: async () => {},
+        saveProfile: async () => {},
+        save: async () => {},
+        clientState: async () => undefined,
+        saveClientState: async () => {}
+      }
+      const app = new Workbench({
+        origin,
+        runtime: {},
+        processEnv: {},
+        theme: () => false,
+        notify() {},
+        store
+      } as unknown as Host)
+      await app.init()
+      t.after(async () => {
+        await app.close()
+      })
       assert.equal(reads, 1)
+      assert.ok(app.state.account)
+      assert.equal(app.state.workspace, root)
+      assert.equal(app.state.tasks[0].id, 'preserved')
+      assert.equal(app.state.model, saved === old ? old : undefined)
+      assert.equal(app.state.issue, saved === old ? undefined : saved ? 'model' : 'noModels')
+      if (saved === 'kimi-k2.6') {
+        assert.throws(() => app.harness(root, () => {}), rejects('model'))
+        assert.equal(app.state.model, saved)
+        assert.equal(reads, 1)
+        offline = true
+        await app.action({ type: 'sync' })
+        assert.equal(app.state.model, saved)
+        assert.equal(app.state.draft?.preferredModel, saved)
+        return
+      } else if (saved !== old) assert.throws(() => app.harness(root, () => {}), rejects('workspace'))
+      else {
+        const { connection } = app.harness(root, () => {})
+        assert.equal(app.canResumeWorkspace(connection, root), false)
+        await app.clientState(connection)
+        assert.equal(app.canResumeWorkspace(connection, root), true)
+        assert.equal(app.canResumeWorkspace(connection, root + '-elsewhere'), false)
+        const other = new Connection(origin, personal(), async () => {})
+        assert.equal(app.canResumeWorkspace(other, root), false)
+        other.stop()
+        data = listing('b', allowed)
+        await app.action({ type: 'sync' })
+        assert.equal(app.state.model, undefined)
+        assert.equal(app.canResumeWorkspace(connection, root), true)
+        connection.stop()
+        assert.equal(app.canResumeWorkspace(connection, root), false)
+        return
+      }
       offline = true
       await app.action({ type: 'sync' })
-      assert.equal(app.state.model, saved)
-      assert.equal(app.state.draft?.preferredModel, saved)
-      return
-    } else if (saved !== old) assert.throws(() => app.harness(root, () => {}), rejects('workspace'))
-    else {
-      const { connection } = app.harness(root, () => {})
-      assert.equal(app.canResumeWorkspace(connection, root), false)
-      await app.clientState(connection)
-      assert.equal(app.canResumeWorkspace(connection, root), true)
-      assert.equal(app.canResumeWorkspace(connection, root + '-elsewhere'), false)
-      const other = new Connection(origin, personal(), async () => {})
-      assert.equal(app.canResumeWorkspace(other, root), false)
-      other.stop()
-      data = listing('b', allowed)
-      await app.action({ type: 'sync' })
       assert.equal(app.state.model, undefined)
-      assert.equal(app.canResumeWorkspace(connection, root), true)
-      connection.stop()
-      assert.equal(app.canResumeWorkspace(connection, root), false)
-      return
+      assert.equal(app.state.draft?.preferredModel, saved)
+      offline = false
+      data = listing('b', old)
+      data.data.push({ ...data.data[0], id: allowed })
+      await app.action({ type: 'sync' })
+      assert.equal(reads, 3)
+      assert.equal(app.state.model, undefined)
+      assert.equal(app.state.draft?.preferredModel, saved)
+      assert.equal(app.state.tasks[0].id, 'preserved')
+      await app.action({ type: 'model', id: old })
+      assert.equal(app.state.model, undefined)
+      await assert.rejects(app.productGroup(1, old), rejects('model'))
+      await app.action({ type: 'model', id: allowed })
+      assert.equal(app.state.model, allowed)
+      assert.equal(app.state.draft?.preferredModel, allowed)
+      assert.equal(reads, 3)
     }
-    offline = true
-    await app.action({ type: 'sync' })
-    assert.equal(app.state.model, undefined)
-    assert.equal(app.state.draft?.preferredModel, saved)
-    offline = false
-    data = listing('b', old)
-    data.data.push({ ...data.data[0], id: allowed })
-    await app.action({ type: 'sync' })
-    assert.equal(reads, 3)
-    assert.equal(app.state.model, undefined)
-    assert.equal(app.state.draft?.preferredModel, saved)
-    assert.equal(app.state.tasks[0].id, 'preserved')
-    await app.action({ type: 'model', id: old })
-    assert.equal(app.state.model, undefined)
-    await assert.rejects(app.productGroup(1, old), rejects('model'))
-    await app.action({ type: 'model', id: allowed })
-    assert.equal(app.state.model, allowed)
-    assert.equal(app.state.draft?.preferredModel, allowed)
-    assert.equal(reads, 3)
-  })
+  )
 }
 
 test('cold restore isolates adopted IDs and choices by key and account, even during late Sync', async t => {
   const root = await scratch(t)
-  const local = () => new LocalStore(root, origin, {
-    isAsyncEncryptionAvailable: async () => true,
-    encryptStringAsync: async text => Buffer.from(text).reverse(),
-    decryptStringAsync: async bytes => ({ result: Buffer.from(bytes).reverse().toString(), shouldReEncrypt: false })
-  })
-  const haiku = 'claude-haiku-5-5', opus = 'claude-opus-5-5'
+  const local = () =>
+    new LocalStore(root, origin, {
+      isAsyncEncryptionAvailable: async () => true,
+      encryptStringAsync: async text => Buffer.from(text).reverse(),
+      decryptStringAsync: async bytes => ({
+        result: Buffer.from(bytes).reverse().toString(),
+        shouldReEncrypt: false
+      })
+    })
+  const haiku = 'claude-haiku-5-5',
+    opus = 'claude-opus-5-5'
   let data = listing('a', haiku)
   data.data.push({ ...data.data[0], id: opus })
   let wait: Promise<void> | undefined
@@ -785,7 +880,12 @@ test('cold restore isolates adopted IDs and choices by key and account, even dur
     const session = parseSession({ ...grant(owner, key), image_group_ids: [1], group_platform: 'openai' })
     await store.write({ session })
     const bench = new Workbench({
-      origin, runtime: {}, processEnv: {}, theme: () => false, notify() {}, store
+      origin,
+      runtime: {},
+      processEnv: {},
+      theme: () => false,
+      notify() {},
+      store
     } as unknown as Host)
     await bench.init()
     assert.equal(bench.state.issue, undefined)
@@ -808,12 +908,17 @@ test('cold restore isolates adopted IDs and choices by key and account, even dur
   await assert.rejects(pick(haiku, null, 0), rejects('catalogChanged'))
   assert.equal(view().selected, haiku)
   assert.equal(view().category, 'example')
-  assert.deepEqual(view().preferences.find(p => p.id === haiku),
-    { id: haiku, cap: 8192, childEffort: 'medium', effort: null })
+  assert.deepEqual(
+    view().preferences.find(p => p.id === haiku),
+    { id: haiku, cap: 8192, childEffort: 'medium', effort: null }
+  )
   await app.close()
   data.data.push({ ...data.data[0], id: 'new-model' })
   data.ag_catalog.revision = 'b'.repeat(64)
-  for (const [owner, key] of [[100, 8], [101, 7]]) {
+  for (const [owner, key] of [
+    [100, 8],
+    [101, 7]
+  ]) {
     app = await start(owner, key)
     assert.equal(view().selected, undefined)
     assert.deepEqual(view().favourites, [])
@@ -831,7 +936,9 @@ test('cold restore isolates adopted IDs and choices by key and account, even dur
   const { connection } = app.harness('fixture', () => {})
   if ('employeeRoute' in connection) throw Error('expected personal grant')
   let release!: () => void
-  wait = new Promise(resolve => { release = resolve })
+  wait = new Promise(resolve => {
+    release = resolve
+  })
   const sync = app.refreshModels(1, connection, new AbortController().signal, true)
   await turn()
   await pick(opus, 'medium')
@@ -865,7 +972,11 @@ test('continuous scoped leases keep the route and confirmed stages, never a pend
   const route = c.catalogGuard(1, true, 'route')
   const approved = c.catalogGuard(1)
   const pending = c.catalogGuard(1, true, 'review')
-  for (const [advance, ttl] of [[3500, 7000], [4900, 11000], [7700, 3000]]) {
+  for (const [advance, ttl] of [
+    [3500, 7000],
+    [4900, 11000],
+    [7700, 3000]
+  ]) {
     const release = hold()
     t.mock.timers.tick(advance)
     const joined = c.models()

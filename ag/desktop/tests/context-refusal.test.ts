@@ -49,18 +49,33 @@ async function exchange(status: number, data: object, graph = false, advice: str
   })
   let body = ''
   const sink = {
-    writeHead(actual: number) { assert.equal(status, actual) },
-    end(bytes: string) { body = bytes }
+    writeHead(actual: number) {
+      assert.equal(status, actual)
+    },
+    end(bytes: string) {
+      body = bytes
+    }
   }
-  reject(sink as unknown as ServerResponse, status, issues[issue], undefined, bridgeCode(issue, graph, advice))
+  reject(
+    sink as unknown as ServerResponse,
+    status,
+    issues[issue],
+    undefined,
+    bridgeCode(issue, graph, advice)
+  )
   assert.ok(!body.includes(marker))
   const error = Object.assign(new Error('refused'), { status, error: JSON.parse(body).error })
   const message = { ...msg, errorMessage: formatProviderError(normalizeProviderError(error)) }
   const raw = mapStopReason(message, 32768, { status, headers: {} })
   const result = await cleaned(raw)
   assert.ok(!JSON.stringify(result).includes(marker))
-  return { issue, raw, result, pi: isContextOverflow(message, 32768),
-    dsh: isContextWindowExceededError(message.errorMessage) }
+  return {
+    issue,
+    raw,
+    result,
+    pi: isContextOverflow(message, 32768),
+    dsh: isContextWindowExceededError(message.errorMessage)
+  }
 }
 
 test('only explicit HTTP model-window evidence survives AG redaction in both languages', async () => {
@@ -68,8 +83,12 @@ test('only explicit HTTP model-window evidence survives AG redaction in both lan
     for (const language of ['zh', 'en'] as const) {
       setLanguage(language)
       for (const status of [400, 413, 422]) {
-        for (const error of [{ code }, { code: overflow, type: 'invalid_request_error', param: 'messages' },
-          { type: code }, { type: 'context_window_exceeded' }]) {
+        for (const error of [
+          { code },
+          { code: overflow, type: 'invalid_request_error', param: 'messages' },
+          { type: code },
+          { type: 'context_window_exceeded' }
+        ]) {
           const body = { error: { ...error, message: marker } }
           assert.notEqual(errorFor(status, body, 'request'), 'contextOverflow')
           const x = await exchange(status, body)
@@ -80,16 +99,24 @@ test('only explicit HTTP model-window evidence survives AG redaction in both lan
           assert.equal(x.result.failure.status, status)
           assert.equal((await cleaned(x.raw, true)).failure.code, 'INVALID_REQUEST')
         }
-        for (const [graph, advice] of [[true, null], [false, 'false']] as const) {
+        for (const [graph, advice] of [
+          [true, null],
+          [false, 'false']
+        ] as const) {
           const denied = await exchange(status, { error: { code } }, graph, advice)
           assert.notEqual(denied.result.failure.code, overflow)
         }
         for (const body of [
-          {}, { error: { message: code } }, { error: { code: 'request_too_large' } },
+          {},
+          { error: { message: code } },
+          { error: { code: 'request_too_large' } },
           { error: { message: 'The input is too long for this model.' } },
-          { error: { code, type: 'file_too_large' } }, { error: { code, param: 'max_tokens' } },
-          { error: { code, message: 'insufficient quota' } }, { error: { code: code + '_sample' } },
-          { error: { code }, reason: 'attachment' }, { error: { code, details: marker } }
+          { error: { code, type: 'file_too_large' } },
+          { error: { code, param: 'max_tokens' } },
+          { error: { code, message: 'insufficient quota' } },
+          { error: { code: code + '_sample' } },
+          { error: { code }, reason: 'attachment' },
+          { error: { code, details: marker } }
         ]) {
           const x = await exchange(status, body)
           if (status === 413) assert.ok(x.pi && !x.dsh, 'pi-ai alone treats any 413 as overflow')
@@ -113,7 +140,9 @@ test('mixed, malformed, oversized and non-JSON refusals cannot initiate compacti
   for (const body of [
     '{"error":{"code":"quota","code":"context_length_exceeded"}}',
     '{"error":{"code":"quota","co\\u0064e":"context_length_exceeded"}}',
-    damaged, encoded + ' '.repeat(65536), encoded.slice(0, -1)
+    damaged,
+    encoded + ' '.repeat(65536),
+    encoded.slice(0, -1)
   ]) {
     const response = new Response(body, { status: 400, headers: { 'content-type': 'application/json' } })
     await assert.rejects(rejectResponse(response), { code: 'model' })
@@ -127,16 +156,20 @@ test('mixed, malformed, oversized and non-JSON refusals cannot initiate compacti
 test('a sanitized refusal reaches native recovery once only after real surface progress and before stop', async () => {
   const { result } = await exchange(400, { error: { code } })
   const handlers = new Map<string, (...args: any[]) => any>()
-  const agent = { session: {
-    id: 'one', requestHeader: () => ({ config: { provider: 'ag-1', model: msg.model } }),
-    surface: { replaceGeneration: 4 }
-  } }
+  const agent = {
+    session: {
+      id: 'one',
+      requestHeader: () => ({ config: { provider: 'ag-1', model: msg.model } }),
+      surface: { replaceGeneration: 4 }
+    }
+  }
   const controller = new AbortController()
   let writes = 0
   BasicCompactionEngine.prototype._registerAutomaticCompaction.call({
     ctx: { on: (name: string, fn: (...args: any[]) => any) => handlers.set(name, fn) },
     config: { auto: true, modelPolicies: [], maxOverflowRetries: 1, maxTokens: 4096 },
-    overflowAgents: new WeakMap(), overflowRetries: new WeakMap(),
+    overflowAgents: new WeakMap(),
+    overflowRetries: new WeakMap(),
     async compactIfNeeded(owner: unknown, trigger: string) {
       assert.equal(owner, agent)
       assert.equal(trigger, 'context-overflow')
@@ -148,7 +181,10 @@ test('a sanitized refusal reaches native recovery once only after real surface p
     const event = { agent, provider: 'ag-1', failure, signal: controller.signal }
     return retryGuard(() => false)(event, () => handlers.get('agent/request-error')!(event, () => undefined))
   }
-  assert.equal(await check((await exchange(413, { error: { code: 'request_too_large' } })).result.failure), undefined)
+  assert.equal(
+    await check((await exchange(413, { error: { code: 'request_too_large' } })).result.failure),
+    undefined
+  )
   assert.equal(writes, 0)
   assert.equal(await check(result.failure), undefined)
   assert.deepEqual(await check(result.failure), { kind: 'retry' })

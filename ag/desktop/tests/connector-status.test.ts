@@ -50,13 +50,19 @@ test('only the matching failed reauthorization adds an inline alert to a connect
     undefined
   )
   for (const [suffix, expected] of [
-    ['PROTECTION_UNAVAILABLE', /Secure storage/], ['STALE', /Reopen/], ['LEGACY_CONFLICT', /earlier authorization/]
+    ['PROTECTION_UNAVAILABLE', /Secure storage/],
+    ['STALE', /Reopen/],
+    ['LEGACY_CONFLICT', /earlier authorization/]
   ] as const) {
     authorization.lastError = 'hidden: AG_MCP_' + suffix + ' [private]'
     const replacement = ag.present(account.snapshot(), copy)
     assert.equal(replacement.phase, 'connected')
     assert.match(replacement.failure.text.en, expected)
-    const waiting = { account: { status: { state: 'waiting-authorization', reason: 'missing', lastError: authorization.lastError } } }
+    const waiting = {
+      account: {
+        status: { state: 'waiting-authorization', reason: 'missing', lastError: authorization.lastError }
+      }
+    }
     const message = ag.present(waiting, copy)
     assert.match(message.failure.text.en, expected)
     assert.equal(message.connect.operation, 'connect')
@@ -155,14 +161,28 @@ test('new remote shortcuts reserve names without adopting same-name servers or a
   const empty = () => ({ transport: 'streamable-http', headers: [], clientId: '', scope: '' })
   const rows = [
     { id: 'A', name: 'notion', raw: { transport: 'stdio', command: 'private' } },
-    { id: 'B', name: 'team', raw: { transport: 'streamable-http', url: 'https://mcp.notion.com/mcp', oauth: {} } },
+    {
+      id: 'B',
+      name: 'team',
+      raw: { transport: 'streamable-http', url: 'https://mcp.notion.com/mcp', oauth: {} }
+    },
     { id: 'C', name: 'notion_remote' }
   ]
   const before = JSON.stringify(rows)
   const page = remoteDraft('notion', rows, empty, ['notion-remote-2'])
-  assert.deepEqual(page.draft, { ...empty(), name: 'notion-remote-3', auth: 'oauth', url: 'https://mcp.notion.com/mcp' })
-  assert.deepEqual(page.matches.map((item: { id: string; oauth: boolean }) => [item.id, item.oauth]),
-    [['A', false], ['B', true]])
+  assert.deepEqual(page.draft, {
+    ...empty(),
+    name: 'notion-remote-3',
+    auth: 'oauth',
+    url: 'https://mcp.notion.com/mcp'
+  })
+  assert.deepEqual(
+    page.matches.map((item: { id: string; oauth: boolean }) => [item.id, item.oauth]),
+    [
+      ['A', false],
+      ['B', true]
+    ]
+  )
   assert.equal(JSON.stringify(page).includes('private'), false)
   assert.equal(JSON.stringify(rows), before)
   assert.equal(remoteDraft('plaud', [], empty).draft.url, 'https://mcp.plaud.ai/mcp')
@@ -174,8 +194,11 @@ test('only a matching failed registration reports a conflict, and a concurrent c
   const status = connectorStatus([name])
   const row = { entryId: 'one', moduleName: name }
   const bundle = { name, installed: true, official: true, enabled: true, rows: [row] }
-  const failure = { ...row, fiberPhase: 'failed',
-    diagnostic: 'Error: mcp-manager: server "notion" is already configured or registered' }
+  const failure = {
+    ...row,
+    fiberPhase: 'failed',
+    diagnostic: 'Error: mcp-manager: server "notion" is already configured or registered'
+  }
   status.inventory()([bundle], [{ ...failure, entryId: 'other' }])
   assert.equal(status.conflict(name), false)
   status.inventory()([bundle], [failure])
@@ -183,9 +206,19 @@ test('only a matching failed registration reports a conflict, and a concurrent c
   assert.match(connectorIssue('conflict', false), /MCP server/)
   assert.match(connectorIssue('conflict', true), /同名|名称/)
   let finish!: () => void
-  const gate = new Promise<void>(done => { finish = done })
+  const gate = new Promise<void>(done => {
+    finish = done
+  })
   let writes = 0
-  const start = () => status.exclusive(name, () => { writes++; return gate }, () => 'busy')
+  const start = () =>
+    status.exclusive(
+      name,
+      () => {
+        writes++
+        return gate
+      },
+      () => 'busy'
+    )
   const first = start()
   assert.equal(await start(), 'busy')
   assert.equal(writes, 1)
@@ -223,9 +256,13 @@ test('pinned controller writes once, reads back the selection, and retains the r
         source.indexOf('ConnectorsController=class'),
         source.indexOf('const SIMPLE_ESCAPES=')
       )
-      const helpers = source === input ? '' : source.slice(
-        source.indexOf('function connectorIssue('), source.indexOf('function ConnectorsTab(')
-      )
+      const helpers =
+        source === input
+          ? ''
+          : source.slice(
+              source.indexOf('function connectorIssue('),
+              source.indexOf('function ConnectorsTab(')
+            )
       const Controller = vm.runInNewContext(helpers + '\nconst ' + code + ';ConnectorsController', {
         CONNECTORS: [{ packageName: name }],
         _deepseek_ai_dsh_client_store: {

@@ -14,9 +14,12 @@ export async function mcpFixture(t: TestContext) {
   t.after(() => rm(root, { recursive: true, force: true }))
   const key = randomBytes(32)
   const crypto = {
-    available: true, fail: false,
+    available: true,
+    fail: false,
     beforeWrite: async () => {},
-    async isAsyncEncryptionAvailable() { return this.available },
+    async isAsyncEncryptionAvailable() {
+      return this.available
+    },
     async encryptStringAsync(text: string) {
       await this.beforeWrite()
       if (this.fail) throw Error('fixture write rejected')
@@ -32,8 +35,10 @@ export async function mcpFixture(t: TestContext) {
     }
   }
   const store = (origin = 'https://ag.fixture.invalid') => new LocalStore(root, origin, crypto)
-  const files = async () => (await readdir(root, { recursive: true }))
-    .filter(name => name.split(/[\\/]/).at(-1)?.startsWith('mcp-')).map(name => join(root, name))
+  const files = async () =>
+    (await readdir(root, { recursive: true }))
+      .filter(name => name.split(/[\\/]/).at(-1)?.startsWith('mcp-'))
+      .map(name => join(root, name))
   const wire: string[] = []
   async function mount(ctx: any, scope: McpScope = store().mcpScope('personal', '1', () => true)) {
     const main = new EventEmitter()
@@ -41,15 +46,25 @@ export async function mcpFixture(t: TestContext) {
     const child = Object.assign(new EventEmitter(), {
       connected: true,
       send(value: object, done: () => void) {
-        queueMicrotask(() => { main.emit('message', structuredClone(value)); done() })
+        queueMicrotask(() => {
+          main.emit('message', structuredClone(value))
+          done()
+        })
       }
     })
     for (const emitter of [main, child]) emitter.on('message', v => wire.push(JSON.stringify(v)))
-    const peer = serveMcp(main, {
-      live: () => !ended.signal.aborted,
-      ended: ended.signal,
-      send: v => { queueMicrotask(() => child.emit('message', structuredClone(v))) }
-    }, scope, () => true)
+    const peer = serveMcp(
+      main,
+      {
+        live: () => !ended.signal.aborted,
+        ended: ended.signal,
+        send: v => {
+          queueMicrotask(() => child.emit('message', structuredClone(v)))
+        }
+      },
+      scope,
+      () => true
+    )
     const fresh = new URL('../runtime/ag-ui/mcp-credentials.mjs', import.meta.url)
     fresh.search = randomUUID()
     const { default: Provider, startMcp } = await import(fresh.href)

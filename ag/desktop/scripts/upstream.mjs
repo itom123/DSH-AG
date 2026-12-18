@@ -16,7 +16,9 @@ export const source = path => {
 }
 export async function ready() {
   if (pin.release.startsWith('snapshot-'))
-    throw Error('DSH development snapshot requires an exact-source dependency build and reviewed runtime policy')
+    throw Error(
+      'DSH development snapshot requires an exact-source dependency build and reviewed runtime policy'
+    )
   const manifest = JSON.parse(await readFile(join(root, 'package.json'), 'utf8'))
   if ('dsh-v' + manifest.dependencies['@deepseek-ai/dsh'] !== pin.release)
     throw Error('Mismatched DSH releases')

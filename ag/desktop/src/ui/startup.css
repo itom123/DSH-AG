@@ -42,8 +42,12 @@
   text-align: center;
   flex: none;
   overflow-wrap: anywhere;
-  font: 500 calc(14px + var(--dsh-content-font-delta, 0px)) / 1.65
-    'AG Opening Mono', 'Noto Sans SC Variable', 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
+  font:
+    500 calc(14px + var(--dsh-content-font-delta, 0px)) / 1.65 'AG Opening Mono',
+    'Noto Sans SC Variable',
+    'PingFang SC',
+    'Microsoft YaHei UI',
+    sans-serif;
 }
 /* Keep the mark and terminal suffix fixed through the document handoff. */
 .ag-opening-terminal {
@@ -52,7 +56,9 @@
   width: max-content;
   max-width: 100%;
   margin: 0 auto 20px;
-  font: 600 30px/38px 'AG Opening Mono', monospace;
+  font:
+    600 30px/38px 'AG Opening Mono',
+    monospace;
   letter-spacing: 0;
   white-space: nowrap;
 }
@@ -89,7 +95,9 @@
   opacity: 0;
 }
 .ag-opening-mark .ag-symbols {
-  font: 800 114px 'AG Opening Mono', monospace;
+  font:
+    800 114px 'AG Opening Mono',
+    monospace;
 }
 /* Step only the ink. A remount never moves or resizes the mark. */
 @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
@@ -110,27 +118,71 @@
   }
 }
 @keyframes ag-cursor {
-  0%, 90%, 96%, 100% { opacity: 1; }
-  89%, 94% { opacity: .26; }
+  0%,
+  90%,
+  96%,
+  100% {
+    opacity: 1;
+  }
+  89%,
+  94% {
+    opacity: 0.26;
+  }
 }
 @keyframes ag-solid {
-  0%, 97% { opacity: 1; }
-  89%, 96% { opacity: 1; fill: none; stroke: currentColor; stroke-width: 3px; }
-  90.4% { opacity: 0; }
+  0%,
+  97% {
+    opacity: 1;
+  }
+  89%,
+  96% {
+    opacity: 1;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3px;
+  }
+  90.4% {
+    opacity: 0;
+  }
 }
 @keyframes ag-slip {
-  0%, 89%, 98.4% { opacity: 0; }
-  87.6% { opacity: 1; transform: translateX(-14px); }
-  96% { opacity: 1; transform: translateX(11px); }
-  97% { opacity: 1; transform: translateX(-9px); }
+  0%,
+  89%,
+  98.4% {
+    opacity: 0;
+  }
+  87.6% {
+    opacity: 1;
+    transform: translateX(-14px);
+  }
+  96% {
+    opacity: 1;
+    transform: translateX(11px);
+  }
+  97% {
+    opacity: 1;
+    transform: translateX(-9px);
+  }
 }
 @keyframes ag-keys {
-  0%, 92.8%, 96% { opacity: 0; }
-  90.4%, 95.2% { opacity: 1; }
+  0%,
+  92.8%,
+  96% {
+    opacity: 0;
+  }
+  90.4%,
+  95.2% {
+    opacity: 1;
+  }
 }
 @keyframes ag-return {
-  0%, 95.2% { opacity: 0; }
-  92.8% { opacity: 1; }
+  0%,
+  95.2% {
+    opacity: 0;
+  }
+  92.8% {
+    opacity: 1;
+  }
 }
 /* VI-01401–01404. Leave recovery actions in the original order and scroll area. */
 .native-loading.ag-startup > h2 {
@@ -156,13 +208,27 @@
   line-height: calc(20 / 13);
 }
 @media (forced-colors: active) {
-  .ag-opening-stroke { color: CanvasText; }
-  .ag-startup, .ag-startup-label {
+  .ag-opening-stroke {
+    color: CanvasText;
+  }
+  .ag-startup,
+  .ag-startup-label {
     background: Canvas;
     color: CanvasText;
   }
 }
 
-.ag-opening-terminal { gap:13px; }
-.ag-startup-label > .ag-strike-loader { vertical-align:-.12em; }
-.ag-powered-by { display:block; margin-top:8px; color:var(--ag-vi-quiet,#505050); font:11px/16px 'AG Opening Mono',monospace; }
+.ag-opening-terminal {
+  gap: 13px;
+}
+.ag-startup-label > .ag-strike-loader {
+  vertical-align: -0.12em;
+}
+.ag-powered-by {
+  display: block;
+  margin-top: 8px;
+  color: var(--ag-vi-quiet, #505050);
+  font:
+    11px/16px 'AG Opening Mono',
+    monospace;
+}

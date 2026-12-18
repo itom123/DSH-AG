@@ -23,7 +23,9 @@ function desk(t: TestContext, w: World = world(), store = new MemoryStore()) {
       rig.statuses.push(v.status)
     },
     choose: async () => undefined,
-    show: async () => { throw new Error('unexpected workspace') },
+    show: async () => {
+      throw new Error('unexpected workspace')
+    },
     hide() {},
     close: async () => {}
   })
@@ -67,7 +69,23 @@ function desk(t: TestContext, w: World = world(), store = new MemoryStore()) {
     await app.dispose()
     assertNoLeaks(w, [rig], [PIN])
   })
-  return { w, store, clock, app, read, view, count, invite, approve, setup, ready, login, outage, approvedReset, phases }
+  return {
+    w,
+    store,
+    clock,
+    app,
+    read,
+    view,
+    count,
+    invite,
+    approve,
+    setup,
+    ready,
+    login,
+    outage,
+    approvedReset,
+    phases
+  }
 }
 
 test('outage lock needs exact retirement and a new valid PIN, even after restart', async t => {
@@ -108,9 +126,14 @@ test('outage lock persists across unlock before the cold store read completes', 
   await a.app.dispose()
   const b = desk(t, a.w, a.store)
   let release!: () => void
-  const barrier = new Promise<void>(done => { release = done })
+  const barrier = new Promise<void>(done => {
+    release = done
+  })
   const read = b.store.read.bind(b.store)
-  b.store.read = async () => { await barrier; return read() }
+  b.store.read = async () => {
+    await barrier
+    return read()
+  }
   const starting = b.app.start()
   await settle()
   b.app.suspend(true)
@@ -134,7 +157,10 @@ for (const op of ['lock', 'signOut', 'disconnect'] as const) {
     for (const lang of ['en', 'zh'] as const) {
       const v = deviceView(s, lang, NaN)
       assert.ok(v.canEnd && v.canDisconnect && !v.identity && !v.entry && !v.quota)
-      for (const blocked of [{ ...s, device: null }, { ...s, lastError: 'STORAGE_UNAVAILABLE' }]) {
+      for (const blocked of [
+        { ...s, device: null },
+        { ...s, lastError: 'STORAGE_UNAVAILABLE' }
+      ]) {
         const invalid = deviceView(blocked, lang, NaN)
         assert.ok(!invalid.canEnd && !invalid.canDisconnect)
       }
@@ -145,7 +171,10 @@ for (const op of ['lock', 'signOut', 'disconnect'] as const) {
     await r.app.action(r.read().generation, op)
     await settle()
     assert.ok(!r.store.record?.session && r.view().retry && !r.view().entry)
-    assert.equal(r.view().step, { lock: 'securing', signOut: 'retiring', disconnect: 'disconnect_pending' }[op])
+    assert.equal(
+      r.view().step,
+      { lock: 'securing', signOut: 'retiring', disconnect: 'disconnect_pending' }[op]
+    )
     assert.equal(!!r.store.record?.enrolment, op !== 'disconnect')
     r.app.suspend(true)
     r.w.net.offline.clear()
@@ -166,9 +195,12 @@ for (const stage of ['capabilities', 'challenge'] as const) {
       const before = r.count(target)
       const calls = r.count(stage)
       const held = r.w.net.hold(stage, 'response')
-      const pending = target === 'pair-start' ? r.invite()
-        : target === 'pin-set' ? r.app.secret(r.read().generation, 'setInitialPin', PIN)
-        : r.app.action(r.read().generation, 'requestPinReset')
+      const pending =
+        target === 'pair-start'
+          ? r.invite()
+          : target === 'pin-set'
+            ? r.app.secret(r.read().generation, 'setInitialPin', PIN)
+            : r.app.action(r.read().generation, 'requestPinReset')
       await settle()
       assert.equal(r.count(stage), calls + 1)
       r.app.suspend(true)
@@ -188,7 +220,10 @@ test('queued invitation during protected storage check cannot start after unlock
   await r.app.start()
   const caps = r.count('capabilities')
   let release!: () => void
-  r.store.available = () => new Promise<boolean>(done => { release = () => done(true) })
+  r.store.available = () =>
+    new Promise<boolean>(done => {
+      release = () => done(true)
+    })
   const pending = r.invite()
   r.app.suspend(true)
   r.app.resume()

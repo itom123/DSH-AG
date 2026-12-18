@@ -439,7 +439,12 @@ test('only the selected permission menu row can own a prefix and its single live
 })
 
 test('a live permission hit can own a fuzzy query or finish a known word beyond the caret', async () => {
-  for (const [head, end] of [['/prm', 4], ['/perMission', 4], ['/权限', 2], ['/per', 2]] as const) {
+  for (const [head, end] of [
+    ['/prm', 4],
+    ['/perMission', 4],
+    ['/权限', 2],
+    ['/per', 2]
+  ] as const) {
     const { f, draft, span } = await menuChoice(head, ' workspace-write', end, 'ready')
     assert.equal(f.snapshot().active, 1)
     await f.popup.select(1)

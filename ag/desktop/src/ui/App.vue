@@ -14,11 +14,57 @@ async function switchLanguage() {
 const languageError = ref(false)
 
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
-import { ArrowRight, ArrowUp, Check, ChevronDown, ChevronRight, Alert, Ellipsis, FileText, FolderOpen, FolderPlus, HardDrive, LogOut, Monitor, Moon, PanelLeft, Paperclip, Plus, RefreshCw, Settings2, ShieldCheck, Square, Sun, X, ExternalLink, PanelRight, ListTree, ArrowDown, Activity, Copy, Download, MessagesSquare, FileCheck2, Cpu, Spinner, BookOpen, BookmarkPlus } from './glyphs.ts'
+import {
+  ArrowRight,
+  ArrowUp,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Alert,
+  Ellipsis,
+  FileText,
+  FolderOpen,
+  FolderPlus,
+  HardDrive,
+  LogOut,
+  Monitor,
+  Moon,
+  PanelLeft,
+  Paperclip,
+  Plus,
+  RefreshCw,
+  Settings2,
+  ShieldCheck,
+  Square,
+  Sun,
+  X,
+  ExternalLink,
+  PanelRight,
+  ListTree,
+  ArrowDown,
+  Activity,
+  Copy,
+  Download,
+  MessagesSquare,
+  FileCheck2,
+  Cpu,
+  Spinner,
+  BookOpen,
+  BookmarkPlus
+} from './glyphs.ts'
 import { AG_MARK_A, AG_MARK_G, AG_MARK_WIDTH, AG_MARK_HEIGHT } from '@brand/agMark'
 import AgGlitchMark from '@brand/AgGlitchMark.vue'
 import GlitchText from '@brand/GlitchText.vue'
-import { initial, issues, usageLabel, usageStatus, type Action, type Artifact, type Snapshot, type Turn } from '../shared.ts'
+import {
+  initial,
+  issues,
+  usageLabel,
+  usageStatus,
+  type Action,
+  type Artifact,
+  type Snapshot,
+  type Turn
+} from '../shared.ts'
 import type { MemoryBook, Wallet } from '../shared.ts'
 import MemoryEditor from './MemoryEditor.vue'
 import { requestedDocument } from '../document.ts'
@@ -55,9 +101,14 @@ const inHarness = computed(() => surface.value !== 'off')
 let generation = 0
 const hostedRoute = ref('')
 const canHost = computed(
-  () => !!(window.ag.harness && state.value.account && state.value.workspace &&
-    ((state.value.model && !chatOnlyModel(state.value.model)) ||
-      (hostedRoute.value && hostedRoute.value === scopeKey())))
+  () =>
+    !!(
+      window.ag.harness &&
+      state.value.account &&
+      state.value.workspace &&
+      ((state.value.model && !chatOnlyModel(state.value.model)) ||
+        (hostedRoute.value && hostedRoute.value === scopeKey()))
+    )
 )
 function scopeKey() {
   // The host handles catalogue changes in place. Returning from the archive
@@ -68,9 +119,11 @@ function scopeKey() {
 const startup = ref<HarnessResult>({ ready: false })
 const advice = computed(() => startupAdvice(startup.value))
 // Keep the fallback action together when a narrow window wraps the advice.
-const recoveryLines = computed(() => startup.value.failure === 'integration'
-  ? advice.value.text.split(/\s*(?=If it still fails,|如仍失败，)/u).filter(Boolean)
-  : [advice.value.text])
+const recoveryLines = computed(() =>
+  startup.value.failure === 'integration'
+    ? advice.value.text.split(/\s*(?=If it still fails,|如仍失败，)/u).filter(Boolean)
+    : [advice.value.text]
+)
 // A reset waits for consent in a native dialog. Keep this screen meanwhile.
 const recovering = ref(false)
 // Plugins stay paused until the running workbench is idle.
@@ -332,8 +385,6 @@ async function saveBooks(values: Partial<Record<'account' | 'task', MemoryBook>>
 
 async function switchWallet(scope: 'session' | 'default', id: number) {
   if (scope === 'session' || (!task.value && !prefs.value?.wallet)) {
-
-
   }
   await send({ type: 'wallet', wallet: id, scope, task: selected.value })
 }
@@ -354,9 +405,15 @@ const menuModels = computed(() => directory.value.options)
 const menuSections = computed(() => vendorSections(menuModels.value))
 const currentOption = computed(() => menuModels.value.find(m => m.id === state.value.model))
 const model = computed(() => state.value.models.find(m => m.id === state.value.model))
-const enabled = computed(() =>
-  !busy.value && !running.value && !!model.value && !directory.value.retained &&
-  (!hasImages.value || model.value.images) && !!text.value.trim() && online.value
+const enabled = computed(
+  () =>
+    !busy.value &&
+    !running.value &&
+    !!model.value &&
+    !directory.value.retained &&
+    (!hasImages.value || model.value.images) &&
+    !!text.value.trim() &&
+    online.value
 )
 const sample = () =>
   tr(
@@ -460,8 +517,6 @@ function choose(next: typeof panel.value, id?: string) {
   panel.value = next
   if (next === 'tasks') {
     if (!running.value && id !== selected.value) {
-
-
       closeInspection()
       const previous = selected.value ?? ''
       if (text.value) unsent.set(previous, { text: text.value, chatOnly: chatOnly.value })
@@ -479,7 +534,9 @@ function choose(next: typeof panel.value, id?: string) {
   }
   dismiss()
 }
-async function submit() { return runTask() }
+async function submit() {
+  return runTask()
+}
 const approval = ref<string>()
 async function runTask() {
   if (!enabled.value) return
@@ -488,12 +545,11 @@ async function runTask() {
     type: 'run',
     text: text.value.trim(),
     task: task.value?.id,
-    chatOnly: chatOnly.value,
+    chatOnly: chatOnly.value
   })
   if (state.value.active || (task.value?.turns.length ?? 0) > previous) {
     text.value = ''
     chatOnly.value = false
-
 
     unsent.delete(selected.value ?? '')
   }
@@ -735,7 +791,12 @@ onUnmounted(() => {
           </div>
         </template>
         <div class="trailing row">
-          <ClosePreference v-if="ready && inHarness && surface === 'ready' && closePreference" :save="closePreference" :mac="mac" compact />
+          <ClosePreference
+            v-if="ready && inHarness && surface === 'ready' && closePreference"
+            :save="closePreference"
+            :mac="mac"
+            compact
+          />
           <button
             v-if="!inHarness && windowLanguage"
             class="ag-language"
@@ -982,7 +1043,9 @@ onUnmounted(() => {
       <template v-if="surface === 'error'">
         <Alert aria-hidden="true" />
         <h2>{{ tr('工作台未能打开') }}</h2>
-        <p class="ag-recovery-advice"><span v-for="(part, i) in recoveryLines" :key="i">{{ part }}</span></p>
+        <p class="ag-recovery-advice">
+          <span v-for="(part, i) in recoveryLines" :key="i">{{ part }}</span>
+        </p>
         <button class="primary" :disabled="recovering" @click="enterHarness(true)">
           {{ tr('重新打开工作台') }}
         </button>
@@ -1005,11 +1068,7 @@ onUnmounted(() => {
         }}</small>
         <small class="muted">{{ tr('参考：') }}{{ advice.reference }}</small>
       </template>
-      <StartupStatus
-        v-else-if="surface === 'opening'"
-        role="status"
-        :label="tr('正在打开工作区')"
-      />
+      <StartupStatus v-else-if="surface === 'opening'" role="status" :label="tr('正在打开工作区')" />
     </main>
     <div v-else class="shell">
       <div v-if="drawer" class="scrim" @click="collapse(drawer === 'rail' ? 'rail' : 'inspector')"></div>
@@ -1387,11 +1446,21 @@ onUnmounted(() => {
             </div>
             <div class="editor">
               <div class="compose">
-                <p v-if="!running && !menuModels.length && mode !== 'chat' &&
-                    modelOptions(state.models, 'chat').options.length" role="status" class="muted">
-                  {{ uiLanguage === 'zh'
-                    ? '当前分组只有纯聊天选项。请在权限菜单选择纯聊天，或更换分组。'
-                    : 'Only chat models are available. Choose chat in the permissions menu or change groups.' }}
+                <p
+                  v-if="
+                    !running &&
+                    !menuModels.length &&
+                    mode !== 'chat' &&
+                    modelOptions(state.models, 'chat').options.length
+                  "
+                  role="status"
+                  class="muted"
+                >
+                  {{
+                    uiLanguage === 'zh'
+                      ? '当前分组只有纯聊天选项。请在权限菜单选择纯聊天，或更换分组。'
+                      : 'Only chat models are available. Choose chat in the permissions menu or change groups.'
+                  }}
                 </p>
                 <p v-else-if="!running && directory.retained" role="status" class="muted">
                   <bdi>{{ directory.retained.name }}</bdi> · {{ directory.retained.reason }}
@@ -1479,7 +1548,9 @@ onUnmounted(() => {
                       @click="modelMenu = !modelMenu"
                     >
                       <Cpu /><span class="ellipsis">{{
-                        currentOption?.name || directory.retained?.name || (menuModels.length ? tr('请选择模型') : tr('没有可用模型'))
+                        currentOption?.name ||
+                        directory.retained?.name ||
+                        (menuModels.length ? tr('请选择模型') : tr('没有可用模型'))
                       }}</span
                       ><ChevronDown />
                     </button>
@@ -1487,17 +1558,17 @@ onUnmounted(() => {
                       <small class="muted">{{ wallet?.group ?? tr('未授权的分组') }}</small>
                       <template v-for="section in menuSections" :key="section.key">
                         <small class="muted" dir="auto">{{ section.name }}</small>
-                      <button
-                        v-for="m in section.models"
-                        :key="m.id"
-                        :title="m.id"
-                        :aria-pressed="state.model === m.id"
-                        @click="chooseModel(m.id)"
-                      >
-                        <bdi>{{ m.name }}{{ m.detail ? ' · ' + m.detail : '' }}</bdi>
-                        <small v-if="m.images">{{ tr('图片') }}</small>
-                        <Check v-if="model?.id === m.id" />
-                      </button>
+                        <button
+                          v-for="m in section.models"
+                          :key="m.id"
+                          :title="m.id"
+                          :aria-pressed="state.model === m.id"
+                          @click="chooseModel(m.id)"
+                        >
+                          <bdi>{{ m.name }}{{ m.detail ? ' · ' + m.detail : '' }}</bdi>
+                          <small v-if="m.images">{{ tr('图片') }}</small>
+                          <Check v-if="model?.id === m.id" />
+                        </button>
                       </template>
                     </div>
                   </div>

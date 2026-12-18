@@ -15,7 +15,10 @@ const ACCESS = 'MANAGED_ACCESS_UNAVAILABLE'
 
 test('the 19 frozen codes and pairing upgrade have balanced semantics and distinct EN/ZH copy', () => {
   assert.equal(MANAGED_ERROR_CODES.length, 20)
-  assert.deepEqual(strings('errors'), MANAGED_ERROR_CODES.filter(c => c !== 'MANAGED_DEVICE_KEY_UPGRADE_REQUIRED'))
+  assert.deepEqual(
+    strings('errors'),
+    MANAGED_ERROR_CODES.filter(c => c !== 'MANAGED_DEVICE_KEY_UPGRADE_REQUIRED')
+  )
   assert.equal(ISSUES.MANAGED_DEVICE_KEY_UPGRADE_REQUIRED.status, 409)
   assert.deepEqual(Object.keys(ISSUES).sort(), [...MANAGED_ERROR_CODES].sort())
   for (const code of MANAGED_ERROR_CODES) {

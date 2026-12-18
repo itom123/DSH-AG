@@ -19,7 +19,7 @@ export function Favourite({ React, api, profile, group, model }) {
     setBusy(true)
     setFailed(false)
     try {
-      setFailed(!await item.toggle())
+      setFailed(!(await item.toggle()))
     } finally {
       pending.current = false
       setBusy(false)
@@ -27,8 +27,14 @@ export function Favourite({ React, api, profile, group, model }) {
   }
   return (
     <span className="ag-model-favourite">
-      <button type="button" title={label} aria-label={label + ' · ' + model} aria-pressed={item.starred}
-        aria-disabled={busy} onClick={toggle}>
+      <button
+        type="button"
+        title={label}
+        aria-label={label + ' · ' + model}
+        aria-pressed={item.starred}
+        aria-disabled={busy}
+        onClick={toggle}
+      >
         <span aria-hidden="true">{item.starred ? '★' : '☆'}</span>
       </button>
       {failed && <small role="status">{zh ? '未保存，请重试' : 'Not saved. Try again.'}</small>}
@@ -133,36 +139,44 @@ export function modelsSection(React, parts, forms) {
               </div>
             </div>
             {vendorSections(group.models).map(section => (
-            <div role="rowgroup" key={section.key} aria-label={section.name || tr('其他模型')}>
-              <div role="row" className="ag-model-brand">
-                <span role="rowheader" aria-colspan="4">{section.name || tr('其他模型')}</span>
-              </div>
-              {section.models.map(model => (
-                <div role="row" key={model.id}>
-                  <span role="rowheader">
-                    <Favourite React={React} api={globalThis.__AG_PRODUCT__} profile={profile} group={group.id} model={model.id} />
-                    <bdi title={model.id}>{model.label}</bdi>
-                    {model.priceText && <small className="ag-model-price">{model.priceText}</small>}
-                    {(model.isDefault || model.images) && (
-                      <small>
-                        {[model.isDefault && tr('新会话默认'), model.images && tr('图片输入')]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </small>
-                    )}
-                  </span>
-                  <span role="cell" data-label={headers[1]} className="ag-model-number">
-                    <Window model={model} />
-                  </span>
-                  <span role="cell" data-label={headers[2]} className="ag-model-number">
-                    {tokenNumber(model.output)}
-                  </span>
-                  <span role="cell" data-label={headers[3]}>
-                    <Levels model={model} />
+              <div role="rowgroup" key={section.key} aria-label={section.name || tr('其他模型')}>
+                <div role="row" className="ag-model-brand">
+                  <span role="rowheader" aria-colspan="4">
+                    {section.name || tr('其他模型')}
                   </span>
                 </div>
-              ))}
-            </div>
+                {section.models.map(model => (
+                  <div role="row" key={model.id}>
+                    <span role="rowheader">
+                      <Favourite
+                        React={React}
+                        api={globalThis.__AG_PRODUCT__}
+                        profile={profile}
+                        group={group.id}
+                        model={model.id}
+                      />
+                      <bdi title={model.id}>{model.label}</bdi>
+                      {model.priceText && <small className="ag-model-price">{model.priceText}</small>}
+                      {(model.isDefault || model.images) && (
+                        <small>
+                          {[model.isDefault && tr('新会话默认'), model.images && tr('图片输入')]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </small>
+                      )}
+                    </span>
+                    <span role="cell" data-label={headers[1]} className="ag-model-number">
+                      <Window model={model} />
+                    </span>
+                    <span role="cell" data-label={headers[2]} className="ag-model-number">
+                      {tokenNumber(model.output)}
+                    </span>
+                    <span role="cell" data-label={headers[3]}>
+                      <Levels model={model} />
+                    </span>
+                  </div>
+                ))}
+              </div>
             ))}
           </div>
         )}

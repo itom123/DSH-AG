@@ -11,7 +11,7 @@ const windowSize = (n: unknown) =>
 function smallerWindow(local: unknown, observed: unknown) {
   const a = windowSize(local)
   const b = windowSize(observed)
-  return a && b ? Math.min(a, b) : a ?? b
+  return a && b ? Math.min(a, b) : (a ?? b)
 }
 
 // Only durable DSH session references and bounded usage, never tool payloads,
@@ -65,8 +65,12 @@ export function recordActivity(
     (provider === route && models.includes(model)) ||
     delegates.some(r => r.provider === provider && r.model === model)
   for (const data of actors) {
-    if (data.id === stageId || !parents.has(data.parent) ||
-        (data.provider !== route && !delegates.some(r => r.provider === data.provider))) continue
+    if (
+      data.id === stageId ||
+      !parents.has(data.parent) ||
+      (data.provider !== route && !delegates.some(r => r.provider === data.provider))
+    )
+      continue
     const previous = agents.get(data.id)
     if (previous && (previous.parent !== data.parent || previous.provider !== data.provider)) continue
     if (previous?.steps !== undefined && (data.steps === undefined || data.steps < previous.steps)) continue
@@ -100,8 +104,10 @@ export function recordActivity(
       effort: isEffort(data.effort) ? data.effort : undefined,
       state: data.state === 'done' || data.state === 'stopped' ? data.state : 'active',
       tokens: count(data.tokens),
-      context: stage && data.provider === route && data.model === row.model && context
-        ? smallerWindow(row.context, context) : context,
+      context:
+        stage && data.provider === route && data.model === row.model && context
+          ? smallerWindow(row.context, context)
+          : context,
       steps: count(data.steps)
     })
   }

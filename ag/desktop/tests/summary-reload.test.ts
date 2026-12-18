@@ -14,15 +14,20 @@ const { composeEntries, initProfile, loadProfileDirectory, readProfilePatches } 
 const { PROFILE_TEMPLATES } = await load('@deepseek-ai/dsh-official-bundles')
 const installAnchor = createRequire(import.meta.url).resolve('@deepseek-ai/dsh/package.json')
 const route = (provider: string, maxOutput: number) => ({
-  provider, models: [{ id: 'shared', context: 32768, maxOutput }]
+  provider,
+  models: [{ id: 'shared', context: 32768, maxOutput }]
 })
-const defaults = (dir: string, limit = 512) => desktopSummaryProfile(
-  loadProfileDirectory('dsh', dir, installAnchor),
-  [route('ag-1', limit), route('ag-2', 32768)], installAnchor
-)
+const defaults = (dir: string, limit = 512) =>
+  desktopSummaryProfile(
+    loadProfileDirectory('dsh', dir, installAnchor),
+    [route('ag-1', limit), route('ag-2', 32768)],
+    installAnchor
+  )
 const presets = ['chat', 'cordis', 'minimal', 'ptc', 'standard'].map(id => 'preset-' + id)
-const basic = (entry: any) => entry.config.plugins.find((p: any) => p.id === 'compaction')
-  .config.find((p: any) => p.id === 'compaction-basic')
+const basic = (entry: any) =>
+  entry.config.plugins
+    .find((p: any) => p.id === 'compaction')
+    .config.find((p: any) => p.id === 'compaction-basic')
 
 test('cold, edited and reloaded profiles preserve all five summary defaults and explicit user priority', async t => {
   const home = await scratch(t)
@@ -34,12 +39,15 @@ test('cold, edited and reloaded profiles preserve all five summary defaults and 
   initProfile(dir, PROFILE_TEMPLATES.web.bundles)
   await writeFile(overlay, '[]')
   const base = loadProfileDirectory('dsh', dir, installAnchor)
-  const before = composeEntries(base.layers.map((l: any) => l.patches)).filter((e: any) => presets.includes(e.id))
+  const before = composeEntries(base.layers.map((l: any) => l.patches)).filter((e: any) =>
+    presets.includes(e.id)
+  )
   assert.equal(before.length, 5)
-  const edits = (maxTokens: number) => structuredClone(before).map((row: any) => {
-    basic(row).config = { maxTokens, headroomTokens: 1024, thresholdRatio: 0.75 }
-    return { id: row.id, config: row.config }
-  })
+  const edits = (maxTokens: number) =>
+    structuredClone(before).map((row: any) => {
+      basic(row).config = { maxTokens, headroomTokens: 1024, thresholdRatio: 0.75 }
+      return { id: row.id, config: row.config }
+    })
   const probe = (initial: any, expected: number, limit = 512) => {
     const list = readProfilePatches('dsh', context, initial)
     const actual = composeEntries([list]).filter((e: any) => presets.includes(e.id))
@@ -47,15 +55,24 @@ test('cold, edited and reloaded profiles preserve all five summary defaults and 
     for (const row of actual) {
       const original = before.find((e: any) => e.id === row.id)
       const info = basic(row)
-      assert.deepEqual(info.config, expected ? {
-        maxTokens: expected, headroomTokens: 1024, thresholdRatio: 0.75
-      } : {
-        maxTokens: 4096, headroomTokens: 0, thresholdRatio: 0.8,
-        modelPolicies: [
-          { provider: 'ag-1', model: 'shared', maxTokens: limit },
-          { provider: 'ag-2', model: 'shared', maxTokens: 32768 - 4096 }
-        ]
-      })
+      assert.deepEqual(
+        info.config,
+        expected
+          ? {
+              maxTokens: expected,
+              headroomTokens: 1024,
+              thresholdRatio: 0.75
+            }
+          : {
+              maxTokens: 4096,
+              headroomTokens: 0,
+              thresholdRatio: 0.8,
+              modelPolicies: [
+                { provider: 'ag-1', model: 'shared', maxTokens: limit },
+                { provider: 'ag-2', model: 'shared', maxTokens: 32768 - 4096 }
+              ]
+            }
+      )
       delete info.config
       // Include expressions, tool registration, order and every other
       // attribute of the vendor declarations must survive the round trip.
@@ -65,7 +82,11 @@ test('cold, edited and reloaded profiles preserve all five summary defaults and 
   const boot = defaults(dir)
   probe(boot, 0)
   const manifest = await readFile(join(dir, 'package.json'), 'utf8')
-  for (const [local, global] of [[0, 0], [128, 0], [128, 64]]) {
+  for (const [local, global] of [
+    [0, 0],
+    [128, 0],
+    [128, 64]
+  ]) {
     const profileText = JSON.stringify(local ? edits(local) : [])
     const homeText = JSON.stringify(global ? edits(global) : [])
     await writeFile(patchPath, profileText)
@@ -74,9 +95,10 @@ test('cold, edited and reloaded profiles preserve all five summary defaults and 
     const initial = defaults(dir)
     probe(initial, expected)
     for (const disabled of [true, false]) {
-      await writeFile(patchPath, JSON.stringify([
-        ...JSON.parse(profileText), { id: 'agent-default-model', disabled }
-      ]))
+      await writeFile(
+        patchPath,
+        JSON.stringify([...JSON.parse(profileText), { id: 'agent-default-model', disabled }])
+      )
       probe(undefined, expected)
     }
     await writeFile(patchPath, profileText)

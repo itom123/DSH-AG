@@ -48,42 +48,45 @@ try {
     errors.push('Unexpected resource')
     return route.abort()
   })
-  await page.addInitScript(({ wallets, model, graph }) => {
-    const models = [{ id: model, images: true }]
-    const state = {
-      lab: true,
-      wallets,
-      walletId: 1,
-      defaultWallet: 1,
-      account: { ...wallets[0], keyId: 1, name: 'Fixture' },
-      workspace: 'Fixture',
-      models,
-      model,
-      catalogs: { 1: models, 2: models },
-      draft: { graph },
-      tasks: [],
-      usage: { remaining: 10, requests: 0 },
-      dark: false,
-      theme: 'light',
-      attachments: []
-    }
-    window.actions = []
-    window.ag = {
-      platform: 'win32',
-      onLanguage(fn) {
-        window.switchLanguage = fn
-        return () => {}
-      },
-      listen(fn) {
-        window.updateLab = patch => fn(structuredClone(Object.assign(state, patch)))
-        return () => {}
-      },
-      async send({ type }) {
-        if (type !== 'state') window.actions.push(type)
-        return structuredClone(state)
+  await page.addInitScript(
+    ({ wallets, model, graph }) => {
+      const models = [{ id: model, images: true }]
+      const state = {
+        lab: true,
+        wallets,
+        walletId: 1,
+        defaultWallet: 1,
+        account: { ...wallets[0], keyId: 1, name: 'Fixture' },
+        workspace: 'Fixture',
+        models,
+        model,
+        catalogs: { 1: models, 2: models },
+        draft: { graph },
+        tasks: [],
+        usage: { remaining: 10, requests: 0 },
+        dark: false,
+        theme: 'light',
+        attachments: []
       }
-    }
-  }, { wallets, model, graph })
+      window.actions = []
+      window.ag = {
+        platform: 'win32',
+        onLanguage(fn) {
+          window.switchLanguage = fn
+          return () => {}
+        },
+        listen(fn) {
+          window.updateLab = patch => fn(structuredClone(Object.assign(state, patch)))
+          return () => {}
+        },
+        async send({ type }) {
+          if (type !== 'state') window.actions.push(type)
+          return structuredClone(state)
+        }
+      }
+    },
+    { wallets, model, graph }
+  )
   const button = name => page.getByRole('button', { name, exact: true })
   const board = page.locator('.command-editor')
   const face = board.locator('[data-node="b"] .drag-face')
@@ -117,10 +120,13 @@ try {
   await button('重做').click()
   await button('撤销上次调整').click()
   for (const dark of [false, true]) {
-    await page.evaluate(({ dark, wallets }) => {
-      window.switchLanguage(dark ? 'en' : 'zh')
-      window.updateLab({ dark, wallets: [wallets[0], { ...wallets[1], linked: false }] })
-    }, { dark, wallets })
+    await page.evaluate(
+      ({ dark, wallets }) => {
+        window.switchLanguage(dark ? 'en' : 'zh')
+        window.updateLab({ dark, wallets: [wallets[0], { ...wallets[1], linked: false }] })
+      },
+      { dark, wallets }
+    )
     await settle()
     await reachable(face)
     await reachable(board.locator('[data-node="b"] .outlet'))
@@ -178,11 +184,15 @@ try {
   assert.equal(await signal.evaluate(el => el.getAnimations({ subtree: true }).length), 0)
   assert.equal(await board.locator('.board-node [data-ag-activity], .port, .edge-hit').count(), 0)
   assert.equal(await board.locator('[data-state="active"] .node-requests').innerText(), '2')
-  assert.ok(await board.locator('.node-status').evaluateAll(rows => rows.every(row => {
-    const box = row.getBoundingClientRect()
-    const card = row.closest('.board-node').getBoundingClientRect()
-    return box.left >= card.left && box.right <= card.right && box.bottom <= card.bottom
-  })))
+  assert.ok(
+    await board.locator('.node-status').evaluateAll(rows =>
+      rows.every(row => {
+        const box = row.getBoundingClientRect()
+        const card = row.closest('.board-node').getBoundingClientRect()
+        return box.left >= card.left && box.right <= card.right && box.bottom <= card.bottom
+      })
+    )
+  )
   await button('Follow run').click()
   await settle()
   const before = await board.locator('.viewport').boundingBox()

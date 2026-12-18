@@ -60,9 +60,11 @@ const takeID = (id, receiptSHA, { buildSHA, shellSHA, plistSHA }) =>
 // Keep the inventory commitment independent of V8's object encoding. Physical
 // types, lengths and ordering are checked by compareRetained on both sides.
 function inventory({ attempt, witnessSHA, temp, root, home, members }) {
-  return sha(JSON.stringify([attempt, witnessSHA, temp, root, home, members], (_, value) =>
-    typeof value === 'bigint' ? value.toString() : value
-  ))
+  return sha(
+    JSON.stringify([attempt, witnessSHA, temp, root, home, members], (_, value) =>
+      typeof value === 'bigint' ? value.toString() : value
+    )
+  )
 }
 
 // Independent side only. Supply one externally authenticated approval, the
@@ -200,7 +202,11 @@ export function reserveCustomer({ commit, tree }, manifestSHA, buildSHA) {
     enter('qa-origin.mjs')
     const [, , action, file, pin, build] = process.argv
     requireHeld(
-      process.argv.length === 6 && action === 'capture-customer' && file && pin === manifestSHA && build === buildSHA
+      process.argv.length === 6 &&
+        action === 'capture-customer' &&
+        file &&
+        pin === manifestSHA &&
+        build === buildSHA
     )
     const {
       AG_HEADLESS_SHELL,
@@ -213,7 +219,9 @@ export function reserveCustomer({ commit, tree }, manifestSHA, buildSHA) {
     requireHeld(AG_SCREEN_BUILD_SHA256 === undefined || AG_SCREEN_BUILD_SHA256 === buildSHA)
     const expected = target({ set: 'customer', commit, tree, manifestSHA, buildSHA, shellSHA, plistSHA })
     const { id, pins, inventorySHA, receiptSHA } = exchange(3, 'reserve', expected)
-    requireHeld(target(pins) === expected && [pins.attempt, pins.witnessSHA, inventorySHA, receiptSHA].every(hex))
+    requireHeld(
+      target(pins) === expected && [pins.attempt, pins.witnessSHA, inventorySHA, receiptSHA].every(hex)
+    )
     exchange(4, 'arm', id)
     // Carry the coordinator's exact commitment independently of delivery.
     // No private receipt in argv, env, inherited stdin, scratch or evidence.

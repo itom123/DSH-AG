@@ -103,18 +103,22 @@ async function start() {
   const tray = new ShellTray({
     platform: process.platform,
     art: () => ({
-      icon: join(process.resourcesPath, nativeTheme.shouldUseDarkColorsForSystemIntegratedUI ? 'ag-dark.ico' : 'ag.ico'),
+      icon: join(
+        process.resourcesPath,
+        nativeTheme.shouldUseDarkColorsForSystemIntegratedUI ? 'ag-dark.ico' : 'ag.ico'
+      ),
       fallback: icon()
     }),
     load: path => nativeImage.createFromPath(path),
     empty: () => nativeImage.createEmpty(),
     create: image => new Tray(image),
     tooltip: () => tr('AG_> 正在后台运行'),
-    menu: () => Menu.buildFromTemplate([
-      { label: tr('打开 AG_>'), click: () => reveal() },
-      { type: 'separator' },
-      { label: tr('退出 AG_>'), click: () => app.quit() }
-    ]),
+    menu: () =>
+      Menu.buildFromTemplate([
+        { label: tr('打开 AG_>'), click: () => reveal() },
+        { type: 'separator' },
+        { label: tr('退出 AG_>'), click: () => app.quit() }
+      ]),
     activate: () => reveal(),
     defer: step => setImmediate(step)
   })
@@ -139,7 +143,9 @@ async function start() {
     platform: process.platform,
     inspect: () => native.inspectQuit(),
     show: (box, signal) => showDecision(win, here, box, signal),
-    focus: () => { if (!focusDecision(win)) reveal() }
+    focus: () => {
+      if (!focusDecision(win)) reveal()
+    }
   })
   const desktop: ManagedDesktop = new ManagedDesktop({
     store,
@@ -303,7 +309,10 @@ async function start() {
       if (!win.isDestroyed()) win.destroy()
       app.quit()
     }
-    void desktop.dispose().then(() => finishQuit(true), () => finishQuit(false))
+    void desktop.dispose().then(
+      () => finishQuit(true),
+      () => finishQuit(false)
+    )
   }
   app.on('before-quit', event => {
     if (finished) return
@@ -326,7 +335,9 @@ async function start() {
       if (choice !== 'background') return
       if (!tray.show()) return win.minimize()
       if (!win.isFullScreen()) return win.hide()
-      win.once('leave-full-screen', () => { if (live()) win.hide() })
+      win.once('leave-full-screen', () => {
+        if (live()) win.hide()
+      })
       win.setFullScreen(false)
     })
   })

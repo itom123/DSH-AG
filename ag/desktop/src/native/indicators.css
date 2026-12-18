@@ -13,8 +13,11 @@ body [data-chat-running] > [class$='_runningDivider'] {
 /* visibility:hidden keeps the slot, but would let an animation keep ticking. */
 body :is([hidden], [aria-hidden='true']) [data-chat-running] svg[data-ag-activity] > path,
 body [data-chat-running][data-holding] svg[data-ag-activity] > path,
-body [data-conversation-session]:has([data-composer-seat] :is([data-question-key], [data-approval-key]))
-  [data-chat-running] svg[data-ag-activity] > path {
+body
+  [data-conversation-session]:has([data-composer-seat] :is([data-question-key], [data-approval-key]))
+  [data-chat-running]
+  svg[data-ag-activity]
+  > path {
   animation: none;
 }
 

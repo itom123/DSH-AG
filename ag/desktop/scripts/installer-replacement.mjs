@@ -13,6 +13,7 @@ const compilerSHA = '46809206887326d2d24db1eff1f3064de972c3451abe766b49111450a5e
 const sources = ['InstallCatalog.cs', 'InstallExchange.cs', 'InstallFile.cs', 'InstallShell.cs']
 // setup = original distributor image. recovery = hash of its installed
 // uninstaller, reconstructed from that image and checked against its NSIS CRC.
+// prettier-ignore
 const personal = [
   {
     name: '071.json', version: '0.7.1', count: 24190,
@@ -51,6 +52,7 @@ const personal = [
     recovery: 'e2bd81b2e94b72a4ea9115ad71d040e9bc9df5ba4c7f94271b1b71cc2bb55112'
   }
 ]
+// prettier-ignore
 const managed = [{
   name: 'b021.nsh', version: '0.8.0', count: 24215,
   setup: '29437a4450160d14ee71f543cc8fe16a77b0daa31df214bc9fcbebaee7f70d2e',
@@ -67,12 +69,14 @@ const managed = [{
 
 function read(path) {
   const info = lstatSync(path)
-  if (!info.isFile() || info.nlink !== 1 || realpathSync(path) !== path) throw Error('Unexpected input ' + path)
+  if (!info.isFile() || info.nlink !== 1 || realpathSync(path) !== path)
+    throw Error('Unexpected input ' + path)
   return readFileSync(path)
 }
 
 export function readHistory(base, employee) {
-  if (!base || !isAbsolute(base) || realpathSync(base) !== base) throw Error('Set AG_INSTALLER_HISTORY to the pinned release tables')
+  if (!base || !isAbsolute(base) || realpathSync(base) !== base)
+    throw Error('Set AG_INSTALLER_HISTORY to the pinned release tables')
   return (employee ? managed : personal).map(record => {
     const data = read(join(base, record.name))
     if (sha(data) !== record.inventory) throw Error('Release table mismatch ' + record.name)
@@ -80,17 +84,33 @@ export function readHistory(base, employee) {
     let rows
     if (record.name.endsWith('.json')) rows = Object.entries(JSON.parse(text))
     else {
-      const body = text.split('!macro AGVerify PREFIX FAILURE')[1].split('!macroend')[0].replaceAll('\r\n', '\n')
-      rows = [...body.matchAll(/^  StrCpy \$0 "\$INSTDIR\\([^"\n]+)"\n  StrCpy \$1 ([a-f0-9]{64})\n  Call \$\{PREFIX\}AGFile\n  IfErrors \$\{FAILURE\}$/gm)]
-        .map(([, name, hash]) => [name, hash])
+      const body = text
+        .split('!macro AGVerify PREFIX FAILURE')[1]
+        .split('!macroend')[0]
+        .replaceAll('\r\n', '\n')
+      rows = [
+        ...body.matchAll(
+          /^  StrCpy \$0 "\$INSTDIR\\([^"\n]+)"\n  StrCpy \$1 ([a-f0-9]{64})\n  Call \$\{PREFIX\}AGFile\n  IfErrors \$\{FAILURE\}$/gm
+        )
+      ].map(([, name, hash]) => [name, hash])
     }
-    if (rows.length !== record.count || new Set(rows.map(([name]) => name.toUpperCase())).size !== record.count)
+    if (
+      rows.length !== record.count ||
+      new Set(rows.map(([name]) => name.toUpperCase())).size !== record.count
+    )
       throw Error('Incomplete release table ' + record.name)
     return { ...record, files: new Map(rows) }
   })
 }
 
-export function buildReplacement(stage, employee, version, files, folders, history = process.env.AG_INSTALLER_HISTORY) {
+export function buildReplacement(
+  stage,
+  employee,
+  version,
+  files,
+  folders,
+  history = process.env.AG_INSTALLER_HISTORY
+) {
   if (!/^\d+\.\d+\.\d+$/.test(version) || !files.size || !isAbsolute(stage) || realpathSync(stage) !== stage)
     throw Error('Invalid installer stage')
   const catalog = join(stage, 'ag-replace.gz')
@@ -113,16 +133,46 @@ export function buildReplacement(stage, employee, version, files, folders, histo
   if (sha(readFileSync(compiler)) !== compilerSHA) throw Error('Unexpected .NET compiler')
   const compressed = gzipSync(lines.join('\n') + '\n', { level: 1 })
   writeFileSync(catalog, compressed, { flag: 'wx' })
-  const args = ['/nologo', '/noconfig', '/optimize+', '/warnaserror+', '/platform:x64', '/target:winexe',
-    '/reference:System.dll', '/reference:System.Core.dll', '/resource:' + catalog + ',inventory', '/out:' + exe, ...paths]
+  const args = [
+    '/nologo',
+    '/noconfig',
+    '/optimize+',
+    '/warnaserror+',
+    '/platform:x64',
+    '/target:winexe',
+    '/reference:System.dll',
+    '/reference:System.Core.dll',
+    '/resource:' + catalog + ',inventory',
+    '/out:' + exe,
+    ...paths
+  ]
   execFileSync(compiler, args, { cwd: stage, windowsHide: true, timeout: 60000 })
-  if (JSON.stringify(inputs) !== JSON.stringify(source(paths)) || sha(read(catalog)) !== sha(compressed) ||
-      sha(readFileSync(compiler)) !== compilerSHA) throw Error('Replacement inputs changed during compilation')
+  if (
+    JSON.stringify(inputs) !== JSON.stringify(source(paths)) ||
+    sha(read(catalog)) !== sha(compressed) ||
+    sha(readFileSync(compiler)) !== compilerSHA
+  )
+    throw Error('Replacement inputs changed during compilation')
   const digest = sha(read(exe))
-  writeFileSync(receipt, JSON.stringify({
-    compiler, compilerSHA, args, source: inputs, employee, version, count: files.size,
-    history: releases.map(({ files: oldFiles, ...record }) => record),
-    catalog: sha(compressed), exe: digest
-  }, null, 2), { flag: 'wx' })
+  writeFileSync(
+    receipt,
+    JSON.stringify(
+      {
+        compiler,
+        compilerSHA,
+        args,
+        source: inputs,
+        employee,
+        version,
+        count: files.size,
+        history: releases.map(({ files: oldFiles, ...record }) => record),
+        catalog: sha(compressed),
+        exe: digest
+      },
+      null,
+      2
+    ),
+    { flag: 'wx' }
+  )
   return ['/DAGREPLACE=' + exe, '/DAGREPLACE_SHA=' + digest, '/DAGFOLDERCOUNT=' + folders.length]
 }

@@ -64,16 +64,17 @@ async function controllers(variant: Variant) {
     },
     load(target, context, next) {
       if (target === session || target === workspace) {
-        const code = target === session
-          ? source + '\nexport { ApiSessionAgentController, SessionCommandController }\n'
-          : readFileSync(index('dsh-api-workspace-controller'), 'utf8') + '\nexport { WorkspaceCommands }\n'
+        const code =
+          target === session
+            ? source + '\nexport { ApiSessionAgentController, SessionCommandController }\n'
+            : readFileSync(index('dsh-api-workspace-controller'), 'utf8') + '\nexport { WorkspaceCommands }\n'
         return { format: 'module', shortCircuit: true, source: code }
       }
       return next(target, context)
     }
   })
   try {
-    return { ...await import(session), ...await import(workspace) }
+    return { ...(await import(session)), ...(await import(workspace)) }
   } finally {
     hook.deregister()
   }
@@ -85,7 +86,8 @@ type Session = { id: string; header: Header }
 // projection. Synthetic blank Agents and header persistence, no model or UI.
 async function host(home: string, variant: Variant, headers = new Map<string, Header>()) {
   const { Context } = await import(url('cordis'))
-  const { WorkspaceCommands, ApiSessionAgentController, SessionCommandController } = await controllers(variant)
+  const { WorkspaceCommands, ApiSessionAgentController, SessionCommandController } =
+    await controllers(variant)
   const ctx = new Context()
   const sessions = new Map<string, Session>()
   const agents = new Map<string, { id: string; session: Session }>()
@@ -111,8 +113,12 @@ async function host(home: string, variant: Variant, headers = new Map<string, He
     }
   })
   for (const [name, config] of [
-    ['storage', {}], ['storage-json', { root: join(home, 'state') }], ['storage-domain', { backend: 'json' }],
-    ['fs-local', { cwd: home }], ['workspace', {}], ['working-directory', { defaultDirectory: home }]
+    ['storage', {}],
+    ['storage-json', { root: join(home, 'state') }],
+    ['storage-domain', { backend: 'json' }],
+    ['fs-local', { cwd: home }],
+    ['workspace', {}],
+    ['working-directory', { defaultDirectory: home }]
   ]) {
     const plugin = await import(url('dsh-' + name))
     await ctx.plugin(plugin.default ?? plugin, config).await()
@@ -126,12 +132,19 @@ async function host(home: string, variant: Variant, headers = new Map<string, He
     assert.equal(session.header.cwd, await fs.realpath(expected))
     assert.equal(cwd, session.header.cwd)
     const actual = execFileSync(process.execPath, ['-e', 'process.stdout.write(process.cwd())'], {
-      cwd, windowsHide: true, encoding: 'utf8', timeout: 6000, env: { SystemRoot: process.env.SystemRoot }
+      cwd,
+      windowsHide: true,
+      encoding: 'utf8',
+      timeout: 6000,
+      env: { SystemRoot: process.env.SystemRoot }
     })
     assert.equal(actual, cwd)
   }
   async function select(path: string, expectedNew: boolean) {
-    const { workspace: { workspaceId }, created } = await workspaces.create({ path })
+    const {
+      workspace: { workspaceId },
+      created
+    } = await workspaces.create({ path })
     assert.equal(created, expectedNew)
     const { sessionId } = await api.create({ workspaceId })
     assert.ok(ids(workspaceId).includes(sessionId))
@@ -151,19 +164,32 @@ for (const variant of ['stock', 'fixed'] as const) {
     const id = randomUUID()
     const now = new Date().toISOString()
     await fs.mkdir(join(home, 'state'))
-    await fs.writeFile(join(home, 'state', 'workspace.json'), JSON.stringify({
-      unit: { name: 'workspace', version: 2 },
-      global: { initialized: true, workspaceIds: [id], archivedSessionIds: [], pinnedSessionIds: [] },
-      tables: { workspaces: { [id]: {
-        path: await fs.realpath(a), title: 'A', sessionIds: [], createdAt: now, updatedAt: now
-      } } }
-    }))
+    await fs.writeFile(
+      join(home, 'state', 'workspace.json'),
+      JSON.stringify({
+        unit: { name: 'workspace', version: 2 },
+        global: { initialized: true, workspaceIds: [id], archivedSessionIds: [], pinnedSessionIds: [] },
+        tables: {
+          workspaces: {
+            [id]: {
+              path: await fs.realpath(a),
+              title: 'A',
+              sessionIds: [],
+              createdAt: now,
+              updatedAt: now
+            }
+          }
+        }
+      })
+    )
     const h = await host(home, variant)
     const first = await h.select(a, false)
     assert.equal(first.workspaceId, id)
     const second = await h.select(b, true)
     assert.notEqual(second.workspaceId, id)
-    await assert.rejects(h.api.create({ workspaceId: id, sessionId: second.sessionId }), { code: 'session/conflict' })
+    await assert.rejects(h.api.create({ workspaceId: id, sessionId: second.sessionId }), {
+      code: 'session/conflict'
+    })
     assert.deepEqual(await h.api.create(first), { sessionId: first.sessionId })
     assert.equal(h.headers.size, 2)
     await h.close()
@@ -188,12 +214,15 @@ for (const variant of ['stock', 'fixed'] as const) {
     await fs.mkdir(a)
     const first = await host(home, variant)
     await first.select(a, true)
-    const { workspace: { workspaceId } } = await first.workspaces.create({ path: windowsRoot })
+    const {
+      workspace: { workspaceId }
+    } = await first.workspaces.create({ path: windowsRoot })
     async function root(h: typeof first) {
       if (variant === 'stock') {
         const count = h.headers.size
         await assert.rejects(h.api.create({ workspaceId }), {
-          code: 'gateway/internal', message: /failed to ensure project directory.*EPERM.*mkdir/
+          code: 'gateway/internal',
+          message: /failed to ensure project directory.*EPERM.*mkdir/
         })
         assert.equal(h.headers.size, count)
         assert.deepEqual(h.ids(workspaceId), [])
@@ -251,7 +280,9 @@ test('fixed: create only explicit missing paths, reject lost registrations and w
     }
     await assert.rejects(fs.stat(b), { code: 'ENOENT' })
     await assert.rejects(h.api.create({ workspaceId: randomUUID() }), { code: 'workspace/not-found' })
-    await assert.rejects(h.api.create({ workspaceId: first.workspaceId, cwd: nested }), { code: 'gateway/bad-request' })
+    await assert.rejects(h.api.create({ workspaceId: first.workspaceId, cwd: nested }), {
+      code: 'gateway/bad-request'
+    })
     for (const path of [file, nested]) {
       await assert.rejects(h.workspaces.create({ path }), { code: 'workspace/invalid-path' })
     }
@@ -275,15 +306,24 @@ test('fixed: preserve injected stat and mkdir denials, reject changed canonical 
   await fs.mkdir(path)
   const h = await host(home, 'denied')
   try {
-    const { workspace: { workspaceId } } = await h.workspaces.create({ path })
+    const {
+      workspace: { workspaceId }
+    } = await h.workspaces.create({ path })
     fault = 'stat'
-    await assert.rejects(h.api.create({ workspaceId }), { code: 'gateway/internal', message: /EACCES: stat denied/ })
+    await assert.rejects(h.api.create({ workspaceId }), {
+      code: 'gateway/internal',
+      message: /EACCES: stat denied/
+    })
     fault = 'redirect'
-    await assert.rejects(h.api.create({ workspaceId }), { code: 'gateway/internal', message: /directory changed/ })
+    await assert.rejects(h.api.create({ workspaceId }), {
+      code: 'gateway/internal',
+      message: /directory changed/
+    })
     assert.equal(writes, 0)
     fault = 'mkdir'
     await assert.rejects(h.api.create({ cwd: join(home, 'missing') }), {
-      code: 'gateway/internal', message: /EPERM: mkdir denied/
+      code: 'gateway/internal',
+      message: /EPERM: mkdir denied/
     })
     assert.equal(writes, 1)
     assert.equal(h.headers.size, 0)

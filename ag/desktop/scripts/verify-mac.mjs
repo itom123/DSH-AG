@@ -103,13 +103,19 @@ export async function verifyApp(product, employee = false) {
   const id = employee ? 'org.getag.desktop.managed' : 'org.getag.desktop'
   const frameworks = join(contents, 'Frameworks')
   const apps = new Map()
-  for (const name of readdirSync(frameworks).filter(n => n.endsWith('.app')).sort()) {
+  for (const name of readdirSync(frameworks)
+    .filter(n => n.endsWith('.app'))
+    .sort()) {
     const dir = join(frameworks, name, 'Contents')
     const plist = join(dir, 'Info.plist')
     assert.equal(realpathSync(plist), plist)
     apps.set(name, readInfo(dir))
   }
-  const helpers = verifyMacHelpers(info, apps, { internal: productName, display: packageInfo.displayName, id })
+  const helpers = verifyMacHelpers(info, apps, {
+    internal: productName,
+    display: packageInfo.displayName,
+    id
+  })
   assert.equal(info.CFBundleVersion, packageInfo.version)
   assert.equal(info.LSMinimumSystemVersion, minimumMacOS)
   assert.ok(
@@ -190,7 +196,7 @@ export async function verifyApp(product, employee = false) {
     const file = join(folder, executable)
     assert.equal(realpathSync(file), file)
     const stat = lstatSync(file)
-    assert.ok(stat.isFile() && (stat.mode & 0o100), 'Missing executable helper ' + name)
+    assert.ok(stat.isFile() && stat.mode & 0o100, 'Missing executable helper ' + name)
     arm(file)
   }
   const speech = await assets(runtime)

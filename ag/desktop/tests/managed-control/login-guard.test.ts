@@ -2,7 +2,16 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { MemoryStore, PIN, assertNoLeaks, device, enrolAndSignIn, pair, settle, world } from './sim/composed-rig.ts'
+import {
+  MemoryStore,
+  PIN,
+  assertNoLeaks,
+  device,
+  enrolAndSignIn,
+  pair,
+  settle,
+  world
+} from './sim/composed-rig.ts'
 
 class FaultStore extends MemoryStore {
   block?: (value: Record<string, unknown>) => Promise<void>
@@ -14,7 +23,9 @@ class FaultStore extends MemoryStore {
 
 function barrier() {
   let resolve!: () => void
-  const promise = new Promise<void>(done => { resolve = done })
+  const promise = new Promise<void>(done => {
+    resolve = done
+  })
   return { promise, resolve }
 }
 
@@ -33,10 +44,12 @@ async function ready() {
 const cancelled = { ok: false, code: 'CANCELLED' }
 const unavailable = { ok: false, code: 'STORAGE_UNAVAILABLE' }
 const ok = { ok: true }
-const reject = async () => { throw new Error('synthetic private storage diagnostic') }
+const reject = async () => {
+  throw new Error('synthetic private storage diagnostic')
+}
 
 for (const stage of ['request', 'response'] as const) {
-  test('crash with a held PIN ' +stage+ ' cannot displace the next session', async () => {
+  test('crash with a held PIN ' + stage + ' cannot displace the next session', async () => {
     const { w, desk, c, store, deviceId } = await ready()
     const held = w.net.hold('pin-signin', stage)
     const pending = c.signIn(PIN)
@@ -56,22 +69,29 @@ for (const stage of ['request', 'response'] as const) {
     assert.equal(next.engine.isOpen, false)
     const duringRecovery = disk.record
     assert.equal(duringRecovery?.session, undefined)
-    assert.ok(disk.record?.retirement?.quietUntil>0)
+    assert.ok(disk.record?.retirement?.quietUntil > 0)
     assert.equal(w.server.liveSessions(deviceId).length, 1)
     await w.clock.advance(59_999)
-    assert.deepEqual(await next.controller.signIn(PIN), { ok: false, code: 'RETIREMENT_PENDING', retryAfterMs: 1 })
+    assert.deepEqual(await next.controller.signIn(PIN), {
+      ok: false,
+      code: 'RETIREMENT_PENDING',
+      retryAfterMs: 1
+    })
     await w.clock.advance(1)
     assert.equal(w.server.liveSessions(deviceId).length, 0)
     assert.deepEqual(await next.controller.signIn(PIN), ok)
     const heldHash = createHash('sha256').update(disk.record?.session?.refreshToken).digest('hex')
-    assert.deepEqual(w.server.liveSessions(deviceId).map(s => s.refreshHash), [heldHash])
+    assert.deepEqual(
+      w.server.liveSessions(deviceId).map(s => s.refreshHash),
+      [heldHash]
+    )
     assertNoLeaks(w, [desk, next], [PIN])
     next.controller.dispose()
   })
 }
 
 for (const stop of ['lock', 'signOut', 'cancelSignIn', 'suspend'] as const) {
-  test(stop+ ' during the challenge cancels immediately with no PIN or wait', async () => {
+  test(stop + ' during the challenge cancels immediately with no PIN or wait', async () => {
     const { w, desk, store, c } = await ready()
     const hold = w.net.hold('challenge', 'response')
     const pending = c.signIn(PIN)
@@ -90,7 +110,7 @@ for (const stop of ['lock', 'signOut', 'cancelSignIn', 'suspend'] as const) {
   })
 }
 
-test('signed PIN cannot leave while the final intent write is blocked, even across supersession', async() => {
+test('signed PIN cannot leave while the final intent write is blocked, even across supersession', async () => {
   const { w, desk, store, c } = await ready()
   const gate = barrier()
   let writing = false
@@ -118,7 +138,7 @@ test('signed PIN cannot leave while the final intent write is blocked, even acro
   c.dispose()
 })
 
-test('a delayed success after suspend and resume cannot reopen a session', async() => {
+test('a delayed success after suspend and resume cannot reopen a session', async () => {
   const { w, desk, c, store, deviceId } = await ready()
   const hold = w.net.hold('pin-signin', 'response')
   const pending = c.signIn(PIN)
@@ -138,7 +158,7 @@ test('a delayed success after suspend and resume cannot reopen a session', async
   c.dispose()
 })
 
-test('a failed intent never sends a PIN or grants authority', async() => {
+test('a failed intent never sends a PIN or grants authority', async () => {
   const { w, desk, store, c } = await ready()
   store.block = reject
   assert.deepEqual(desk.keep(await c.signIn(PIN)), unavailable)
@@ -149,23 +169,33 @@ test('a failed intent never sends a PIN or grants authority', async() => {
   c.dispose()
 })
 
-test('write failure after a successful PIN preserves recovery intent and never opens', async() => {
+test('write failure after a successful PIN preserves recovery intent and never opens', async () => {
   const { w, desk, store, c } = await ready()
-  store.block = async record => { if (record.session) await reject() }
+  store.block = async record => {
+    if (record.session) await reject()
+  }
   assert.deepEqual(await c.signIn(PIN), unavailable)
   assert.equal(desk.used['pin-signin'], 1)
-  assert.equal(desk.engine.calls.some(x => x.kind === 'open'), false)
-  assert.ok(store.record?.retirement?.quietUntil>0)
+  assert.equal(
+    desk.engine.calls.some(x => x.kind === 'open'),
+    false
+  )
+  assert.ok(store.record?.retirement?.quietUntil > 0)
   assert.equal(store.record?.session, undefined)
   assertNoLeaks(w, [desk], [PIN])
   c.dispose()
 })
 
-test('lock while a session write is outstanding supersedes adoption and is durable', async() => {
+test('lock while a session write is outstanding supersedes adoption and is durable', async () => {
   const { w, desk, store, c } = await ready()
   const gate = barrier()
   let committing = false
-  store.block = async record => { if (record.session) { committing = true; await gate.promise } }
+  store.block = async record => {
+    if (record.session) {
+      committing = true
+      await gate.promise
+    }
+  }
   const pending = c.signIn(PIN)
   await settle()
   assert.ok(committing)
@@ -175,7 +205,10 @@ test('lock while a session write is outstanding supersedes adoption and is durab
   await locked
   await settle()
   assert.deepEqual(await pending, cancelled)
-  assert.equal(desk.engine.calls.some(x => x.kind === 'open'), false)
+  assert.equal(
+    desk.engine.calls.some(x => x.kind === 'open'),
+    false
+  )
   assert.equal(store.record?.session, undefined)
   assert.equal(desk.phase(), 'locked')
   assertNoLeaks(w, [desk], [PIN])
@@ -183,32 +216,35 @@ test('lock while a session write is outstanding supersedes adoption and is durab
 })
 
 for (const action of ['lock', 'signOut', 'disconnect'] as const) {
-  test('failed ' +action+ ' persistence gates locally and never dispatches or restores an old grant', async() => {
-    const { w, desk, store, c } = await ready()
-    assert.deepEqual(await c.signIn(PIN), ok)
-    await settle()
-    store.block = reject
-    const result = c[action]()
-    assert.equal(desk.engine.isOpen, false)
-    await settle()
-    assert.deepEqual(await result, unavailable)
-    assert.equal(desk.used[action === 'signOut'?'signout': action], undefined)
-    assert.equal(c.binding(), null)
-    c.dispose()
-    const next = device(w, 'desk', store)
-    await next.controller.start()
-    assert.equal(next.engine.isOpen, false)
-    assertNoLeaks(w, [desk, next], [PIN])
-    next.controller.dispose()
-  })
+  test(
+    'failed ' + action + ' persistence gates locally and never dispatches or restores an old grant',
+    async () => {
+      const { w, desk, store, c } = await ready()
+      assert.deepEqual(await c.signIn(PIN), ok)
+      await settle()
+      store.block = reject
+      const result = c[action]()
+      assert.equal(desk.engine.isOpen, false)
+      await settle()
+      assert.deepEqual(await result, unavailable)
+      assert.equal(desk.used[action === 'signOut' ? 'signout' : action], undefined)
+      assert.equal(c.binding(), null)
+      c.dispose()
+      const next = device(w, 'desk', store)
+      await next.controller.start()
+      assert.equal(next.engine.isOpen, false)
+      assertNoLeaks(w, [desk, next], [PIN])
+      next.controller.dispose()
+    }
+  )
 }
 
-test('a failed lock send-intent cannot authorize the signed lock or a replacement PIN', async() => {
+test('a failed lock send-intent cannot authorize the signed lock or a replacement PIN', async () => {
   const { desk, c, store } = await ready()
   assert.deepEqual(await c.signIn(PIN), ok)
   await settle()
   store.block = async record => {
-    if ((record.retirement as { quietUntil: number }|undefined)?.quietUntil) await reject()
+    if ((record.retirement as { quietUntil: number } | undefined)?.quietUntil) await reject()
   }
   await c.lock()
   await settle()
@@ -220,30 +256,42 @@ test('a failed lock send-intent cannot authorize the signed lock or a replacemen
   c.dispose()
 })
 
-test('read failure and invalid records never start a new pairing over existing authority', async() => {
+test('read failure and invalid records never start a new pairing over existing authority', async () => {
   for (const bad of ['read', 'empty', 'malformed', 'mixed', 'wrong key', 'employee', 'origin'] as const) {
     const { w, c, store } = await ready()
     assert.deepEqual(await c.signIn(PIN), ok)
     await settle()
     c.dispose()
     const record = store.record!
-    if (bad === 'read') store.read = async() => { throw new Error('synthetic private storage diagnostic') }
+    if (bad === 'read')
+      store.read = async () => {
+        throw new Error('synthetic private storage diagnostic')
+      }
     if (bad === 'mixed') record.retirement = { kind: 'signout', quietUntil: 1 }
     if (bad === 'wrong key') record.enrolment.secret = 'invalid'
     if (bad === 'employee') record.enrolment.employeeId = w.server.addEmployee()
-    store.value = bad === 'malformed'?'{': bad === 'empty'?'': JSON.stringify(record)
+    store.value = bad === 'malformed' ? '{' : bad === 'empty' ? '' : JSON.stringify(record)
     const before = w.net.log.length
-    const next = device(w, bad === 'origin'?'different-origin': 'desk', store)
+    const next = device(w, bad === 'origin' ? 'different-origin' : 'desk', store)
     const status = await next.controller.start()
     assert.equal(status.lastError, 'STORAGE_UNAVAILABLE', bad)
     assert.equal(next.engine.isOpen, false, bad)
     assert.equal(w.net.log.length, before, bad)
-    assert.deepEqual(await next.controller.startPairing({ invitation: w.server.invite(w.server.addEmployee()), alias: 'new', hostname: 'example', os: 'windows', appVersion: '1' }), unavailable)
+    assert.deepEqual(
+      await next.controller.startPairing({
+        invitation: w.server.invite(w.server.addEmployee()),
+        alias: 'new',
+        hostname: 'example',
+        os: 'windows',
+        appVersion: '1'
+      }),
+      unavailable
+    )
     next.controller.dispose()
   }
 })
 
-test('two devices retain independent intents, nonces and employee bindings', async() => {
+test('two devices retain independent intents, nonces and employee bindings', async () => {
   const { w, c, desk, store, employee } = await ready()
   const second = device(w, 'other')
   await enrolAndSignIn(w, second, employee)
@@ -262,7 +310,7 @@ test('two devices retain independent intents, nonces and employee bindings', asy
   assert.notEqual(store.record?.enrolment.deviceId, second.store.record?.enrolment.deviceId)
   await w.clock.advance(60_000)
   assert.deepEqual(await c.signIn(PIN), ok)
-  const nonces = w.server.log.flatMap(x => x.nonce?[x.nonce]: [])
+  const nonces = w.server.log.flatMap(x => (x.nonce ? [x.nonce] : []))
   assert.equal(new Set(nonces).size, nonces.length)
   assertNoLeaks(w, [desk, second], [PIN])
   c.dispose()

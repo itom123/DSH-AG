@@ -22,19 +22,35 @@ function ordered(file, ...steps) {
 
 test('native checks the whole plan before fingerprint or dispatch and keeps output gates', () => {
   ordered(
-    'test-native', 'preflightScreens(process, packageInfo.version)', 'screens.verifyShell(screenEnv())',
-    'const build = await productFingerprint()', 'screens.verifyShell(env)', 'spawnSync(process.execPath',
-    'screens.verifyShell(env)', "check(\n  'DSH permissions'", 'runToolChecks(check)', 'runScreens(check)',
-    'verifyScreenFrames(files)', 'await productFingerprint()', 'verifyShared({'
+    'test-native',
+    'preflightScreens(process, packageInfo.version)',
+    'screens.verifyShell(screenEnv())',
+    'const build = await productFingerprint()',
+    'screens.verifyShell(env)',
+    'spawnSync(process.execPath',
+    'screens.verifyShell(env)',
+    "check(\n  'DSH permissions'",
+    'runToolChecks(check)',
+    'runScreens(check)',
+    'verifyScreenFrames(files)',
+    'await productFingerprint()',
+    'verifyShared({'
   )
 })
 
 test('Mac checks inputs before staging and verifies signed bytes around each dispatch', () => {
   ordered(
-    'test-mac', 'preflightScreens(process, packageInfo.version, process.argv.slice(2))',
-    'Require local Mac QA storage', 'mkdtempSync(join(', "await run('/usr/bin/ditto'",
-    "await run(sign, ['--verify', '--strict'", 'const info = await readInfo()', 'checkMacBackground(info)',
-    'verifyShell(options.env)', 'spawnSync(process.execPath, args, options)', 'verifyShell(options.env)',
+    'test-mac',
+    'preflightScreens(process, packageInfo.version, process.argv.slice(2))',
+    'Require local Mac QA storage',
+    'mkdtempSync(join(',
+    "await run('/usr/bin/ditto'",
+    "await run(sign, ['--verify', '--strict'",
+    'const info = await readInfo()',
+    'checkMacBackground(info)',
+    'verifyShell(options.env)',
+    'spawnSync(process.execPath, args, options)',
+    'verifyShell(options.env)',
     'checkScreenOutput(screen,'
   )
 })
@@ -57,9 +73,18 @@ const info = {
   CFBundleDisplayName: 'AG Capture',
   NSQuitAlwaysKeepsWindows: false
 }
-const xml = '<plist><dict>' + Object.entries(info).map(([key, value]) =>
-  '<key>' + key + '</key>' + (typeof value === 'boolean' ? '<' + value + '/>' : '<string>' + value + '</string>')
-).join('') + '</dict></plist>'
+const xml =
+  '<plist><dict>' +
+  Object.entries(info)
+    .map(
+      ([key, value]) =>
+        '<key>' +
+        key +
+        '</key>' +
+        (typeof value === 'boolean' ? '<' + value + '/>' : '<string>' + value + '</string>')
+    )
+    .join('') +
+  '</dict></plist>'
 
 // Use the guard's own two lists as the independent expected source set.
 const guard = readFileSync(new URL('screen-launch.mjs', import.meta.url), 'utf8')
@@ -71,8 +96,12 @@ function specimen(mode = 'direct') {
   const full = mode === 'customer'
   const scratch = root + (full ? '/.tmp-native-customer' : '/.tmp-native')
   const p = {
-    runtime: '/qa/resources/runtime', node: '/qa/resources/runtime/node', asar: '/qa/resources/app.asar',
-    dist: root + '/dist', evidence: '/qa/origin-mac', customerEvidence: '/qa/origin-customer-mac'
+    runtime: '/qa/resources/runtime',
+    node: '/qa/resources/runtime/node',
+    asar: '/qa/resources/app.asar',
+    dist: root + '/dist',
+    evidence: '/qa/origin-mac',
+    customerEvidence: '/qa/origin-customer-mac'
   }
   const folder = full ? p.customerEvidence : p.evidence
   const record = folder + '/build.json'
@@ -86,10 +115,18 @@ function specimen(mode = 'direct') {
   }
   add(headless)
   const build = {
-    ...mac, version, exit: 0, installedLauncher: false, beginSHA: add(folder + '/begin.json', '{}'),
+    ...mac,
+    version,
+    exit: 0,
+    installedLauncher: false,
+    beginSHA: add(folder + '/begin.json', '{}'),
     artifacts: {
-      customer: sha('main'), review: add(p.dist + '/main/review.mjs'), asar: add(p.asar),
-      node: add(p.node), runtime: tree(p.runtime), dist: tree(p.dist)
+      customer: sha('main'),
+      review: add(p.dist + '/main/review.mjs'),
+      asar: add(p.asar),
+      node: add(p.node),
+      runtime: tree(p.runtime),
+      dist: tree(p.dist)
     },
     files: {}
   }
@@ -97,12 +134,16 @@ function specimen(mode = 'direct') {
     build.files['desktop/' + name] = add(root + '/' + name)
   // The three fixed digests stand in for the unavailable runtime members.
   for (const [file, digest] of [
-    ['host.mjs', hostnet.HOST], ['startup-recovery.mjs', hostnet.RECOVERY], [hostnet.workspaceFile, hostnet.WORKSPACE]
-  ]) add(p.runtime + '/' + file, digest)
+    ['host.mjs', hostnet.HOST],
+    ['startup-recovery.mjs', hostnet.RECOVERY],
+    [hostnet.workspaceFile, hostnet.WORKSPACE]
+  ])
+    add(p.runtime + '/' + file, digest)
   const pin = add(record, JSON.stringify(build))
   const env = {
     AG_HEADLESS_SHELL: headless,
-    AG_SCREEN_MAC_SHA256: sha('signed'), AG_SCREEN_PLIST_SHA256: sha(xml),
+    AG_SCREEN_MAC_SHA256: sha('signed'),
+    AG_SCREEN_PLIST_SHA256: sha(xml),
     ...(mode === 'direct' && { AG_SCREEN_BUILD_SHA256: pin })
   }
   const args = mode === 'direct' ? direct : ['--origin-' + mode + '=' + pin]
@@ -134,8 +175,12 @@ function specimen(mode = 'direct') {
     add(shell, 'signed')
     add(plist, xml)
     return {
-      ...env, HOME: tmp + '/home', CFFIXED_USER_HOME: tmp + '/home', TMPDIR: tmp + '/',
-      AG_QA_ELECTRON: shell, AG_SHIPPED: p.runtime
+      ...env,
+      HOME: tmp + '/home',
+      CFFIXED_USER_HOME: tmp + '/home',
+      TMPDIR: tmp + '/',
+      AG_QA_ELECTRON: shell,
+      AG_SHIPPED: p.runtime
     }
   }
   const before = (options = args) => preflightScreens({ ...mac, env }, version, options, io)
@@ -144,7 +189,14 @@ function specimen(mode = 'direct') {
 
 test('full suites and mixed Mac requests stop before any file, stage or launch callback', () => {
   const { env } = specimen()
-  const untouched = new Proxy({}, { get() { assert.fail('unexpected I/O') } })
+  const untouched = new Proxy(
+    {},
+    {
+      get() {
+        assert.fail('unexpected I/O')
+      }
+    }
+  )
   const before = (host, args, patch = {}) =>
     preflightScreens({ ...host, env: { ...env, ...patch } }, version, args, untouched)
   assert.throws(() => before(windows, []), /HOLD: Windows/)
@@ -169,7 +221,10 @@ test('all three screen-only plans bind the right roles before a private Mac bund
   assert.equal(new Set(screenChecks.map(r => r.item)).size, 9)
   assert.equal(screenChecks.length, 11)
   assert.equal(new Set(screenChecks.flatMap(screenFrames)).size, 111)
-  assert.equal(screenChecks.reduce((n, r) => n + launchCount(r.name), 0), 26)
+  assert.equal(
+    screenChecks.reduce((n, r) => n + launchCount(r.name), 0),
+    26
+  )
   assert.equal(lab.length, 22)
   assert.equal(scripts.length, 4)
   for (const mode of ['direct', 'screens', 'customer']) {
@@ -181,7 +236,9 @@ test('all three screen-only plans bind the right roles before a private Mac bund
       ? commands(gate.origin[2], gate.full).map(a => a.slice(2))
       : screenChecks.map(r => screenArgs(r.name))
     for (const [i, { name }] of screenChecks.entries()) {
-      const customer = gate.full || ['mark', 'appearance'].includes(name) ||
+      const customer =
+        gate.full ||
+        ['mark', 'appearance'].includes(name) ||
         (gate.origin && ['approvals', 'indicators'].includes(name))
       assert.deepEqual(rows[i], [
         '--english',
@@ -222,7 +279,7 @@ test('every missing or changed input and late output collision aborts the plan b
   }
   for (const dir of [s.p.dist, s.p.runtime]) {
     const actual = s.io.trees
-    s.io.trees = name => name === dir ? [{ tree: sha('changed') }] : actual(name)
+    s.io.trees = name => (name === dir ? [{ tree: sha('changed') }] : actual(name))
     assert.throws(() => s.before(), /drift/)
     s.io.trees = actual
   }
@@ -263,7 +320,12 @@ test('independent post-sign bytes and top-level background settings gate first a
   const s = specimen()
   const gate = s.before()
   const child = s.stage()
-  for (const patch of [{ HOME: tmp }, { AG_SHIPPED: root }, { NODE_OPTIONS: 'x' }, { AG_QA_ELECTRON: headless }])
+  for (const patch of [
+    { HOME: tmp },
+    { AG_SHIPPED: root },
+    { NODE_OPTIONS: 'x' },
+    { AG_QA_ELECTRON: headless }
+  ])
     assert.throws(() => gate.verifyShell({ ...child, ...patch }))
   s.files.set(s.record, Buffer.from('changed'))
   assert.throws(() => gate.verifyShell(child))
@@ -274,14 +336,14 @@ test('no dispatch for an alias, linked signed input, non-executable or unsafe pi
     const s = specimen()
     const gate = s.before()
     const child = s.stage()
-    s.io.realpathSync = name => name === file ? name + '.alias' : name
+    s.io.realpathSync = name => (name === file ? name + '.alias' : name)
     assert.throws(() => gate.verifyShell(child), /Noncanonical/)
     s.io.realpathSync = name => name
     const stat = s.io.lstatSync
-    s.io.lstatSync = name => name === file ? { ...stat(name), nlink: 2 } : stat(name)
+    s.io.lstatSync = name => (name === file ? { ...stat(name), nlink: 2 } : stat(name))
     assert.throws(() => gate.verifyShell(child))
     if (file === shell) {
-      s.io.lstatSync = name => name === file ? { ...stat(name), mode: 0o600 } : stat(name)
+      s.io.lstatSync = name => (name === file ? { ...stat(name), mode: 0o600 } : stat(name))
       assert.throws(() => gate.verifyShell(child))
     }
   }

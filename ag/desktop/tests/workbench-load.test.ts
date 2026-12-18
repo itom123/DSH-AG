@@ -44,7 +44,11 @@ test('compile the real staged model client and reject the exact broken b020 and 
     for (const pkg of readdirSync(root)) {
       const source = join(root, pkg)
       const dest = join(dir, 'node_modules', '@deepseek-ai', pkg)
-      for (const rel of ['lib/client.js', 'lib/types/client.js', 'skills/dsh-doc/templates/decoration/client.js']) {
+      for (const rel of [
+        'lib/client.js',
+        'lib/types/client.js',
+        'skills/dsh-doc/templates/decoration/client.js'
+      ]) {
         if (!existsSync(join(source, rel))) continue
         stage(join(dest, 'package.json'), readFileSync(join(source, 'package.json'), 'utf8'))
         stage(join(dest, rel), readFileSync(join(source, rel), 'utf8'))
@@ -58,10 +62,20 @@ test('compile the real staged model client and reject the exact broken b020 and 
     const verify = () => verifyClients(dir, paths)
     assert.deepEqual(verify(), { browser: 111, modules: 12, templates: 1 })
     const esm = join(dir, 'node_modules/@deepseek-ai/dsh-agent-team/lib/types/client.js')
-    const example = join(dir, 'node_modules/@deepseek-ai/dsh-agent-preset/skills/dsh-doc/templates/decoration/client.js')
+    const example = join(
+      dir,
+      'node_modules/@deepseek-ai/dsh-agent-preset/skills/dsh-doc/templates/decoration/client.js'
+    )
     const direct = join(dir, 'node_modules/@deepseek-ai/dsh-client-ui-sidebar/lib/client.js')
     for (const file of [ag, model, direct, esm, example]) {
-      assert.throws(() => verifyClients(dir, paths.filter(p => p !== file)), /Missing required|inventory/)
+      assert.throws(
+        () =>
+          verifyClients(
+            dir,
+            paths.filter(p => p !== file)
+          ),
+        /Missing required|inventory/
+      )
       assert.throws(() => verifyClients(dir, [...paths, file]), /Duplicate client/)
     }
     function change(file: string, text: string, check: () => void) {

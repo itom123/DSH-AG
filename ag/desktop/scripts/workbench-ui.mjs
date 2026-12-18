@@ -822,15 +822,25 @@ export async function verifySubmission(api, directory, signal) {
   if (current && !/^ag-[1-9]\d*$/.test(current.provider) && !api.employee) return
   const zh = globalThis.document?.documentElement?.dataset?.agLocale === 'zh'
   const deny = () => {
-    throw Error(zh ? '请核对当前模型和费率。草稿已保留。' :
-      'Check the selected model and rates. Your draft has been kept.')
+    throw Error(
+      zh
+        ? '请核对当前模型和费率。草稿已保留。'
+        : 'Check the selected model and rates. Your draft has been kept.'
+    )
   }
   const check = () => {
     signal?.throwIfAborted()
     const state = read()
-    if (!current || state?.status !== 'ready' || state.pending || !state.routable ||
-        state.current?.provider !== current.provider || state.current.model !== current.model ||
-        state.current.reasoningEffort !== current.reasoningEffort) deny()
+    if (
+      !current ||
+      state?.status !== 'ready' ||
+      state.pending ||
+      !state.routable ||
+      state.current?.provider !== current.provider ||
+      state.current.model !== current.model ||
+      state.current.reasoningEffort !== current.reasoningEffort
+    )
+      deny()
   }
   check()
   const group = Number(current.provider.slice(3))
@@ -839,8 +849,15 @@ export async function verifySubmission(api, directory, signal) {
   const profile = reply?.result
   const scope = profile?.groups?.find(g => g.groupId === group)
   const row = profile?.catalogs?.[group]?.find(m => m.id === current.model)
-  if (!scope?.linked || scope.paused || scope.stale || scope.needsVerification || !row ||
-      (current.reasoningEffort !== undefined && !row.efforts?.includes(current.reasoningEffort))) deny()
+  if (
+    !scope?.linked ||
+    scope.paused ||
+    scope.stale ||
+    scope.needsVerification ||
+    !row ||
+    (current.reasoningEffort !== undefined && !row.efforts?.includes(current.reasoningEffort))
+  )
+    deny()
   return check
 }
 
@@ -1354,7 +1371,11 @@ function permissionResponse(source, replace) {
     '(settling || decoration.available(context)) &&'
   )
   const unchanged = 'face.getSnapshot()?.currentValue === value'
-  source = replace(source, unchanged, '(settling || ' + unchanged + ') && (!wholeLine || wholeLine.current())')
+  source = replace(
+    source,
+    unchanged,
+    '(settling || ' + unchanged + ') && (!wholeLine || wholeLine.current())'
+  )
   // A switch can change the projected value before the RPC reply. A lost
   // projection must still revoke the line even if it reappears in that turn.
   source = replace(
@@ -1685,8 +1706,10 @@ export function modelDisplay(groups, profile, scope = modelScope(profile), curre
     const byId = new Map(options.map(row => [row.id, row]))
     const stars = new Set(profile?.modelMemory?.[entry?.groupId]?.favourites)
     const title = entry?.group || group.name?.replace(/^AG_> · /, '') || group.id
-    const name = entry && profile.groups.some(g => g !== entry && g.group === title)
-      ? title + ' · #' + entry.groupId : title
+    const name =
+      entry && profile.groups.some(g => g !== entry && g.group === title)
+        ? title + ' · #' + entry.groupId
+        : title
     const agGroup = {
       id: group.id,
       name,
@@ -1697,9 +1720,7 @@ export function modelDisplay(groups, profile, scope = modelScope(profile), curre
       paused: entry?.paused === true,
       prices: new Map(),
       retained,
-      stale:
-        (!!profile && (!entry?.linked || !Array.isArray(rows))) ||
-        entry?.stale === true
+      stale: (!!profile && (!entry?.linked || !Array.isArray(rows))) || entry?.stale === true
     }
     return {
       ...group,
@@ -1709,8 +1730,13 @@ export function modelDisplay(groups, profile, scope = modelScope(profile), curre
         if (row && !agGroup.paused && !agGroup.stale) agGroup.prices.set(model.id, row.priceText)
         return {
           ...model,
-          name: row ? (row.detail ? row.name + ' · ' + row.detail : row.name)
-            : retained?.id === model.id ? retained.name : model.name,
+          name: row
+            ? row.detail
+              ? row.name + ' · ' + row.detail
+              : row.name
+            : retained?.id === model.id
+              ? retained.name
+              : model.name,
           starred: !!row && stars.has(model.id),
           vendor: row?.vendor ?? model.vendor,
           vendorId: row?.vendorId ?? model.vendorId,
@@ -1822,9 +1848,20 @@ export function modelQuote(group, id, profile, scope = modelScope(profile)) {
 // Page keys move the highlight only. Measure actual row positions, including
 // wrapped labels and intervening provider headings. Never simulate a click.
 export function modelListKey(event, list, items, active, highlight, search, busy) {
-  if (!list || active < 0 || !items[active] || event.altKey || event.ctrlKey ||
-      event.metaKey || event.shiftKey || event.defaultPrevented || event.isComposing ||
-      event.nativeEvent?.isComposing || event.keyCode === 229 || event.nativeEvent?.keyCode === 229)
+  if (
+    !list ||
+    active < 0 ||
+    !items[active] ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.shiftKey ||
+    event.defaultPrevented ||
+    event.isComposing ||
+    event.nativeEvent?.isComposing ||
+    event.keyCode === 229 ||
+    event.nativeEvent?.keyCode === 229
+  )
     return false
   const key = event.key
   const edge = key === 'Home' || key === 'End'
@@ -1875,17 +1912,30 @@ export function ModelRate({ react, children }) {
     return () => resize.disconnect()
   }, [])
   const h = react.createElement
-  const control = (key, text, label) => h('button', {
-    type: 'button', tabIndex: -1, 'data-rate-page': key, 'aria-label': label,
-    title: label + ' (' + key + ')', onMouseDown: e => e.preventDefault(),
-    onClick: e => {
-      e.stopPropagation()
-      pageModelQuote({ key, preventDefault() {}, stopPropagation() {} }, ref.current)
-    }
-  }, text)
-  return h('div', { ref, className: 'ag-rate-row' }, children,
+  const control = (key, text, label) =>
+    h(
+      'button',
+      {
+        type: 'button',
+        tabIndex: -1,
+        'data-rate-page': key,
+        'aria-label': label,
+        title: label + ' (' + key + ')',
+        onMouseDown: e => e.preventDefault(),
+        onClick: e => {
+          e.stopPropagation()
+          pageModelQuote({ key, preventDefault() {}, stopPropagation() {} }, ref.current)
+        }
+      },
+      text
+    )
+  return h(
+    'div',
+    { ref, className: 'ag-rate-row' },
+    children,
     control('PageUp', 'PgUp', zh ? '上一页费率' : 'Previous rates'),
-    control('PageDown', 'PgDn', zh ? '下一页费率' : 'Next rates'))
+    control('PageDown', 'PgDn', zh ? '下一页费率' : 'Next rates')
+  )
 }
 
 // Tab applies the current row in both DSH pickers. Read long quotes from
@@ -1923,7 +1973,9 @@ function quoteNote(identity) {
     '(0,react_jsx_runtime.jsx)(ModelRate,{react,children:' +
     '(0,react_jsx_runtime.jsx)("div",{role:"note",className:"ag-model-quote",' +
     '"aria-keyshortcuts":"PageUp PageDown",title:agQuote,children:agQuote})},' +
-    'JSON.stringify([' + identity + ',agQuote]))'
+    'JSON.stringify([' +
+    identity +
+    ',agQuote]))'
   )
 }
 
@@ -2153,9 +2205,8 @@ export function useFavouriteControl(react, item) {
   const [saving, setSaving] = react.useState(false)
   const busy = react.useRef(false)
   const zh = globalThis.document?.documentElement?.dataset?.agLocale === 'zh'
-  const label = item && (item.starred
-    ? zh ? '取消收藏' : 'Remove favourite'
-    : zh ? '收藏模型' : 'Add favourite')
+  const label =
+    item && (item.starred ? (zh ? '取消收藏' : 'Remove favourite') : zh ? '收藏模型' : 'Add favourite')
   const toggle = async event => {
     event.preventDefault()
     event.stopPropagation()
@@ -2164,7 +2215,7 @@ export function useFavouriteControl(react, item) {
     setSaving(true)
     setFailure(null)
     try {
-      if (!await item.toggle()) setFailure(item.model)
+      if (!(await item.toggle())) setFailure(item.model)
     } finally {
       busy.current = false
       setSaving(false)
@@ -2173,20 +2224,49 @@ export function useFavouriteControl(react, item) {
   const h = react.createElement
   return {
     key(event) {
-      if (!item || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 ||
-          !event.altKey || !event.shiftKey || event.metaKey || event.ctrlKey || event.code !== 'KeyF') return false
+      if (
+        !item ||
+        event.isComposing ||
+        event.nativeEvent?.isComposing ||
+        event.keyCode === 229 ||
+        !event.altKey ||
+        !event.shiftKey ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.code !== 'KeyF'
+      )
+        return false
       void toggle(event)
       return true
     },
-    button: item && h('div', { className: 'ag-model-favourite' },
-      h('button', {
-        type: 'button', tabIndex: -1, 'aria-pressed': item.starred, 'aria-disabled': saving,
-        'aria-keyshortcuts': 'Alt+Shift+F', 'aria-label': label + ' · ' + item.model,
-        title: label + ' · ' + item.model + '  (Alt+Shift+F)',
-        onMouseDown: ev => ev.preventDefault(), onClick: toggle
-      }, h('span', { 'aria-hidden': true }, item.starred ? '★' : '☆'),
-      h('bdi', null, label), h('kbd', null, 'Alt+Shift+F')),
-      h('span', { role: 'status' }, failure === item.model ? (zh ? '未保存，请重试' : 'Not saved. Try again.') : ''))
+    button:
+      item &&
+      h(
+        'div',
+        { className: 'ag-model-favourite' },
+        h(
+          'button',
+          {
+            type: 'button',
+            tabIndex: -1,
+            'aria-pressed': item.starred,
+            'aria-disabled': saving,
+            'aria-keyshortcuts': 'Alt+Shift+F',
+            'aria-label': label + ' · ' + item.model,
+            title: label + ' · ' + item.model + '  (Alt+Shift+F)',
+            onMouseDown: ev => ev.preventDefault(),
+            onClick: toggle
+          },
+          h('span', { 'aria-hidden': true }, item.starred ? '★' : '☆'),
+          h('bdi', null, label),
+          h('kbd', null, 'Alt+Shift+F')
+        ),
+        h(
+          'span',
+          { role: 'status' },
+          failure === item.model ? (zh ? '未保存，请重试' : 'Not saved. Try again.') : ''
+        )
+      )
   }
 }
 
@@ -2210,7 +2290,9 @@ function modelCommandView(source, replace) {
       ')(agView?.detached?[]:!state.options.length&&agView?agView.headings:' +
       '(groups.length?groups:state.options).map(block=>block.group),react_jsx_runtime.jsx):null;' +
       'const agNotice=agView?.issue(rows[state.active]),agQuote=agView?.quote(rows[state.active]);' +
-      'const agStar=(' + useFavouriteControl + ')(react,agView?.favourite?.(rows[state.active]));'
+      'const agStar=(' +
+      useFavouriteControl +
+      ')(react,agView?.favourite?.(rows[state.active]));'
   )
   const card = 'ref:cardRef,className:PopupSelectView_module_css_default.card'
   source = replace(source, card, '"data-ag-model-popup":agTitles?"":void 0,' + card)
@@ -2299,8 +2381,10 @@ export async function selectRemembered(directory, choice, profile, effort = fals
   const row = profile?.catalogs?.[group]?.find(m => m.id === choice.model)
   if (!row) throw Error(modelWarning())
   const prior = profile.modelMemory?.[group]?.preferences?.find(m => m.id === choice.model)
-  const selection = !effort && prior?.effort && row.efforts?.includes(prior.effort)
-    ? { ...choice, reasoningEffort: prior.effort } : choice
+  const selection =
+    !effort && prior?.effort && row.efforts?.includes(prior.effort)
+      ? { ...choice, reasoningEffort: prior.effort }
+      : choice
   const result = directory.select(selection)
   const generation = directory.generation
   const outcome = await result
@@ -2312,15 +2396,25 @@ export async function selectRemembered(directory, choice, profile, effort = fals
       unsubscribe?.()
       return true
     }
-    if (state.status !== 'ready' || state.pending || !state.routable ||
-        state.current?.provider !== selection.provider || state.current.model !== selection.model ||
-        state.current.reasoningEffort !== selection.reasoningEffort) return false
+    if (
+      state.status !== 'ready' ||
+      state.pending ||
+      !state.routable ||
+      state.current?.provider !== selection.provider ||
+      state.current.model !== selection.model ||
+      state.current.reasoningEffort !== selection.reasoningEffort
+    )
+      return false
     unsubscribe?.()
-    void api.rememberModel({
-      group, model: row.id, sequence: profile.catalogSequence,
-      ...(effort && { effort: selection.reasoningEffort ?? null }),
-      ...(row.vendorId && { category: row.vendorId })
-    }).catch(() => {})
+    void api
+      .rememberModel({
+        group,
+        model: row.id,
+        sequence: profile.catalogSequence,
+        ...(effort && { effort: selection.reasoningEffort ?? null }),
+        ...(row.vendorId && { category: row.vendorId })
+      })
+      .catch(() => {})
     return true
   }
   if (!commit()) unsubscribe = directory.store.subscribe(commit)
@@ -2370,12 +2464,21 @@ function modelPicker(source, replace) {
       'family===""?(agZh()?"其他模型":"Other models"):name;'
   )
   const providers = 'const groups=(0,react.useMemo)(()=>orderModelProviders(state.groups)'
-  source = replace(source, 'select:selection=>available?directory.select(selection)',
-    'select:(selection,profile,effort)=>available?selectRemembered(directory,selection,profile,effort)')
-  source = replace(source, 'select(selection).then(settleSelection)',
-    'select(selection,agView.profile,state.current?.provider===selection.provider&&state.current.model===selection.model).then(settleSelection)')
-  source = replace(source, 'const result=await directory.select(selection);',
-    'const result=await selectRemembered(directory,selection,fresh?.result);')
+  source = replace(
+    source,
+    'select:selection=>available?directory.select(selection)',
+    'select:(selection,profile,effort)=>available?selectRemembered(directory,selection,profile,effort)'
+  )
+  source = replace(
+    source,
+    'select(selection).then(settleSelection)',
+    'select(selection,agView.profile,state.current?.provider===selection.provider&&state.current.model===selection.model).then(settleSelection)'
+  )
+  source = replace(
+    source,
+    'const result=await directory.select(selection);',
+    'const result=await selectRemembered(directory,selection,fresh?.result);'
+  )
   source = replace(
     source,
     providers,
@@ -2420,7 +2523,9 @@ function modelPicker(source, replace) {
       'groups.some(g=>g.agGroup?.paused)?modelWarning("paused"):' +
       'agView.error||(groups.some(g=>g.agGroup?.stale)||agView.scope===null?modelWarning():void 0));' +
       'const agQuote=!agView.pending&&!agNotice&&modelQuote(agGroup,agActive?.model,agView.profile,agView.scope);' +
-      'const agStar=(' + useFavouriteControl + ')(react,pane.kind==="model"&&agGroup&&!agNotice&&!agView.pending?' +
+      'const agStar=(' +
+      useFavouriteControl +
+      ')(react,pane.kind==="model"&&agGroup&&!agNotice&&!agView.pending?' +
       'modelFavourite(globalThis.__AG_PRODUCT__,agView.profile,Number(agGroup.id.slice(3)),agActive?.model):null);' +
       'const reasoning=currentChoice?.model.reasoning;'
   )
@@ -2434,19 +2539,22 @@ function modelPicker(source, replace) {
   source = replace(source, 'children:[showSearch&&', 'children:[agTitles.title,agStar.button,showSearch&&')
   // Recheck the active row when a quote wraps, a disclosure changes height,
   // the window resizes or DPI changes. Do not scroll the chat behind it.
-  source = replace(source,
+  source = replace(
+    source,
     'if(open&&pane.kind===`model`&&activeModelIndex>=0)itemRefs.current[activeModelIndex]?.scrollIntoView({block:`nearest`})',
     'if(!open||pane.kind!=="model"||activeModelIndex<0)return;' +
-    'const list=groupsRef.current,row=itemRefs.current[activeModelIndex];if(!list||!row)return;' +
-    'const reveal=()=>{if(activeModelIndex===0)list.scrollTop=0;' +
-    'row.scrollIntoView({block:"nearest",inline:"nearest",container:"nearest"})};' +
-    'reveal();if(typeof ResizeObserver==="undefined")return;' +
-    'const observer=new ResizeObserver(reveal);observer.observe(list);observer.observe(row);return()=>observer.disconnect()')
+      'const list=groupsRef.current,row=itemRefs.current[activeModelIndex];if(!list||!row)return;' +
+      'const reveal=()=>{if(activeModelIndex===0)list.scrollTop=0;' +
+      'row.scrollIntoView({block:"nearest",inline:"nearest",container:"nearest"})};' +
+      'reveal();if(typeof ResizeObserver==="undefined")return;' +
+      'const observer=new ResizeObserver(reveal);observer.observe(list);observer.observe(row);return()=>observer.disconnect()'
+  )
   const keys = 'const onRootKeyDown=event=>{if(event.nativeEvent.isComposing)return;'
   source = replace(
     source,
     keys,
-    keys + 'if(open&&agStar.key(event))return;if(open&&pane.kind==="model"){' +
+    keys +
+      'if(open&&agStar.key(event))return;if(open&&pane.kind==="model"){' +
       'if(agQuote&&pageModelQuote(event,menuRef.current))return;' +
       'if(modelListKey(event,groupsRef.current,itemRefs.current.slice(0,visibleModels.length),' +
       'activeModelIndex,setHighlightedIndex,showSearch?searchRef.current:null,busy))return;}'
@@ -2537,11 +2645,16 @@ function modelPicker(source, replace) {
     'group:{name:group.key??group.id,label:agHeading(group.family,name),agGroup:group.agGroup},' +
       'agModelId:model.id,agProvider:group.id'
   )
-  source = replace(source,
+  source = replace(
+    source,
     'children:renderModelLabel(group.provider,model,`option`,selected)',
-    'children:[model.starred?"★ ":null,renderModelLabel(group.provider,model,`option`,selected)]')
-  source = replace(source, 'label:model.name,group:{name:group.key',
-    'label:(model.starred?"★ ":"")+model.name,group:{name:group.key')
+    'children:[model.starred?"★ ":null,renderModelLabel(group.provider,model,`option`,selected)]'
+  )
+  source = replace(
+    source,
+    'label:model.name,group:{name:group.key',
+    'label:(model.starred?"★ ":"")+model.name,group:{name:group.key'
+  )
   const resolve = 'const selection=selectionOf(directory.store.getSnapshot(),option.id);'
   source = replace(
     source,
@@ -3078,82 +3191,153 @@ function AgLightboxImage({ node, dismiss }) {
       live.current = null
     }
   }, [])
-  const button = (command, title, text) => h('button', {
-    type: 'button', 'aria-label': title, title, onClick: () => live.current?.step(command)
-  }, text)
-  return h('div', { className: 'ag-image-viewer' },
-    h('div', {
-      className: 'ag-image-canvas', tabIndex: 0, ref: port,
-      onMouseDown: event => { if (event.target === event.currentTarget) dismiss() }
-    }, node),
-    h('div', { className: 'ag-visual-bar' },
+  const button = (command, title, text) =>
+    h(
+      'button',
+      {
+        type: 'button',
+        'aria-label': title,
+        title,
+        onClick: () => live.current?.step(command)
+      },
+      text
+    )
+  return h(
+    'div',
+    { className: 'ag-image-viewer' },
+    h(
+      'div',
+      {
+        className: 'ag-image-canvas',
+        tabIndex: 0,
+        ref: port,
+        onMouseDown: event => {
+          if (event.target === event.currentTarget) dismiss()
+        }
+      },
+      node
+    ),
+    h(
+      'div',
+      { className: 'ag-visual-bar' },
       button('-', zh ? '缩小' : 'Zoom out', '−'),
       button(1, zh ? '原始尺寸' : 'Actual size', Math.round(scale * 100) + '%'),
       button('+', zh ? '放大' : 'Zoom in', '+'),
-      button('fit', zh ? '适应窗口' : 'Fit window', zh ? '适应窗口' : 'Fit window')))
+      button('fit', zh ? '适应窗口' : 'Fit window', zh ? '适应窗口' : 'Fit window')
+    )
+  )
 }
 
 function lightboxZoom(source, replace) {
   const start = 'function ImageLightbox({src,alt,labels,onClose,contextMenuProps})'
-  source = replace(source, start, [imageFit, pinImagePoint, bindImageViewport, AgLightboxImage, start].join('\n'))
-  const image = '(0,react_jsx_runtime.jsx)(`img`,{className:ImageLightbox_module_css_default.image,src,alt,...contextMenuProps})'
-  source = replace(source, image,
-    '(0,react_jsx_runtime.jsx)(AgLightboxImage,{node:' + image + ',dismiss:onClose},src)')
+  source = replace(
+    source,
+    start,
+    [imageFit, pinImagePoint, bindImageViewport, AgLightboxImage, start].join('\n')
+  )
+  const image =
+    '(0,react_jsx_runtime.jsx)(`img`,{className:ImageLightbox_module_css_default.image,src,alt,...contextMenuProps})'
+  source = replace(
+    source,
+    image,
+    '(0,react_jsx_runtime.jsx)(AgLightboxImage,{node:' + image + ',dismiss:onClose},src)'
+  )
   const tab = 'if(event.key===`Tab`){event.preventDefault();closeRef.current?.focus()}'
-  return replace(source, tab,
+  return replace(
+    source,
+    tab,
     'if(event.key===`Tab`){event.preventDefault();const shell=closeRef.current?.closest(\'[role="dialog"]\');' +
-    'const steps=[...shell?.querySelectorAll(\'.ag-image-canvas,button:not(:disabled)\')??[]];' +
-    'const index=steps.indexOf(document.activeElement);' +
-    '(steps[(index+(event.shiftKey?-1:1)+steps.length)%steps.length]??closeRef.current)?.focus()}')
+      "const steps=[...shell?.querySelectorAll('.ag-image-canvas,button:not(:disabled)')??[]];" +
+      'const index=steps.indexOf(document.activeElement);' +
+      '(steps[(index+(event.shiftKey?-1:1)+steps.length)%steps.length]??closeRef.current)?.focus()}'
+  )
 }
 
 // Image previews alone use ordinary wheel zoom. Keep ZoomViewport's native
 // controls, keyboard menu and per-tab preferences, and keep the original
 // LoadedImage file, drag, context menu, and pan binding intact.
 function imagePreviewClient(source, replace) {
-  const change = (before, after) => { source = replace(source, before, after) }
+  const change = (before, after) => {
+    source = replace(source, before, after)
+  }
   const factory = 'factory:require=>{'
   change(factory, factory + imageFit + '\n' + pinImagePoint + '\n')
-  change('setWidth(event.currentTarget.naturalWidth);setState(`ready`)',
-    'setImageHeight(event.currentTarget.naturalHeight);setWidth(event.currentTarget.naturalWidth);setState(`ready`)')
-  change('const releasePan=(0,react.useRef)(void 0);',
-    'const[imageHeight,setImageHeight]=(0,react.useState)();const releasePan=(0,react.useRef)(void 0);')
-  change('intrinsicWidth:width,horizontalInset:24,labels,signal,scrollportRef',
-    'intrinsicWidth:width,imageHeight,horizontalInset:24,labels,signal,scrollportRef')
+  change(
+    'setWidth(event.currentTarget.naturalWidth);setState(`ready`)',
+    'setImageHeight(event.currentTarget.naturalHeight);setWidth(event.currentTarget.naturalWidth);setState(`ready`)'
+  )
+  change(
+    'const releasePan=(0,react.useRef)(void 0);',
+    'const[imageHeight,setImageHeight]=(0,react.useState)();const releasePan=(0,react.useRef)(void 0);'
+  )
+  change(
+    'intrinsicWidth:width,horizontalInset:24,labels,signal,scrollportRef',
+    'intrinsicWidth:width,imageHeight,horizontalInset:24,labels,signal,scrollportRef'
+  )
   // The width-only CSS rule still applies to PDF, sheets and other documents.
-  change('style:{"--document-zoom-width":`${width??0}px`}',
-    'style:{width:"calc(var(--document-zoom-width) * var(--document-zoom))","--document-zoom-width":`${width??0}px`}')
-  change('const fitZoom=fitWidthZoom(viewportWidth,props.intrinsicWidth,props.horizontalInset);',
+  change(
+    'style:{"--document-zoom-width":`${width??0}px`}',
+    'style:{width:"calc(var(--document-zoom-width) * var(--document-zoom))","--document-zoom-width":`${width??0}px`}'
+  )
+  change(
+    'const fitZoom=fitWidthZoom(viewportWidth,props.intrinsicWidth,props.horizontalInset);',
     'const[viewportHeight,setViewportHeight]=(0,react.useState)(0);' +
-    'const agImage=!!props.imageHeight;' +
-    'const agFitLabel=document.documentElement.dataset.agLocale==="zh"?"适应窗口":"Fit window";' +
-    'const fitZoom=agImage?imageFit(viewportWidth-24,viewportHeight-24,props.intrinsicWidth,props.imageHeight):' +
-    'fitWidthZoom(viewportWidth,props.intrinsicWidth,props.horizontalInset);')
-  change('setViewportWidth(node.clientWidth)', 'setViewportWidth(node.clientWidth);if(props.imageHeight)setViewportHeight(node.clientHeight)')
-  change('return()=>{observer.disconnect()}},[]);(0,react.useEffect)(()=>{if(pinchTimer.current',
-    'return()=>{observer.disconnect()}},[props.imageHeight]);(0,react.useEffect)(()=>{if(pinchTimer.current')
-  change('const previous=zoomRef.current;next=Math.min(',
+      'const agImage=!!props.imageHeight;' +
+      'const agFitLabel=document.documentElement.dataset.agLocale==="zh"?"适应窗口":"Fit window";' +
+      'const fitZoom=agImage?imageFit(viewportWidth-24,viewportHeight-24,props.intrinsicWidth,props.imageHeight):' +
+      'fitWidthZoom(viewportWidth,props.intrinsicWidth,props.horizontalInset);'
+  )
+  change(
+    'setViewportWidth(node.clientWidth)',
+    'setViewportWidth(node.clientWidth);if(props.imageHeight)setViewportHeight(node.clientHeight)'
+  )
+  change(
+    'return()=>{observer.disconnect()}},[]);(0,react.useEffect)(()=>{if(pinchTimer.current',
+    'return()=>{observer.disconnect()}},[props.imageHeight]);(0,react.useEffect)(()=>{if(pinchTimer.current'
+  )
+  change(
+    'const previous=zoomRef.current;next=Math.min(',
     'const previous=zoomRef.current;const image=node.hasAttribute("data-ag-image-port")&&node.querySelector("[data-image-preview] [data-document-zoom-surface] img");' +
-    'const restore=image&&pinImagePoint(node,image,clientX,clientY);next=Math.min(')
+      'const restore=image&&pinImagePoint(node,image,clientX,clientY);next=Math.min('
+  )
   const minimum = '_deepseek_ai_dsh_client_ui_primitives_client.DOCUMENT_ZOOM.minimum'
-  change('Math.max(' + minimum + ',next)',
-    'Math.max(image?Math.min(' + minimum + ',imageFit(node.clientWidth-24,node.clientHeight-24,image.naturalWidth,image.naturalHeight)):' + minimum + ',next)')
-  change('const anchor=pointerAnchor(bounds.left+x,bounds.top+y);',
-    'const anchor=image?void 0:pointerAnchor(bounds.left+x,bounds.top+y);')
-  change('if(anchor===void 0){node.scrollLeft=', 'if(restore)restore();else if(anchor===void 0){node.scrollLeft=')
-  change('if(!event.ctrlKey||props.signal.aborted)return;event.preventDefault();showControls();',
+  change(
+    'Math.max(' + minimum + ',next)',
+    'Math.max(image?Math.min(' +
+      minimum +
+      ',imageFit(node.clientWidth-24,node.clientHeight-24,image.naturalWidth,image.naturalHeight)):' +
+      minimum +
+      ',next)'
+  )
+  change(
+    'const anchor=pointerAnchor(bounds.left+x,bounds.top+y);',
+    'const anchor=image?void 0:pointerAnchor(bounds.left+x,bounds.top+y);'
+  )
+  change(
+    'if(anchor===void 0){node.scrollLeft=',
+    'if(restore)restore();else if(anchor===void 0){node.scrollLeft='
+  )
+  change(
+    'if(!event.ctrlKey||props.signal.aborted)return;event.preventDefault();showControls();',
     'const image=node.hasAttribute("data-ag-image-port");if((!image&&!event.ctrlKey)||props.signal.aborted)return;' +
-    'event.preventDefault();if(image)event.stopPropagation();showControls();')
-  change('"data-document-zoom-scrollport":true,children:props.children',
+      'event.preventDefault();if(image)event.stopPropagation();showControls();'
+  )
+  change(
+    '"data-document-zoom-scrollport":true,children:props.children',
     '"data-document-zoom-scrollport":true,"data-ag-image-port":agImage?"":void 0,' +
-    'style:agImage?{height:"calc(100% - 56px)",overscrollBehavior:"contain",overflowAnchor:"none",scrollbarWidth:"none"}:void 0,' +
-    'children:props.children')
-  change('fit:{label:props.labels.fitWidth,selected:modeRef.current',
-    'fit:{label:agImage?agFitLabel:props.labels.fitWidth,selected:modeRef.current')
-  change('visible:controlsVisible,onZoom:setZoom,onActiveChange:handleControlsActive})]})}',
+      'style:agImage?{height:"calc(100% - 56px)",overscrollBehavior:"contain",overflowAnchor:"none",scrollbarWidth:"none"}:void 0,' +
+      'children:props.children'
+  )
+  change(
+    'fit:{label:props.labels.fitWidth,selected:modeRef.current',
+    'fit:{label:agImage?agFitLabel:props.labels.fitWidth,selected:modeRef.current'
+  )
+  change(
+    'visible:controlsVisible,onZoom:setZoom,onActiveChange:handleControlsActive})]})}',
     'visible:agImage||controlsVisible,onZoom:setZoom,onActiveChange:handleControlsActive}),' +
-    'agImage&&(0,react_jsx_runtime.jsx)("button",{type:"button",className:"ag-image-fit",title:agFitLabel,' +
-    '"aria-label":agFitLabel,onClick:fitWidth,children:agFitLabel})]})}')
+      'agImage&&(0,react_jsx_runtime.jsx)("button",{type:"button",className:"ag-image-fit",title:agFitLabel,' +
+      '"aria-label":agFitLabel,onClick:fitWidth,children:agFitLabel})]})}'
+  )
   return source
 }
 
@@ -3251,7 +3435,8 @@ export function supportEntries(replace) {
             admitOnce +
             ')(session,content,mode,signal,submission,ownership,()=>this.input.for(this.ctx.get("sessions").scope(session.sessionId)),' +
             realmLedger() +
-            ',15000,()=>(' + verifySubmission +
+            ',15000,()=>(' +
+            verifySubmission +
             ')(globalThis.__AG_PRODUCT__,this.ctx.get("modelDirectories")?.directoryFor(session.sessionId),signal))'
         )
         source = replace(
@@ -3394,11 +3579,15 @@ export function supportEntries(replace) {
     [
       'dsh-client-ui-plugin-manager',
       '0fad6320d976c3d4ccf66793d7215a4ca34ec8ff4621a628c2c81fda96cf82a4',
-      source => replace(source, 'ctx.reflect.provide(`pluginNavigation`,{openList,',
-        'ctx.reflect.provide(`pluginNavigation`,{openList,' +
-        'openWebSearch:()=>{if(!ctx.slots.entries("plugins.item").some(item=>item.options.id==="web-search"))return false;' +
-        'openList();instance.actions.setView({kind:"item",id:"web-search"});return true},' +
-        'openConnectors:page=>{openList();instance.actions.setTab(`connectors`);if(page)instance.actions.setView({kind:`tabPage`,tab:`connectors`,page})},')
+      source =>
+        replace(
+          source,
+          'ctx.reflect.provide(`pluginNavigation`,{openList,',
+          'ctx.reflect.provide(`pluginNavigation`,{openList,' +
+            'openWebSearch:()=>{if(!ctx.slots.entries("plugins.item").some(item=>item.options.id==="web-search"))return false;' +
+            'openList();instance.actions.setView({kind:"item",id:"web-search"});return true},' +
+            'openConnectors:page=>{openList();instance.actions.setTab(`connectors`);if(page)instance.actions.setView({kind:`tabPage`,tab:`connectors`,page})},'
+        )
     ],
     [
       'dsh-client-ui-plugin-recommendations',

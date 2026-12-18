@@ -126,12 +126,12 @@ export function mountServices(win, view, host, base, product, menu = () => {}, a
       showing = true
       const text = ring.read()
       void ask({
-          message: tr('会话诊断'),
-          detail: tr('仅复制本窗口近期状态。没有对话、文件名、账户和原始请求编号。'),
-          buttons: [tr('取消'), tr('复制诊断')],
-          defaultId: 0,
-          cancelId: 0
-        })
+        message: tr('会话诊断'),
+        detail: tr('仅复制本窗口近期状态。没有对话、文件名、账户和原始请求编号。'),
+        buttons: [tr('取消'), tr('复制诊断')],
+        defaultId: 0,
+        cancelId: 0
+      })
         .then(({ response }) => {
           if (response === 1 && !gone()) clipboard.writeText(text)
         })
@@ -171,17 +171,25 @@ export function mountServices(win, view, host, base, product, menu = () => {}, a
     listen(contents, 'input-event', (_event, input) => updateGesture.input(input.type))
     handle('ag:updates', (...args) => {
       const [op, token] = args
-      if ((op === 'consent' ? args.length !== 2 : args.length !== 1) ||
-          !['read','check','consent','cancel'].includes(op)) throw Error('Denied')
-      if (op === 'consent' && !updateGesture.take(owner.isFocused() && owner.isEnabled())) throw Error('Denied')
+      if (
+        (op === 'consent' ? args.length !== 2 : args.length !== 1) ||
+        !['read', 'check', 'consent', 'cancel'].includes(op)
+      )
+        throw Error('Denied')
+      if (op === 'consent' && !updateGesture.take(owner.isFocused() && owner.isEnabled()))
+        throw Error('Denied')
       return applicationUpdates.request(op, token)
     })
-    cleanup.push(applicationUpdates.watch(view => {
-      if (!gone()) contents.send('ag:updates-view', view)
-    }))
+    cleanup.push(
+      applicationUpdates.watch(view => {
+        if (!gone()) contents.send('ag:updates-view', view)
+      })
+    )
     // Same origin/top-frame guard as the native file and product controls.
     // No arbitrary channel, generation, path or account operation is exposed.
-    handle('ag:window-controls', (...args) => windowCommand(windowControls, view.getVisible() && win.isEnabled(), args))
+    handle('ag:window-controls', (...args) =>
+      windowCommand(windowControls, view.getVisible() && win.isEnabled(), args)
+    )
     handle('ag:product', product.request)
     cleanup.push(product.dispose)
     installDesktopDirectoryPicker(getWindow)

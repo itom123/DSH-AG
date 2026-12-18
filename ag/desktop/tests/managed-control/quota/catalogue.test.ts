@@ -134,10 +134,9 @@ test('catalogue strictness: shape, ids, ceilings, and C null lists', () => {
     [cat({ chat_models: [' padded'] }), r('invalid_value', '$.chat_models[0]', 'chat_models')],
     [cat({ chat_models: ['padded '] }), r('invalid_value', '$.chat_models[0]', 'chat_models')],
     [cat({ chat_models: ['tab\there'] }), r('invalid_value', '$.chat_models[0]', 'chat_models')],
-    [cat({ chat_models: ['zero​width'] }), r('invalid_value', '$.chat_models[0]', 'chat_models')],
-    [cat({ chat_models: ['rtl‮override'] }), r('invalid_value', '$.chat_models[0]', 'chat_models')],
-    [cat({ chat_models: ['line
-separator'] }), r('invalid_value', '$.chat_models[0]', 'chat_models')],
+    [cat({ chat_models: ['zero\u200bwidth'] }), r('invalid_value', '$.chat_models[0]', 'chat_models')],
+    [cat({ chat_models: ['rtl\u202eoverride'] }), r('invalid_value', '$.chat_models[0]', 'chat_models')],
+    [cat({ chat_models: ['line\nseparator'] }), r('invalid_value', '$.chat_models[0]', 'chat_models')],
     [cat({ chat_models: ['gpt-*'] }), r('invalid_value', '$.chat_models[0]', 'chat_models')],
     [cat({ chat_models: ['x'.repeat(256)] }), r('invalid_value', '$.chat_models[0]', 'chat_models')],
     [cat({ chat_models: ['模'.repeat(86)] }), r('invalid_value', '$.chat_models[0]', 'chat_models')],

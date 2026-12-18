@@ -221,7 +221,10 @@ export async function exercise(test = {}) {
 const all = await exercise()
 assert.deepEqual(all.actions, ['preflight', 'open', 'take'])
 assert.deepEqual(all.groups, rows)
-assert.deepEqual(all.outputs, screenChecks.map(row => row.name))
+assert.deepEqual(
+  all.outputs,
+  screenChecks.map(row => row.name)
+)
 assert.equal(all.shells, 44)
 assert.equal(all.sources, 23)
 assert.deepEqual(all.confirmations, [

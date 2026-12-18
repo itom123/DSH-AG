@@ -34,7 +34,11 @@ test('reviewed observer, launcher, batch and lock still match the held source', 
   assert.equal(tracked.length, 25)
   for (const [name, bytes] of tracked) assert.equal(sha(bytes), reviewed.source[name], name)
   assert.match(source(observer).toString(), /^const approvedBinding = null$/m)
-  assert.ok(source(observer).toString().includes("const reviewedBinding = '" + digest + "'"))
+  assert.ok(
+    source(observer)
+      .toString()
+      .includes("const reviewedBinding = '" + digest + "'")
+  )
   assert.match(source('tests/lab/electron-native.mjs').toString(), /if \(screen\) checkScreenObserver\(/)
   assert.match(
     source('scripts/screen-preflight.mjs').toString(),
@@ -420,7 +424,10 @@ test('only guarded creation four measures two ordered pairs before the final shu
     const pair = await fourth.icons(dark)
     assert.deepEqual(
       pair.map(x => [x.label, x.width]),
-      [['small', 16], ['large', 32]]
+      [
+        ['small', 16],
+        ['large', 32]
+      ]
     )
   }
   fourth.close()
@@ -431,12 +438,15 @@ test('only guarded creation four measures two ordered pairs before the final shu
     [4, true, 0],
     [4, true, 1]
   ])
-  assert.deepEqual([...d.writes.keys()].map(p => win32.basename(p)), [
-    'window-art-light-small.png',
-    'window-art-light-large.png',
-    'window-art-dark-small.png',
-    'window-art-dark-large.png'
-  ])
+  assert.deepEqual(
+    [...d.writes.keys()].map(p => win32.basename(p)),
+    [
+      'window-art-light-small.png',
+      'window-art-light-large.png',
+      'window-art-dark-small.png',
+      'window-art-dark-large.png'
+    ]
+  )
   // Admission, two checks per creation, each sample and final replay.
   assert.deepEqual(d.trace, ['load', ...Array(1 + 8 + 4 + 1).fill('verify')])
 })

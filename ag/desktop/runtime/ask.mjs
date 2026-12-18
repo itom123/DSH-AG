@@ -390,8 +390,11 @@ export async function apply(ctx) {
         ? args
         : ctx.get('subagentModelSelection')?.defaultRoute()
     const target = route ?? call.agent?.model?.current?.() ?? stage
-    if (!(target.provider === stage.provider && stage.models.has(target.model)) &&
-        stage.delegated?.(target) !== true) return null
+    if (
+      !(target.provider === stage.provider && stage.models.has(target.model)) &&
+      stage.delegated?.(target) !== true
+    )
+      return null
     return { provider: target.provider, model: target.model }
   }
   const controlsAgent = call => call.name === 'send_message' || call.name === 'interrupt_agent'
@@ -411,7 +414,11 @@ export async function apply(ctx) {
       // changed in the plugin editor while the user reviewed the operation.
       if (stage && call.name === 'subagent') {
         const current = targetModel(call, stage)
-        if (!current || current.provider !== prepared?.target?.provider || current.model !== prepared.target.model) {
+        if (
+          !current ||
+          current.provider !== prepared?.target?.provider ||
+          current.model !== prepared.target.model
+        ) {
           stage.problem ??= 'graphRoute'
           throw Error('The selected subagent model is no longer in this diagram.')
         }

@@ -13,7 +13,8 @@ test('MCP browser copy changes only the pinned title and four static return stri
     return source.slice(start, end + 2)
   }
   const mcpCallbackCopy = runInNewContext(
-    declaration('replace') + '\n' + declaration('mcpCallbackCopy') + '\nmcpCallbackCopy', { assert }
+    declaration('replace') + '\n' + declaration('mcpCallbackCopy') + '\nmcpCallbackCopy',
+    { assert }
   ) as (original: string) => string
   const original = await readFile(new URL(import.meta.resolve('@deepseek-ai/dsh-mcp-client')), 'utf8')
   const hash = (s: string) => createHash('sha256').update(s).digest('hex')

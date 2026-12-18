@@ -22,10 +22,14 @@ export function checkedDelegates(routes: CommandGraph['delegateRoutes'], wallets
   const seen = new Set<string>()
   return Array.from(routes, route => {
     if (
-      !route || typeof route !== 'object' || Array.isArray(route) ||
+      !route ||
+      typeof route !== 'object' ||
+      Array.isArray(route) ||
       Object.keys(route).some(key => key !== 'wallet' && key !== 'model') ||
-      !Number.isSafeInteger(route.wallet) || route.wallet <= 0 ||
-      typeof route.model !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._/:@+-]{0,159}$/.test(route.model)
+      !Number.isSafeInteger(route.wallet) ||
+      route.wallet <= 0 ||
+      typeof route.model !== 'string' ||
+      !/^[A-Za-z0-9][A-Za-z0-9._/:@+-]{0,159}$/.test(route.model)
     )
       throw new Problem('graph')
     const { wallet, model } = route

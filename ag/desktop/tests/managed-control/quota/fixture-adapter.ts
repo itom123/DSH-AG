@@ -4,12 +4,18 @@
 
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
-import { isRecord, makeBinding, type BindingContext, type ManagedBinding } from '../../../src/main/managed/quota/contract.ts'
+import {
+  isRecord,
+  makeBinding,
+  type BindingContext,
+  type ManagedBinding
+} from '../../../src/main/managed/quota/contract.ts'
 import { readStrictJson } from '../../../src/main/managed/quota/strict-json.ts'
 
 export const FROZEN_FIXTURE_SHA256 = 'AF8BABF23B11E42CD4659A015DAC6B6DBAB332AD2BCA00CF0CFBB4C25FF73357'
-export const fixturePath = process.env.HARNESS_MANAGED_FIXTURE ||
-        new URL('../fixtures/HARNESS-MANAGED-V1.fixture.json', import.meta.url)
+export const fixturePath =
+  process.env.HARNESS_MANAGED_FIXTURE ||
+  new URL('../fixtures/HARNESS-MANAGED-V1.fixture.json', import.meta.url)
 /** Fixed synthetic identities (valid lowercase UUIDs, obviously not real). */
 export const SYNTHETIC_EMPLOYEE_ID = '00000000-0000-4000-8000-00000000e001'
 export const SYNTHETIC_OTHER_EMPLOYEE_ID = '00000000-0000-4000-8000-00000000e002'

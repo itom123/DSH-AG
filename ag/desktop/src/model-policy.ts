@@ -47,7 +47,9 @@ export function offered<T extends { id: string }>(catalog?: readonly T[]) {
 
 // Use a disclosed vendor id for identity. Equal translated labels can
 // describe two distinct vendors. Never partition on the account's group name.
-export function vendorSections<T extends { id: string; vendor?: string; vendorId?: string }>(rows: readonly T[]) {
+export function vendorSections<T extends { id: string; vendor?: string; vendorId?: string }>(
+  rows: readonly T[]
+) {
   const sections = new Map<string, { key: string; name: string; models: T[] }>()
   for (const row of rows) {
     const name = row.vendor?.trim() || modelPolicy(row.id).family
@@ -70,32 +72,52 @@ type FavouriteProfile = {
 }
 type FavouriteApi = {
   employee?: boolean
-  rememberModel?: (change: { group: number; model: string; sequence: number; favourite: boolean }) =>
-    Promise<{ result?: FavouriteProfile }>
+  rememberModel?: (change: {
+    group: number
+    model: string
+    sequence: number
+    favourite: boolean
+  }) => Promise<{ result?: FavouriteProfile }>
 }
 
 // Serialised alongside the two stock pickers. A star is a local preference
 // scoped to the displayed assignment and must never implicitly select a row.
 export function modelFavourite(
-  api: FavouriteApi | undefined, profile: FavouriteProfile | undefined, group: number, model: string
+  api: FavouriteApi | undefined,
+  profile: FavouriteProfile | undefined,
+  group: number,
+  model: string
 ) {
   const row = profile?.groups?.find(g => g.groupId === group)
   const sequence = profile?.catalogSequence
-  if (!api?.rememberModel || !row?.linked || row.paused || row.stale ||
-      (api.employee && profile?.groups?.length !== 1) ||
-      typeof sequence !== 'number' || !Number.isSafeInteger(sequence) || sequence < 0 ||
-      !profile?.catalogs?.[group]?.some(m => m.id === model)) return
+  if (
+    !api?.rememberModel ||
+    !row?.linked ||
+    row.paused ||
+    row.stale ||
+    (api.employee && profile?.groups?.length !== 1) ||
+    typeof sequence !== 'number' ||
+    !Number.isSafeInteger(sequence) ||
+    sequence < 0 ||
+    !profile?.catalogs?.[group]?.some(m => m.id === model)
+  )
+    return
   const starred = profile.modelMemory?.[group]?.favourites?.includes(model) === true
   const save = api.rememberModel
   return {
-    starred, model,
+    starred,
+    model,
     async toggle() {
       try {
         const reply = await save({ group, model, sequence, favourite: !starred })
         const saved = reply?.result
-        return !!saved?.catalogs?.[group]?.some(m => m.id === model) &&
+        return (
+          !!saved?.catalogs?.[group]?.some(m => m.id === model) &&
           (saved.modelMemory?.[group]?.favourites?.includes(model) === true) !== starred
-      } catch { return false }
+        )
+      } catch {
+        return false
+      }
     }
   }
 }

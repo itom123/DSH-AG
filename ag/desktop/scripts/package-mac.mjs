@@ -54,8 +54,10 @@ const buildIcon = () => {
   // This canonical ICNS was independently verified against the same committed
   // PNG in macpersonal204. Avoid ImageIO services in a headless sandbox.
   const icon = join(root, 'assets/ag.icns')
-  if (sha(readFileSync(master)) !== '485caac06c6396dd311e2a1bbb67cb2a84dfe5a7b4288dc3d11f0039d0f3bac3' ||
-      sha(readFileSync(icon)) !== 'c4a5225f9515eed202dcf1e4da6875cb0cf2a4e895280f69987cd513b30ac490')
+  if (
+    sha(readFileSync(master)) !== '485caac06c6396dd311e2a1bbb67cb2a84dfe5a7b4288dc3d11f0039d0f3bac3' ||
+    sha(readFileSync(icon)) !== 'c4a5225f9515eed202dcf1e4da6875cb0cf2a4e895280f69987cd513b30ac490'
+  )
     throw Error('Review canonical Mac icon and source PNG')
   copyFileSync(icon, join(resources, 'AG.icns'))
 }

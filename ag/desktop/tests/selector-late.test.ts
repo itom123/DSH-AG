@@ -101,7 +101,11 @@ function fixture(profile: unknown = base) {
   const directory = {
     status: 'ready',
     routable: true,
-    current: { provider: 'ag-9', model: 'claude-haiku-5-5' } as { provider: string; model: string; reasoningEffort?: string },
+    current: { provider: 'ag-9', model: 'claude-haiku-5-5' } as {
+      provider: string
+      model: string
+      reasoningEffort?: string
+    },
     groups: [
       { id: 'ag-9', models: base.catalogs[9] },
       { id: 'ag-7', models: [other] }
@@ -114,7 +118,7 @@ function fixture(profile: unknown = base) {
     load: () => request('load'),
     select: async (target: any) => {
       selecting.resolve()
-      const result = await request('select', target.provider, target.model) as { ok: boolean }
+      const result = (await request('select', target.provider, target.model)) as { ok: boolean }
       if (result.ok && !superseded) directory.current = target
       return result
     }
@@ -151,7 +155,7 @@ function fixture(profile: unknown = base) {
   const parts = build(hooks, {
     onProfile: (fn: typeof publish) => (publish = fn),
     profile: async () => undefined,
-    rememberModel: (value: unknown) => remembered.push({ ...value as object }),
+    rememberModel: (value: unknown) => remembered.push({ ...(value as object) }),
     connect: (group: number) => request('connect', group),
     refreshModels: (group: number) => request('refresh', group),
     setDefault: (group: number, model: string) => request('save', group, model)
@@ -200,7 +204,8 @@ function fixture(profile: unknown = base) {
     assert.doesNotMatch(retained + status, /\[object Object\]/)
     return {
       values: [group.value, model.value],
-      status, retained,
+      status,
+      retained,
       disabled: save.disabled,
       sync: load.onClick,
       commit: save.onClick,
@@ -225,7 +230,9 @@ function fixture(profile: unknown = base) {
     dialog,
     open,
     selecting: selecting.promise,
-    supersede: () => { superseded = true },
+    supersede: () => {
+      superseded = true
+    },
     remembered,
     catalog: parts.catalog,
     account: () => frame(true)
@@ -288,7 +295,8 @@ for (const lang of ['en', 'zh'] as const)
 
     test('explicit model change restores effort and persists only the acknowledged choice', async () => {
       const f = fixture({
-        ...base, catalogSequence: 3,
+        ...base,
+        catalogSequence: 3,
         modelMemory: { 9: { selected: 'claude-haiku-5-5', preferences: [{ id: other.id, effort: 'high' }] } }
       })
       await f.open()
@@ -344,9 +352,12 @@ for (const lang of ['en', 'zh'] as const)
       }
       // A usage 503 can leave the group linked with no sample or its exact previous sample.
       await sync(retired, 1)
-      assert.equal(f.account().retained, lang === 'en'
-        ? 'Claude Haiku 5.5 · This group cannot currently confirm this model.'
-        : 'Claude Haiku 5.5 · 当前分组无法确认此模型。')
+      assert.equal(
+        f.account().retained,
+        lang === 'en'
+          ? 'Claude Haiku 5.5 · This group cannot currently confirm this model.'
+          : 'Claude Haiku 5.5 · 当前分组无法确认此模型。'
+      )
       const sample = { kind: 'balance', windows: [], remaining: 5, at: 1000 }
       const previous = { ...retired, usage: { 9: sample } }
       f.publish(previous)
@@ -369,7 +380,13 @@ for (const lang of ['en', 'zh'] as const)
       await request
       assert.deepEqual(f.calls, ['connect 9'])
       assert.equal(f.catalog.current(), base)
-      for (const extra of [{ stale: true }, { paused: true }, { needsVerification: true }, { linked: false }, null]) {
+      for (const extra of [
+        { stale: true },
+        { paused: true },
+        { needsVerification: true },
+        { linked: false },
+        null
+      ]) {
         const current = { ...start, groups: extra ? [seven, { ...nine, ...extra }] : [seven] }
         const stopped = fixture(current)
         const pending = stopped.catalog.sync(9)

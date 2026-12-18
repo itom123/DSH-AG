@@ -85,7 +85,11 @@ export function featurePaths(p) {
     hosts.map(name => ['host', '@deepseek-ai/' + name + '/lib/index.js']),
     'Host inventory'
   )
-  assert.equal(text[25].path, '@deepseek-ai/' + directoryController + '/lib/index.js', 'Directory Host inventory')
+  assert.equal(
+    text[25].path,
+    '@deepseek-ai/' + directoryController + '/lib/index.js',
+    'Directory Host inventory'
+  )
   return [
     'ag-computer-use.json',
     'engine-version',

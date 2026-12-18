@@ -17,11 +17,26 @@ const digest = value => typeof value === 'string' && hashPattern.test(value)
 // Match screenFixture's pinned source set without changing the independently
 // bound launcher. The regression checks this list against that guard.
 const fixtures = [
-  'host-journal.cjs', 'customer-peer.cjs', 'customer-hostnet.cjs', 'customer-hostnet-preload.mjs',
-  'screen-launch.mjs', 'electron-native.mjs', 'owned-process.mjs', 'owned-playwright.cjs',
-  'playwright-policy.cjs', 'playwright-launcher.cjs', 'playwright-owner.cjs', 'screens.mjs',
-  'screen-graph.mjs', 'screen-status.mjs', 'screen-branding.mjs', 'screen-appearance.mjs',
-  'screen-indicators.mjs', 'screen-approvals.mjs', 'screen-models.mjs', 'screen-mark.mjs',
+  'host-journal.cjs',
+  'customer-peer.cjs',
+  'customer-hostnet.cjs',
+  'customer-hostnet-preload.mjs',
+  'screen-launch.mjs',
+  'electron-native.mjs',
+  'owned-process.mjs',
+  'owned-playwright.cjs',
+  'playwright-policy.cjs',
+  'playwright-launcher.cjs',
+  'playwright-owner.cjs',
+  'screens.mjs',
+  'screen-graph.mjs',
+  'screen-status.mjs',
+  'screen-branding.mjs',
+  'screen-appearance.mjs',
+  'screen-indicators.mjs',
+  'screen-approvals.mjs',
+  'screen-models.mjs',
+  'screen-mark.mjs',
   'screen-lifecycle.mjs'
 ]
 
@@ -33,7 +48,9 @@ export function checkMacBackground(info) {
       info.CFBundleName === 'AG Capture' &&
       info.CFBundleDisplayName === 'AG Capture' &&
       info.NSQuitAlwaysKeepsWindows === false &&
-      !Object.keys(info).some(k => /^NS(?:Camera|Microphone|AudioCapture|Bluetooth).*UsageDescription$/i.test(k)),
+      !Object.keys(info).some(k =>
+        /^NS(?:Camera|Microphone|AudioCapture|Bluetooth).*UsageDescription$/i.test(k)
+      ),
     'Expected isolated background QA bundle'
   )
 }
@@ -48,11 +65,13 @@ export function preflightScreens({ platform, arch, env }, version, args = [], io
   const full = origin?.[1] === 'customer'
   let rows = screenChecks
   if (args.length && !origin) {
-    rows = args.filter(arg => arg.startsWith('--screen')).map(arg => {
-      const row = screenChecks.find(r => arg === '--screen=' + r.name)
-      assert.ok(row, 'Unknown screen')
-      return row
-    })
+    rows = args
+      .filter(arg => arg.startsWith('--screen'))
+      .map(arg => {
+        const row = screenChecks.find(r => arg === '--screen=' + r.name)
+        assert.ok(row, 'Unknown screen')
+        return row
+      })
     if (!rows.length) return
   } else assert.equal(rows.length, 11, 'Incomplete screen plan')
   assert.equal(new Set(rows.map(row => row.name)).size, rows.length, 'Repeated screen output')
@@ -87,7 +106,7 @@ export function preflightScreens({ platform, arch, env }, version, args = [], io
     const headless = env.AG_HEADLESS_SHELL
     assert.ok(headless && path.basename(headless) === 'chrome-headless-shell')
     const stat = canonical(headless)
-    assert.ok(stat.isFile() && (stat.mode & 0o111), 'Missing standalone headless shell')
+    assert.ok(stat.isFile() && stat.mode & 0o111, 'Missing standalone headless shell')
   }
   assert.ok(canonical(io.root).isDirectory() && canonical(p.runtime).isDirectory())
   // permission-matrix creates native scratch. Standalone screens enter the
@@ -132,8 +151,7 @@ export function preflightScreens({ platform, arch, env }, version, args = [], io
     assert.deepEqual(io.trees(p.dist)[0], a.dist, 'Screen dist drift')
   }
   const lab = rows.some(row => row.name === 'appearance') ? [...fixtures, 'appearance-host.cjs'] : fixtures
-  for (const file of lab)
-    check(join(io.root, 'tests/lab', file), build.files['desktop/tests/lab/' + file])
+  for (const file of lab) check(join(io.root, 'tests/lab', file), build.files['desktop/tests/lab/' + file])
   for (const file of ['origin-probe.mjs', 'origin-inputs.mjs', 'qa-customer.mjs', 'qa-screens.mjs'])
     check(join(io.root, 'scripts', file), build.files['desktop/scripts/' + file])
   assert.deepEqual(io.trees(p.runtime)[0], a.runtime, 'Screen runtime drift')
@@ -151,7 +169,7 @@ export function preflightScreens({ platform, arch, env }, version, args = [], io
       const plist = canonical(target.plist)
       const shell = canonical(target.shell)
       assert.ok(plist.isFile() && plist.nlink === 1)
-      assert.ok(shell.isFile() && shell.nlink === 1 && (shell.mode & 0o111))
+      assert.ok(shell.isFile() && shell.nlink === 1 && shell.mode & 0o111)
       const xml = io.readFileSync(target.plist)
       assert.ok(sha(xml) === plistSHA, 'Wrong post-sign plist')
       checkMacPlist(xml.toString('utf8'))

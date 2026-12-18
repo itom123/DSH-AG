@@ -13,12 +13,20 @@ function guard(text, after, before) {
   assert.ok(start >= 0 && end >= start + after.length, 'Missing or reordered setup boundary')
   const script = new Script(text.slice(start + after.length, end))
   return (platform, args, context) => {
-    const process = { platform, arch: platform === 'darwin' ? 'arm64' : 'x64', argv: ['node', 'lab', ...args] }
+    const process = {
+      platform,
+      arch: platform === 'darwin' ? 'arm64' : 'x64',
+      argv: ['node', 'lab', ...args]
+    }
     return script.runInNewContext({ assert, process, ...context })
   }
 }
 
-const wrapper = guard(source('../../scripts/test-mac'), "assert.equal(process.arch, 'arm64')", 'const shell =')
+const wrapper = guard(
+  source('../../scripts/test-mac'),
+  "assert.equal(process.arch, 'arm64')",
+  'const shell ='
+)
 const driver = guard(
   source('electron-native'),
   "const root = resolve(import.meta.dirname, '../..')",
@@ -29,8 +37,18 @@ const tools = toolChecks.flatMap(([id]) => ['--tools-zh-' + id, '--tools-en-' + 
 
 test('Mac standalone actions without a screen plan stop before staging', () => {
   const selectors = [
-    '--voice', '--compact', '--lifecycle', ...tools, '--site', '--through-gateway', '--after-expiry',
-    '--read-native-history', '--upgrade-from-061', '--upgrade-from-070', '--upgrade-from-071', '--english'
+    '--voice',
+    '--compact',
+    '--lifecycle',
+    ...tools,
+    '--site',
+    '--through-gateway',
+    '--after-expiry',
+    '--read-native-history',
+    '--upgrade-from-061',
+    '--upgrade-from-070',
+    '--upgrade-from-071',
+    '--english'
   ]
   for (const arg of [...selectors, '--unknown']) {
     const preflightScreens = (_, version, args) => {
@@ -53,7 +71,10 @@ test('the original preflight, observer and screen fixture retain priority', () =
     throw Error('original refusal')
   }
   for (const args of [[], ['--screen=graph', '--voice']])
-    assert.throws(() => wrapper('darwin', args, { packageInfo: {}, preflightScreens: fail }), /original refusal/)
+    assert.throws(
+      () => wrapper('darwin', args, { packageInfo: {}, preflightScreens: fail }),
+      /original refusal/
+    )
   const art = screenArgs('appearance')
   assert.throws(() => driver('win32', art, { checkScreenObserver: fail }), /original refusal/)
   const mixed = [...screenArgs('graph'), '--voice']
@@ -96,7 +117,11 @@ test('Mac permission cases stop before importing the page or preparing the matri
 })
 
 test('Mac nativePage refuses before scratch or Host setup even with an injected opener', () => {
-  const before = guard(source('harness-page'), 'open = openNative) {', 'const temp = await realpath(tmpdir())')
+  const before = guard(
+    source('harness-page'),
+    'open = openNative) {',
+    'const temp = await realpath(tmpdir())'
+  )
   assert.throws(() => before('darwin', [], { open: assert.fail }), /HOLD/)
   before('win32', [])
 })

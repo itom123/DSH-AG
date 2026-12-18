@@ -18,17 +18,24 @@ export function pinImagePoint(node, surface, clientX, clientY) {
     // Re-read after layout. Margins change discontinuously when an axis
     // changes between centred and scrollable, including while zooming out.
     const next = surface.getBoundingClientRect()
-    node.scrollLeft = clamp(node.scrollLeft + next.left + fx * next.width - x,
-      node.scrollWidth - node.clientWidth)
-    node.scrollTop = clamp(node.scrollTop + next.top + fy * next.height - y,
-      node.scrollHeight - node.clientHeight)
+    node.scrollLeft = clamp(
+      node.scrollLeft + next.left + fx * next.width - x,
+      node.scrollWidth - node.clientWidth
+    )
+    node.scrollTop = clamp(
+      node.scrollTop + next.top + fy * next.height - y,
+      node.scrollHeight - node.clientHeight
+    )
   }
 }
 
 // Inline lightbox and AG diagrams have no native zoom controller. Do not
 // attach this to document previews, which already have DSH pan and controls.
 export function bindImageViewport(node, surface, width, height, changed) {
-  let scale = 1, fitted = true, drag, previous
+  let scale = 1,
+    fitted = true,
+    drag,
+    previous
   const fit = () => imageFit(node.clientWidth, node.clientHeight, width, height)
   function zoom(value, x, y) {
     if (!node.clientWidth || !node.clientHeight) return
@@ -61,8 +68,12 @@ export function bindImageViewport(node, surface, width, height, changed) {
     if (amount) zoom(scale * Math.exp(-amount * 0.01), event.clientX, event.clientY)
   }
   const down = event => {
-    if (event.button !== 0 || event.isPrimary === false ||
-        (node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight)) return
+    if (
+      event.button !== 0 ||
+      event.isPrimary === false ||
+      (node.scrollWidth <= node.clientWidth && node.scrollHeight <= node.clientHeight)
+    )
+      return
     event.preventDefault()
     drag = { id: event.pointerId, x: event.clientX, y: event.clientY }
     node.setPointerCapture(drag.id)
@@ -91,8 +102,15 @@ export function bindImageViewport(node, surface, width, height, changed) {
     event.preventDefault()
     event.stopPropagation()
   }
-  const events = { wheel, pointerdown: down, pointermove: move, pointerup: end, pointercancel: end,
-    lostpointercapture: end, keydown: key }
+  const events = {
+    wheel,
+    pointerdown: down,
+    pointermove: move,
+    pointerup: end,
+    pointercancel: end,
+    lostpointercapture: end,
+    keydown: key
+  }
   for (const [name, fn] of Object.entries(events)) node.addEventListener(name, fn, { passive: false })
   const watcher = new ResizeObserver(resize)
   watcher.observe(node)

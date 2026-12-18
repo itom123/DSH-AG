@@ -57,7 +57,10 @@ export function installTools(ctx, React, api, read, parts) {
   status.openMcp = name => {
     if (!['notion', 'plaud'].includes(name)) return
     const navigation = ctx.get('pluginNavigation')
-    if (navigation?.openConnectors && ctx.slots.entries('plugins.tab').some(t => t.options.id === 'connectors'))
+    if (
+      navigation?.openConnectors &&
+      ctx.slots.entries('plugins.tab').some(t => t.options.id === 'connectors')
+    )
       navigation.openConnectors('ag:' + name)
     else open('connectors')
   }
@@ -69,12 +72,15 @@ export function installTools(ctx, React, api, read, parts) {
     reading = Promise.all([
       active.listBundles({ names: [connectorModule, ...offerings().map(a => a.packageName)] }),
       active.listPlugins()
-    ]).then(([list, plugins]) => {
-      if (list.ok && plugins.ok && manager === active) record(list.value, plugins.value)
-      return list
-    }).catch(() => null).finally(() => {
-      if (manager === active) reading = undefined
-    })
+    ])
+      .then(([list, plugins]) => {
+        if (list.ok && plugins.ok && manager === active) record(list.value, plugins.value)
+        return list
+      })
+      .catch(() => null)
+      .finally(() => {
+        if (manager === active) reading = undefined
+      })
     return reading
   }
   ctx.provide('agConnectorStatus', status)
@@ -402,11 +408,7 @@ export function installTools(ctx, React, api, read, parts) {
                           ? tr('无生图模型')
                           : tr('生成前确认')
               return (
-                <li
-                  key={g.groupId}
-                  className="ag-visual-group"
-                  data-image-access={ready}
-                >
+                <li key={g.groupId} className="ag-visual-group" data-image-access={ready}>
                   <div className="ag-tool-title">
                     <strong title={g.group}>{g.group}</strong>
                     <small data-state={ready ? 'ready' : 'paused'}>{status}</small>
@@ -492,7 +494,8 @@ export function installTools(ctx, React, api, read, parts) {
           {error ? <p role="alert">{error}</p> : <p role="status">{tr('正在读取环境集成…')}</p>}
           {error && (
             <button type="button" disabled={busy} onClick={() => run(() => api.environment())}>
-              <Icon name="refresh" />{tr('重试')}
+              <Icon name="refresh" />
+              {tr('重试')}
             </button>
           )}
         </div>
@@ -656,8 +659,9 @@ export function installTools(ctx, React, api, read, parts) {
         ])
         if (current.current !== revision) return
         if (op !== 'poll') window.dispatchEvent(new Event('ag-tools-changed'))
-        names = [...(tools.managed ?? []), ...tools.rows.filter(r => r.kind === 'mcp' && r.running)]
-          .map(row => row.name)
+        names = [...(tools.managed ?? []), ...tools.rows.filter(r => r.kind === 'mcp' && r.running)].map(
+          row => row.name
+        )
         setData(tools)
         setProfile(capabilities)
         choose([])
@@ -716,12 +720,16 @@ export function installTools(ctx, React, api, read, parts) {
           return
         }
         if (!client.enabled) {
-          const result = await status.exclusive(connectorModule, async () => {
-            const done = status.switching(connectorModule, true)
-            const answer = await manager.setBundleEnabled(connectorModule, true)
-            done(answer)
-            return answer
-          }, () => null)
+          const result = await status.exclusive(
+            connectorModule,
+            async () => {
+              const done = status.switching(connectorModule, true)
+              const answer = await manager.setBundleEnabled(connectorModule, true)
+              done(answer)
+              return answer
+            },
+            () => null
+          )
           if (result === null) {
             if (currentHost()) report(tr('连接器正在切换，请稍候。'))
             return
@@ -1022,7 +1030,11 @@ export function installTools(ctx, React, api, read, parts) {
           <div className="ag-service-choices">
             <section>
               <strong>{tr('远程 MCP')}</strong>
-              <p>{tr('与官方插件分别管理。请先核对现有连接和服务地址。保存新连接后，打开其设置并选择连接以授权。')}</p>
+              <p>
+                {tr(
+                  '与官方插件分别管理。请先核对现有连接和服务地址。保存新连接后，打开其设置并选择连接以授权。'
+                )}
+              </p>
               <div>
                 <button disabled={unavailable || restart} onClick={() => connectors(null, 'ag:notion')}>
                   {client?.enabled ? tr('查看 Notion MCP') : tr('启用连接器并查看 Notion MCP')}
@@ -1031,17 +1043,26 @@ export function installTools(ctx, React, api, read, parts) {
                   {client?.enabled ? tr('查看 Plaud MCP（只读）') : tr('启用连接器并查看 Plaud MCP（只读）')}
                 </button>
               </div>
-              {['notion', 'plaud'].some(name => data?.rows.some(r => r.kind === 'mcp' && r.name === name && r.running)) && (
-                <p role="status">{tr('已有同名链接。请在 MCP 服务器页检查对应来源，无需再次添加。')}</p>
+              {['notion', 'plaud'].some(name =>
+                data?.rows.some(r => r.kind === 'mcp' && r.name === name && r.running)
+              ) && <p role="status">{tr('已有同名链接。请在 MCP 服务器页检查对应来源，无需再次添加。')}</p>}
+              {!busy && (!manager || !client) && (
+                <p role="status">{tr('连接器尚未就绪。请先完成启用或恢复已暂停的插件。')}</p>
               )}
-              {(!busy && (!manager || !client)) && <p role="status">{tr('连接器尚未就绪。请先完成启用或恢复已暂停的插件。')}</p>}
             </section>
             <section>
-              <p>{tr('搜索需要明确选择可用的搜索服务并保存。自动模式不会代选服务。打开已知网址可以单独使用。')}</p>
-              <button disabled={!!data?.paused} onClick={() => {
-                if (ctx.get('pluginNavigation')?.openWebSearch?.()) close()
-                else report(tr('当前无法打开网页搜索设置。请先检查网页搜索与获取插件是否已启用。'))
-              }}>{tr('打开网页搜索与获取')}</button>
+              <p>
+                {tr('搜索需要明确选择可用的搜索服务并保存。自动模式不会代选服务。打开已知网址可以单独使用。')}
+              </p>
+              <button
+                disabled={!!data?.paused}
+                onClick={() => {
+                  if (ctx.get('pluginNavigation')?.openWebSearch?.()) close()
+                  else report(tr('当前无法打开网页搜索设置。请先检查网页搜索与获取插件是否已启用。'))
+                }}
+              >
+                {tr('打开网页搜索与获取')}
+              </button>
             </section>
           </div>
         )}

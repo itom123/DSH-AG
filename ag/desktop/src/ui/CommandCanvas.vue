@@ -59,7 +59,13 @@ import type { TeamLimits } from '../graph-access.ts'
 import type { GraphAccess } from '../shared.ts'
 import LayoutLibrary from './LayoutLibrary.vue'
 // Only Studio supplies connection state. An absent flag leaves the existing handoff intact.
-type CanvasWallet = Wallet & { linked?: boolean; stale?: boolean; paused?: boolean; needsVerification?: boolean; validUntil?: number }
+type CanvasWallet = Wallet & {
+  linked?: boolean
+  stale?: boolean
+  paused?: boolean
+  needsVerification?: boolean
+  validUntil?: number
+}
 const props = defineProps<{
   saved?: CommandGraph
   templates: GraphTemplate[]
@@ -109,7 +115,10 @@ function graphChoices(rows: Model[] | undefined, saved?: string) {
   if (!props.hasImages) return graph
   const vision = modelOptions(rows, 'vision', saved, uiLanguage.value)
   const ids = new Set(vision.options.map(row => row.id))
-  return { options: graph.options.filter(row => ids.has(row.id)), retained: graph.retained ?? vision.retained }
+  return {
+    options: graph.options.filter(row => ids.has(row.id)),
+    retained: graph.retained ?? vision.retained
+  }
 }
 function allowedIn(wallet: number, model: string) {
   return graphChoices(props.catalogs[wallet]).options.some(m => m.id === model)
@@ -127,7 +136,14 @@ const graph = ref<CommandGraph>(
   props.saved
     ? JSON.parse(JSON.stringify(props.saved))
     : props.employee
-      ? { nodes: [restoreEffort(newCommand(props.wallet, allowedIn(props.wallet, props.model) ? props.model : '', 0))], links: [] }
+      ? {
+          nodes: [
+            restoreEffort(
+              newCommand(props.wallet, allowedIn(props.wallet, props.model) ? props.model : '', 0)
+            )
+          ],
+          links: []
+        }
       : template('compare')
 )
 const initial = JSON.stringify(graph.value)
@@ -213,10 +229,13 @@ const catalog = computed(() =>
 const directory = computed(() => graphChoices(catalog.value, current.value?.model))
 const modelList = computed(() => directory.value.options)
 const sections = computed(() => vendorSections(modelList.value))
-const bulkSections = computed(() => vendorSections(
-  graphChoices(bulkWallet.value && !assignmentIssue.value ? props.catalogs[bulkWallet.value] : undefined).options
-))
-function modelLabel(m: {name: string; detail?: string}) {
+const bulkSections = computed(() =>
+  vendorSections(
+    graphChoices(bulkWallet.value && !assignmentIssue.value ? props.catalogs[bulkWallet.value] : undefined)
+      .options
+  )
+)
+function modelLabel(m: { name: string; detail?: string }) {
   return m.detail ? m.name + ' · ' + m.detail : m.name
 }
 const selectedModel = computed(() => catalog.value?.find(m => m.id === current.value?.model))
@@ -262,7 +281,8 @@ const batchModel = computed(() =>
 )
 const batchBlocked = computed(
   () =>
-    !batchModel.value || !allowedEffort(batchModel.value, bulkEffort.value) ||
+    !batchModel.value ||
+    !allowedEffort(batchModel.value, bulkEffort.value) ||
     (props.employee && bulkWallet.value !== props.wallet)
 )
 watch(
@@ -302,11 +322,14 @@ const noticeText = computed(() =>
 const sending = computed(() => {
   if (assignmentIssue.value) return assignmentIssue.value
   try {
-    if (graph.value.delegateRoutes?.some(row => !delegateList.value.some(
-      valid => valid.wallet === row.wallet && valid.model === row.model
-    ))) return uiLanguage.value === 'zh'
-      ? '子智能体有不可用的模型，请核对「模型授权」。'
-      : 'Review unavailable child models in Model access.'
+    if (
+      graph.value.delegateRoutes?.some(
+        row => !delegateList.value.some(valid => valid.wallet === row.wallet && valid.model === row.model)
+      )
+    )
+      return uiLanguage.value === 'zh'
+        ? '子智能体有不可用的模型，请核对「模型授权」。'
+        : 'Review unavailable child models in Model access.'
     for (const node of graph.value.nodes) {
       const wallet = walletIndex.value.get(node.wallet)
       if (!wallet) return tr('分组已失效，请重新选择。')
@@ -314,8 +337,7 @@ const sending = computed(() => {
       if (!node.label.trim() || !node.instruction.trim()) return tr('请补全步骤名和分工。')
       if (!node.model) return tr('请为每个步骤选择模型。')
       if (wallet.paused) return tr('分组已暂停')
-      if (wallet.stale)
-        return tr('分组授权已变化，请核对分组和模型。')
+      if (wallet.stale) return tr('分组授权已变化，请核对分组和模型。')
       const known = props.catalogs[node.wallet]
       if (props.native && !known) return tr('请先载入模型')
       if (known && !known.some(m => m.id === node.model && (!props.hasImages || m.images)))
@@ -377,19 +399,19 @@ const delegateList = computed(() => {
     .map(row => {
       const group = linked.find(g => g.groupId === row.wallet)
       const quote = props.catalogs[row.wallet]?.find(m => m.id === row.model)?.priceText
-      const current = group && !group.needsVerification &&
-        (group.validUntil == null || group.validUntil > Date.now())
+      const current =
+        group && !group.needsVerification && (group.validUntil == null || group.validUntil > Date.now())
       return { ...row, priceText: current ? quote : undefined }
     })
 })
 function permitRoute(wallet: number, model: string, checked: boolean) {
   if (!props.native || props.employee || props.busy) return
   const routes = graph.value.delegateRoutes ?? []
-  const matches = (row: {wallet: number; model: string}) => row.wallet === wallet && row.model === model
+  const matches = (row: { wallet: number; model: string }) => row.wallet === wallet && row.model === model
   if (checked === routes.some(matches)) return
   if (checked && (routes.length >= 512 || !delegateList.value.some(matches))) return
   checkpoint()
-  const next = checked ? [...routes, {wallet, model}] : routes.filter(r => !matches(r))
+  const next = checked ? [...routes, { wallet, model }] : routes.filter(r => !matches(r))
   if (next.length) graph.value.delegateRoutes = next
   else delete graph.value.delegateRoutes
 }
@@ -502,11 +524,7 @@ function add() {
   const source = connecting.value ? index.value.nodes.get(connecting.value) : current.value
   const model = source?.model ?? props.model
   const available = allowedIn(source?.wallet ?? props.wallet, model)
-  const node = newCommand(
-    source?.wallet ?? props.wallet,
-    available ? model : '',
-    graph.value.nodes.length
-  )
+  const node = newCommand(source?.wallet ?? props.wallet, available ? model : '', graph.value.nodes.length)
   if (source && source.model === node.model) node.effort = source.effort
   else restoreEffort(node)
   node.x = source ? Math.min(extent, source.x + 336) : 48
@@ -783,7 +801,9 @@ onBeforeUnmount(() => {
             :policy="policy"
             :limits="limits"
             :routes="modelRoutes"
-            :alternatives="!employee && (wallets.length > 1 || graph.delegateRoutes?.length) ? delegateList : undefined"
+            :alternatives="
+              !employee && (wallets.length > 1 || graph.delegateRoutes?.length) ? delegateList : undefined
+            "
             :delegates="employee ? undefined : graph.delegateRoutes"
             :busy="busy"
             @permit="permitRoute"
@@ -975,11 +995,22 @@ onBeforeUnmount(() => {
                   </option>
                 </select></label
               >
-              <button v-if="!employee && bulkWallet" type="button" class="border" :disabled="busy"
-                @click="emit('catalog', bulkWallet)">
-                {{ walletIndex.get(bulkWallet)?.linked === false
-                  ? (uiLanguage === 'zh' ? '连接分组' : 'Connect group')
-                  : !catalogs[bulkWallet] ? tr('载入模型') : tr('同步') }}
+              <button
+                v-if="!employee && bulkWallet"
+                type="button"
+                class="border"
+                :disabled="busy"
+                @click="emit('catalog', bulkWallet)"
+              >
+                {{
+                  walletIndex.get(bulkWallet)?.linked === false
+                    ? uiLanguage === 'zh'
+                      ? '连接分组'
+                      : 'Connect group'
+                    : !catalogs[bulkWallet]
+                      ? tr('载入模型')
+                      : tr('同步')
+                }}
               </button>
               <label
                 >{{ tr('批量选择模型')
@@ -998,8 +1029,15 @@ onBeforeUnmount(() => {
               >
               <label v-if="batchModel && native"
                 >{{ tr('批量推理强度')
-                }}<select v-model="bulkEffort" :disabled="busy || (!batchModel.efforts?.length && !bulkEffort)">
-                  <option v-if="bulkEffort && !allowedEffort(batchModel, bulkEffort)" :value="bulkEffort" disabled>
+                }}<select
+                  v-model="bulkEffort"
+                  :disabled="busy || (!batchModel.efforts?.length && !bulkEffort)"
+                >
+                  <option
+                    v-if="bulkEffort && !allowedEffort(batchModel, bulkEffort)"
+                    :value="bulkEffort"
+                    disabled
+                  >
                     {{ tr('已不可用') }}
                   </option>
                   <option :value="undefined">{{ tr('服务默认') }}</option>
@@ -1078,9 +1116,17 @@ onBeforeUnmount(() => {
                     :disabled="busy"
                     @click="employee ? emit('refreshModels') : emit('catalog', current.wallet)"
                   >
-                    <RotateCw />{{ busy ? tr('读取中…') : currentGroup?.linked === false
-                      ? (uiLanguage === 'zh' ? '连接分组' : 'Connect group')
-                      : !employee && !catalogs[current.wallet] ? tr('载入模型') : tr('同步') }}
+                    <RotateCw />{{
+                      busy
+                        ? tr('读取中…')
+                        : currentGroup?.linked === false
+                          ? uiLanguage === 'zh'
+                            ? '连接分组'
+                            : 'Connect group'
+                          : !employee && !catalogs[current.wallet]
+                            ? tr('载入模型')
+                            : tr('同步')
+                    }}
                   </button>
                 </div>
                 <div class="model-field">
@@ -1105,7 +1151,8 @@ onBeforeUnmount(() => {
                       :value="current.model"
                       disabled
                     >
-                      {{ directory.retained?.name ?? current.model }} {{ selectedModel ? tr('· 已保存') : tr('· 待核对') }}
+                      {{ directory.retained?.name ?? current.model }}
+                      {{ selectedModel ? tr('· 已保存') : tr('· 待核对') }}
                     </option>
                     <option value="" disabled>{{ tr('请选择模型') }}</option>
                     <optgroup v-for="section in sections" :key="section.key" :label="section.name">
@@ -1231,7 +1278,9 @@ onBeforeUnmount(() => {
             </div>
           </template>
           <p v-else class="muted">
-            {{ employee ? tr('请选择画布中的步骤，再配置模型。') : tr('请选择画布中的步骤，再配置分组和模型。') }}
+            {{
+              employee ? tr('请选择画布中的步骤，再配置模型。') : tr('请选择画布中的步骤，再配置分组和模型。')
+            }}
           </p>
         </aside>
       </div>
