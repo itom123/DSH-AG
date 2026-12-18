@@ -94,6 +94,7 @@ export async function fakeAG(t: TestContext) {
     paths: [] as string[],
     revoked: [] as string[],
     beforeRevoke: undefined as undefined | (() => Promise<void>),
+    modelIds: (_grant: string) => ['chat-a'],
     calls: {
       prepare: 0,
       status: 0,
@@ -354,7 +355,9 @@ export async function fakeAG(t: TestContext) {
     return r && r.phase === 'active' && r.runtime && ag.clock < r.accessUntil
       ? json(
           200,
-          req.url === '/v1/usage' ? { mode: 'unrestricted', remaining: -1 } : { data: [{ id: 'chat-a' }] }
+          req.url === '/v1/usage'
+            ? { mode: 'unrestricted', remaining: -1 }
+            : { data: ag.modelIds(r.grant).map(id => ({ id })) }
         )
       : refusal(401, 'DESKTOP_EXPIRED')
   }

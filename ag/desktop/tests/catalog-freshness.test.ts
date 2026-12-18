@@ -805,7 +805,8 @@ for (const saved of [undefined, 'historical-id', 'removed-id', 'kimi-k2.6']) {
         assert.equal(app.state.model, saved)
         assert.equal(app.state.draft?.preferredModel, saved)
         return
-      } else if (saved !== old) assert.throws(() => app.harness(root, () => {}), rejects('workspace'))
+      } else if (saved !== old)
+        assert.throws(() => app.harness(root, () => {}), rejects(saved ? 'model' : 'noModels'))
       else {
         const { connection } = app.harness(root, () => {})
         assert.equal(app.canResumeWorkspace(connection, root), false)

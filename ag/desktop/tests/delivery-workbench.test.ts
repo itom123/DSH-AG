@@ -222,7 +222,7 @@ test('personal login and in-place renewal use one approval each, even after lost
   assert.equal(active(saved), grantOf(c.session.refresh))
   assert.deepEqual(saved.superseded?.map(grantOf), [first])
   assert.equal(liveKeys(), 2)
-  assert.equal(ag.calls.model, 2)
+  assert.equal(ag.calls.model, 3, 'renewal revalidates the selected route with the new grant')
   assert.equal(ag.calls.refresh, 0)
   assert.equal(browser.opens, 2)
   assert.equal(ag.capabilities, 2)
@@ -241,6 +241,32 @@ test('personal login and in-place renewal use one approval each, even after lost
   assert.deepEqual(ag.revoked, [first])
   assert.equal(liveKeys(), 1)
 })
+
+for (const retained of [true, false]) {
+  test('renewal verifies an exact model against the replacement grant, retained = ' + retained, async t => {
+    const { bench, login, ag, folder } = await setup(t)
+    const connection = await login()
+    const before = connection.session
+    assert.equal(bench.harness(folder, () => {}).model, 'chat-a')
+    ag.modelIds = id =>
+      id === grantOf(before.refresh) ? ['chat-a'] : retained ? ['chat-b', 'chat-a'] : ['chat-b']
+    await bench.renewImages()
+    assert.notEqual(grantOf(connection.session.refresh), grantOf(before.refresh))
+    assert.deepEqual(
+      bench.state.models.map(model => model.id).sort(),
+      retained ? ['chat-a', 'chat-b'] : ['chat-b']
+    )
+    assert.equal(ag.calls.wallet, 0)
+    assert.equal(bench.state.model, retained ? 'chat-a' : undefined)
+    if (retained) assert.equal(bench.harness(folder, () => {}).model, 'chat-a')
+    else {
+      assert.equal(bench.state.issue, 'model')
+      assert.throws(() => bench.harness(folder, () => {}), rejects('model'))
+      await bench.action({ type: 'sync' })
+      assert.equal(bench.state.model, undefined)
+    }
+  })
+}
 
 for (const [operation, code, zh, en] of [
   [
@@ -970,6 +996,25 @@ async function cutBeforeSeal(t: TestContext, renewal: boolean, cut: Cut, legacy 
   return { env, held }
 }
 
+test('shell renewal review does not auto-select from a replacement group', async t => {
+  const env = await setup(t)
+  const { ag, folder } = env
+  const connection = await env.login()
+  ag.plan.ack = ['drop', 'drop']
+  ag.profile = { ...ag.profile, group_id: 32, image_group_ids: [32] }
+  await assert.rejects(env.bench.renewImages(), rejects('renewFailed'))
+  await env.bench.close(undefined, Promise.resolve(false))
+  const next = await env.start()
+  const ticket = next.state.deliveryChoice!.ticket
+  await next.action({ type: 'deliveryChoice', ticket, decision: 'continue' })
+  assert.notEqual(active(await env.disk()), grantOf(connection.session.refresh))
+  assert.equal(next.state.walletId, 32)
+  assert.equal(next.state.model, undefined)
+  assert.equal(next.state.issue, 'model')
+  assert.equal(ag.calls.wallet, 0)
+  assert.throws(() => next.harness(folder, () => {}), rejects('model'))
+})
+
 test('policy change during activation leaves only exact cancellation after a lost cancel', async t => {
   const { env, held } = await cutBeforeSeal(t, false, 'activating')
   const { ag, start, disk, liveKeys } = env
@@ -1550,6 +1595,52 @@ test('review failed renewal write and offline cancellation use one sign-out budg
   assert.equal(env.liveKeys(), 0)
 })
 
+test('Quit bounds an unanswered Stop and restart cancels the durable exact receipt', async t => {
+  const request = 400
+  const env = await setup(t, { ...shortTiming, request, attempts: 3 })
+  const { ag, bench, disk } = env
+  // Stop after prepare has reached AG; neither prepare nor cancel can reply.
+  const prepared = gate(),
+    prepareReply = gate(),
+    cancelling = gate(),
+    cancelHold = gate()
+  ag.plan.prepare = [{ after: prepared.open, answer: prepareReply.promise }]
+  ag.plan.cancel = [{ hold: cancelHold.promise }]
+  const login = bench.action({ type: 'login' })
+  try {
+    await prepared.promise
+    const original = (await disk()).delivery!
+    ag.arrive.cancel = body => {
+      cancelling.open()
+      return body.delivery_id === original.id && body.delivery_secret === original.secret
+        ? undefined
+        : 'wrong proof'
+    }
+    await bench.action({ type: 'cancelLogin' })
+    const start = performance.now()
+    await bench.close()
+    const elapsed = performance.now() - start
+    assert.ok(elapsed <= request + 150, `Quit took ${elapsed} ms for a ${request} ms request budget`)
+    const marker = (await disk()).delivery!
+    assert.equal(ag.calls.cancel, 1)
+    await cancelling.promise
+    await login
+    assert.equal(marker.stage, 'cancelling')
+    assert.equal(marker.id, original.id)
+    assert.equal(marker.secret, original.secret)
+    assert.equal(ag.receipts.get(original.id)?.phase, 'pending')
+    const before = ag.paths.length
+    await env.start()
+    assert.deepEqual(ag.paths.slice(before), ['/api/v1/desktop/delivery/v1/cancel'])
+    assert.equal(ag.receipts.get(original.id)?.phase, 'cancelled')
+    assert.ok(!(await disk()).delivery)
+    assert.equal(ag.calls.ack, 0)
+  } finally {
+    prepareReply.open()
+    cancelHold.open()
+  }
+})
+
 test('review registers Discard before publishing a working choice to a closing shell', async t => {
   const { env, held } = await cutBeforeSeal(t, true, 'prepare')
   const bench = await env.start()
@@ -1955,6 +2046,9 @@ for (const point of ['status', 'ack'] as const) {
       const reached = gate(),
         reply = gate()
       ag.plan[point] = [{ after: reached.open, answer: reply.promise }]
+      const cancelling = gate(),
+        cancelReply = gate()
+      ag.plan.cancel = [{ after: cancelling.open, answer: cancelReply.promise }]
       const original = held.device.delivery!
       ag.arrive.cancel = body =>
         body.delivery_id === original.id && body.delivery_secret === original.secret
@@ -1970,7 +2064,15 @@ for (const point of ['status', 'ack'] as const) {
       await bench.action({ type: 'cancelDelivery', ticket })
       const closing = bench.close()
       reply.open()
-      await Promise.all([job, closing])
+      try {
+        assert.equal(
+          await Promise.race([cancelling.promise.then(() => 'cancel'), closing.then(() => 'quit')]),
+          'cancel'
+        )
+      } finally {
+        cancelReply.open()
+        await Promise.all([job, closing])
+      }
       assert.ok(saved.equals(await env.bytes()))
       assert.equal(active(await env.disk()), held.prior)
       assert.equal(ag.calls.cancel, 1)

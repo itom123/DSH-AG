@@ -11,6 +11,7 @@ export const startupFailures = [
   'busy',
   'profileLocked',
   'group',
+  'noModels',
   'workspace',
   'storage',
   'plugins',
@@ -106,6 +107,7 @@ const problems: Partial<Record<Issue, StartupFailure>> = {
   busy: 'busy',
   model: 'group',
   noGroup: 'group',
+  noModels: 'noModels',
   workspace: 'workspace',
   storage: 'storage'
 }
@@ -145,6 +147,7 @@ const advice: Record<StartupFailure, () => string> = {
       '无法确认此账户的工作台已关闭。请保存工作，在 Windows 上关闭窗口，若有提示请选择“退出 AG_>”。在 Mac 上按 ⌘Q。重新打开后若仍受阻，请将下方参考信息提供给 AG 支持。请勿删除或移动本机数据。'
     ),
   group: () => tr('当前分组或模型不可用。请在 AG 设置中检查后重新打开工作台。'),
+  noModels: () => issues.noModels,
   workspace: () => tr('无法打开当前工作区。请确认文件夹仍然存在且可以访问，或选择其他文件夹。'),
   storage: () => tr('无法读写本机工作台数据。请检查磁盘剩余空间和用户文件夹权限后重新打开。'),
   plugins: () =>

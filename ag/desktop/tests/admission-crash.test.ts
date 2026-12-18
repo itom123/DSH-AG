@@ -25,7 +25,8 @@ import assert from 'node:assert/strict'
 import { createCipheriv, createDecipheriv, randomBytes, randomUUID } from 'node:crypto'
 import { mount, session } from './draft-leave-kit.ts'
 import { resumeDraft } from '../src/native/drafts.ts'
-import { mkdir, readFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setTimeout as pause } from 'node:timers/promises'
 import { composer, durable, type Durable } from './admission-kit.ts'
@@ -39,7 +40,7 @@ import {
 import { LocalStore, type CryptoStore } from '../src/main/storage.ts'
 import { Workbench, type Host } from '../src/main/workbench.ts'
 import { nonce } from '../src/main/client.ts'
-import { grant, scratch, site } from './fixture.ts'
+import { grant, site } from './fixture.ts'
 
 const script = '../scripts/workbench-ui.mjs'
 const { admitOnce } = await import(script)
@@ -177,11 +178,18 @@ const turns = async (n = 3) => {
 }
 
 // One native page of the account behind `link`, from its first document.
-function boot(link: ClientLink, t?: TestContext) {
+function boot(link: ClientLink, onCleanup: (dispose: () => void) => void) {
   const { contents, ipcMain, ipcRenderer } = wire()
   const mirror = new ClientMirror(link, contents, () => true, ipcMain as never)
   const storage = storageArea()
   const timers: NodeJS.Timeout[] = []
+  // The process dies: no pagehide, no collect, no last save.
+  const crash = () => {
+    for (const id of timers) clearInterval(id)
+    contents.destroyed = true
+    mirror.dispose()
+  }
+  onCleanup(crash)
   const booted = performance.now()
   const drafts = preload(
     mirrorClientState,
@@ -199,13 +207,6 @@ function boot(link: ClientLink, t?: TestContext) {
   assert.ok(bridgeFor)
   const bridge = { admissionSaved: bridgeFor(drafts), draftSettled: () => drafts.settle() }
   const ledger = persistAdmissions(admissionLedger(), admissionRows, admissionText, storage, bridge)
-  // The process dies: no pagehide, no collect, no last save.
-  const crash = () => {
-    for (const id of timers) clearInterval(id)
-    contents.destroyed = true
-    mirror.dispose()
-  }
-  t?.after(crash)
   return { storage, ledger, booted, contents, crash, bridge, collect: () => mirror.collect() }
 }
 
@@ -239,7 +240,20 @@ function codec(
 }
 type Written = { at: number; record: ClientRecord }
 async function account(t: TestContext, options: { managed?: boolean } = {}) {
-  const folder = await scratch(t)
+  const folder = await mkdtemp(join(tmpdir(), 'ag-test-'))
+  const pages: (() => void)[] = []
+  const benches: Workbench[] = []
+  t.after(async () => {
+    try {
+      for (const dispose of pages) dispose()
+    } finally {
+      try {
+        for (const bench of benches.toReversed()) await bench.close()
+      } finally {
+        await rm(folder, { recursive: true, force: true, maxRetries: 5 })
+      }
+    }
+  })
   const dir = join(folder, 'workspace')
   await mkdir(dir)
   const service = { owner: 100, device: '' }
@@ -307,11 +321,22 @@ async function account(t: TestContext, options: { managed?: boolean } = {}) {
   await store.folder('101', dir)
   const start = async () => {
     const bench = new Workbench(host)
-    t.after(() => bench.close())
+    benches.push(bench)
     await bench.init()
     return { bench, link: () => bench.clientState(bench.harness(dir, () => {}).connection) }
   }
-  return { host, store, service, dir, vault, writes, start, hold, held }
+  return {
+    host,
+    store,
+    service,
+    dir,
+    vault,
+    writes,
+    start,
+    hold,
+    held,
+    page: (link: ClientLink) => boot(link, dispose => pages.push(dispose))
+  }
 }
 
 const TEXT = 'Write the synthetic quarterly summary, section X'
@@ -349,7 +374,7 @@ async function sendAndWatch(
   const acct = await account(t, options)
   const first = await acct.start()
   await first.bench.action({ type: 'login' })
-  const page = boot(await first.link(), t)
+  const page = acct.page(await first.link())
   const h = durable(options.subagent)
   const face = hostSession(h, after, options)
   face.storage = page.storage
@@ -389,7 +414,7 @@ async function restartAt(t: TestContext, run: Awaited<ReturnType<typeof sendAndW
   await first.bench.close()
   await acct.store.saveClientState(String(acct.service.owner), left!)
   const again = await acct.start()
-  const page = boot(await again.link(), t)
+  const page = acct.page(await again.link())
   h.restart()
   return { page, left }
 }
@@ -473,7 +498,7 @@ test('vault unavailable: refused before the Host with a clear review; one explic
   const acct = await account(t)
   const first = await acct.start()
   await first.bench.action({ type: 'login' })
-  const page = boot(await first.link(), t)
+  const page = acct.page(await first.link())
   const h = durable()
   const face = hostSession(h, 5)
   persistDraft(page.storage, TEXT)
@@ -506,7 +531,7 @@ test('managed identity: the send neither writes nor waits for a store write, and
   const acct = await account(t, { managed: true })
   const first = await acct.start()
   await first.bench.action({ type: 'login' })
-  const page = boot(await first.link(), t)
+  const page = acct.page(await first.link())
   const h = durable()
   const face = hostSession(h, 5)
   face.storage = page.storage
@@ -526,7 +551,7 @@ test('sign-out during the handshake: refused, nothing leaves, and the next accou
   const acct = await account(t)
   const first = await acct.start()
   await first.bench.action({ type: 'login' })
-  const page = boot(await first.link(), t)
+  const page = acct.page(await first.link())
   const face = hostSession(durable(), 5)
   const release = acct.hold()
   const sending = sendNow(face, page.ledger, TEXT)
@@ -722,7 +747,7 @@ test('no cost per keystroke: typing never asks the store; drafts are saved by th
   let asked = 0
   const save = link.save!
   link.save = value => (asked++, save(value))
-  const page = boot(link, t)
+  const page = acct.page(link)
   const start = performance.now()
   for (let i = 1; i <= 60; i++) {
     persistDraft(page.storage, TEXT.slice(0, (i % TEXT.length) + 1))
@@ -739,7 +764,7 @@ test('a handoff waits for encrypted storage and reuses the same ID after simulat
   const acct = await account(t)
   const first = await acct.start()
   await first.bench.action({ type: 'login' })
-  const page = boot(await first.link(), t)
+  const page = acct.page(await first.link())
   const h = durable()
   const target = hostSession(h, 1)
   const release = acct.hold()
@@ -762,7 +787,7 @@ test('a handoff waits for encrypted storage and reuses the same ID after simulat
   await acct.store.saveClientState('100', saved!)
   h.restart()
   const second = await acct.start()
-  const again = boot(await second.link(), t)
+  const again = acct.page(await second.link())
   assert.equal((await handoffOnce(target, TEXT, again.ledger)).ok, true)
   assert.deepEqual(target.requests, [id, id])
   assert.deepEqual(h.texts(), [TEXT])
@@ -775,7 +800,7 @@ for (const close of ['collect', 'process loss']) {
       const acct = await account(t)
       const first = await acct.start()
       await first.bench.action({ type: 'login' })
-      const page = boot(await first.link(), t)
+      const page = acct.page(await first.link())
       const shell = session()
       const leave = mount(shell, draft => persistDraft(page.storage, draft.text))
       const unrelated = JSON.stringify({ draft: { text: 'Keep this edit', references: [] } })
@@ -823,7 +848,7 @@ for (const close of ['collect', 'process loss']) {
         await acct.store.saveClientState('100', left)
       }
       const next = await acct.start()
-      const again = boot(await next.link(), t)
+      const again = acct.page(await next.link())
       assert.equal(restoredDraft(again.storage), '')
       assert.equal(again.storage.getItem('dsh.conversation.B'), unrelated)
       assert.deepEqual(h.texts(), [TEXT])
