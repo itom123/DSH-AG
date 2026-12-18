@@ -1,0 +1,758 @@
+.ag-image-retry {
+  margin-inline-end: 8px;
+  padding: 4px 12px;
+  min-height: var(--ag-vi-common-hit);
+  font: var(--ag-vi-control-type);
+  color: var(--ag-vi-ink);
+  background: var(--ag-vi-paper);
+  border: 1px solid var(--ag-vi-edge);
+  border-radius: 0;
+  cursor: pointer;
+}
+.ag-image-retry:enabled:hover {
+  border-color: currentColor;
+  background: var(--ag-vi-over);
+  transition: background-color var(--ag-vi-hover);
+}
+.ag-image-retry:enabled:active {
+  background: var(--ag-vi-press);
+  transition: none;
+}
+
+/* Bind the native Button variants via the aliases they already consume.
+   No inference about a button's purpose from its visible label or class. */
+body :is([data-plugin-panel], [data-shortcut-modal], [role='dialog'], [data-composer-card])
+  button:enabled:active:not([aria-disabled='true']) {
+  --dsw-alias-button-primary-fill: var(--ag-vi-action-press);
+  --dsw-alias-button-primary-hover: var(--ag-vi-action-press);
+  --dsw-alias-button-info-fill: var(--ag-vi-action-press);
+  --dsw-alias-button-info-hover: var(--ag-vi-action-press);
+  --dsw-alias-interactive-bg-hover: var(--ag-vi-press);
+}
+body [data-plugin-panel] button:disabled:not([role='switch'], [data-sending]),
+.ag-image-retry:disabled {
+  --dsw-alias-button-primary-fill: var(--ag-vi-plane);
+  color: var(--ag-vi-disabled);
+  opacity: 1;
+  cursor: default;
+}
+body .ag-image-retry:focus-visible,
+body [data-plugin-config] select:focus-visible,
+body [data-plugin-panel] :is(button, select, textarea, input[type='checkbox']):focus-visible,
+body [role='tablist'][data-size] > [role='tab']:focus-visible {
+  outline: var(--ag-vi-focus-width) solid var(--dsw-focus-ring-color, var(--ag-vi-focus));
+  outline-offset: var(--ag-vi-focus-offset);
+}
+/* SearchField owns text composition, filtering, Clear and keyboard flow.
+   Its input has no outline, so draw focus on the field, inside its clip. */
+body [data-search-field] {
+  min-height: var(--ag-vi-field-height);
+  border-block-end-color: var(--ag-vi-edge);
+}
+body [data-search-field] > input {
+  font: var(--ag-vi-control-type);
+  caret-color: var(--ag-vi-cursor);
+}
+body [data-search-field] > button[aria-label] {
+  min-width: var(--ag-vi-compact-hit);
+  min-height: var(--ag-vi-compact-hit);
+}
+body [data-search-field]:has(> input:focus-visible) {
+  outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
+  outline-offset: -2px;
+}
+body [role='tablist'][data-size] > [role='tab'] {
+  font: var(--ag-vi-control-type);
+  min-height: var(--ag-vi-compact-hit);
+  border-bottom: 2px solid transparent;
+  transition: none;
+}
+body [role='tablist'][data-size] > [role='tab'][aria-selected='true'] {
+  border-bottom-color: currentColor;
+  font-weight: var(--ag-vi-section-weight);
+}
+body [role='tablist'][data-size] > span[aria-hidden='true'] {
+  background: var(--ag-vi-chosen);
+  border: 0;
+  transition: none;
+}
+body [role='tooltip'] {
+  font: var(--ag-vi-hint-type);
+}
+body [role='tooltip'] kbd {
+  font-family: var(--ag-vi-mono);
+}
+/* The DSH toast is portalled directly to body. Keep hold/fade and the
+   announcement life cycle; do not style arbitrary in-flow alerts. */
+body > [role='alert'][style*='--dsh-toast-hold'] {
+  font: var(--ag-vi-body-type);
+  border: 1px solid var(--ag-vi-edge);
+  box-shadow: none;
+}
+body > [role='alert'][style*='--dsh-toast-hold'] button {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (pointer: coarse) {
+  body [data-search-field] > input {
+    font-size: max(16px, var(--ag-vi-control-size));
+  }
+}
+
+/* Align the built-in plugin surface without changing upstream form and
+   switch behaviour. Do not hard-code generated module class names. */
+body [data-plugin-panel] {
+  --ag-logo-cell: max(40px, calc(2 * var(--ag-ui-size) + 12px));
+  font: var(--ag-vi-body-type);
+  container: ag-plugins / inline-size;
+}
+body [data-plugin-panel] :is(button, input, textarea, select) {
+  font: var(--ag-vi-control-type);
+}
+body [data-plugin-panel] code {
+  font: var(--ag-vi-code-type);
+}
+body [data-plugin-panel] :is(h2, h3) {
+  font: var(--ag-vi-section-type);
+}
+body [data-plugin-panel] h1 {
+  font: var(--ag-vi-page-type);
+}
+body [data-plugin-panel] :is([data-plugin-header-part='intro'], [data-plugin-source], small) {
+  color: var(--ag-secondary);
+  font: var(--ag-vi-hint-type);
+}
+body [data-plugin-group] {
+  margin-block: 0;
+  gap: 0;
+}
+body [data-plugin-group] > div:first-child {
+  min-height: var(--ag-field-height);
+  border-bottom: 1px solid var(--ag-ink);
+  align-items: center;
+  padding: 0;
+  margin: 0;
+}
+body [data-plugin-group] h3 {
+  font: var(--ag-vi-section-type);
+}
+body [data-plugin-group] > ul {
+  display: grid;
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+body [data-plugin-group] > ul > li {
+  border: none;
+  border-bottom: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 0;
+  margin: 0;
+  padding: 0;
+  width: auto;
+  min-width: 0;
+}
+body [data-plugin-group] > ul > li:has(button:hover, button:focus-visible) {
+  background: var(--ag-vi-over);
+}
+body [data-plugin-group] > ul > li > div:first-child {
+  display: grid;
+  grid-template-columns: var(--ag-logo-cell) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  padding: 10px 0;
+  min-height: calc(var(--ag-logo-cell) + 20px);
+}
+body
+  [data-plugin-panel]
+  :is(li[data-plugin-item], li[data-plugin-package])
+  > div:first-child
+  > span:first-child[aria-hidden='true'],
+body
+  [data-plugin-panel]
+  :is([data-plugin-detail], [data-plugin-item-detail], [data-plugin-row-detail])
+  > [data-window-drag]
+  > div
+  > span:first-child[aria-hidden='true'] {
+  display: flex;
+  flex: none;
+  box-sizing: border-box;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  width: var(--ag-logo-cell);
+  height: var(--ag-logo-cell);
+  padding: 0;
+  background: var(--ag-paper);
+  border: 1px solid var(--ag-ink);
+  border-radius: 0;
+  box-shadow: none;
+}
+body [data-plugin-group] li > div:first-child > div:nth-child(2) {
+  min-width: 0;
+  gap: 2px;
+}
+body [data-plugin-group] li > div:first-child > div:nth-child(2) > div:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+body [data-plugin-group] li button[aria-describedby] {
+  font: var(--ag-vi-control-type);
+  padding: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: start;
+}
+body [data-plugin-group] li > div:first-child > div:nth-child(2) > span {
+  color: var(--ag-secondary);
+  font: var(--ag-vi-hint-type);
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+body [data-plugin-panel] [data-tone='info'] {
+  color: var(--ag-vi-ink);
+  background: var(--ag-vi-plane);
+  font: var(--ag-vi-hint-type);
+  flex: none;
+  padding: 0 5px;
+  min-height: var(--ag-vi-hint-line);
+  border: 0;
+  border-radius: 0;
+}
+body
+  [data-plugin-panel]
+  :is([data-plugin-toolbar], [data-plugin-group] > div:first-child, [data-plugin-config])
+  button:not([role='switch']) {
+  min-height: var(--ag-field-height);
+  border-radius: 0;
+}
+body [data-plugin-toolbar] button > span:last-child {
+  font: inherit;
+}
+body button[role='switch'],
+body button[role='switch'] > span {
+  border-radius: 0 !important;
+}
+body [data-plugin-panel] button[role='switch'] {
+  position: relative;
+}
+body button[role='switch'][aria-checked='true'] {
+  background-color: var(--ag-vi-action);
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  body button[role='switch'] > span {
+    transition: none;
+  }
+}
+body [data-plugin-config] :is(input:not([type='checkbox']), select) {
+  box-sizing: border-box;
+  min-height: var(--ag-field-height);
+  border-radius: 0;
+}
+/* The native Input atom has a wrapping span with an optional leading icon.
+   Avoid a second input frame and leave the text selection and IME untouched. */
+body [data-plugin-config] span:has(> input:where(:not([type]), [type='text'], [type='password'])) {
+  min-height: var(--ag-vi-field-height);
+}
+body [data-plugin-config] span > input:is(:not([type]), [type='text'], [type='password']) {
+  min-height: var(--ag-vi-control-line);
+}
+body [data-plugin-config] span:has(> input[aria-invalid='true']) {
+  border-color: var(--ag-vi-fail);
+}
+body [data-plugin-config] span:has(> input:focus-visible:not([type='checkbox'], [type='radio'])) {
+  outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
+  outline-offset: var(--ag-vi-focus-offset);
+}
+body [data-plugin-panel] [role='switch']:not(:disabled)::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+/* A forced built-in states its state in the switch column as text. */
+body [data-plugin-panel] [data-ag-builtin] {
+  color: var(--ag-secondary);
+  font: var(--ag-vi-hint-type);
+  white-space: nowrap;
+}
+body [data-changed-files] button > span:first-child:has(> svg) {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: var(--ag-paper);
+  color: var(--ag-ink);
+  border: 1px solid var(--dsw-alias-border-l3);
+}
+body [data-changed-files] button > span:first-child > svg {
+  color: var(--ag-ink);
+  width: 22px;
+  height: 22px;
+}
+body [data-dockkit-tab] svg[viewBox='0 0 28 28'] {
+  color: var(--ag-ink);
+}
+@container ag-plugins (width < 620px) {
+  [data-plugin-bar] [data-window-drag] {
+    padding-inline: 16px;
+  }
+  [data-plugin-panel] [data-plugin-toolbar] button[aria-label] > span:has(> svg) + span {
+    display: none;
+  }
+  [data-plugin-toolbar] > button,
+  [data-plugin-toolbar] [role='group'] > button {
+    min-width: var(--ag-field-height);
+    padding-inline: 6px;
+  }
+  body [data-plugin-group] > ul > li > div:first-child {
+    gap: 8px;
+  }
+  body [data-plugin-group] li > div:first-child > div:nth-child(2) > div:first-child {
+    gap: 2px 6px;
+  }
+}
+@container ag-plugins (width < 420px) {
+  body [data-plugin-group] > ul > li > div:first-child {
+    align-items: start;
+  }
+  body [data-plugin-group] li > div:first-child > div:last-child:not(:nth-child(2)) {
+    align-self: center;
+  }
+}
+@media (forced-colors: active) {
+  body [data-icon],
+  body [data-plugin-panel] [aria-hidden='true']::before {
+    color: ButtonText;
+    forced-color-adjust: none;
+  }
+  body [data-plugin-panel] button[role='switch'] {
+    outline: 1px solid ButtonText;
+    outline-offset: -1px;
+  }
+  body [data-plugin-panel] button[role='switch'] > span {
+    border: 2px solid ButtonText;
+    box-sizing: border-box;
+  }
+  body [data-plugin-panel] button[role='switch']:focus-visible {
+    outline: var(--ag-vi-focus-width) solid Highlight;
+    outline-offset: var(--ag-vi-focus-offset);
+  }
+}
+/* Put the drag strip, sign, title and actions on one shared grid. The
+   native drag region keeps the original platform-specific top clearance. */
+body :is([data-plugin-detail], [data-plugin-item-detail], [data-plugin-row-detail]) {
+  --ag-label-width: 104px;
+  --ag-pair-gap: 12px;
+  font: var(--ag-vi-body-type);
+}
+body
+  :is([data-plugin-detail], [data-plugin-item-detail], [data-plugin-row-detail])
+  > [data-window-drag]
+  > button {
+  min-height: var(--ag-field-height);
+  width: max-content;
+  max-width: 100%;
+}
+body
+  :is([data-plugin-detail], [data-plugin-item-detail], [data-plugin-row-detail])
+  > [data-window-drag]
+  > div {
+  margin: 16px 0 0;
+}
+body
+  :is([data-plugin-detail], [data-plugin-item-detail], [data-plugin-row-detail])
+  > [data-window-drag]
+  + div:has(h3) {
+  margin-top: 12px;
+  gap: 3px;
+}
+body
+  :is([data-plugin-detail], [data-plugin-item-detail], [data-plugin-row-detail])
+  > [data-window-drag]
+  + div
+  h3 {
+  font: var(--ag-vi-section-type);
+}
+body
+  :is([data-plugin-detail], [data-plugin-item-detail], [data-plugin-row-detail])
+  > [data-window-drag]
+  + div
+  p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: var(--ag-secondary);
+  font: var(--ag-vi-body-type);
+}
+body [data-plugin-panel] :is([data-plugin-name], [data-tone='neutral']) {
+  font: var(--ag-vi-hint-type);
+  color: var(--ag-secondary);
+  overflow-wrap: anywhere;
+}
+body [data-plugin-panel] [data-plugin-row] code {
+  font: var(--ag-vi-code-type);
+  color: var(--ag-secondary);
+  overflow-wrap: anywhere;
+}
+body :is([data-plugin-detail], [data-plugin-item-detail], [data-plugin-row-detail]) > div:has(> section) {
+  margin-top: 20px;
+  gap: 22px;
+}
+@container ag-plugins (width >= 620px) {
+  @supports (grid-template-columns: subgrid) {
+    body
+      :is([data-plugin-detail], [data-plugin-item-detail], [data-plugin-row-detail]):has(
+        > [data-window-drag] + div h3
+      ) {
+      display: grid;
+      grid-template-columns: var(--ag-logo-cell) minmax(0, 1fr) auto;
+      grid-template-rows: auto auto;
+      column-gap: 14px;
+    }
+    body :is([data-plugin-detail], [data-plugin-item-detail], [data-plugin-row-detail]) > * {
+      grid-column: 1 / -1;
+    }
+    body
+      :is([data-plugin-detail], [data-plugin-item-detail], [data-plugin-row-detail])
+      > [data-window-drag]:has(+ div h3) {
+      display: grid;
+      grid-area: 1 / 1 / 3 / -1;
+      grid-template-columns: subgrid;
+      grid-template-rows: subgrid;
+    }
+    body
+      :is([data-plugin-detail], [data-plugin-item-detail], [data-plugin-row-detail])
+      > [data-window-drag]
+      > button {
+      grid-area: 1/1/2/-1;
+      margin-bottom: 18px;
+    }
+    body
+      :is([data-plugin-detail], [data-plugin-item-detail], [data-plugin-row-detail])
+      > [data-window-drag]
+      > div {
+      display: grid;
+      grid-area: 2/1/3/-1;
+      grid-template-columns: subgrid;
+      align-items: start;
+      margin: 0;
+    }
+    body
+      :is([data-plugin-detail], [data-plugin-item-detail], [data-plugin-row-detail])
+      > [data-window-drag]
+      > div
+      > :last-child:not(:first-child) {
+      grid-column: 3;
+      min-height: var(--ag-logo-cell);
+      align-items: center;
+    }
+    body
+      :is([data-plugin-detail], [data-plugin-item-detail], [data-plugin-row-detail])
+      > [data-window-drag]
+      + div:has(h3) {
+      position: relative;
+      grid-area: 2 / 2;
+      margin: 0;
+      -webkit-app-region: no-drag;
+    }
+  }
+}
+body [data-plugin-panel] :is([data-detail-document], [data-plugin-config], [data-plugin-rows]) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+body [data-detail-document] {
+  border-color: var(--ag-line);
+}
+body [data-detail-document] p {
+  font: var(--ag-vi-body-type);
+}
+body [data-plugin-rows] > div:first-child {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  border-bottom: 1px solid var(--ag-ink);
+  padding-bottom: 8px;
+}
+body [data-plugin-rows] > div:first-child h4,
+body [data-plugin-row] > div:first-child > div:nth-child(2) > :first-child,
+body [data-plugin-row] > div:first-child > div:nth-child(2) > button > span {
+  font: var(--ag-vi-control-type);
+  overflow-wrap: anywhere;
+}
+body [data-plugin-rows] > div:first-child > span,
+body [data-plugin-row] > div:first-child > span:not(:first-child),
+body [data-plugin-row] > div:first-child > div:nth-child(2) > span:not(:first-child) {
+  font: var(--ag-vi-hint-type);
+}
+body [data-plugin-rows] {
+  gap: 0;
+}
+/* A missing description must not shift the switch or icon off the list
+   rhythm. Size from real content so translations and large fonts can grow.
+   Let diagnostics grow only their own row. */
+body [data-plugin-rows] > ul:not(:has([role='alert'])) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: 1fr;
+}
+body [data-plugin-rows] [data-plugin-row] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding-block: 2px;
+}
+body [data-plugin-row] > div:first-child {
+  gap: 12px;
+  align-items: center;
+  padding-block: 10px;
+}
+body [data-plugin-row] > div:first-child > span:first-child[aria-hidden='true'] {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  background: var(--ag-paper);
+  border: 1px solid var(--ag-line);
+  border-radius: 0;
+  box-sizing: border-box;
+}
+body [data-plugin-row] > div:first-child > span:first-child[aria-hidden='true'] > svg {
+  color: var(--ag-ink);
+  width: var(--ag-vi-icon);
+  height: var(--ag-vi-icon);
+}
+body [data-plugin-panel] [data-plugin-row] [data-state],
+body [data-plugin-panel] [data-plugin-row] [data-state]::before {
+  border-radius: 0;
+}
+body [data-plugin-row] [data-state='done'] {
+  color: var(--ag-vi-ok);
+}
+body [data-plugin-row] [data-state][aria-hidden='true']::after {
+  border-radius: 0;
+}
+body [data-plugin-row-detail] {
+  --ag-module-edge: 24px;
+}
+body [data-connectors] ul:has(> [data-connector]) {
+  gap: 0;
+  border-top: 1px solid var(--ag-ink);
+}
+body [data-connector] {
+  margin: 0;
+  padding: 10px 2px;
+  gap: 14px;
+  border-bottom: 1px solid var(--dsw-alias-border-l2);
+  border-radius: 0;
+  box-sizing: border-box;
+  min-height: calc(var(--ag-logo-cell) + 21px);
+}
+body :is([data-connector], [data-connector-page] > div:first-child) > span:first-child[aria-hidden='true'] {
+  display: grid;
+  position: relative;
+  place-items: center;
+  box-sizing: border-box;
+  width: var(--ag-logo-cell);
+  height: var(--ag-logo-cell);
+  background: var(--ag-paper);
+  border: 1px solid var(--ag-ink);
+  border-radius: 0;
+}
+body [data-connector] > div:nth-child(2) > :first-child {
+  font: var(--ag-vi-control-type);
+}
+body [data-connector] > div:nth-child(2) > span:last-child {
+  font: var(--ag-vi-hint-type);
+  color: var(--ag-secondary);
+}
+body [data-connector] > div:last-child > button:not([role='switch']),
+body [data-connector-page] > div:first-child > button {
+  min-height: var(--ag-field-height);
+}
+body [data-connector-page] > div:nth-child(2) {
+  margin-top: 14px;
+  gap: 4px;
+}
+body [data-connector-page] h3 {
+  font: var(--ag-vi-section-type);
+}
+body [data-connector-page] p {
+  color: var(--ag-secondary);
+  font: var(--ag-vi-body-type);
+}
+body [data-connector-page] > img {
+  border-radius: 0;
+  border: 1px solid var(--ag-line);
+  box-sizing: border-box;
+}
+body [data-plugin-panel] [data-plugin-row] > div:first-child > div:nth-child(2) > span:not(:first-child) {
+  color: var(--ag-secondary);
+}
+body [data-plugin-row] > div:first-child > div:nth-child(2) {
+  min-width: 0;
+  gap: 2px;
+  align-content: start;
+  display: flex;
+  flex-flow: row wrap;
+}
+body [data-plugin-row] > div:first-child > div:nth-child(2) > :not(code) {
+  flex-basis: 100%;
+}
+body [data-plugin-row] code {
+  font-variant-ligatures: none;
+  white-space: normal;
+}
+body [data-plugin-row] code + code:before {
+  content: '·';
+  margin-inline: 5px;
+}
+@container ag-plugins (width < 600px) {
+  body [data-plugin-row] > div:first-child {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) auto;
+    gap: 4px 8px;
+  }
+  body [data-plugin-row] > div:first-child > span:first-child {
+    align-self: start;
+    grid-row: 1/3;
+  }
+  body [data-plugin-row] > div:first-child > span:not(:first-child) {
+    grid-area: 2/2/3/3;
+  }
+  body [data-plugin-row] > div:first-child > button[role='switch'] {
+    grid-area: 1/3/3/4;
+  }
+}
+
+/* Keep the native input meter, focus behaviour and provider switch. */
+body
+  [data-plugin-config]
+  :is(
+    [data-cua-settings],
+    [data-cua-settings] section,
+    [data-cua-settings] section div,
+    [data-speech-provider],
+    [data-speech-provider] [data-state],
+    [data-voice-input-device] [data-active]
+  ) {
+  border-radius: 0;
+}
+body
+  [data-plugin-config]
+  :is([data-voice-input-device] [data-active='true'], [data-speech-provider] [data-state='done']) {
+  background: var(--ag-vi-ok);
+  border-color: var(--ag-vi-ok);
+}
+body [data-plugin-config] [data-speech-provider] [data-state='done'] {
+  color: var(--ag-paper);
+}
+body [data-plugin-config] [data-speech-provider] {
+  box-sizing: border-box;
+  padding: 12px;
+  margin: 16px 0 0;
+  background: var(--ag-surface);
+  border: 1px solid var(--ag-line);
+  font: var(--ag-vi-body-type);
+}
+body [data-plugin-config] [data-cua-settings] :is(strong, h3) {
+  font: var(--ag-vi-section-type);
+}
+body [data-plugin-config] [data-cua-settings] p {
+  font: var(--ag-vi-hint-type);
+}
+body [data-plugin-config] div:has(> [data-voice-input-device]) {
+  margin: 0;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+body [data-voice-input-device],
+body [data-plugin-config] div:has(> [data-voice-input-device]) > label,
+body [data-plugin-config] div:has(> button[data-read-aloud]) {
+  display: grid;
+  grid-template-columns: var(--ag-label-width) minmax(0, 1fr);
+  gap: 6px var(--ag-pair-gap);
+  align-items: center;
+  min-width: 0;
+  font: var(--ag-vi-control-type);
+}
+body [data-plugin-config] div:has(> button[data-read-aloud]) {
+  grid-template-columns: var(--ag-label-width) minmax(0, 1fr) var(--ag-field-height);
+}
+body [data-plugin-config] button[data-read-aloud] {
+  width: var(--ag-field-height);
+  height: var(--ag-field-height);
+  border: 1px solid var(--ag-rule-strong);
+}
+body [data-plugin-config] button[data-read-aloud]:enabled:is(:focus-visible, :hover) {
+  color: var(--ag-vi-on-action);
+  background: var(--ag-vi-action);
+}
+body [data-plugin-config] button[data-read-aloud]:enabled:active {
+  background: var(--ag-vi-action-press);
+}
+body [data-plugin-config] div:has(> button[data-read-aloud]) + p,
+body [data-plugin-config] div:has(> [data-voice-input-device]) > p,
+body [data-plugin-config] [data-voice-input-device] > p {
+  font: var(--ag-vi-hint-type);
+  margin: 0;
+  color: var(--ag-secondary);
+  padding-inline-start: calc(var(--ag-label-width) + var(--ag-pair-gap));
+}
+body [data-plugin-config] [role='alert'] {
+  overflow-wrap: anywhere;
+  font: var(--ag-vi-hint-type);
+  color: var(--ag-vi-fail);
+}
+body [data-plugin-config] [data-voice-input-device] > p {
+  grid-column: 1/-1;
+}
+body [data-plugin-config] [data-voice-input-device] > span,
+body
+  [data-plugin-config]
+  :is([data-voice-input-device], div:has(> [data-voice-input-device]), div:has(> button[data-read-aloud]))
+  select {
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  text-overflow: ellipsis;
+}
+body [data-plugin-config] select {
+  padding-block: 4px;
+  color: var(--ag-ink);
+  background-color: var(--ag-paper);
+  border: 1px solid var(--ag-rule-strong);
+}
+body [data-plugin-config] :is(input, select, textarea)[aria-invalid='true'] {
+  border-color: var(--ag-vi-fail);
+  background-color: var(--ag-vi-bad-paper);
+}
+@container ag-plugins (width < 610px) {
+  body :is([data-plugin-detail], [data-plugin-item-detail], [data-plugin-row-detail]) {
+    --ag-label-width: 0px;
+    --ag-pair-gap: 0px;
+  }
+  body [data-voice-input-device],
+  body [data-plugin-config] div:has(> [data-voice-input-device]) > label {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  body [data-plugin-config] div:has(> button[data-read-aloud]) {
+    grid-template-columns: minmax(0, 1fr) var(--ag-field-height);
+    column-gap: 8px;
+  }
+  body [data-plugin-config] div:has(> button[data-read-aloud]) > label {
+    grid-column: 1/-1;
+  }
+}

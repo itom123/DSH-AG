@@ -1,0 +1,27 @@
+AG_> 0.6 · offline speech components
+
+The official DeepSeek Harness voice input and read-aloud bundles are optional.
+AG ships profile defaults for local dictation and system voices.
+The application installer contains the recognition assets so that the client
+does not require a model repository or any cloud account for dictation.
+Speech synthesis uses voices installed on the user's own machine.
+No Microsoft or Apple system voice is redistributed with this build.
+
+SenseVoiceSmall (INT8), Alibaba Group / FunAudioLLM, FunASR Model License v1.1
+https://github.com/modelscope/FunASR/blob/main/MODEL_LICENSE
+https://huggingface.co/FunAudioLLM/SenseVoiceSmall
+ONNX conversion and vocabulary distributed by csukuangfj for sherpa-onnx
+https://huggingface.co/csukuangfj/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17/tree/2365baeacb507f821a0c8120fcee3d484dba7a07
+
+Silero VAD, Silero Team, MIT
+https://github.com/snakers4/silero-vad
+https://huggingface.co/csukuangfj/vad/tree/fba88cd2e921609e7675c3aaf51e0b9b295da4bc
+
+sherpa-onnx, k2-fsa, Apache-2.0
+https://github.com/k2-fsa/sherpa-onnx
+ONNX Runtime, Microsoft, MIT
+https://github.com/microsoft/onnxruntime
+
+See the adjacent license files and resources/runtime/speech/assets.json for
+the pinned source locations, sizes and SHA-256 digests. The upstream model
+weights, dictionary and VAD files are unmodified.

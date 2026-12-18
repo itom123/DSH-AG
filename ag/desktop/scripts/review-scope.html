@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';object-src 'none';form-action 'none'"
+  />
+  <title>AG_&gt; · 双平台验收范围</title>
+  <style>
+    /*__AG_TOKENS__*/
+    * {
+      box-sizing: border-box;
+      border-radius: 0;
+    }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--bg);
+      font:
+        14px/1.65 -apple-system,
+        BlinkMacSystemFont,
+        'Segoe UI',
+        'Microsoft YaHei UI',
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    a {
+      color: inherit;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+    }
+    a:hover,
+    summary:hover {
+      color: var(--accent);
+    }
+    a:focus-visible,
+    summary:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    header,
+    nav,
+    .line,
+    .links,
+    .field {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    header,
+    .line {
+      justify-content: space-between;
+    }
+    header {
+      padding: 14px clamp(16px, 4vw, 54px);
+      border-bottom: 1px solid var(--ink);
+    }
+    header strong {
+      font: 700 16px var(--mono);
+    }
+    i {
+      font-style: normal;
+      color: var(--attention);
+    }
+    main {
+      max-width: 1160px;
+      margin: auto;
+      padding: 28px clamp(16px, 4vw, 54px) 56px;
+    }
+    p {
+      color: var(--soft);
+    }
+    p,
+    h2,
+    .matrix,
+    footer {
+      overflow-wrap: anywhere;
+    }
+    h1 {
+      font-size: clamp(22px, 2.8vw, 32px);
+      letter-spacing: -0.02em;
+    }
+    h2 {
+      font-size: 17px;
+      line-height: 1.4;
+    }
+    section {
+      margin-top: 32px;
+    }
+    section .line {
+      padding-block: 9px;
+      border-bottom: 1px solid var(--ink);
+    }
+    .meta,
+    code,
+    output,
+    .key,
+    small {
+      font: 12px/1.6 var(--mono);
+      color: var(--soft);
+      overflow-wrap: anywhere;
+    }
+    .first {
+      border-left: 3px solid var(--attention);
+      padding-left: 15px;
+      margin: 16px 0;
+    }
+    .first strong,
+    .scope h2 {
+      display: block;
+    }
+    .first p {
+      margin-top: 4px;
+      max-width: 80ch;
+    }
+    .matrix {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0 28px;
+    }
+    .matrix article {
+      padding: 14px 0 15px;
+      border-bottom: 1px solid var(--hair);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .matrix article > p {
+      flex: 1;
+      padding-top: 4px;
+    }
+    .matrix article .links {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--accent);
+      gap: 7px 15px;
+    }
+    #entry p {
+      margin: 14px 0;
+      max-width: 80ch;
+    }
+    .field {
+      gap: 8px;
+      padding-bottom: 12px;
+    }
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+      background: var(--bg);
+      border: 1px solid var(--hair);
+      height: 36px;
+      padding-inline: 10px;
+      min-width: 0;
+    }
+    input {
+      flex: 1 1 220px;
+    }
+    select {
+      flex: 0 1 210px;
+    }
+    summary {
+      cursor: pointer;
+      padding: 12px 8px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.8fr) minmax(130px, 0.7fr) 14px;
+      column-gap: 16px;
+      row-gap: 3px;
+      align-items: center;
+    }
+    summary::-webkit-details-marker {
+      display: none;
+    }
+    summary:after {
+      content: '+';
+      font: 16px var(--mono);
+    }
+    details[open] summary:after {
+      content: '−';
+    }
+    details[open] summary,
+    summary:hover {
+      background: var(--well);
+    }
+    summary > * {
+      overflow-wrap: anywhere;
+      min-width: 0;
+    }
+    summary b {
+      font: 600 13px/1.55 var(--mono);
+    }
+    summary span {
+      color: var(--accent);
+      font-size: 12px;
+    }
+    summary span.off {
+      color: var(--soft);
+    }
+    details {
+      border-bottom: 1px solid var(--hair);
+    }
+    details .key {
+      padding: 10px 8px 16px;
+      word-break: break-word;
+    }
+    .key div + div {
+      margin-top: 4px;
+    }
+    footer {
+      margin-top: 22px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 740px) {
+      .matrix {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      summary {
+        grid-template-columns: minmax(0, 1fr) 16px;
+        gap: 4px;
+      }
+      summary b,
+      summary span,
+      summary code {
+        grid-column: 1;
+      }
+      summary:after {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      input,
+      select {
+        flex: 1 0 100%;
+        width: 100%;
+      }
+      header {
+        gap: 10px;
+      }
+      nav {
+        gap: 8px 14px;
+      }
+    }
+  </style>
+  <header>
+    <strong>AG<i>_</i>&gt;</strong>
+    <nav>
+      <a href="gallery.html">对照图册</a><a href="report.html">Windows 报告</a
+      ><a href="evidence/cross-platform.json">校验记录</a><a href="SHA256SUMS">摘要</a>
+    </nav>
+  </header>
+  <main>
+    <div class="meta" id="version"></div>
+    <h1>双平台验收范围</h1>
+    <div class="first">
+      <strong>供内部审阅　·　Windows x64　/　Apple Silicon</strong>
+      <p>
+        两端使用相同的应用归档和 AG 适配代码。账户和回复来自隔离测试，实际执行 Harness
+        的本地工具与审批流程。本轮没有调用正式模型。安装后自行登录正式 AG 会按实际用量计费。
+      </p>
+    </div>
+    <section>
+      <div class="line">
+        <h2>已验证的操作</h2>
+        <a href="#entry">查找原生组件 ↓</a>
+      </div>
+      <div class="matrix">
+        <article>
+          <strong>中英工作区</strong>
+          <p>
+            两端切换登录页和原生工作台的语言，重开后核对偏好与草稿。检查浅色、深色和小窗口的按钮与标签。模型名、用户原文及外部网页不随界面翻译。
+          </p>
+          <div class="links">
+            <a href="gallery.html#en-signin">English</a>
+            <a href="gallery.html#en-locale-context-dark">深色输入区</a>
+            <a href="gallery.html#en-threads-permissions">小窗权限</a>
+          </div>
+        </article>
+        <article>
+          <strong>推理强度与上下文</strong>
+          <p>
+            每端核对 96 个已知型号和 4 条测试路由发出的参数。只验证客户端对 AG 的请求，不代表供应商实测。另验
+            32,000 上限下的 22,400 自动整理点、手动确认与原生摘要回传。
+          </p>
+          <div class="links">
+            <a href="gallery.html#en-threads-tuning">思考档位</a>
+            <a href="gallery.html#en-compact-automatic">摘要</a>
+            <a href="evidence/model-wire.json">Windows 请求</a>
+            <a href="evidence/mac/model-wire.json">Mac 请求</a>
+          </div>
+        </article>
+        <article>
+          <strong>节点、子会话与转交</strong>
+          <p>
+            打开图中节点，固定到左栏，重启后追问。验证分叉单聊时权限重置，转交时已有草稿不被覆盖。给关联的子任务发消息可能唤醒上级。
+          </p>
+          <div class="links">
+            <a href="gallery.html#en-threads-branches">会话树</a>
+            <a href="gallery.html#threads-stage-follow">节点追问</a>
+            <a href="gallery.html#threads-after-restart">重开</a>
+            <a href="gallery.html#en-threads-transfer">转交</a>
+          </div>
+        </article>
+        <article>
+          <strong>本机历史</strong>
+          <p>
+            用虚构的 Harness、T3 Code、Codex 和 Claude Code
+            记录验证发现和预览。核对文本导入、去重和独立分叉，未读取个人历史。发送前请自行检查敏感内容。
+          </p>
+          <div class="links">
+            <a href="gallery.html#threads-local">来源</a>
+            <a href="gallery.html#en-threads-preview">预览</a>
+            <a href="gallery.html#threads-local-fork-resumed">分叉后继续</a>
+          </div>
+        </article>
+        <article>
+          <strong>指挥图与子智能体</strong>
+          <p>
+            一次确认后两个子智能体能各自写文件。改用每次询问，只批准左支，右支没有生成文件。子任务用量归入所属步骤，停止后没有延迟写入。
+          </p>
+          <div class="links">
+            <a href="gallery.html#diagram-menu">全图权限</a
+            ><a href="gallery.html#diagram-authorize">模型授权</a
+            ><a href="gallery.html#diagram-concurrent-audit">审批结果</a>
+          </div>
+        </article>
+        <article>
+          <strong>模型、分组与账户</strong>
+          <p>
+            新会话默认值、会话分组、图内分工可分别设置。账户余额和订阅额度分开显示。重启沿用有效授权。原分组或模型失效时，已有对话等你确认后再切换。重选模型保留草稿，退出账户会清除草稿。
+          </p>
+          <div class="links">
+            <a href="gallery.html#hub-account">账户</a><a href="gallery.html#hub-device">设备</a
+            ><a href="gallery.html#group-proposal">重选分组</a
+            ><a href="gallery.html#studio-router">自动匹配</a>
+          </div>
+        </article>
+        <article>
+          <strong>文件与文档工具</strong>
+          <p>
+            原生技能读取 CSV 并写出
+            Markdown，可在工作区查看。追问只有文字回复。另用原生依赖工具复用随包环境，生成并读回
+            DOCX、XLSX、PPTX 与 PDF，验证公式、图片和中文路径。
+          </p>
+          <div class="links">
+            <a href="gallery.html#task-opening">预览</a><a href="evidence/office-files.json">Windows 记录</a
+            ><a href="evidence/mac/office-files.json">Mac 记录</a>
+          </div>
+        </article>
+        <article>
+          <strong>大图和快捷键</strong>
+          <p>
+            单张最多 512 步、4,096 条边。验证批量分配、撤销重做、进度跟随和停止。两端用同一批 128
+            张混合图验证输入输出。测试结果仅衡量本地执行，不表示模型速度或吞吐。
+          </p>
+          <div class="links">
+            <a href="gallery.html#studio-weave">工作区</a><a href="gallery.html#network-dense">压力测试</a
+            ><a href="gallery.html#network-dense-dark">深色模式</a>
+          </div>
+        </article>
+        <article>
+          <strong>界面与原生插件</strong>
+          <p>
+            核对侧栏、同步闪动的标志、明暗主题、审批上下文、折叠工具栏和模型色块。21 个官方插件图标和 7
+            个连接器已核对。没有替用户绑定外部服务。
+          </p>
+          <div class="links">
+            <a href="gallery.html#hub-wordmark">标志</a><a href="gallery.html#hub-plugins">插件</a
+            ><a href="gallery.html#direct-write-small">长文审批</a>
+          </div>
+        </article>
+        <article>
+          <strong>本地语音与电脑操作</strong>
+          <p>
+            两端用虚拟音源离线识别中文并验证静音朗读。没有打开物理麦克风。已核对电脑操作组件、权限界面与关闭状态。没有实际控制用户电脑。
+          </p>
+          <div class="links">
+            <a href="gallery.html#voice-settings">语音设置</a><a href="gallery.html#voice-draft">转写</a
+            ><a href="gallery.html#voice-computer">电脑操作</a>
+          </div>
+        </article>
+      </div>
+    </section>
+    <!--service-begin-->
+    <section id="service">
+      <div class="line">
+        <h2>双端隔离联测</h2>
+        <div class="links">
+          <a href="gallery.html#gateway-trace">查看执行图 ↗</a
+          ><a lang="en" href="gallery.html#english-site-1240">English walkthrough ↗</a>
+        </div>
+      </div>
+      <div class="matrix">
+        <article>
+          <strong>设备记忆与撤销</strong>
+          <p>
+            同版本 AG
+            服务接入正式客户端。重开后沿用原分组，登录范围缩小时只显示剩余授权。退出后逐组验证旧凭证失效。
+          </p>
+          <div class="meta" id="refresh"></div>
+          <div class="links">
+            <a href="gallery.html#site-1240">授权页</a>
+            <a href="evidence/service-groups-expired.json">Windows 续期</a>
+            <a href="evidence/mac/service-groups-expired.json">Mac 续期</a>
+          </div>
+        </article>
+        <article>
+          <strong>跨组任务和用量</strong>
+          <p>
+            两个单组跨轮读写，交响组双路追问。整图一次确认，两名子智能体分别交付文件。固定上游回放，站内逐笔对账。无正式扣费。
+          </p>
+          <div class="meta" id="reconcile"></div>
+          <div class="links">
+            <a href="gallery.html#gateway-delegation">统一授权</a>
+            <a href="evidence/service-gateway.json">Windows 账本</a>
+            <a href="evidence/mac/service-gateway.json">Mac 账本</a>
+          </div>
+          <div class="links" lang="en">
+            <a href="gallery.html#english-gateway-trace">Run graph</a>
+            <a href="evidence/service-english-gateway.json">Windows ledger</a>
+            <a href="evidence/mac/service-english-gateway.json">Mac ledger</a>
+          </div>
+        </article>
+
+        <article>
+          <strong>从本机记录继续</strong>
+          <p>
+            随包 Harness 写出示例会话。预览和导入没有发送请求，副本从每次询问开始。另用正在写入的 T3 Code 与
+            DSH 测试库核对预览范围。
+          </p>
+          <div class="meta" id="history"></div>
+          <div class="links">
+            <a href="gallery.html#history-from-harness">预览与导入</a>
+            <a href="evidence/service-history-open-history.json">Windows 读写记录</a>
+            <a href="evidence/mac/service-history-open-history.json">Mac 读写记录</a>
+          </div>
+        </article>
+        <article>
+          <strong>追问和分叉会多用几次模型</strong>
+          <p>
+            本次向三个关联子会话各追问一次，上级分别多回应一次。分叉后独立追问，没有触发上级。下方数字包含转交、回信及起始任务，实际请求数随任务而变。
+          </p>
+          <div class="meta" id="history-usage"></div>
+          <div class="links">
+            <a href="gallery.html#history-tree-same-question">固定与分叉</a>
+            <a href="evidence/service-history-gateway.json">Windows 明细</a>
+            <a href="evidence/mac/service-history-gateway.json">Mac 明细</a>
+          </div>
+        </article>
+        <article>
+          <strong>从 0.6.1 继续原对话</strong>
+          <p>先用旧版在 GPT 分组读取文件。升级后新对话仍默认使用 Claude，原对话保留 GPT 和先前消息。</p>
+          <div class="meta" id="upgrade-061"></div>
+          <div class="links">
+            <a href="gallery.html#upgrade-061-updated-chat">升级后对话</a>
+            <a href="evidence/service-upgrade-061-gateway.json">Windows 记录</a>
+            <a href="evidence/mac/service-upgrade-061-gateway.json">Mac 记录</a>
+          </div>
+        </article>
+        <article>
+          <strong>从 0.7.0 继续原对话</strong>
+          <p>重新打开原对话时没有调用模型。继续写入文件和委派子任务后，退出登录，三组旧授权均被拒绝。</p>
+          <div class="meta" id="upgrade-070"></div>
+          <div class="links">
+            <a href="gallery.html#upgrade-070-updated-chat">升级后对话</a>
+            <a href="evidence/service-upgrade-070-gateway.json">Windows 记录</a>
+            <a href="evidence/mac/service-upgrade-070-gateway.json">Mac 记录</a>
+          </div>
+        </article>
+      </div>
+    </section>
+    <section id="model-check">
+      <div class="line">
+        <h2>逐型号核对推理参数</h2>
+        <a href="models.html">查看全部型号 · Model reference ↗</a>
+      </div>
+      <p>
+        Windows 使用随包适配器连接隔离 AG。96
+        个型号和一个无声明的别名分别经过专属组和交响组，另验分组上限。测试只观测网关转发和账本，未请求厂商服务。
+      </p>
+      <div class="links">
+        <a href="models.html#gpt-6.3-astra">GPT · 分组上限</a>
+        <a href="models.html#claude-sonnet-4-6">Claude · 推理预算</a>
+        <a href="models.html#deepseek-v4-pro">DeepSeek · 档位</a>
+        <a href="models.html#kimi-k3">Kimi · 档位</a>
+        <a href="evidence/gateway-effort.json">806 条记录</a>
+      </div>
+    </section>
+    <!--service-end-->
+    <section>
+      <div class="line">
+        <h2>交付与限制</h2>
+        <span class="meta">未公开发布</span>
+      </div>
+      <div class="matrix">
+        <article>
+          <strong>Windows x64</strong>
+          <p>
+            未签名。验证了安装、冷启动、匿名服务访问、重装和卸载。检查系统按钮与五档缩放。只删除程序管理的文件。
+          </p>
+          <div class="links">
+            <a href="gallery.html#frame-native">系统标题栏</a><a href="evidence/setup.json">安装记录</a
+            ><a href="evidence/native/suite.json">原生测试</a>
+          </div>
+        </article>
+        <article>
+          <strong>Apple Silicon · macOS 15 或更高版本</strong>
+          <p>
+            仅本地签名，未做 Developer ID
+            签名或公证。已在隐藏环境验证启动器、渲染器和原生工作区。未验证用户可见窗口、系统钥匙串和辅助功能审批。系统策略可能阻止打开。
+          </p>
+          <div class="links">
+            <a href="gallery.html#launcher">隐藏启动</a><a href="macOS/mac-package.json">包清单</a
+            ><a href="evidence/mac/suite.json">原生测试</a>
+          </div>
+        </article>
+      </div>
+      <div class="first">
+        <strong>当前版本未上线主管分配服务</strong>
+        <p>
+          主管按设备分配密钥仅通过隔离服务验证。未接入该服务的账户只能使用本机备注和分组暂停。此前版本的付费任务与站内账单记录在
+          Windows 报告中单独列出。
+        </p>
+      </div>
+    </section>
+    <section id="entry">
+      <div class="line">
+        <h2>原生配置与模块入口</h2>
+        <output id="count"></output>
+      </div>
+      <p id="total"></p>
+      <p>
+        此处核对文件是否随包交付及两端是否一致。注册、按条件加载和预设停用沿用上游声明。AG
+        接管项与这些状态可以重叠。查询结果不表示每个插件都运行过。
+      </p>
+      <div class="field">
+        <input
+          id="search"
+          type="search"
+          placeholder="搜索名称、模块或路径"
+          aria-label="搜索原生配置"
+        /><select id="filter" aria-label="筛选状态">
+          <option value="">所有状态</option>
+          <option value="registered">已注册</option>
+          <option value="conditional">按条件加载</option>
+          <option value="disabled by profile">预设停用</option>
+          <option value="host">AG 接管或停用</option>
+        </select>
+      </div>
+      <div id="results"></div>
+    </section>
+    <footer>
+      <div class="links">
+        <a href="evidence/native-components.json">Windows 完整清单</a
+        ><a href="evidence/mac/profile.json">Mac 完整清单</a>
+      </div>
+      <a href="#version">回到顶部 ↑</a>
+    </footer>
+  </main>
+  <script>
+    const data = __AG_SCOPE__
+    const byId = id => document.getElementById(id)
+    if (data.service) {
+      const describe = fn =>
+        data.service.runs.map(p => (p.platform === 'darwin' ? 'Mac ' : 'Windows ') + fn(p)).join('　·　')
+      byId('refresh').textContent = describe(p => p.closed + ' 秒后续期 ' + p.refreshed + ' 次')
+      byId('history').textContent = describe(
+        p => p.conversation.messages + ' 条消息，导入 ' + p.conversation.imports + ' 次请求'
+      )
+      byId('history-usage').textContent = describe(
+        p => p.conversation.rows + ' 笔，' + p.conversation.tokens.toLocaleString('en-US') + ' tokens'
+      )
+      for (const { from } of data.service.runs[0].upgrades) {
+        byId('upgrade-' + from.replaceAll('.', '')).textContent = describe(p => {
+          const current = p.upgrades.find(row => row.from === from)
+          return current.links + ' 组，重新配对 ' + current.pairings + ' 次'
+        })
+      }
+      byId('reconcile').textContent = describe(
+        p => p.protocol.rows + ' 笔，图内 ' + p.protocol.taskCalls + ' 笔'
+      )
+    }
+    const text = (tag, label) => {
+      const el = document.createElement(tag)
+      el.textContent = label
+      return el
+    }
+    const names = { registered: '已注册', conditional: '按条件加载', 'disabled by profile': '预设停用' }
+    byId('version').textContent = 'AG ' + data.version + '　/　' + data.source
+    byId('total').textContent =
+      data.entries.length +
+      ' 条原生配置对应 ' +
+      data.modules +
+      ' 个包。逐项核对版本和路径，对 ' +
+      data.unique +
+      ' 个不同入口文件逐字节比对。展开行可查 SHA-256。'
+    const results = byId('results'),
+      query = byId('search'),
+      state = byId('filter')
+    function render() {
+      const fragment = document.createDocumentFragment()
+      const phrase = query.value.trim().toLowerCase()
+      let count = 0
+      for (const row of data.entries) {
+        if (state.value === 'host' ? !row.disabledByHost : state.value && state.value !== row.profile)
+          continue
+        if (
+          phrase &&
+          ![row.id, row.name, row.version, row.entry, row.entrySHA256].some(v =>
+            v.toLowerCase().includes(phrase)
+          )
+        )
+          continue
+        count++
+        const card = document.createElement('details'),
+          top = document.createElement('summary')
+        const label = text('span', names[row.profile] + (row.disabledByHost ? ' · AG' : ''))
+        if (row.disabledByHost || row.profile === 'disabled by profile') label.className = 'off'
+        top.append(text('b', row.id), text('code', row.name), label)
+        const body = document.createElement('div')
+        body.className = 'key'
+        body.append(
+          text('div', 'v' + row.version + '　/　' + row.entry),
+          text('div', 'SHA-256　' + row.entrySHA256)
+        )
+        card.append(top, body)
+        fragment.append(card)
+      }
+      results.replaceChildren(fragment)
+      if (!count) results.append(text('p', '没有匹配项。请调整关键词或状态。'))
+      byId('count').textContent = count + ' / ' + data.entries.length
+    }
+    query.oninput = state.onchange = render
+    render()
+  </script>
+</html>

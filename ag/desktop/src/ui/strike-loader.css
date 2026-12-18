@@ -1,0 +1,53 @@
+/* ACT03: every indeterminate caller keeps its label, size and native actions.
+   Semantic done/warning/error/idle dots and determinate bars never match. */
+:root { --ag-strike-strip:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMTIgMTQiIHdpZHRoPSIxMTIiIGhlaWdodD0iMTQiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyI+PHRpdGxlPlZJLTAwMDAyIMK3IHN0ZXBwZWQgdGVybWluYWwgYWN0aXZpdHk8L3RpdGxlPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMCkiPjxyZWN0IHg9IjAiIHk9IjExIiB3aWR0aD0iNSIgaGVpZ2h0PSIyIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTQgMCkiPjxyZWN0IHg9IjAiIHk9IjExIiB3aWR0aD0iMyIgaGVpZ2h0PSIyIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMjggMCkiPjxyZWN0IHg9IjAiIHk9IjExIiB3aWR0aD0iNSIgaGVpZ2h0PSIyIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48cmVjdCB4PSI2IiB5PSIxIiB3aWR0aD0iMyIgaGVpZ2h0PSIyIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48cmVjdCB4PSI2IiB5PSIxMSIgd2lkdGg9IjMiIGhlaWdodD0iMiIgZmlsbD0iY3VycmVudENvbG9yIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDQyIDApIj48cmVjdCB4PSIwIiB5PSIxMSIgd2lkdGg9IjUiIGhlaWdodD0iMiIgZmlsbD0iY3VycmVudENvbG9yIi8+PHJlY3QgeD0iNiIgeT0iMSIgd2lkdGg9IjMiIGhlaWdodD0iMiIgZmlsbD0iY3VycmVudENvbG9yIi8+PHJlY3QgeD0iNiIgeT0iMTEiIHdpZHRoPSIzIiBoZWlnaHQ9IjIiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjxyZWN0IHg9IjgiIHk9IjMiIHdpZHRoPSIzIiBoZWlnaHQ9IjIiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjxyZWN0IHg9IjgiIHk9IjkiIHdpZHRoPSIzIiBoZWlnaHQ9IjIiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg1NiAwKSI+PHJlY3QgeD0iMCIgeT0iMTEiIHdpZHRoPSI1IiBoZWlnaHQ9IjIiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjxyZWN0IHg9IjYiIHk9IjEiIHdpZHRoPSIzIiBoZWlnaHQ9IjIiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjxyZWN0IHg9IjYiIHk9IjExIiB3aWR0aD0iMyIgaGVpZ2h0PSIyIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48cmVjdCB4PSI4IiB5PSIzIiB3aWR0aD0iMyIgaGVpZ2h0PSIyIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48cmVjdCB4PSI4IiB5PSI5IiB3aWR0aD0iMyIgaGVpZ2h0PSIyIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48cmVjdCB4PSIxMCIgeT0iNSIgd2lkdGg9IjMiIGhlaWdodD0iMiIgZmlsbD0iY3VycmVudENvbG9yIi8+PHJlY3QgeD0iMTAiIHk9IjciIHdpZHRoPSIzIiBoZWlnaHQ9IjIiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3MCAwKSI+PHJlY3QgeD0iMCIgeT0iMTEiIHdpZHRoPSI1IiBoZWlnaHQ9IjIiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjxyZWN0IHg9IjYiIHk9IjEiIHdpZHRoPSIzIiBoZWlnaHQ9IjIiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjxyZWN0IHg9IjYiIHk9IjExIiB3aWR0aD0iMyIgaGVpZ2h0PSIyIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48cmVjdCB4PSI4IiB5PSIzIiB3aWR0aD0iMyIgaGVpZ2h0PSIyIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48cmVjdCB4PSI4IiB5PSI5IiB3aWR0aD0iMyIgaGVpZ2h0PSIyIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48cmVjdCB4PSIxMCIgeT0iNSIgd2lkdGg9IjMiIGhlaWdodD0iMiIgZmlsbD0iY3VycmVudENvbG9yIi8+PHJlY3QgeD0iMTAiIHk9IjciIHdpZHRoPSIzIiBoZWlnaHQ9IjIiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjxyZWN0IHg9IjEyIiB5PSI2IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48L2c+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoODQgMCkiPjxyZWN0IHg9IjAiIHk9IjExIiB3aWR0aD0iMyIgaGVpZ2h0PSIyIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48cmVjdCB4PSI2IiB5PSIxIiB3aWR0aD0iMyIgaGVpZ2h0PSIyIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48cmVjdCB4PSI2IiB5PSIxMSIgd2lkdGg9IjMiIGhlaWdodD0iMiIgZmlsbD0iY3VycmVudENvbG9yIi8+PHJlY3QgeD0iOCIgeT0iMyIgd2lkdGg9IjMiIGhlaWdodD0iMiIgZmlsbD0iY3VycmVudENvbG9yIi8+PHJlY3QgeD0iOCIgeT0iOSIgd2lkdGg9IjMiIGhlaWdodD0iMiIgZmlsbD0iY3VycmVudENvbG9yIi8+PHJlY3QgeD0iMTAiIHk9IjUiIHdpZHRoPSIzIiBoZWlnaHQ9IjIiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjxyZWN0IHg9IjEwIiB5PSI3IiB3aWR0aD0iMyIgaGVpZ2h0PSIyIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48cmVjdCB4PSIxMiIgeT0iNiIgd2lkdGg9IjIiIGhlaWdodD0iMiIgZmlsbD0iY3VycmVudENvbG9yIi8+PC9nPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDk4IDApIj48cmVjdCB4PSIwIiB5PSIxMSIgd2lkdGg9IjUiIGhlaWdodD0iMiIgZmlsbD0iY3VycmVudENvbG9yIi8+PHJlY3QgeD0iNiIgeT0iMSIgd2lkdGg9IjMiIGhlaWdodD0iMiIgZmlsbD0iY3VycmVudENvbG9yIi8+PHJlY3QgeD0iNiIgeT0iMTEiIHdpZHRoPSIzIiBoZWlnaHQ9IjIiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjxyZWN0IHg9IjgiIHk9IjMiIHdpZHRoPSIzIiBoZWlnaHQ9IjIiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjxyZWN0IHg9IjgiIHk9IjkiIHdpZHRoPSIzIiBoZWlnaHQ9IjIiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjxyZWN0IHg9IjEwIiB5PSI1IiB3aWR0aD0iMyIgaGVpZ2h0PSIyIiBmaWxsPSJjdXJyZW50Q29sb3IiLz48cmVjdCB4PSIxMCIgeT0iNyIgd2lkdGg9IjMiIGhlaWdodD0iMiIgZmlsbD0iY3VycmVudENvbG9yIi8+PHJlY3QgeD0iMTIiIHk9IjYiIHdpZHRoPSIyIiBoZWlnaHQ9IjIiIGZpbGw9ImN1cnJlbnRDb2xvciIvPjwvZz48L3N2Zz4="); }
+@supports (mask-image:linear-gradient(black,black)) and selector(:has(*)) {
+[data-state='ongoing'][aria-hidden='true']:has(> [class*='_spinnerRotor']) { position:relative; color:var(--ag-vi-ink,currentColor); }
+[data-state='ongoing'][aria-hidden='true']:has(> [class*='_spinnerRotor']) > :is([class*='_spinnerTrack'],[class*='_spinnerRotor']) { opacity:0; }
+[data-state='ongoing'][aria-hidden='true']:has(> [class*='_spinnerRotor'])::after { content:''; position:absolute; inset:0; pointer-events:none; }
+[data-state='ongoing'][aria-hidden='true']:has(> [class*='_spinnerRotor'])::after,
+svg.ag-strike-loader, svg[class*='_sendingSpinner'],
+svg:is([data-icon='dsw-icon-loading-outline-regular'],[data-icon='dsw-icon-loading-outline-medium'])[aria-hidden='true'],
+[data-shortcut-modal='platform'] [role='status'] > span[aria-hidden='true'][class$='_spinner'],
+[data-composer-card] [class$='_card']:has(> [class$='_progressTrack']) > [aria-hidden='true'][class$='_icon'] > [class$='_spinner'],
+.desktop svg.spin {
+  border:0; border-radius:0; background:currentColor;
+  mask:var(--ag-strike-strip) 71.4285714286% 0 / 800% 100% no-repeat;
+  mask-mode:alpha; animation:none; transform:none;
+}
+svg.ag-strike-loader > *, svg[class*='_sendingSpinner'] > *,
+svg:is([data-icon='dsw-icon-loading-outline-regular'],[data-icon='dsw-icon-loading-outline-medium']) > use,
+.desktop svg.spin > * { opacity:0; }
+[data-shortcut-modal='platform'] [role='status'] > span[aria-hidden='true'][class$='_spinner']::before { display:none; }
+[data-composer-card] [class$='_card']:has(> [class$='_progressTrack']) > [aria-hidden='true'][class$='_icon'] > [class$='_spinner'] { padding:2px; box-sizing:content-box; }
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) {
+  html[data-ag-motion='running'] :is(svg.ag-strike-loader, svg[class*='_sendingSpinner'],
+svg:is([data-icon='dsw-icon-loading-outline-regular'],[data-icon='dsw-icon-loading-outline-medium'])[aria-hidden='true'],
+[data-shortcut-modal='platform'] [role='status'] > span[aria-hidden='true'][class$='_spinner'],
+[data-composer-card] [class$='_card']:has(> [class$='_progressTrack']) > [aria-hidden='true'][class$='_icon'] > [class$='_spinner'],
+.desktop svg.spin),
+  html[data-ag-motion='running'] [data-state='ongoing'][aria-hidden='true']:has(> [class*='_spinnerRotor'])::after {
+    animation:ag-loader-strike 2000ms steps(1,end) -800ms infinite;
+  }
+}
+html[data-ag-motion='hidden'] [data-state='ongoing'][aria-hidden='true']:has(> [class*='_spinnerRotor'])::after,
+:is([hidden],[aria-hidden='true']) [data-state='ongoing'][aria-hidden='true']:has(> [class*='_spinnerRotor'])::after { animation:none !important; }
+@media (forced-colors:active) {
+[data-state='ongoing'][aria-hidden='true']:has(> [class*='_spinnerRotor'])::after,
+svg.ag-strike-loader, svg[class*='_sendingSpinner'],
+svg:is([data-icon='dsw-icon-loading-outline-regular'],[data-icon='dsw-icon-loading-outline-medium'])[aria-hidden='true'],
+[data-shortcut-modal='platform'] [role='status'] > span[aria-hidden='true'][class$='_spinner'],
+[data-composer-card] [class$='_card']:has(> [class$='_progressTrack']) > [aria-hidden='true'][class$='_icon'] > [class$='_spinner'],
+.desktop svg.spin { background:CanvasText; forced-color-adjust:none; }
+}
+}
+@keyframes ag-loader-strike {
+  0% { mask-position:0% 0; }
+  16% { mask-position:14.2857142857% 0; }
+  22% { mask-position:28.5714285714% 0; }
+  28% { mask-position:42.8571428571% 0; }
+  34% { mask-position:57.1428571429% 0; }
+  40% { mask-position:71.4285714286% 0; }
+  76% { mask-position:85.7142857143% 0; }
+  86%,100% { mask-position:100% 0; }
+}

@@ -1,0 +1,129 @@
+/* VI-00001 keeps DSH's 28px + delta line, 6px gap, conditional divider,
+   live region and elapsed label. Only VI-00002 moves. The native runningIcon
+   is already a clipped 14px + delta square, including when the row is held. */
+body [data-chat-running] {
+  color: var(--ag-vi-run);
+  font-size: var(--dsh-content-font-size, var(--ag-vi-body-size));
+  font-weight: var(--ag-vi-body-weight);
+  line-height: var(--ag-vi-body-line);
+}
+body [data-chat-running] > [class$='_runningDivider'] {
+  background: var(--ag-vi-rule);
+}
+/* visibility:hidden keeps the slot, but would let an animation keep ticking. */
+body :is([hidden], [aria-hidden='true']) [data-chat-running] svg[data-ag-activity] > path,
+body [data-chat-running][data-holding] svg[data-ag-activity] > path,
+body [data-conversation-session]:has([data-composer-seat] :is([data-question-key], [data-approval-key]))
+  [data-chat-running] svg[data-ag-activity] > path {
+  animation: none;
+}
+
+/* ContextMeter owns the data and the chart palette. Its portal lives
+   outside the composer. Keep the native 14px canvas, 22px button, 4px
+   track, 1px gaps and 2px minimum for very small, nonzero segments. */
+body [data-ag-meter] > svg,
+body [data-ag-composer-action] > svg {
+  flex: none;
+  aspect-ratio: 1;
+}
+body [data-ag-meter] > svg {
+  fill: var(--dsw-alias-label-tertiary);
+  shape-rendering: crispEdges;
+}
+body [data-ag-composition] dt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+body [data-ag-composition] dt > span[aria-hidden] {
+  flex: none;
+  width: var(--ag-marker-size);
+  height: var(--ag-marker-size);
+  aspect-ratio: 1;
+  margin: 0;
+  border-radius: 0;
+}
+body [data-ag-usage],
+body [data-ag-usage] > div {
+  border-radius: 0;
+}
+
+/* DSH's Tag, Pill, ShortcutKeys and activity badges have literal radii
+   independent of the theme tokens. Match only the shared shells, including
+   portalled menus and joined keycaps. Never target a pictogram's paths. */
+body span[data-tone]:is([class$='_tag'], [class*='_tag ']),
+body :is([data-plugin], [role='menu'], [role='dialog']) span:is([class$='_pill'], [class*='_pill ']),
+body [role='tooltip'] :is(kbd, [class*='_joined']),
+body [role='dialog'] :is([class$='_keyBadge'], [class$='_unbound']),
+body [role='menu'] [class$='_badge'],
+body [data-activity-badge],
+body [data-plugin-panel] :is([class$='_versionGlyph'], [class$='_versionHint'], [class$='_updateStepDot']),
+body [data-plugin='@deepseek-ai/dsh-client-ui-sidebar'] [class$='_buildVersion'],
+body [data-plugin='@deepseek-ai/dsh-client-ui-agent-preset'] [class$='_brokenBadge'],
+body [data-plugin='@deepseek-ai/dsh-client-ui-settings-general'] :is([class$='_badge'], [class$='_errorDot']),
+body [data-plugin='@deepseek-ai/dsh-client-ui-settings-models'] [class$='_credentialDot'] {
+  border-radius: 0;
+}
+
+/* Composer, chat and file/progress backplates. Leave the independent
+   send arrow, activity spinners, file art and provider marks untouched. */
+body [data-composer-card] [class$='_pending'],
+body [data-selection-action-bar],
+body [data-voice-input-device] [class$='_inputLevel'] > span,
+body [data-read-aloud] > span[aria-hidden] > i,
+body [data-plugin='@deepseek-ai/dsh-client-ui-conversation'] [class$='_previewBadge'],
+body [data-plugin='@deepseek-ai/dsh-client-ui-chat'] [data-index][class*='_mark']::before,
+body [data-plugin='@deepseek-ai/dsh-client-ui-tool'] :is([class$='_pending'], [class$='_dot']),
+body [data-plugin='@deepseek-ai/dsh-client-ui-tool'] [class$='_badge']::before,
+body
+  :is([data-composer-card], [data-plugin='@deepseek-ai/dsh-client-ui-attachment'])
+  [class$='_progressTrack'],
+body [data-plugin='@deepseek-ai/dsh-client-ui-plan'] [class$='_cardIcon'],
+body [data-plugin='@deepseek-ai/dsh-client-ui-deliverables'] :is([class$='_fileIcon'], [class$='_tile']),
+body [data-plugin='@deepseek-ai/dsh-client-ui-schedule'] [class$='_leading'],
+body [data-plugin='@deepseek-ai/dsh-client-ui-cordis'] :is([class$='_badge'], [class$='_separator']),
+body [data-plugin='@deepseek-ai/dsh-client-ui-workflow-run'] [class$='_separator'],
+body [data-plugin='@deepseek-ai/dsh-client-ui-session-panel'] [class$='_badge'] {
+  border-radius: 0;
+}
+
+/* Related timeline bars and request status indicators, including the
+   label attached to a hovered request. Retain their own status colours. */
+body [data-timeline-span],
+body [data-request-run-index]::before,
+body [data-request-run-index]::after,
+body
+  [data-plugin='@deepseek-ai/dsh-client-ui-trajectory']
+  :is(
+    [class$='_turnLabel'],
+    [class$='_requestDetailsDot'],
+    [class$='_controlTrack'],
+    [class$='_controlThumb']
+  ),
+body
+  [data-plugin='@deepseek-ai/dsh-experimental-client-ui-stats']
+  :is(
+    [class$='_compactionTag'],
+    [class$='_triggerPill'],
+    [class$='_countBadge'],
+    [class$='_failPill'],
+    [class$='_dot'],
+    [class$='_mix'],
+    [class$='_barTurn'],
+    [class$='_barStep'],
+    [class$='_chip'],
+    [class$='_chipOn']
+  ),
+body
+  .dsh-timeline
+  :is(
+    .timeline-tab-count,
+    .timeline-progress,
+    .timeline-priority-badge,
+    .timeline-status-dot,
+    .timeline-level-dot,
+    .timeline-level-marker,
+    .timeline-block
+  ) {
+  border-radius: 0;
+}

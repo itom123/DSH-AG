@@ -1,0 +1,232 @@
+{
+  "contract": "harness-managed-v1",
+  "version": 1,
+  "status": "wire-contract-frozen-implementation-under-test",
+  "web_name": {
+    "en": "Harness",
+    "zh": "智能体工作台"
+  },
+  "software_name": "AG_>",
+  "base_path": "/api/v1/harness/managed/v1",
+  "hierarchy": {
+    "owner": "fixture-owner-a",
+    "employee": "fixture-employee-a",
+    "assigned_key": "fixture-employee-key-a",
+    "group": "fixture-configured-composite-group",
+    "devices": [
+      "fixture-windows-desktop",
+      "fixture-macos-laptop"
+    ],
+    "employee_switching": false
+  },
+  "pin": {
+    "digits": 8,
+    "ascii_only": true,
+    "preserve_leading_zeroes": true,
+    "requires_registered_device_proof": true,
+    "max_failed_attempts": 10,
+    "may_enrol_new_device": false,
+    "may_access_owner_web": false,
+    "persist_or_log_plaintext": false
+  },
+  "request_states": [
+    "pending",
+    "approved",
+    "consumed",
+    "denied",
+    "expired",
+    "cancelled"
+  ],
+  "single_decision": true,
+  "single_redemption": true,
+  "owner_browser_poll_seconds": 5,
+  "quota_limited": {
+    "employee_id": "fixture-employee-a",
+    "scope": "employee_key",
+    "shared_across_devices": true,
+    "unlimited": false,
+    "used": 3.5,
+    "limit": 20,
+    "remaining": 16.5,
+    "windows": [],
+    "currency": "USD",
+    "observed_at": "2026-12-13T00:00:00Z"
+  },
+  "quota_unlimited": {
+    "employee_id": "fixture-employee-a",
+    "scope": "employee_key",
+    "shared_across_devices": true,
+    "unlimited": true,
+    "used": 3.5,
+    "limit": null,
+    "remaining": null,
+    "windows": [],
+    "currency": "USD",
+    "observed_at": "2026-12-13T00:00:00Z"
+  },
+  "synthetic_private_source_only": {
+    "owner_balance": "PRIVATE_OWNER_BALANCE_9137.42",
+    "owner_subscriptions": "PRIVATE_OWNER_SUBSCRIPTION_7281",
+    "other_employee_usage": "PRIVATE_OTHER_EMPLOYEE_6254.91",
+    "raw_service_error": "PRIVATE_OWNER_FUNDING_ERROR_5043.22",
+    "owner_raw_key": "PRIVATE_RAW_KEY_SENTINEL_NOT_A_CREDENTIAL"
+  },
+  "employee_forbidden_fields": [
+    "balance",
+    "account_balance",
+    "owner_balance",
+    "subscriptions",
+    "subscription",
+    "owner",
+    "user",
+    "raw_key",
+    "api_key",
+    "other_employees",
+    "total_account_usage"
+  ],
+  "employee_forbidden_paths": [
+    "/v1/usage",
+    "/usage",
+    "/api/v1/user/profile",
+    "/api/v1/keys",
+    "/api/v1/subscriptions",
+    "/api/v1/payment",
+    "/api/v1/admin/users",
+    "/api/v1/desktop/token",
+    "/api/v1/harness/managed/v1/owner/state",
+    "/api/v1/harness/managed/v1/owner/requests",
+    "/v1/responses",
+    "/v1/images/edits"
+  ],
+  "privacy_scenarios": [
+    "limited",
+    "unlimited",
+    "paused",
+    "expired",
+    "revoked",
+    "key_replaced",
+    "quota_exhausted",
+    "owner_funding_failure",
+    "reset_pending",
+    "stale_cache",
+    "mode_transition",
+    "provider_error",
+    "window_only",
+    "fragmented_sse_error",
+    "delayed_old_account_response",
+    "pin_reset_approved_requires_new_signin"
+  ],
+  "lifecycle_assertions": {
+    "revoke_laptop_keeps_desktop": true,
+    "pause_employee_stops_both": true,
+    "key_replacement_reauthorises_both": true,
+    "pin_reset_does_not_enrol_or_unrevoke": true,
+    "signout_preserves_registration": true,
+    "disconnect_requires_pairing": true,
+    "same_key_quota_is_not_duplicated": true
+  },
+  "errors": [
+    "MANAGED_INVALID_REQUEST",
+    "MANAGED_NOT_AVAILABLE",
+    "MANAGED_OWNER_DENIED",
+    "MANAGED_PAIRING_PENDING",
+    "MANAGED_PAIRING_DENIED",
+    "MANAGED_REQUEST_EXPIRED",
+    "MANAGED_REQUEST_USED",
+    "MANAGED_REVISION_CONFLICT",
+    "MANAGED_DEVICE_REVOKED",
+    "MANAGED_EMPLOYEE_PAUSED",
+    "MANAGED_REAUTHORIZE_REQUIRED",
+    "MANAGED_PIN_REQUIRED",
+    "MANAGED_PIN_INVALID",
+    "MANAGED_PIN_LOCKED",
+    "MANAGED_PROOF_INVALID",
+    "MANAGED_SESSION_EXPIRED",
+    "MANAGED_LIMIT_REACHED",
+    "MANAGED_ACCESS_UNAVAILABLE",
+    "MANAGED_MODEL_UNAVAILABLE"
+  ],
+  "frozen_at": "2026-12-14",
+  "proof_vectors": [
+    {
+      "synthetic": true,
+      "method": "POST",
+      "path": "/api/v1/harness/managed/v1/device/heartbeat",
+      "nonce": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "body": "{}",
+      "public_key": "0EqyMnQrtKs6E2i9RhXk5tAiSrcaAWuvhSCjMsl3hzc",
+      "device_id": "10ba682c8ad13513971e8b56881aab8b",
+      "message": "AG Harness managed v1\nPOST\n/api/v1/harness/managed/v1/device/heartbeat\nAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "signature": "eN_XgGGtjZl_zmTMFXbWqEUEX9P0EqJJkFfb0wQHlXvNVtz-2BkccF_3vH2aYIfv021tXMWm-aNQw8pyKZbMCg"
+    }
+  ],
+  "quota_window_only": {
+    "employee_id": "fixture-employee-a",
+    "scope": "employee_key",
+    "shared_across_devices": true,
+    "unlimited": false,
+    "used": 3.5,
+    "limit": null,
+    "remaining": null,
+    "windows": [
+      {
+        "name": "1d",
+        "used": 3.5,
+        "limit": 10,
+        "remaining": 6.5
+      }
+    ],
+    "currency": "USD",
+    "observed_at": "2026-12-13T00:00:00Z"
+  },
+  "capabilities": {
+    "protocol": 1,
+    "client_protocol_min": 1,
+    "enabled": true,
+    "pin_digits": 8,
+    "approval_poll_seconds": 5,
+    "heartbeat_seconds": 60,
+    "presence_stale_seconds": 180,
+    "features": {
+      "employee_key_quota": true,
+      "owner_inbox": true,
+      "images": true
+    },
+    "gateway_paths": [
+      "GET /v1/models",
+      "POST /v1/chat/completions",
+      "POST /v1/images/generations"
+    ]
+  },
+  "ids": {
+    "group": "positive JSON safe integer",
+    "employee": "UUID string",
+    "request": "UUID string",
+    "device": "32 lowercase hex characters",
+    "model": "exact case-preserving string"
+  },
+  "model_example": {
+    "group_id": 31,
+    "source": "authenticated_group_catalogue",
+    "chat_models": [
+      "fixture-chat-alias"
+    ],
+    "image_models": [
+      "fixture-image-alias"
+    ],
+    "max_reasoning_effort": "",
+    "observed_at": "2026-12-14T00:00:00Z",
+    "availability": "configured_not_live_verified"
+  },
+  "image_entry_example": {
+    "id": "fixture-image-alias",
+    "object": "model",
+    "supported_endpoints": [
+      "/v1/images/generations"
+    ],
+    "supports_image_generation": true,
+    "output_modalities": [
+      "image"
+    ]
+  }
+}

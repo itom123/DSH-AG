@@ -1,0 +1,11 @@
+# The parent repository reserves these names for local tooling at its root.
+!/scripts/
+!/tests/
+/dist/
+/lib/native/
+/runtime/ag-ui/client.js
+/runtime/desktop-host.mjs
+/node_modules/
+/.tmp-*
+/coverage/
+*.log

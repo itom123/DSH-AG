@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; img-src file:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; object-src 'none'; form-action 'none'"
+  />
+  <title>AG_&gt; · 双平台审阅</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fff;
+      --ink: #111;
+      --soft: #575757;
+      --hair: #d7d7d7;
+      --well: #f5f5f5;
+      --selected: #fff3e6;
+      --attention: #f9a03f;
+      --accent: #00685d;
+      --mono: Consolas, 'SFMono-Regular', 'Microsoft YaHei UI', monospace;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        color-scheme: dark;
+        --ink: #fff;
+        --bg: #0b0b0b;
+        --soft: #b8b8b8;
+        --hair: #404040;
+        --well: #171717;
+        --selected: #362411;
+        --accent: #5cccc0;
+      }
+    }
+    * {
+      box-sizing: border-box;
+      border-radius: 0;
+    }
+    html {
+      font:
+        14px/1.55 -apple-system,
+        BlinkMacSystemFont,
+        'Segoe UI',
+        'Microsoft YaHei UI',
+        sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    body,
+    h1,
+    p,
+    figure {
+      margin: 0;
+    }
+    a,
+    button,
+    input,
+    select {
+      color: inherit;
+      font: inherit;
+    }
+    a {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 4px;
+    }
+    button,
+    input,
+    select {
+      background: transparent;
+      border: 1px solid var(--hair);
+      padding: 6px 11px;
+      min-height: 36px;
+      max-width: 100%;
+    }
+    button,
+    select {
+      cursor: pointer;
+    }
+    option {
+      background: var(--bg);
+      color: var(--ink);
+    }
+    button:enabled:hover,
+    select:hover {
+      border-color: var(--ink);
+    }
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    header,
+    .row,
+    .modes,
+    footer,
+    .crumb,
+    figcaption,
+    .meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    header,
+    footer,
+    .row,
+    figcaption,
+    .meta {
+      justify-content: space-between;
+    }
+    header {
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--ink);
+    }
+    .brand,
+    #count,
+    .counter,
+    figcaption span,
+    .key,
+    #version {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 16px;
+      white-space: nowrap;
+    }
+    .brand i {
+      color: var(--attention);
+      font-style: normal;
+    }
+    #version,
+    .key,
+    small,
+    .meta,
+    footer,
+    figcaption span {
+      font-size: 12px;
+      color: var(--soft);
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 256px minmax(0, 1fr);
+    }
+    aside {
+      border-right: 1px solid var(--hair);
+      padding: 20px 14px 0;
+    }
+    fieldset {
+      display: grid;
+      gap: 10px;
+      border: none;
+      padding: 0;
+      margin: 0;
+      min-width: 0;
+    }
+    #search,
+    #group {
+      width: 100%;
+      text-align: left;
+      min-width: 0;
+    }
+    #search {
+      background: var(--well);
+    }
+    #summary {
+      color: var(--soft);
+      font-size: 12px;
+      margin: 10px 0;
+    }
+    #cases {
+      position: relative;
+      display: grid;
+      gap: 2px;
+      align-content: start;
+      max-height: calc(100vh - 232px);
+      min-height: 182px;
+      overflow: auto;
+      padding: 3px 4px;
+    }
+    #cases button {
+      border: 0;
+      text-align: left;
+      display: grid;
+      grid-template-columns: 30px minmax(0, 1fr);
+      gap: 6px;
+      align-items: center;
+      padding: 7px 6px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    #cases button:hover {
+      background: var(--well);
+    }
+    #cases [aria-current='true'] {
+      box-shadow: inset 3px 0 var(--attention);
+      background: var(--selected);
+      font-weight: 600;
+    }
+    .counter {
+      font-size: 11px;
+      color: var(--soft);
+      text-align: center;
+    }
+    #viewer {
+      min-width: 0;
+      padding: 22px clamp(16px, 2vw, 38px) 28px;
+    }
+    .modes {
+      gap: 0;
+      display: grid;
+      grid-template-columns: repeat(3, max-content);
+    }
+    .modes button {
+      padding-inline: 13px;
+      min-height: 34px;
+      font-size: 13px;
+    }
+    .modes button + button {
+      border-left: 0;
+    }
+    .modes [aria-pressed='true'] {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+    #category {
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+    }
+    h1 {
+      font-size: clamp(20px, 1.8vw, 30px);
+      letter-spacing: -0.02em;
+      line-height: 1.35;
+      margin-top: 6px;
+    }
+    #description {
+      color: var(--soft);
+      margin: 8px 0 22px;
+      max-width: 78ch;
+      line-height: 1.7;
+    }
+    #photos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 465px), 1fr));
+      align-items: start;
+      gap: 24px 16px;
+    }
+    figure {
+      min-width: 0;
+    }
+    figcaption {
+      margin-bottom: 9px;
+    }
+    figcaption b {
+      font-size: 13px;
+      font-weight: 600;
+    }
+    figure a {
+      display: block;
+      cursor: zoom-in;
+      outline: 1px solid var(--hair);
+      outline-offset: 0;
+    }
+    figure a:hover {
+      outline-color: var(--accent);
+    }
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: var(--well);
+    }
+    figure.single {
+      grid-column: 1/-1;
+    }
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .stepper button {
+      width: 37px;
+      padding: 4px;
+      font-size: 18px;
+    }
+    #count {
+      font-size: 12px;
+      min-width: 72px;
+      text-align: center;
+    }
+    .meta {
+      border-top: 1px solid var(--hair);
+      margin-top: 20px;
+      padding-top: 12px;
+    }
+    #jump {
+      display: none;
+    }
+    footer {
+      border-top: 1px solid var(--ink);
+      padding: 14px 24px;
+      gap: 4px 24px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    @media (max-width: 840px) {
+      main {
+        display: block;
+      }
+      aside {
+        padding: 14px 16px;
+        border: 0;
+        border-bottom: 1px solid var(--hair);
+      }
+      header,
+      footer {
+        padding: 12px 16px;
+      }
+      #cases {
+        display: none;
+      }
+      fieldset {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 8px;
+      }
+      #jump {
+        display: block;
+        grid-column: 1/-1;
+        width: 100%;
+        min-width: 0;
+      }
+      #viewer {
+        padding-top: 15px;
+      }
+      #summary {
+        margin: 8px 0 0;
+      }
+      #description {
+        margin-bottom: 15px;
+        font-size: 13px;
+      }
+      #photos {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      #modes {
+        max-width: 100%;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .modes button {
+        padding-inline: 9px;
+        white-space: nowrap;
+      }
+    }
+    @media (max-width: 400px) {
+      .row {
+        gap: 10px;
+      }
+      #modes {
+        width: 100%;
+      }
+      .stepper {
+        margin-left: auto;
+      }
+      #version {
+        display: none;
+      }
+      input,
+      select {
+        padding-inline: 6px;
+      }
+    }
+  </style>
+  <header>
+    <div class="crumb">
+      <span class="brand">AG<i>_</i>&gt;</span><span>双平台审阅</span><span id="version"></span>
+    </div>
+    <nav>
+      <a href="report.html">Windows 报告</a><a href="scope.html">验收范围</a><a href="SHA256SUMS">SHA-256</a>
+    </nav>
+  </header>
+  <main>
+    <aside>
+      <fieldset aria-label="选择场景">
+        <input type="search" id="search" placeholder="搜索截图或文件名" aria-label="搜索截图" />
+        <select id="group" aria-label="筛选类别">
+          <option value="">所有类别</option>
+        </select>
+        <select id="jump" aria-label="跳至场景"></select>
+      </fieldset>
+      <p id="summary" aria-live="polite"></p>
+      <div id="cases" aria-label="场景列表"></div>
+    </aside>
+    <div id="viewer">
+      <div class="row">
+        <div id="modes" class="modes" role="group" aria-label="查看平台">
+          <button data-mode="both">并排</button><button data-mode="win">Windows</button
+          ><button data-mode="mac">Mac</button>
+        </div>
+        <div class="stepper">
+          <button id="prev" title="上一张" aria-label="上一个场景">←</button><output id="count"></output
+          ><button id="next" title="下一张" aria-label="下一个场景">→</button>
+        </div>
+      </div>
+      <div class="meta"><span id="category"></span><span id="file" class="key"></span></div>
+      <h1 id="title" aria-live="polite"></h1>
+      <p id="description"></p>
+      <section id="photos" aria-label="截图原件"></section>
+      <div class="meta"><span>点图看原始像素 · 方向键切换场景</span><span id="receipt"></span></div>
+    </div>
+  </main>
+  <footer>
+    <span id="total"></span><span>隔离账户和固定协议回复 · 未使用正式模型 · Mac 仅截取隐藏应用的渲染层</span>
+  </footer>
+  <script>
+    'use strict'
+    const data = __AG_REVIEW__
+    const byId = id => document.getElementById(id)
+    const cases = byId('cases'),
+      jump = byId('jump'),
+      group = byId('group'),
+      search = byId('search')
+    const platform = { win: 'Windows x64', mac: 'Mac · Apple Silicon' }
+    let mode = 'both',
+      visible = [],
+      cur = location.hash.slice(1),
+      active
+    const tabs = Array.from(document.querySelectorAll('[data-mode]'))
+    byId('version').textContent = data.version
+    byId('total').textContent =
+      data.scenes.length + ' 个场景　/　' + data.total + ' 张原图　/　' + data.shared + ' 组双平台对照'
+    for (const category of data.categories) group.add(new Option(category, category))
+
+    function choose(id) {
+      const where = visible.findIndex(r => r.id === id)
+      const item = visible[where]
+      cur = item?.id || ''
+      jump.value = cur
+      if (active) active.removeAttribute('aria-current')
+      active = cases.children[where]
+      if (active) {
+        active.setAttribute('aria-current', 'true')
+        if (
+          active.offsetTop < cases.scrollTop ||
+          active.offsetTop + active.offsetHeight > cases.scrollTop + cases.clientHeight
+        ) {
+          cases.scrollTop = active.offsetTop - Math.round(cases.clientHeight / 3)
+        }
+      }
+      if (cur && location.hash.slice(1) !== cur) {
+        try {
+          history.replaceState(null, '', '#' + cur)
+        } catch {}
+      }
+      const images = item ? item.shots.filter(p => mode === 'both' || mode === p.os) : []
+      byId('count').textContent = where + 1 + ' / ' + visible.length
+      byId('category').textContent = item?.group || '搜索结果'
+      byId('file').textContent = item?.id || ''
+      byId('title').textContent = item?.title || '没有匹配的截图'
+      byId('description').textContent = item ? item.blurb : '请修改关键词，或选择「所有类别」。'
+      for (const name of ['prev', 'next']) byId(name).disabled = visible.length < 2
+      byId('receipt').textContent =
+        images.length > 1 ? '双端对照 · 相同测试场景' : images.length ? platform[images[0].os] : ''
+      const content = byId('photos')
+      content.replaceChildren()
+      for (const shot of images) {
+        const figure = document.createElement('figure')
+        if (images.length === 1) figure.className = 'single'
+        const caption = document.createElement('figcaption')
+        const name = document.createElement('b')
+        name.textContent = platform[shot.os]
+        const dimensions = document.createElement('span')
+        dimensions.textContent = shot.width + ' × ' + shot.height
+        caption.append(name, dimensions)
+        const link = document.createElement('a')
+        link.href = shot.path
+        link.target = '_blank'
+        link.rel = 'noopener'
+        const image = new Image()
+        image.alt = item.title + ' · ' + platform[shot.os]
+        image.width = shot.width
+        image.height = shot.height
+        image.src = shot.path
+        link.append(image)
+        figure.append(caption, link)
+        content.append(figure)
+      }
+    }
+    function filter() {
+      const q = search.value.toLowerCase().trim()
+      visible = data.scenes.filter(
+        item =>
+          (!group.value || item.group === group.value) &&
+          (mode === 'both' || item.shots.some(s => s.os === mode)) &&
+          (item.id + ' ' + item.group + ' ' + item.title).toLowerCase().includes(q)
+      )
+      cases.replaceChildren()
+      jump.replaceChildren()
+      for (const [index, item] of visible.entries()) {
+        const btn = document.createElement('button')
+        const number = document.createElement('span'),
+          label = document.createElement('span')
+        number.className = 'counter'
+        number.textContent = String(index + 1).padStart(2, '0')
+        label.textContent = item.title
+        btn.dataset.id = item.id
+        btn.title = item.id
+        btn.append(number, label)
+        btn.onclick = () => choose(item.id)
+        cases.append(btn)
+        jump.add(new Option(item.title, item.id))
+      }
+      jump.disabled = !visible.length
+      byId('summary').textContent =
+        visible.length +
+        ' 个场景 · ' +
+        visible.reduce((sum, item) => sum + (mode === 'both' ? item.shots.length : 1), 0) +
+        ' 张图'
+      for (const tab of tabs) tab.setAttribute('aria-pressed', String(tab.dataset.mode === mode))
+      choose(visible.some(item => item.id === cur) ? cur : visible[0]?.id)
+    }
+    function step(offset) {
+      if (visible.length < 2) return
+      const n = visible.findIndex(r => r.id === cur)
+      choose(visible[(n + offset + visible.length) % visible.length].id)
+    }
+    for (const tab of tabs)
+      tab.onclick = () => {
+        mode = tab.dataset.mode
+        filter()
+      }
+    byId('prev').onclick = () => step(-1)
+    byId('next').onclick = () => step(1)
+    search.oninput = group.onchange = filter
+    jump.onchange = () => choose(jump.value)
+    addEventListener('keydown', e => {
+      if (e.target.closest('input,select,textarea') || e.altKey || e.metaKey || e.ctrlKey || e.isComposing)
+        return
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        step(e.key === 'ArrowRight' ? 1 : -1)
+        e.preventDefault()
+      }
+      if (e.key === '/') {
+        e.preventDefault()
+        search.focus()
+      }
+    })
+    addEventListener('hashchange', () => {
+      const id = location.hash.slice(1)
+      if (data.scenes.some(item => item.id === id)) {
+        cur = id
+        search.value = ''
+        group.value = ''
+        mode = 'both'
+        filter()
+      }
+    })
+    filter()
+  </script>
+</html>

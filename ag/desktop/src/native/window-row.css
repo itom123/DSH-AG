@@ -1,0 +1,40 @@
+/* Existing workspace row, with native system controls; no second caption strip. */
+:root[data-ag-workbench-chrome] { --ag-window-row:50px; --ag-window-buttons:0px; --ag-window-leading:12px; --ag-window-tools:40px; }
+:root[data-ag-os='win32'] { --ag-window-buttons:145px; }
+:root[data-ag-os='darwin'] { --ag-window-leading:80px; }
+:root:has(.ag-window-tools button) { --ag-window-tools:236px; }
+[data-ag-workbench-chrome] body header[data-window-drag] { min-height:var(--ag-window-row); box-sizing:border-box; padding-inline-end:calc(var(--ag-window-buttons) + var(--ag-window-tools) + 12px); }
+[data-ag-workbench-chrome] [data-window-drag] { -webkit-app-region:drag; }
+[data-ag-workbench-chrome] [data-window-drag] :is(button,input,select,a,[role='button']) { -webkit-app-region:no-drag; }
+/* Merge darwin topStrip toggle into the logo row, retaining DOM/handlers. */
+html[data-ag-workbench-chrome][data-platform='darwin'] [data-slot='sidebar'] > div { position:relative; }
+html[data-ag-workbench-chrome][data-platform='darwin'] [data-slot='sidebar'] > div > [data-window-drag]:has(> [data-sidebar-toggle]:only-child) {
+  position:absolute; inset:0 0 auto auto; width:40px; height:var(--ag-window-row); min-height:0; margin:0; padding:0 6px; justify-content:center; z-index:16;
+}
+html[data-ag-workbench-chrome][data-platform='darwin'] [data-slot='sidebar'] > div > [data-window-drag]:has(.ag-section-title) {
+  min-height:var(--ag-window-row); height:var(--ag-window-row); margin:0; padding-inline:var(--ag-window-leading) 44px; gap:6px;
+}
+html[data-ag-workbench-chrome][data-platform='darwin'] [data-shell-leading] { top:calc((var(--ag-window-row) - 28px) / 2); left:calc(var(--ag-window-leading) + 8px); }
+.ag-window-tools { position:fixed; top:max(0px,calc((var(--ag-window-row) - 32px) / 2)); right:calc(var(--ag-window-buttons) + 8px); z-index:16; display:flex; align-items:center; gap:4px; max-width:calc(100vw - var(--ag-window-buttons) - var(--ag-window-leading) - 80px); font:var(--ag-vi-control-type,13px/20px monospace); pointer-events:auto; -webkit-app-region:no-drag; }
+.ag-window-tools button,.ag-window-preference { min-height:32px; color:var(--ag-vi-ink); background:var(--ag-vi-paper); }
+.ag-window-preference { position:relative; width:32px; flex:none; display:grid; place-items:center; }
+.ag-window-preference > span { font:24px/1 monospace; }
+.ag-window-preference select { position:absolute; inset:0; width:100%; opacity:0; cursor:pointer; }
+.ag-window-tools :is(button,label):hover { background:var(--ag-vi-over); }
+.ag-window-tools :is(button,label):focus-within { outline:2px solid currentColor; outline-offset:2px; }
+.ag-window-tools button:disabled { opacity:.55; }
+.ag-dsh-credit { display:block; padding:2px 12px; text-align:end; color:var(--ag-vi-quiet); background:var(--ag-vi-paper); font:11px/16px var(--ag-font,monospace); }
+
+html[data-ag-workbench-chrome][data-platform='darwin'] [data-sidebar-collapsed] {
+  --dsh-frame-leading-clearance:calc(var(--ag-window-leading) + 80px);
+}
+html[data-ag-workbench-chrome][data-platform='darwin'] {
+  --dsh-frame-top-clearance:var(--ag-window-row);
+  --dsh-frame-overlay-top:calc(var(--ag-window-row) + 20px);
+}
+/* Right panel headers must clear the same native buttons as the chat header. */
+html[data-ag-workbench-chrome] [data-slot='rightbar'] [data-window-drag] {
+  padding-inline-end:calc(var(--ag-window-buttons) + var(--ag-window-tools) + 12px);
+}
+
+html[data-ag-workbench-chrome] { --dsh-frame-overlay-top:calc(var(--ag-window-row) + 20px); }

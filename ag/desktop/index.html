@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <title>AG_&gt;</title>
+  <link rel="stylesheet" href="/src/ui/startup.css">
+</head>
+<body>
+  <div id="app">
+    <!-- The shell replaces this on mount. No synthetic progress or minimum hold. -->
+    <main class="ag-startup ag-first-paint">
+      <div class="ag-startup-line" role="status" aria-label="AG_&gt;" aria-atomic="true" data-running>
+        <div class="ag-opening-terminal" aria-hidden="true">
+          <svg class="ag-opening-mark" viewBox="-12 -12 221.53 124" fill="currentColor">
+            <defs>
+              <g id="ag-start-letters">
+                <path d="M58.09 92.90L43.57 92.90C42.90 92.90 42.31 93.31 42.08 93.94L40.25 98.95C40.02 99.58 39.42 100.00 38.76 100.00L3.77 100.00C1.69 100.00 0.00 98.31 0.00 96.23L18.58 8.10C18.91 6.24 20.27 4.33 22.35 4.33L79.84 4.22C81.93 4.22 83.23 5.80 83.62 8.00L102.19 96.23C102.19 98.31 100.50 100.00 98.42 100.00L63.54 100.00C62.93 100.00 62.37 99.65 62.11 99.10L59.52 93.79C59.26 93.24 58.70 92.90 58.09 92.90Z"/>
+                <path d="M180.54 98.53L174.33 98.55C171.64 98.39 169.03 97.00 168.17 94.15L167.76 93.66C167.76 93.66 164.18 96.10 159.16 97.00C149.62 98.70 145.39 98.04 145.39 98.04C118.04 98.04 99.27 75.86 99.27 48.50C99.27 21.98 120.77 0.48 147.29 0.48L147.30 0.48C170.69 0.00 197.53 14.85 197.39 50.57L197.39 90.26C197.39 99.56 189.84 98.53 180.54 98.53Z"/>
+              </g>
+              <clipPath id="ag-start-strip"><rect x="-18" y="34" width="240" height="22" /></clipPath>
+            </defs>
+            <use class="ag-solid" href="#ag-start-letters" />
+            <use class="ag-slip" href="#ag-start-letters" clip-path="url(#ag-start-strip)" />
+            <g class="ag-symbols" text-anchor="middle">
+              <text x="51" y="84">#</text>
+              <text x="149" y="84">@</text>
+            </g>
+            <g class="ag-symbols ag-return" text-anchor="middle">
+              <text x="51" y="84">%</text>
+              <text x="149" y="84">!</text>
+            </g>
+          </svg>
+          <span class="ag-opening-stroke">_</span><span class="ag-opening-cursor">&gt;</span>
+        </div>
+        <div class="ag-startup-label" aria-hidden="true"></div>
+      </div>
+    </main>
+  </div>
+  <script type="module" src="/src/ui/main.ts"></script>
+</body>
+</html>

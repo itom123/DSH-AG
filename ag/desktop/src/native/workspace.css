@@ -1,0 +1,896 @@
+/* A pending interaction owns the composer until DSH settles the request.
+   Keep the transcript scrollable without a competing "thinking" label. */
+[data-conversation-session]:has([data-composer-seat] :is([data-question-key], [data-approval-key]))
+  [data-chat-running] {
+  visibility: hidden;
+}
+.ag-progress,
+:is(.ag-recovery, .ag-held-draft) {
+  background: var(--ag-paper);
+}
+:is(.ag-recovery, .ag-held-draft) {
+  width: min(var(--dsh-composer-card-max-width, 880px), calc(100% - 32px));
+  margin: 4px auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  font-size: var(--ag-ui-size);
+  color: var(--ag-ink);
+}
+:is(.ag-recovery, .ag-held-draft) [role='status'] {
+  flex: 1 1 16em;
+}
+:is(.ag-recovery, .ag-held-draft) button,
+:is(.ag-recovery, .ag-held-draft) summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  color: var(--ag-ink);
+  font: inherit;
+  cursor: pointer;
+}
+:is(.ag-recovery, .ag-held-draft) button {
+  padding: 3px 8px;
+  border: 1px solid var(--dsw-alias-border-l4);
+  background: var(--ag-paper);
+}
+/* One primary step while delivery is unconfirmed. A choice that may add a
+   second reply and charge uses the critical ink, with weight as well as
+   colour, and never looks like Cancel. */
+:is(.ag-recovery, .ag-held-draft) button[data-ag-tone='primary'] {
+  border-color: var(--ag-ink);
+  font-weight: 600;
+}
+:is(.ag-recovery, .ag-held-draft) button[data-ag-tone='danger'] {
+  border-color: var(--ag-crit-ink);
+  color: var(--ag-crit-ink);
+  font-weight: 600;
+}
+:is(.ag-recovery, .ag-held-draft) :is(button, summary):hover {
+  background: var(--ag-surface);
+}
+:is(.ag-recovery, .ag-held-draft) details {
+  max-width: 100%;
+}
+:is(.ag-recovery, .ag-held-draft) summary {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+:is(.ag-recovery, .ag-held-draft) pre {
+  max-height: 18vh;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+:is(.ag-recovery, .ag-held-draft) :is(summary, pre):focus-visible {
+  outline: 2px solid var(--ag-good-ink);
+  outline-offset: -2px;
+}
+
+/* VI-00010–17. Preserve the frame's platform insets, drag regions, frozen
+   collapse width and scroll handoff. The existing rail owns its geometry. */
+body [class$='_frame']:has(> [data-shell-bottom]) {
+  --dsh-windows-content-radius: 0px;
+  --dsw-specific-sidebar-fill: var(--ag-vi-plane);
+}
+body [data-slot='sidebar'] {
+  --dsw-alias-interactive-bg-hover: var(--ag-vi-over);
+  --dsw-alias-label-caption: var(--ag-vi-quiet);
+}
+body [data-slot='sidebar.session.action'] button[class$='_newSession'] {
+  --dsw-focus-ring-color: var(--ag-vi-on-action);
+  font-size: var(--ag-vi-control-size);
+  line-height: var(--ag-vi-control-line);
+  font-weight: var(--ag-vi-control-weight);
+}
+body [data-slot='sidebar.session.action'] [class*='_newSessionShortcut'] [class*='_keys'],
+body [data-slot='sidebar.session.action'] [class*='_newSessionShortcut'] kbd {
+  color: inherit;
+}
+body [data-sidebar-workspace-header] > span,
+body [data-sidebar-list-area] :is([class$='_searchResultWorkspace'], [class$='_searchResultSnippet']),
+body [data-files-search-status],
+body [data-files-row],
+body [data-sidebar-right-unavailable],
+body [role='treeitem'][data-row-key^='session:'] [class*='_rowResting'] [class*='_time'],
+body [data-sidebar-right-guide] :is([class*='_entryDescription'], [class*='_description']),
+body [data-changed-files] [class*='_statCounts'],
+body [data-plugin] [class*='_diffStat'] {
+  font-size: var(--ag-vi-hint-size);
+  line-height: var(--ag-vi-hint-line);
+  font-weight: var(--ag-vi-hint-weight);
+  font-variant-numeric: tabular-nums;
+}
+body [data-slot='sidebar'] nav button[class*='_panelRow'],
+body [data-sidebar-list-area] [role='treeitem'] :is([class$='_title'], [class$='_searchResultTitle']),
+body [data-shortcut-modal='settings'] > nav > div > button,
+body [data-sidebar-right-guide] [class$='_entryTitle'],
+body [data-dockkit-tab],
+body [data-files-entry] > div > :first-child,
+body [data-shortcut-modal='shortcuts'] [class$='_commandLabel'] {
+  font-size: var(--ag-vi-control-size);
+  line-height: var(--ag-vi-control-line);
+  font-weight: var(--ag-vi-control-weight);
+}
+/* The tree's existing 3px transparent edge can carry selection without
+   shifting text or obscuring the drag insertion markers. */
+body [data-sidebar-list-area] [role='treeitem'][aria-selected='true'],
+body [data-slot='sidebar'] nav [class*='_panelEntryActive'] {
+  background-color: var(--ag-vi-chosen);
+  border-inline-start-color: var(--ag-vi-ink);
+}
+body [data-sidebar-list-area] [role='treeitem'] [class$='_rowActions'] button[class$='_iconButton'] {
+  width: var(--ag-vi-compact-hit);
+  height: var(--ag-vi-compact-hit);
+}
+body [data-sidebar-list-area] [role='treeitem'] [class$='_iconButton'] > svg,
+body [data-sidebar-workspace-header] button > svg,
+body [data-slot='sidebar.session.action'] [class$='_newSessionContent'] > svg {
+  width: var(--ag-vi-icon);
+  height: var(--ag-vi-icon);
+}
+body [data-sidebar-list-area] [role='treeitem'] button:hover,
+body [data-sidebar-workspace-header] button:hover,
+body [data-dockkit-strip] button:hover {
+  color: var(--ag-vi-ink);
+  background-color: var(--ag-vi-over);
+}
+/* VI-00087–90. Keep DockKit's tab drag, close and quiet-title behaviour.
+   The underline does not participate in measuring or reordering tabs. */
+body [data-dockkit-strip],
+body [data-files-page] {
+  --dsw-alias-interactive-bg-hover: var(--ag-vi-over);
+  --dsw-alias-interactive-bg-active: var(--ag-vi-chosen);
+  color: var(--ag-vi-ink);
+}
+body [data-dockkit-tab][aria-selected='true']:not([data-dockkit-tab-quiet]) {
+  color: var(--ag-vi-ink);
+  background: var(--ag-vi-paper);
+  box-shadow: inset 0 -2px var(--ag-vi-ink);
+}
+body [data-files-entry] > div > button {
+  min-height: var(--ag-vi-compact-hit);
+}
+body [data-files-entry] > div > button[aria-current='true'],
+body [data-subagent-panel] [role='treeitem'][aria-current='true'] > [class$='_clickarea'],
+body [data-shortcut-modal='settings'] > nav > div > button[aria-current='true'] {
+  color: var(--ag-vi-ink);
+  background-color: var(--ag-vi-chosen);
+  box-shadow: inset 3px 0 var(--ag-vi-ink);
+}
+body [data-files-entry] mark {
+  color: var(--ag-vi-ink);
+  background: var(--ag-vi-chosen);
+  text-decoration: underline;
+}
+body [data-files-row='failed'],
+body [data-files-row='search-failed'] {
+  color: var(--ag-vi-fail);
+}
+body [data-files-entry] > div > [aria-disabled='true'] {
+  color: var(--ag-vi-disabled);
+}
+body [data-changed-files] [class*='_statCounts'] [class*='_added'],
+body [data-plugin] [class*='_diffStat'] [class*='_diffAdded'] {
+  color: var(--ag-good-ink);
+}
+body [data-changed-files] [class*='_statCounts'] [class*='_deleted'],
+body [data-plugin] [class*='_diffStat'] [class*='_diffRemoved'] {
+  color: var(--ag-crit-ink);
+}
+body [data-composer-card] [data-composer-placeholder] {
+  color: var(--ag-secondary);
+}
+body [data-sidebar-right-guide] > span:first-child {
+  color: var(--ag-secondary);
+}
+body [data-sidebar-right-guide] :is([data-sidebar-right-guide-entry], [class*='_moreAnchor'] > button) {
+  min-height: 68px;
+  padding-block: 12px;
+  background-color: var(--ag-vi-paper);
+  border: 1px solid var(--ag-vi-edge);
+}
+body [data-sidebar-right-guide] button:hover {
+  background-color: var(--ag-vi-over);
+  border-color: var(--ag-vi-ink);
+}
+body [data-sidebar-right-guide] :is([class$='_entryTitle'], [class$='_entryDescription']) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body [data-sidebar-right-guide] [class*='_moreAnchor'] button span > svg[viewBox='0 0 22 22'] {
+  width: 26px;
+  height: 26px;
+  color: var(--ag-secondary);
+}
+
+body [data-plugin] span[data-shimmer-decoration]:is([class$='_sep'], [class$='_separator']),
+body [data-plugin] [class$='_content'] > span[class$='_sep']:empty,
+body [data-plugin] [data-active] > :is([class*='_beadHead'], [class*='_beadTail']),
+body [data-state][aria-hidden='true'][class*='_dot']::after,
+body [data-state][aria-hidden='true'][class*='_step'],
+body [data-state='ongoing'][aria-hidden='true'] [class*='_spinnerTrack'] {
+  border-radius: 0;
+}
+/* One hard-edged segment uses the native, synchronized spinner clock.
+   Do not modify the operating system's reduced motion or HC fallback. */
+@media (forced-colors: none) {
+  body [data-state='ongoing'][aria-hidden='true'] [class*='_spinnerRotor'] {
+    inset: var(--dsh-state-dot-inset);
+    border-top: max(1px, var(--dsh-state-dot-stroke)) solid currentColor;
+    animation-timing-function: steps(4, end);
+  }
+  body [data-state='ongoing'][aria-hidden='true'] [class*='_spinnerClip'] {
+    display: none;
+  }
+}
+/* SessionStatusDots still decides which state is primary. The shared AG
+   presence square has no spinner, glyph or activity timer of its own. */
+body .ag-session-state {
+  width: var(--ag-marker-size);
+  height: var(--ag-marker-size);
+  aspect-ratio: 1;
+  border-radius: 0;
+  /* Keep the presence mark's cadence but stay inside the 16px row slot. */
+  animation-name: none;
+  outline: none;
+  background: var(--ag-vi-ongoing);
+}
+body .ag-session-state[data-state='done'] {
+  background: var(--ag-vi-complete);
+}
+body .ag-session-state[data-state='error'] {
+  background: var(--ag-vi-failure);
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  /* Let the centre blink without ever losing the green perimeter. */
+  body .ag-session-state[data-state='ongoing']::after {
+    content: '';
+    position: absolute;
+    inset: 1px;
+    background: var(--ag-vi-plane);
+    opacity: 0.8;
+    animation: ag-caret ease-in-out infinite;
+    animation-duration: inherit;
+  }
+}
+@media (forced-colors: active) {
+  body .ag-session-state {
+    background: CanvasText;
+  }
+  body .ag-session-state[data-state='done'] {
+    background: Canvas;
+    border: 1px solid CanvasText;
+  }
+  body .ag-session-state[data-state='error'] {
+    border: 3px double Canvas;
+    outline: 1px solid CanvasText;
+  }
+}
+/* The composition changes when a file, terminal or another pane opens.
+   Key off the real input width, never the application's full viewport. */
+[data-slot='conversation.composer.bar'] > div,
+[data-slot='conversation.composer.bar'] [data-composer-card] {
+  container: ag-input / inline-size;
+}
+[data-slot='conversation.composer.bar'] div:has(> div > [data-slot='conversation.input.left']) {
+  column-gap: 8px;
+}
+[data-slot='conversation.composer.bar'] div:has(> [data-slot='conversation.input.left']),
+[data-slot='conversation.composer.bar'] div:has(> [data-slot='conversation.input.model']) {
+  column-gap: 6px;
+}
+[data-slot='conversation.composer.bar'] button,
+[data-dockkit-tab],
+[data-composer-seat] [data-approval-key] > div,
+[data-changed-files],
+[data-changed-files] button > span,
+[data-plugin-panel] :is(button, [data-tone], [data-plugin-item], [data-plugin-package]),
+[role='switch'] > span,
+body [data-plugin] button:not([role='slider']),
+body :is([role='dialog'], [role='menu'], [role='tooltip'], [role='listbox'], [role='menuitem']) {
+  border-radius: 0 !important;
+}
+[data-composer-seat] [data-slot='conversation.composer.bar'] > div > div:has([role='textbox']) {
+  border-radius: 0;
+}
+[data-plugin] button:focus-visible,
+[data-subagent-panel] [role='treeitem']:focus-visible,
+[data-sidebar-list-area] [role='treeitem']:focus-visible,
+[data-dockkit-tab]:focus-visible,
+[data-dockkit-tab-close]:focus-visible,
+[data-shortcut-modal='shortcuts'] button:focus-visible,
+[data-shortcut-modal='settings'] > nav button:focus-visible,
+[data-approval-scroll]:focus-visible,
+.ag-prompt-context > div:focus-visible {
+  outline: var(--ag-vi-focus-width) solid var(--dsw-focus-ring-color, var(--ag-vi-focus));
+  outline-offset: calc(-1 * var(--ag-vi-focus-width));
+}
+/* Preserve the native model label and the full permission name before
+   giving optional controls space. DSH measures its row after these rules. */
+@container ag-input (width < 850px) {
+  :lang(en).ag-composer .ag-cut {
+    display: none;
+  }
+}
+@container ag-input (width < 700px) {
+  :lang(en).ag-composer > button > span {
+    display: none;
+  }
+  :lang(en).ag-composer > button {
+    padding-inline: 4px;
+  }
+}
+@container ag-input (width < 558px) {
+  [data-slot='conversation.input.permission']:lang(en) button > span:not(:first-child) {
+    display: none;
+  }
+}
+@container ag-input (width < 712px) {
+  .ag-composer .ag-cut {
+    display: none;
+  }
+  [data-slot='conversation.composer.bar'] div:has(> [data-slot='conversation.input.left']) {
+    column-gap: 4px;
+  }
+}
+@container ag-input (width < 576px) {
+  .ag-composer > button > span {
+    display: none;
+  }
+  .ag-composer > button {
+    padding-inline: 4px;
+  }
+}
+@container ag-input (width < 434px) {
+  [data-slot='conversation.composer.bar'] div:has(> div > [data-slot='conversation.input.left']),
+  [data-slot='conversation.composer.bar'] div:has(> [data-slot='conversation.input.left']),
+  [data-slot='conversation.composer.bar'] div:has(> [data-slot='conversation.input.model']),
+  [data-slot='conversation.composer.bar'] div:has(> div > [data-slot='conversation.input.model']) {
+    column-gap: 2px;
+  }
+  [data-slot='conversation.input.permission'] button > span:not(:first-child),
+  [data-slot='conversation.input.model'] button > svg:last-child {
+    display: none;
+  }
+  [data-slot='conversation.input.permission'] button,
+  [data-slot='conversation.input.model'] button {
+    min-width: 28px;
+    padding-inline: 5px;
+    justify-content: center;
+  }
+}
+@container ag-input (width < 315px) {
+  [data-slot='conversation.composer.bar'] div:has(> div > [data-slot='conversation.input.left']) {
+    padding-inline: 2px;
+  }
+  [data-slot='conversation.composer.bar'] div:has(> [data-slot='conversation.input.left']),
+  [data-slot='conversation.composer.bar'] div:has(> div > [data-slot='conversation.input.model']) {
+    column-gap: 0;
+  }
+}
+/* A short model name sometimes fits beside the icons even in a crowded
+   editor. In the narrowest state keep the native model glyph stable. */
+@container ag-input (width < 390px) {
+  [data-slot='conversation.input.model'] button {
+    --dsh-composer-model-icon-display: block;
+    --dsh-composer-model-text-display: none;
+  }
+}
+@container ag-input (width < 315px) {
+  [data-slot='conversation.composer.bar'] div:has(> [data-slot='conversation.input.permission']),
+  [data-slot='conversation.composer.bar'] div:has(> [data-slot='conversation.input.activity']) {
+    column-gap: 1px;
+  }
+}
+@container ag-input (width < 278px) {
+  [data-slot='conversation.composer.bar']
+    :is(.ag-composer, [data-slot='conversation.input.permission'], [data-slot='conversation.input.model'])
+    button {
+    min-width: 26px;
+    padding-inline: 4px;
+  }
+}
+/* The stock attachment and activity buttons and AG actions use DSH
+   Tooltip. Native permission and model menus otherwise rely on title. */
+[data-composer-card]
+  :is([data-slot='conversation.input.permission'], [data-slot='conversation.input.model'])
+  button[aria-label] {
+  position: relative;
+}
+[data-composer-card]
+  :is([data-slot='conversation.input.permission'], [data-slot='conversation.input.model'])
+  button[aria-label]:not([aria-expanded='true']):is(:focus-visible, :hover:not([title])):after {
+  content: attr(aria-label);
+  z-index: 4;
+  pointer-events: none;
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 0;
+  width: max-content;
+  max-width: min(40ch, 45vw);
+  padding: 5px 8px;
+  background: var(--ag-ink);
+  color: var(--ag-paper);
+  font: 400 var(--ag-hint-size)/1.5 var(--ag-font);
+  text-align: start;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+[data-composer-card]
+  [data-slot='conversation.input.model']
+  button[aria-label]:not([aria-expanded='true']):focus-visible:after {
+  left: auto;
+  right: 0;
+}
+/* VI-00134 / 141. DSH portals, inline command lists and submenus share
+   MenuSurface. Keep its native anchors, backing, transition phases, scroll
+   viewport and keyboard targets. Model and approval surfaces own their rows. */
+body [data-menu-material]:not([data-model-menu], .ag-approval-menu, [role='dialog']),
+body [data-menu-material][data-subagent-panel] {
+  --dsw-menu-surface-fill: var(--ag-vi-paper);
+  --dsw-menu-backdrop-filter: none;
+  --dsw-specific-menu: var(--ag-vi-paper);
+  --dsw-alias-menu-icon: var(--ag-vi-ink);
+  --dsw-alias-label-caption: var(--ag-vi-quiet);
+  --dsw-alias-interactive-bg-hover: var(--ag-vi-over);
+  --dsw-alias-interactive-bg-hover-danger: var(--ag-vi-bad-paper);
+  --dsw-alias-state-error-primary: var(--ag-vi-fail);
+  --dsh-menu-row-height: var(--ag-vi-menu-row);
+  border: 1px solid var(--ag-vi-edge);
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ag-vi-ink);
+  font-family: var(--dsw-font-family, var(--ag-vi-font));
+
+  & [role='separator'] {
+    background: var(--ag-vi-rule);
+    height: 1px;
+  }
+  & :is(button[role='menuitem'], [role='option']) {
+    box-sizing: border-box;
+    min-height: var(--dsh-menu-row-height);
+    border-radius: 0;
+    font-size: var(--ag-vi-control-size);
+    line-height: var(--ag-vi-control-line);
+    font-weight: var(--ag-vi-control-weight);
+  }
+  & [role='menuitem'] > [class$='_itemLabel'] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  & [role='menuitem'] > [class$='_shortcut'] {
+    max-width: 55%;
+  }
+  & [role='menuitem'] [class$='_shortcutKeys'] {
+    max-width: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  & :is([role='menuitem'], [role='option']) > :is([class$='_itemIcon'], svg[class$='_check']),
+  & [class$='_itemIcon'] > svg {
+    width: var(--ag-vi-icon);
+    height: var(--ag-vi-icon);
+  }
+  & :is([role='status'], [role='presentation'][class$='_label'], [class$='_shortcutKeys']),
+  & [role='option'] > :is([class$='_itemAlias'], [class$='_itemDescription'], [class$='_detail']),
+  & [role='option'] sup {
+    color: var(--ag-vi-quiet);
+    font-size: var(--ag-vi-hint-size);
+    line-height: var(--ag-vi-hint-line);
+    font-weight: var(--ag-vi-hint-weight);
+  }
+  & [role='menuitem']:is(:disabled, [aria-disabled='true']) {
+    color: var(--ag-vi-disabled);
+    background: var(--ag-vi-plane);
+    --dsw-alias-menu-icon: currentColor;
+    opacity: 1;
+    cursor: not-allowed;
+  }
+  & [role='menuitem']:not(:disabled, [aria-disabled='true']):active {
+    background: var(--ag-vi-press);
+    box-shadow: inset 0 0 0 1px currentColor;
+  }
+  /* A check is DSH's current value. Fill mode gets an edge instead.
+     The option cursor follows aria-selected, never a second CSS hover. */
+  & [role='menuitem'][class*='_selectedFill'],
+  & [role='option'][aria-selected='true'] {
+    background: var(--ag-vi-chosen);
+    box-shadow: inset 3px 0 var(--ag-vi-ink);
+  }
+  & :is(button, [role='menuitem']):focus-visible {
+    outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
+    outline-offset: calc(-1 * var(--ag-vi-focus-width));
+  }
+  & > [role='alert'] {
+    color: var(--ag-vi-fail);
+    background: var(--ag-vi-bad-paper);
+    overflow-wrap: anywhere;
+  }
+}
+body [data-trigger-menu] :is(nav button, [role='presentation'], kbd) {
+  font-size: var(--ag-vi-hint-size);
+  line-height: var(--ag-vi-hint-line);
+  color: var(--ag-vi-quiet);
+}
+body [data-trigger-menu] nav button {
+  min-height: var(--ag-vi-compact-hit);
+}
+body [data-trigger-menu] nav button[aria-current='location'] {
+  color: var(--ag-vi-ink);
+  font-weight: var(--ag-vi-control-weight);
+}
+body [data-trigger-menu] [role='option'] [role='button'] {
+  width: var(--ag-vi-compact-hit);
+  height: var(--ag-vi-compact-hit);
+  margin-block: -4px;
+}
+body [data-trigger-menu] [role='option'] [role='button']:hover {
+  color: var(--ag-vi-ink);
+  background: var(--ag-vi-press);
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  body [data-trigger-menu] [role='status'] [class$='_skeletonBar'] {
+    animation: none;
+  }
+}
+/* VI-00142 / 147. ShortcutKeys owns joined modifiers and local bindings.
+   Tooltip remains pointer-transparent unless DSH explicitly pins it. */
+body [role='tooltip'] {
+  --dsw-alias-tooltip-key-bg: var(--ag-vi-action-press);
+  background: var(--ag-vi-action);
+  color: var(--ag-vi-on-action);
+  font-family: var(--dsw-font-family, var(--ag-vi-font));
+  font-size: var(--ag-vi-hint-size);
+  font-weight: var(--ag-vi-hint-weight);
+  line-height: var(--ag-vi-hint-line);
+  overflow-wrap: anywhere;
+}
+body [role='tooltip'] [class*='_keys'] {
+  font: inherit;
+  color: inherit;
+  height: auto;
+  flex-wrap: wrap;
+  flex-shrink: 1;
+}
+body [role='tooltip'] kbd {
+  min-height: var(--ag-vi-hint-line);
+}
+
+.ag-decision {
+  color: var(--ag-ink);
+  font-family: var(--dsw-font-family, var(--ag-font));
+  width: 100%;
+  min-width: 0;
+  max-width: min(100%, var(--dsh-composer-card-max-width, 880px));
+  margin: auto;
+  container-type: inline-size;
+}
+.ag-request-context {
+  margin-inline: auto;
+  max-width: min(calc(100% - 32px), 680px);
+  font-size: var(--ag-ui-size);
+}
+.ag-prompt-context {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 14px;
+  overflow-wrap: anywhere;
+}
+.ag-prompt-context strong {
+  font-size: var(--ag-hint-size);
+  color: var(--ag-secondary);
+  font-weight: 500;
+}
+.ag-prompt-context > div {
+  max-height: min(16vh, 128px);
+  overflow: auto;
+  white-space: pre-wrap;
+  font: inherit;
+  line-height: 1.55;
+}
+.ag-request-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: var(--ag-hint-size);
+  line-height: 1.5;
+  color: var(--ag-secondary);
+  gap: 4px 12px;
+  overflow-wrap: anywhere;
+}
+.ag-request-stage > span:first-child {
+  font-weight: 600;
+  color: var(--ag-ink);
+}
+.ag-native-request {
+  position: relative;
+}
+.ag-native-request .ag-request-format {
+  position: absolute;
+  inset-block-start: 9px;
+  inset-inline-end: max(16px, calc((100% - 680px) / 2));
+  height: 36px;
+  padding-inline: 8px;
+  display: flex;
+  align-items: center;
+  z-index: 1;
+  color: var(--ag-secondary);
+  font-size: var(--ag-hint-size);
+  gap: 8px;
+}
+.ag-request-format button {
+  font: inherit;
+  font-weight: 560;
+  color: var(--ag-good-ink);
+  height: 28px;
+  padding: 0 8px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background: transparent;
+}
+.ag-request-format button:is(:hover, :focus-visible, [aria-pressed='true']) {
+  border-color: var(--ag-line);
+  background: var(--ag-paper);
+}
+@container (width < 325px) {
+  .ag-request-format > span {
+    display: none;
+  }
+}
+.ag-decision [data-approval-key] {
+  padding: 8px 0;
+}
+.ag-decision [data-approval-key] > div {
+  width: min(calc(100% - 32px), 680px);
+  max-width: none;
+  box-sizing: border-box;
+  border: 1px solid var(--ag-ink);
+  box-shadow: none;
+  margin-inline: auto;
+}
+.ag-decision [data-approval-key] > div > div:first-child {
+  color: var(--ag-ink);
+  font-size: var(--ag-hint-size);
+  font-weight: 600;
+  height: 36px;
+  min-height: 36px;
+  padding-block: 0;
+  box-sizing: border-box;
+  background: var(--ag-surface);
+}
+.ag-decision [data-approval-key] [data-state='warning'] {
+  border-radius: 0;
+  color: var(--ag-zone-apps);
+  background: var(--ag-zone-apps);
+  width: 8px;
+  height: 8px;
+}
+.ag-decision [data-approval-scroll] {
+  box-sizing: border-box;
+  overflow-y: auto;
+  max-height: min(32vh, 264px);
+  padding: 12px 16px;
+  overscroll-behavior: contain;
+}
+.ag-decision [data-approval-scroll] > div:first-child > div:first-child {
+  color: var(--ag-ink);
+  font: 600 var(--ag-ui-size)/1.45 var(--ag-font);
+  overflow-wrap: anywhere;
+}
+.ag-decision [data-approval-scroll] > p {
+  color: var(--ag-ink);
+  font: 400 max(13px, var(--dsh-code-font-size, 13px))/1.5 var(--ag-font);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  unicode-bidi: plaintext;
+  text-align: left;
+  margin: 6px 0 0;
+}
+.ag-decision [data-approval-key] > div > div:last-child {
+  padding: 8px 16px 12px;
+}
+.ag-decision [data-approval-key] > div > div:last-child button {
+  min-width: 88px;
+  min-height: var(--ag-field-height);
+  font: 500 var(--ag-ui-size)/1.4 var(--ag-font);
+}
+@container (width < 350px) {
+  .ag-decision [data-approval-key] > div > div:last-child {
+    padding-inline: 8px;
+  }
+  .ag-decision [data-approval-key] > div > div:last-child button {
+    min-width: 0;
+  }
+}
+@media (height < 530px) {
+  .ag-decision [data-approval-scroll] {
+    max-height: 25vh;
+  }
+  .ag-prompt-context > div {
+    max-height: 12vh;
+  }
+  .ag-prompt-context {
+    margin-bottom: 6px;
+  }
+}
+/* VI-00113 / 155–156. Only the shell, search and shortcut editor. Leave
+   the selected section, capture state and the IME's text model to DSH. */
+body [data-shortcut-modal='shortcuts'],
+body [data-shortcut-modal='settings'] {
+  background: var(--ag-vi-paper);
+  color: var(--ag-vi-ink);
+  box-shadow: 0 0 0 1px var(--ag-vi-edge);
+}
+body [data-shortcut-modal='settings'] > [class$='_navTitle'],
+body [data-shortcut-modal='shortcuts'] h2 {
+  font-size: var(--ag-vi-section-size);
+  line-height: var(--ag-vi-section-line);
+  font-weight: var(--ag-vi-section-weight);
+}
+body [data-shortcut-modal='settings'] > nav button {
+  flex-shrink: 0;
+  height: auto;
+  min-height: 40px;
+}
+body [data-shortcut-modal='settings'] > nav button > span:last-child,
+body [data-shortcut-modal='shortcuts'] [class$='_commandLabel'] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body [data-shortcut-modal='settings'] > nav button:not([aria-current]):hover,
+body [data-shortcut-modal='shortcuts'] li:has(button:enabled):hover {
+  background-color: var(--ag-vi-over);
+}
+body [data-shortcut-modal='shortcuts'] :is([class$='_keyBadge'], [class$='_unbound']) {
+  background: var(--ag-vi-plane);
+  color: var(--ag-vi-quiet);
+  min-height: var(--ag-vi-compact-hit);
+}
+body [data-shortcut-modal='shortcuts'] li:has([data-shortcut-modal='shortcut-edit']) {
+  flex-wrap: wrap;
+}
+body [data-shortcut-modal='shortcut-edit'] > div {
+  flex-wrap: wrap;
+}
+body [data-shortcut-modal='shortcut-edit'] button {
+  min-height: var(--ag-vi-compact-hit);
+}
+body [data-shortcut-modal='shortcut-edit'] [class*='_invalid'] {
+  border-color: var(--ag-vi-fail);
+}
+body [data-shortcut-modal='shortcuts'] [role='search'],
+body [data-sidebar-workspace-header] [class$='_searchExpanded'],
+body [data-menu-material]:not([data-model-menu]) > :is([data-search-field], input[class$='_search']) {
+  border: 1px solid var(--ag-vi-edge);
+  border-radius: 0;
+  background: var(--ag-vi-paper);
+  color: var(--ag-vi-ink);
+  &:focus-within {
+    outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
+    outline-offset: calc(-1 * var(--ag-vi-focus-width));
+  }
+}
+body [data-menu-material]:not([data-model-menu]) > :is([data-search-field], input[class$='_search']),
+body [data-shortcut-modal='shortcuts'] [role='search'] {
+  min-height: var(--ag-vi-field-height);
+}
+body [data-menu-material]:not([data-model-menu]) > [data-search-field] button,
+body [data-shortcut-modal='shortcuts'] [role='search'] button {
+  width: var(--ag-vi-compact-hit);
+  height: var(--ag-vi-compact-hit);
+}
+body [data-shortcut-modal='shortcuts'] input[type='search'],
+body [data-sidebar-workspace-header] input,
+body [data-files-search],
+body [data-menu-material]:not([data-model-menu]) > [data-search-field] input,
+body [data-menu-material]:not([data-model-menu]) > input[class$='_search'] {
+  font-size: var(--ag-vi-control-size);
+  line-height: var(--ag-vi-control-line);
+  caret-color: var(--ag-vi-cursor);
+}
+/* Show every settings section at our 670px minimum. The seven English
+   names need about 880px, so the strip wraps to a second row instead of
+   hiding sections past the edge, and cells keep their own width like the
+   Tools tabs. Native keyboard navigation stays. */
+@media (max-width: 767px) {
+  html:not([data-windows-titlebar]):not([data-platform='darwin'])
+    [data-shortcut-modal='settings']
+    > nav
+    > div {
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 6px 14px 10px;
+    scroll-padding-inline: 14px;
+  }
+  html:not([data-windows-titlebar]):not([data-platform='darwin'])
+    [data-shortcut-modal='settings']
+    > nav
+    > div
+    > button {
+    flex: none;
+    min-width: 36px;
+    /* Keep AG_> Account and General (permission defaults) fully visible. */
+    padding-inline: clamp(4px, 10vw - 63px, 7px);
+    column-gap: 6px;
+    font-size: var(--ag-vi-control-size);
+    min-height: 36px;
+  }
+  html:not([data-windows-titlebar]):not([data-platform='darwin'])
+    [data-shortcut-modal='settings']
+    > nav
+    > div
+    > button[aria-current] {
+    box-shadow: inset 0 -2px var(--ag-vi-ink);
+  }
+}
+/* Keep every English section name whole in the rail. Global instructions
+   needs 160px of 14px mono beside its icon; the native 212px rail leaves
+   136px. The panel grows by the same 28px, so sections keep their width. */
+html[data-ag-locale='en'] [data-shortcut-modal='settings'] {
+  grid-template-columns: 240px minmax(0, 1fr);
+  width: 852px;
+}
+/* Use semantic status ink on the raised dark settings surface. */
+html body[data-ds-dark-theme] [data-shortcut-modal='settings'] {
+  --ag-good-ink: var(--ag-vi-ok);
+}
+@media (forced-colors: active) {
+  body [data-shortcut-modal='settings'] > nav button[aria-current],
+  body [data-dockkit-tab][aria-selected='true']:not([data-dockkit-tab-quiet]),
+  body [data-files-entry] > div > button[aria-current],
+  body [data-subagent-panel] [role='treeitem'][aria-current],
+  body [data-menu-material] [role='menuitem'][class*='_selectedFill'],
+  body [data-menu-material] [role='option'][aria-selected='true'] {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  body [data-sidebar-list-area] [role='treeitem'][aria-selected='true'],
+  body [data-slot='sidebar'] nav [class*='_panelEntryActive'] {
+    border-inline-start-color: Highlight;
+  }
+  body :is([role='tooltip'], [data-shortcut-modal='settings'], [data-shortcut-modal='shortcuts']) {
+    border: 1px solid CanvasText;
+  }
+  .ag-decision [data-approval-key] > div,
+  .ag-avatar,
+  .ag-settings :is(button, select) {
+    border: 1px solid ButtonText;
+  }
+  body [data-plugin] button:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* Shared 16px approval artwork, including the portal, settings and
+   /permission. DSH still owns the trigger, check, keyboard walk and dialogs. */
+svg[data-ag-approval] {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  stroke-linejoin: miter;
+  stroke-linecap: butt;
+}
+.ag-approval-menu[role='menu'] {
+  /* Reserve the trailing check even when a shorter label is selected. */
+  min-width: 192px;
+}
+.ag-approval-menu [role='menuitem'] {
+  min-height: 34px;
+  padding: 6px 8px;
+  gap: 6px;
+}
+.ag-approval-menu [role='menuitem'] > span:has(> svg[data-ag-approval]) {
+  width: 16px;
+  height: 16px;
+  color: inherit;
+}
+[role='option'] > span:has(> svg[data-ag-approval]) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
