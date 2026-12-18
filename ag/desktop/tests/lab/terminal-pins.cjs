@@ -55,7 +55,7 @@ module.exports = Object.freeze({
   '../../src/main/loopback.ts': '510743fedae081989ddf97acaf3333a53e4bb5e06e47a89abf90b768b0d8ccc1',
   '../../src/model-index.json': '498f3e2f247e5f3a4e5e072488726f3c58d84ea6d9a5075ec2fce202729ee7db',
   '../../src/shared.ts': '2fe722fa2fbbf7d94d898c3c3f6662ad9e53bcc62f77a3f2167f30154a3302e5',
-  '../../src/startup-recovery.ts': 'a4210d61828ac608fec9e389daa75df69273fd6938d5048c2c237049cf95468d',
+  '../../src/startup-recovery.ts': 'a76360f28cad590e1be68bc98452e75855c7fb4dd37f15d2327c40c3e637afb1',
   '../../src/vision-index.json': 'fb123f11c561b989e5b1172e347761cf65378ba0492d3d4870a6f816022ad70d',
   '../fixture.ts': 'd9058238f8a793d8fbcaee689c1808815992df6fbca655600483db591a7da70a',
   // Version inputs and private Windows recorder.
