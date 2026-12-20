@@ -10,12 +10,14 @@ For approved token changes, edit CSS first, then refresh the snapshot against it
 
 ## Dev-build evidence tier
 
-The dev tier launches the locally built review entry (`dist/main/review.mjs`) with the Electron lab's loopback fake service. It is admitted only when `AG_DEV_EVIDENCE=1`; it never sets `AG_SHIPPED`, accepts customer/ASAR arguments, or writes packaged evidence. Each PNG has a same-name JSON receipt with `tier: "dev"`, source SHA and dirty state, DSH release and source pin, entry, platform, logical window size, device scale, content zoom, language, theme, screen name, and PNG SHA-256.
+The dev tier screenshots the locally built Personal review entry (`dist/main/review.mjs`) in the project's reviewed Electron (`node_modules/electron/dist/electron.exe`, pinned to the same digest as packaged screens) against the lab's loopback fake service. It runs on Windows x64 only and is admitted only with `AG_DEV_EVIDENCE=1`. `devFixture` in `tests/lab/screen-launch.mjs` creates one one-use permit per launch for the exact request (disposable profile under `.tmp-native/dev`, isolated `HOME`/`USERPROFILE`/`APPDATA`/`LOCALAPPDATA`/`TEMP`, `System32`-only `PATH`, loopback `AG_REVIEW_ORIGIN`, no `AG_SHIPPED`, `ELECTRON_*`, `NODE_OPTIONS` or `PLAYWRIGHT_*`). The Playwright policy checks it before the launch and again at the spawn, and the launcher owns and joins the child, as for packaged screens. A dev permit never satisfies a packaged screen check.
 
-From `ag/desktop`, after installing dependencies and running `pnpm run build`:
+The loopback origin puts the review entry in lab mode, so the driver opens the workbench with the shell's own `ag.harness` request. `tests/lab/vi-screens.mjs` then captures each surface (workspace, window controls, both sidebars, the model menu and list, and the General, account, group models, instructions, skills, images and environment settings) at 670×540 and 1250×769 in light and dark. A surface it cannot reach is listed in `vi-matrix.json` with the reason. Each PNG has a same-name JSON receipt (`schema: "ag-dev-evidence/1"`, `tier: "dev"`) with the source SHA and dirty state, DSH release and pin, review entry SHA-256, platform, OS, logical window size, crop, device scale, content zoom, language, theme, screen name and PNG SHA-256.
+
+From `ag/desktop`, after installing dependencies (including the Electron binary, `node node_modules/electron/install.js`, which the `ignore-scripts` install skips) and running `pnpm run build`:
 
 ```sh
-node tests/lab/vi-dev.mjs --screens hub --out "E:/AG Development/design/evidence/vi-dev-before-<shortsha>"
+node tests/lab/vi-dev.mjs --out "E:/AG Development/design/evidence/vi-dev-after-<shortsha>"
 ```
 
-The output is development evidence only. `test-native`, `test-mac`, `screen-preflight`, `qa-screens`, cross-screen comparison, customer receipt validation and native reports reject dev-tier receipts or dev mode. The packaged evidence path remains pinned to `build.json`, `AG_SHIPPED`, exact staged runtime bytes and the reviewed Electron shell.
+The output directory must be new or empty. Add `--chinese` to keep the Chinese interface. The output is development evidence only: `test-native`, `test-mac`, `screen-preflight`, `qa-screens`, cross-screen comparison and customer receipt validation refuse the dev environment or dev-tier receipts (`scripts/evidence-tier.mjs`). The packaged evidence path remains pinned to `build.json`, `AG_SHIPPED`, exact staged runtime bytes and the reviewed Electron shell.

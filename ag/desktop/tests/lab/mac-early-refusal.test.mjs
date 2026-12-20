@@ -12,11 +12,12 @@ function guard(text, after, before) {
   const end = text.indexOf(before)
   assert.ok(start >= 0 && end >= start + after.length, 'Missing or reordered setup boundary')
   const script = new Script(text.slice(start + after.length, end))
-  return (platform, args, context) => {
+  return (platform, args, context, env = {}) => {
     const process = {
       platform,
       arch: platform === 'darwin' ? 'arm64' : 'x64',
-      argv: ['node', 'lab', ...args]
+      argv: ['node', 'lab', ...args],
+      env
     }
     return script.runInNewContext({ assert, process, ...context })
   }
@@ -80,6 +81,11 @@ test('the original preflight, observer and screen fixture retain priority', () =
   const mixed = [...screenArgs('graph'), '--voice']
   const context = { checkScreenObserver() {}, screenFixture: fail }
   assert.throws(() => driver('darwin', mixed, context), /original refusal/)
+  // A dev environment never reaches a screen, customer or packaged fixture.
+  const dev = { checkScreenObserver() {}, screenFixture: fail, devFixture: fail }
+  for (const platform of ['win32', 'darwin'])
+    for (const args of [screenArgs('graph'), ['--customer'], ['--asar'], ['--customer', '--asar']])
+      assert.throws(() => driver(platform, args, dev, { AG_DEV_EVIDENCE: '1' }), /Dev evidence requires/)
 })
 
 test('direct screens and both origin plans remain separate from the full suite', () => {
