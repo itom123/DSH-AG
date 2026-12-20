@@ -307,7 +307,11 @@
   "指挥模式": "Orchestration",
   "自动匹配": "Auto route",
   "输入": "Enter",
-  "输入端口": "Input port",
+  "载入后可在原生模型菜单中使用此分组。": "Load the group to use it in the native model menu.",
+  "指挥画布": "Command canvas",
+  "指挥图中的同组模型": "Same-group models in the command canvas",
+  "指挥画布所有节点使用同一权限。原生工作台的会话在各自输入框中设置。": "All command-canvas nodes use the same permissions. Set native workbench sessions in their own composer.",
+  "指挥画布保留各节点的模型和分组设置。": "The command canvas keeps each node’s model and group settings.",
   "和任务，按本轮文字匹配。运行前确认分组、模型与请求上限。": "followed by your task. The wording determines the route. Review the group, models and request limit before running.",
   "起草与复核": "Draft and review",
   "适用于一般任务": "For everyday tasks",
@@ -1570,5 +1574,6 @@
   "当前引擎": "Current engine",
   "只影响此账户在这台设备上启动的本机工具，纯聊天保持隔离。不修改系统设置或 shell 文件，不显示或保存变量值。": "Affects only the local tools this account starts on this device. Chat-only turns stay isolated. AG changes no system settings or shell files and never shows or stores variable values.",
   "环境": "Environment",
-  "本机工具默认只使用系统目录和常见开发工具路径。开启下列集成需在系统对话框中确认。": "Local tools get system folders and common developer tool paths by default. Turning on an integration below needs your confirmation in a system dialog."
+  "本机工具默认只使用系统目录和常见开发工具路径。开启下列集成需在系统对话框中确认。": "Local tools get system folders and common developer tool paths by default. Turning on an integration below needs your confirmation in a system dialog.",
+  "输入端口": "Input port"
 }

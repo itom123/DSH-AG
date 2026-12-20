@@ -2225,7 +2225,6 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         '../src/native/account.jsx': '42aa6d7b38925475ca3c0a1b37fe411609b30b9b111594282100975576e102bb',
         '../src/native/tools.jsx': 'a012b8dd284088d71b8064a73a73993e60b0526d2b06da4ff69e60aed138424f',
         '../src/native/tools.css': '78cf8f4b1e1196e6fb94d14fbd5c8d463096d0cc0952dccdba438b27e6510d25',
-        '../src/native/identity.css': '0fe530fd8f77cff4e8784c2bf81fe63bf4c771d9d0888cf51e26ce13a4a01a7f',
         '../src/native/workspace.css': 'cd2a18a5cfdba7c5b3e798beb47fec811cf19dd23e39c7797469192d0a9e694a',
         '../src/native/composer.jsx': 'e4114390ad7b5b81124c988c5b45ccc2e9266addb0df148282581f617137b1dd',
         // Identity bundles these session, catalogue and image controls outside uiCopy.
@@ -2270,7 +2269,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         '../src/main/model-memory.ts': 'a711f2f8c2091b91e6844c5e36a00ebbbe1d02f6c29934b3cbfe891c0174cca0',
         '../src/native/session-route.ts': '705ba9ca2697c632623bd529c3b46b6265cd53e2e4adb9a2db785260e14db06f',
         '../src/ui/CommandCanvas.vue': '6cde58fbb8306d8a0df06bcd6610761bdb27fa7af326d5dc80ca0f1205db60e4',
-        '../src/native/identity.css': '60c7a45346d6123431e03cbe830bf881274266dd50a62171b16176247f1c0054',
+        '../src/native/identity.css': '0fe530fd8f77cff4e8784c2bf81fe63bf4c771d9d0888cf51e26ce13a4a01a7f',
         '../src/main/managed/main.ts': '41dd60189b123af6b9484b4eb23c7c47cc423b37ce925fe6bd29dc4c81d78f84',
         '../src/main/managed/bench.ts': '1cf5232ea0b4ae6e7cdd70f4225d682da753c6fc854a0c5ce44960cb4b060080',
         '../src/main/managed/desktop.ts': '86b11f2c11aa7cabcd709bf40b882eea1d790aa92e55416992e1e43e3abf00d7',
