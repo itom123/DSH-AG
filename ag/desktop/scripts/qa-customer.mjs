@@ -5,7 +5,8 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { basename, dirname, join } from 'node:path'
 import { lstatSync, readdirSync, realpathSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import { assertPackagedReceipt } from './dev-evidence.mjs'
+import peer from '../tests/lab/customer-peer.cjs'
+import { assertPackagedReceipt } from './evidence-tier.mjs'
 
 // Only the evidence driver observes launches. The guarded launcher stays frozen.
 export const screenWitness = new AsyncLocalStorage()

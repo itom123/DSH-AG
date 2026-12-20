@@ -1,7 +1,7 @@
 // Each row is an isolated Electron interaction. Pin the exact accepted
 // frames rather than globbing across old runs or across local profiles.
 import assert from 'node:assert/strict'
-import { assertPackagedReceipt } from './dev-evidence.mjs'
+import { assertPackagedReceipt } from './evidence-tier.mjs'
 import {
   approvalPixels,
   approvalScale,

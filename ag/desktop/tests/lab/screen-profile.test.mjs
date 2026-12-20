@@ -17,6 +17,7 @@ test('packaged evidence rejects dev receipts and validates full dev receipts', (
     sourceSHA: 'a'.repeat(40),
     dirty: false,
     dsh: { runtimeVersion: '0.3.0-rc.1', release: 'dsh-v0.3.0-rc.1', ref: 'b'.repeat(40) },
+    entrySHA256: 'd'.repeat(64),
     entry: 'Personal',
     platform: 'win32',
     arch: 'x64',
@@ -30,9 +31,16 @@ test('packaged evidence rejects dev receipts and validates full dev receipts', (
     pngSHA256: 'c'.repeat(64)
   }
   assert.doesNotThrow(() => validateDevReceipt(receipt))
+  assert.doesNotThrow(() => validateDevReceipt({ ...receipt, crop: { x: 0, y: 0, width: 670, height: 74 } }))
+  for (const change of [
+    { entrySHA256: undefined },
+    { tier: 'packaged' },
+    { crop: { x: -1 } },
+    { theme: 'auto' }
+  ])
+    assert.throws(() => validateDevReceipt({ ...receipt, ...change }))
   assert.throws(() => assertPackagedReceipt(receipt), /Dev evidence/)
 })
-
 
 const load = compileFunction(source + '\nreturn { initChannel, inventory, checkHost }', [
   'module',

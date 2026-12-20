@@ -9,7 +9,8 @@ import { customerScratch } from './qa-customer.mjs'
 import { screenArgs, screenChecks } from './qa-screens.mjs'
 import { checkMacPlist, checkScreenObserver, platformSettings } from '../tests/lab/screen-launch.mjs'
 import hostnet from '../tests/lab/customer-hostnet.cjs'
-import { assertPackagedEnvironment, assertPackagedReceipt } from './dev-evidence.mjs'
+import policy from '../tests/lab/playwright-policy.cjs'
+import { assertPackagedEnvironment, assertPackagedReceipt } from './evidence-tier.mjs'
 
 const disk = { root, paths, lstatSync, realpathSync, readFileSync, fileHash, trees }
 const digest = value => typeof value === 'string' && hashPattern.test(value)
