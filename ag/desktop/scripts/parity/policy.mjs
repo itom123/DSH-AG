@@ -2207,7 +2207,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         'voice-assets.mjs': '83df85b3e74c9fb3bdcd53e4c2358f5cb23b875a46369c098b21733e05decc07',
         'voice-copy.mjs': 'fb0585e179b79cca2d970974832503fd940c9c03d9ae9b3270adfa4e71462f9c',
         'media-choice.mjs': 'cd8e5ada72f9fc733de3ca7be255f87d39cf20797c11140de79eef41d52a63e7',
-        '../src/en.json': '183c76d8d07172f476199e82f0a82cc1e569ad60d441720255ee0ccab7375efd',
+        '../src/en.json': '193dba9239a45cf0633198b4898cf4dcb49660228f3e019d350cde09db5ebb1b',
         // The composer budget and Host output cap use the same limit.
         '../src/capabilities.ts': '5fd3d779bccb3cd206aed9c73ce81ff13342e83787e3a53528aa4e77f4f29c15',
         '../runtime/presets.mjs': '4b70f8f939c6b1466f707831ba9ceae23b8f8cae145097ae321c7fc581ca8dc7',
@@ -2226,7 +2226,8 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         '../src/native/tools.jsx': 'a012b8dd284088d71b8064a73a73993e60b0526d2b06da4ff69e60aed138424f',
         '../src/native/tools.css': '78cf8f4b1e1196e6fb94d14fbd5c8d463096d0cc0952dccdba438b27e6510d25',
         '../src/native/identity.css': '0fe530fd8f77cff4e8784c2bf81fe63bf4c771d9d0888cf51e26ce13a4a01a7f',
-        '../src/native/composer.jsx': '33ff719c9a799ae2e931f63958d0e2a0aac672b89b671074a86486693c893ea9',
+        '../src/native/workspace.css': 'cd2a18a5cfdba7c5b3e798beb47fec811cf19dd23e39c7797469192d0a9e694a',
+        '../src/native/composer.jsx': 'e4114390ad7b5b81124c988c5b45ccc2e9266addb0df148282581f617137b1dd',
         // Identity bundles these session, catalogue and image controls outside uiCopy.
         '../src/native/approval.jsx': 'aca52ca47d10eba632546b0c85fd8bc7528dcb1c56547bd3e40c51c8920c6a8b',
         '../src/native/model-summary.mjs': 'df7c8e8220944c18b5ecfbf109951ef2f9a56be678a809e7a33b81f39557270d',
@@ -2241,7 +2242,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         '../src/native/instructions.mjs': '8cd4f5e955b44a0baa2ad09a85765f18d2fac3c9a6ca24f13528ba5c70cc1c9a',
         '../src/native/recovery.mjs': '4c13a13b499b5ce0c4d83ad4cb01de53c689619c8ebccec1c71320e20edfdd74',
         '../src/native/recovery.jsx': '694588851e086dbcf6d7234dbf71a09a2bba27da6e98ca78cb08c24383474053',
-        '../src/native/context.jsx': '510855b4e935e309cf5d1d9b7efb21de76a98f6d1f3a5bdccaff140ee3390eb5',
+        '../src/native/context.jsx': 'cb09402beac63e1b5f92ac8b4397bc6e2c04a606bf48119149db0cea716c4583',
         '../src/native/library.jsx': '9b60b0b7861082051ce38154b80b8f640a95c1a4153f1d91a7115209fdd98756',
         '../src/main/harness.ts': 'ab2d0005d8fedc0d7c2cfdb29a9fda5104b2cfeb9529ccb5eabc0c6cf06d8aad',
         '../src/main/native-services.mjs': '744b23ee1b4b1d1a820074095d137d53b2c227491c13a91347aa41035f088972',
