@@ -244,168 +244,29 @@ test('built-in text and the disclosure dialog follow the AG language and keep bo
   assert.deepEqual(calls, ['off', 'off', 'on', 'off', 'off', 'on'])
 })
 
-test('the pinned Plugins page labels the built-in and asks before either opt-in, leaving other switches native', async () => {
-  const page = await load('dsh-client-ui-plugin-manager', [
-    'packageView',
-    'packageStatus',
-    'EnableSwitch',
-    'PluginManagerPage'
-  ])
-  const base = {
-    official: true,
-    availability: 'installation',
-    installed: false,
-    optional: true,
-    removable: false,
-    enabled: false,
-    overrides: []
+test('native staging leaves Plugins and recommendation clients untransformed', async () => {
+  const entries = new Map<string, (source: string) => string>()
+  for (const [name, , format] of supportEntries(replace) as [string, string, (source: string) => string][])
+    entries.set(name, format)
+  const staged = async (name: string) => {
+    const format = entries.get(name)
+    assert.equal(typeof format, 'function', name)
+    const original = await readFile(vendor(name + '/lib/client.js'), 'utf8')
+    return format?.(original) as string
   }
-  const bundle = (name: string, rows: [string, string, string?][]) => ({
-    ...base,
-    name,
-    meta: { title: name.split('/')[1] },
-    rows: rows.map(([rowId, moduleName, entryId]) => ({ rowId, moduleName, ...(entryId ? { entryId } : {}) }))
-  })
-  const plugins = [
-    {
-      entryId: 'e1',
-      moduleName: AUTO_REVIEW,
-      enabled: true,
-      fiberPhase: 'active',
-      readOnlyReason: 'unaddressable'
-    }
-  ]
-  const packages = [
-    bundle(AUTO_REVIEW, [['auto-review', AUTO_REVIEW, 'e1']]),
-    bundle(RESUME, [['session-auto-resume', RESUME]]),
-    bundle(TRANSLATION, [['translator', '@deepseek-ai/dsh-experimental-translator']]),
-    bundle(TERMINAL, [['terminal', TERMINAL]])
-  ].map(item => page.packageView(item, plugins))
-  const t = (key: string) => key
-  const [auto, ...others] = packages
-  assert.equal(auto.agBuiltIn, true)
-  assert.equal(page.packageStatus(auto), 'running')
-  assert.equal(page.packageStatus({ ...auto, rows: [{ ...auto.rows[0], phase: 'failed' }] }), 'problem')
-  assert.equal(page.EnableSwitch({ pkg: auto, title: 'Auto', t, busy: false }).props['data-ag-builtin'], '')
-  for (const pkg of others) {
-    assert.equal(pkg.agBuiltIn, undefined)
-    assert.equal(page.packageStatus(pkg), 'disabled')
-    const native = find(
-      page.EnableSwitch({ pkg, title: 'x', t, busy: false }),
-      node => node.type === page.ui.Switch
-    )
-    assert.equal(native[0].props.checked, false)
-  }
-  const calls: [string, boolean][] = []
-  const snapshot = {
-    packages,
-    busy: [],
-    status: 'ready',
-    refreshStatus: 'idle',
-    notice: null,
-    highlight: null,
-    versions: {},
-    refreshProgress: null,
-    confirm: null,
-    update: null,
-    install: { open: false }
-  }
-  const known: Record<string, unknown> = {
-    t,
-    ensure() {},
-    renderSlot: () => null,
-    resolveText: (text: string) => text,
-    usePluginManager: (pick: any) => pick(snapshot),
-    useConfigLedger: (pick: any) => pick({ items: [], rows: new Map(), sections: [], bundles: new Map() }),
-    useStore: (pick: any) => pick({ view: { kind: 'more' }, tab: 'installed' }),
-    usePluginTabs: (pick: any) => pick([]),
-    useLocale: (pick: any) => pick({ active: 'en' }),
-    actions: { setView() {}, setTab() {} },
-    createHeaderRef: () => () => {},
-    setEnabled: (name: string, enabled: boolean) => calls.push([name, enabled])
-  }
-  const props = new Proxy(known, {
-    get: (o, k: string) =>
-      k in o ? o[k] : (pick: unknown) => (typeof pick === 'function' ? pick({}) : undefined)
-  })
-  const render = () => page.render(() => page.PluginManagerPage(props))
-  const card = (name: string) =>
-    find(render(), node => node.type?.name === 'PackageCard' && node.props.pkg.name === name)[0]
-  const dialogs = () => find(render(), node => node.type === page.ui.Modal)
-  const choose = (variant: string) =>
-    find(
-      dialogs()[0].props.footer,
-      node => node.type === page.ui.Button && node.props.variant === variant
-    )[0].props.onClick()
-  assert.equal(card(AUTO_REVIEW).props.pkg.agBuiltIn, true)
-  for (const pkg of [RESUME, TRANSLATION]) {
-    card(pkg).props.onSetEnabled(card(pkg).props.pkg, true)
-    assert.match(dialogs()[0].props.title, new RegExp('^Turn on ' + pkg.split('/')[1] + '\\?$'))
-    assert.equal(dialogs()[0].props.description, state.disclosures[pkg].en.body)
-    choose('outline')
-    assert.deepEqual([dialogs(), calls], [[], []])
-    card(pkg).props.onSetEnabled(card(pkg).props.pkg, true)
-    dialogs()[0].props.onClose()
-    assert.deepEqual([dialogs(), calls], [[], []])
-  }
-  card(RESUME).props.onSetEnabled(card(RESUME).props.pkg, true)
-  choose('primary')
-  card(TERMINAL).props.onSetEnabled(card(TERMINAL).props.pkg, true)
-  card(TRANSLATION).props.onSetEnabled(card(TRANSLATION).props.pkg, false)
-  assert.deepEqual(dialogs(), [])
-  assert.deepEqual(calls, [
-    [RESUME, true],
-    [TERMINAL, true],
-    [TRANSLATION, false]
-  ])
-})
+  const manager = await staged('dsh-client-ui-plugin-manager')
+  const recommendations = await staged('dsh-client-ui-plugin-recommendations')
+  const connectors = await staged('dsh-client-ui-connectors')
 
-test('a recommendation card offers no switch-on for the built-in and asks before either opt-in', async () => {
-  for (const [document, language] of [
-    [undefined, 'en'],
-    [zh, 'zh']
-  ] as const) {
-    const cards = await load('dsh-client-ui-plugin-recommendations', ['PluginCardBody'], document)
-    for (const name of [AUTO_REVIEW, RESUME, TRANSLATION, TERMINAL]) {
-      cards.reset()
-      const acts: string[] = []
-      const entry = { status: 'available', title: name, description: 'Description', enabled: false }
-      const props = {
-        proposal: { details: { name }, cardId: 'card', title: name },
-        sessionId: 'session',
-        act: async (verb: string) => (acts.push(verb), { status: 'done' }),
-        catalog: { subscribe: () => () => {}, getSnapshot: () => ({ [name]: entry }) },
-        describe: () => new Promise(() => {}),
-        openDetails() {},
-        resolveText: (text: string) => text,
-        t: (key: string) => key
-      }
-      const render = () => cards.render(() => cards.PluginCardBody(props))
-      const primary = () => find(render(), node => node.type?.name === 'PrimaryAction')
-      const dialogs = () => find(render(), node => node.type === cards.ui.Modal)
-      if (name === AUTO_REVIEW) {
-        assert.deepEqual(primary(), [])
-        const [line] = find(render(), node => node.props?.['data-ag-builtin'] === '')
-        assert.equal(line.props.children, state.builtInNote(document ? { document } : {}))
-        continue
-      }
-      primary()[0].props.run('enable')
-      await new Promise(resolve => setImmediate(resolve))
-      if (name === TERMINAL) {
-        assert.deepEqual([dialogs(), acts], [[], ['enable']])
-        continue
-      }
-      const copy = state.disclosures[name][language]
-      assert.equal(dialogs()[0].props.description, copy.body)
-      assert.deepEqual(acts, [])
-      dialogs()[0].props.onClose()
-      assert.deepEqual([dialogs(), acts], [[], []])
-      primary()[0].props.run('enable')
-      find(dialogs()[0].props.footer, node => node.props.variant === 'primary')[0].props.onClick()
-      await new Promise(resolve => setImmediate(resolve))
-      assert.deepEqual([dialogs(), acts], [[], ['enable']])
-    }
+  // Assembly 13 removed pluginState(), recommendationState() and connectorTab(); DSH
+  // owns these pages now. Keep the navigation bridge, which is independent of those transforms.
+  assert.match(manager, /openConnectors:page=>/)
+  for (const text of [manager, recommendations, connectors]) {
+    assert.doesNotMatch(text, /agBuiltIn|AG_DISCLOSURES|agDisclosure|agService|connectorIssue/)
+    assert.doesNotMatch(text, /agPrivate|agDisplay|agDiagnostic|managedPackage|pluginInstallHost/)
   }
+  assert.doesNotMatch(manager, /function packageView\(bundle,plugins\)\{return managedPackage/)
+  assert.doesNotMatch(recommendations, /function PluginCardBody\(\{agService/)
 })
 
 test('with auto-resume on, the AG overlay still asks before every continuation, whatever profile or home patches say', async () => {

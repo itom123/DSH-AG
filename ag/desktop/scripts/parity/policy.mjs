@@ -679,6 +679,8 @@ const CLIENT_RECEIPTS = [
     gone: ['const entry={promise,abort};', 'new TextSearchIndex(skills,skill=>({fuzzy:[skill.name]}))']
   },
   {
+    // Assembly 13 retired the connector-tab, Plugins-page and recommendation-card transforms.
+    // Native DSH owns these clients; only the Host output filter remains AG-owned.
     pkg: 'dsh-client-ui-connectors',
     stock: '8d17bdd51f430f715adfca817d46852b74da979dcc901f6556817484a4b75fe0',
     ag: 'e987be7974ea2e90688120cc9b613afa04a0dd793c3556b3f9bfc676176d380c',
@@ -690,34 +692,28 @@ const CLIENT_RECEIPTS = [
     ],
     has: [
       'this.change(()=>this.ctx.remote.connectors.setServerEnabled(id,enabled,this.state().revision),true)',
-      'if(agSwitch&&!answer.ok&&answer.error.code==="connectors/refused"&&answer.error.message==="the switch is saved and takes effect after DSH restarts"){this.patch({failure:{kind:"agRestart"}});return false}',
-      'role:state.failure.kind==="agRestart"?"status":"alert"',
+      'if(agSwitch&&!answer.ok',
+      'connectors/refused',
+      'the switch is saved and takes effect after DSH restarts',
+      'role:state.failure.kind===`agRestart`?"status":"alert"',
       'agServerRestart:"Switch saved. Restart AG_> to apply the change."',
       'agServerRestart:"开关设置已保存。请重启 AG_> 使更改生效。"',
       'const agGeneration=this.agGeneration;',
       'const agDone=this.ctx.get("agConnectorStatus")?.switching(packageName,enabled);',
-      'if(!this.disposed)agDone?.(answer);return answer});if(this.disposed||agGeneration!==this.agGeneration)return;',
       'if(agGeneration===this.agGeneration)this.patch({busy:',
       'controller.agGeneration={};controller.patch({connectors:{},busy:[],failed:null});controller.changed()',
       'this.patch({status:`error`,connectors:{}})',
       'react.useSyncExternalStore(ag?.subscribe??(()=>()=>{}),ag?.getSnapshot??(()=>0))',
       'children:ag.label(packageName,status===`enabled`)'
     ],
-    gone: [
-      'async change(call){const answer=await call();if(this.disposed)return false;',
-      'ctx.on(`connection/reset`,()=>{controller.changed()})', 'if(this.disposed)return;if(!answer.ok||answer.value.application===`failed`)'
-    ]
+    gone: []
   },
   {
-    // Connector navigation, then plugin-state.mjs pluginState() (F10): bundles the overlay always mounts read as
-    // built in, and the two outbound/billing bundles ask before they are switched on. The forced rows are
-    // plugin-state.mjs forcedRows(permissions()), so a changed presets.mjs insert changes this rendering (the
-    // ag-plugin-consent insert is a file module, not an official bundle, so it adds none). The auto-resume notice
-    // says that switching it on approves no continuation: each one is chosen in the recovery card (F1, d2b0a03c5).
     pkg: 'dsh-client-ui-plugin-manager',
     stock: '0fad6320d976c3d4ccf66793d7215a4ca34ec8ff4621a628c2c81fda96cf82a4',
     ag: '184138783a739875e3ff5ee23700e21625cb424e3427df5fdca4b8861d9ee88e',
     forbidden: RETIRED_PLUGIN_HOOKS,
+    // Native DSH install, inspect, retry and update calls remain unchanged.
     retained: [
       'installFrom:({spec,registry,title,version})=>{if(!this.openDialog())return;this.transientRegistry=registry!==void 0;this.patchInstall({spec,confirmed:{title,version},',
       'if((phase===`idle`||phase===`checking`)&&install.confirmed!==void 0){',
@@ -733,75 +729,19 @@ const CLIENT_RECEIPTS = [
       'this.ctx.remote.pluginManager.updateBundle(update.packageName,update.to,source.kind===`registry`?{registry:source.registry,requestId,...approval}:{spec:source.spec,requestId,...approval})'
     ],
     has: [
-      ...PLUGIN_OUTPUT,
-      'if(!this.transientRegistry&&!agPrivate(registry))this.registryMemory.set(selected);',
-      'const draft={kind:"custom",url:event.currentTarget.value};agEditing.add(draft);onChooseRegistry(draft)',
-      'agPrivate(install.registry.url)&&!agEditing.has(install.registry)?{kind:"custom",url:""}:install.registry;',
-      'setCustomRegistryDraft(agPrivate(choice.url)?"":choice.url)',
-      'if(agPrivate(url))return{name:t("registryCustom"),host:"…"};',
-      'if(chunk.requestId!==install.requestId)return;chunk=agLogChunk(this.agJobs??=new Map(),chunk);',
-      'UpdateDialog,{update:agDisplay(state.update)', 'VersionSection,{pkg,check:agDisplay(versions)',
-      'SourceSection,{pkg:agDisplay(pkg),t}', 'function managementText(error,t){error=agDisplay(error);',
-      '?agDiagnostic(notice.reason):managementText', 'function RuntimeError({error,t}){error=agDiagnostic(error);',
-      'function MetadataError({error,t}){error=agDiagnostic(error);',
-      'function inputProblemSentence(problem,t,resolved){problem=agDisplay(problem);',
-      'names:agDisplay(install.approvedBuilds).join(', 'const failure=agDisplay(install.failure);',
-      'children:failureText(failure,t,install)', 'spec:agDiagnostic(install.spec),...agDisplay(install.confirmed),showSpec:true',
-      'const subject=agDisplay(install.subject);return', '{path:agDiagnostic(install.logPath)}',
-      'subject?.selection===void 0?t("agOff"):restartText(subject.selection?"agPending":"agRestart",install.restartReason,t)',
-      'detail:t(result.result.enabled===false?"agUpdatedOff":"updateDoneDetail")',
-      'If the update fails, you may need to reinstall it.', '更新失败后可能需要重新安装插件。',
-      'const agRead=this.ctx.get("agConnectorStatus")?.inventory();',
-      'agRead?.(bundles.value,plugins.value);this.hasCachedInventory=true;',
-      'this.ctx.get("agConnectorStatus")?.switching(packageName,enabled);const result=await this.ctx.remote.pluginManager.setBundleEnabled(packageName,enabled);if(!this.disposed)agDone?.(result);',
-      'this.ctx.get("agConnectorStatus")?.switching(name,true);const result=await this.ctx.remote.pluginManager.setBundleEnabled(name,true);if(!this.disposed)agDone?.(result);',
-      'openConnectors:page=>{openList();instance.actions.setTab(`',
-      'function packageView(bundle,plugins){return managedPackage((function builtInView(view, plugins, forced)',
-      ')(agNativePackageView(bundle,plugins),plugins,[{"id":"auto-review","name":"@deepseek-ai/dsh-experimental-auto-review"}]))}function agNativePackageView(bundle,plugins){',
-      'function packageStatus(pkg){if(pkg.agBuiltIn)return pkg.rows.some(row=>row.phase==="failed")?"problem":"running";',
-      'function EnableSwitch({pkg,title,t,busy,onSetEnabled}){if(pkg.agBuiltIn)return(function builtInLabel(',
-      'const AG_DISCLOSURES={"@deepseek-ai/dsh-session-auto-resume":',
-      '"body":"If AG_> quits while a conversation is still working, the next launch lists it in a card at the top right. Turning this on approves no continuation: nothing continues until you choose in that card, every time. Each conversation you continue starts a new turn with new model requests, which may be charged to your AG account."',
-      '"body":"如果 AG_> 退出时仍有会话在工作，下次启动时会在右上角的卡片中列出。开启本插件并不代表同意续跑：每次都要你在卡片中选择后才会继续。每个继续的会话都会开始新的回合，产生新的模型请求，可能计入你的 AG 账户费用。"',
-      '"@deepseek-ai/dsh-experimental-cot-translation-bundle":{"en":{"title":"Turn on {title}?"',
-      'if(enabled&&Object.hasOwn(AG_DISCLOSURES,name)){setAgDisclosure(name);return}',
-      'agDisclosure===null?null:(function disclosureDialog('
+      'openWebSearch:()=>{if(!ctx.slots.entries("plugins.item").some(item=>item.options.id==="web-search"))return false;',
+      'openList();instance.actions.setView({kind:"item",id:"web-search"});return true}',
+      'openConnectors:page=>{openList();instance.actions.setTab(`connectors`);if(page)instance.actions.setView({kind:`tabPage`,tab:`connectors`,page})}'
     ],
-    gone: [
-      'if(!this.transientRegistry)this.registryMemory.set(selected);',
-      'setCustomRegistryDraft(choice.url)', 'const choice=install.registry;const resolved=',
-      'UpdateDialog,{update:state.update', 'VersionSection,{pkg,check:versions', 'SourceSection,{pkg,t}',
-      'spec:install.spec,...install.confirmed,showSpec:true', 'const failure=install.failure;',
-      'children:failureText(install.failure,t,install)',
-      'names:install.approvedBuilds.join(', '{path:install.logPath}',
-      'const setBundleEnabled=(0,react.useCallback)((name,enabled)=>{setActivation(enabled?name:null);'
-    ]
+    gone: []
   },
   {
-    // plugin-state.mjs recommendationState() (F10): a model-proposed card for a built-in bundle says so and offers
-    // nothing; enabling either outbound/billing bundle from a card asks first, in the same dialog as the Plugins page,
-    // with the same auto-resume notice.
     pkg: 'dsh-client-ui-plugin-recommendations',
     stock: 'e4dbe67febbe798a8d97ed502746a01dbd04676223b3db4c11562de4c1df2807',
     ag: 'de297cb76b9d68a5ef21f5617683ffa92c29e52ea6d0cf110db28f8fa1bc0823',
-    has: [
-      ';const AG_BUILT_IN=["@deepseek-ai/dsh-experimental-auto-review"];function connectorIssue(code, zh = globalThis.document?.documentElement?.dataset?.agLocale',
-      'function PluginCardBody({agService,proposal,decision,sessionId,fallback,act,catalog,describe,openDetails,resolveText,t}){',
-      'const AG_DISCLOSURES={"@deepseek-ai/dsh-session-auto-resume":',
-      '"body":"If AG_> quits while a conversation is still working, the next launch lists it in a card at the top right. Turning this on approves no continuation: nothing continues until you choose in that card, every time. Each conversation you continue starts a new turn with new model requests, which may be charged to your AG account."',
-      '"body":"如果 AG_> 退出时仍有会话在工作，下次启动时会在右上角的卡片中列出。开启本插件并不代表同意续跑：每次都要你在卡片中选择后才会继续。每个继续的会话都会开始新的回合，产生新的模型请求，可能计入你的 AG 账户费用。"',
-      'const[agDisclosure,setAgDisclosure]=(0,react.useState)(false);const run=(0,react.useCallback)(async verb=>{',
-      'const agBuiltIn=phase===void 0&&available!==void 0&&AG_BUILT_IN.includes(name);',
-      'const offered=!agBuiltIn&&!settled&&available?.enabled!==true;',
-      '"data-ag-builtin":"",children:(function builtInNote(',
-      'run:primary===`enable`&&Object.hasOwn(AG_DISCLOSURES,name)?()=>{setAgDisclosure(true)}:run,t})',
-      ')(AG_DISCLOSURES[name],title,()=>{setAgDisclosure(false);run(`enable`)},()=>{setAgDisclosure(false)},react_jsx_runtime,_deepseek_ai_dsh_client_ui_primitives_client):null]})}'
-    ],
-    gone: [
-      'const status=phase===void 0?available?.enabled?`already-enabled`:void 0:statusKey(phase,data,installable);const offered=!settled&&',
-      '{verb:primary,busy,loading,installable,pending,phase,run,t}',
-      '(0,react_jsx_runtime.jsx)(ConnectAction,{name,openDetails,t})})]})]})]})}'
-    ]
+    forbidden: RETIRED_PLUGIN_HOOKS,
+    has: [],
+    gone: []
   },
   {
     // plugin-state.mjs recoveryState() (F1): the recovery card's two hints, in AG's two languages, say that nothing

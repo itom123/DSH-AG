@@ -121,7 +121,7 @@ async function host(options: { mode?: string; guarded?: boolean; manager?: Manag
 }
 const code = (result: any) => result.error?.info?.code
 
-test('the AG overlay mounts the consent guard in every access mode, and every runtime list ships it', async () => {
+test('the SDK worker mounts native consent while the Desktop Host leaves plugin consent to DSH', async () => {
   const row = {
     id: 'ag-plugin-consent',
     name: new URL('../runtime/plugin-consent.mjs', import.meta.url).href
@@ -132,14 +132,18 @@ test('the AG overlay mounts the consent guard in every access mode, and every ru
       assert.deepEqual(rows.at(-1), row)
       assert.ok(rows.some((item: any) => item.id === 'ag-operation-review'))
     }
-  // The Desktop Host and the SDK worker both compose these rows.
-  assert.match(await source('../runtime/host.mjs'), /\.\.\.permissions\('workspace', language\),/)
+  // Assembly 13 removed the Desktop Host's permissions spread; the SDK worker still uses
+  // the native DSH permissions composition that mounts runtime/plugin-consent.mjs.
+  assert.doesNotMatch(await source('../runtime/host.mjs'), /\.\.\.permissions\('workspace', language\),/)
+  assert.doesNotMatch(await source('../runtime/host.mjs'), /ag-plugin-consent/)
   assert.match(await source('../runtime/worker.mjs'), /\.\.\.permissions\(tools\.mode\),/)
   assert.ok(compiled.includes('plugin-consent.mjs'))
   for (const script of ['../scripts/runtime.mjs', '../scripts/verify.mjs'])
     assert.match(await source(script), /'ask\.mjs',\s*'plugin-consent\.mjs',/, script)
   // Both release formats must carry it: the cross-release check requires it by name.
   assert.match(await source('../scripts/compare-releases.py'), /"runtime\/plugin-consent\.mjs"/)
+  const { resumePolicy } = await import(new URL('../runtime/ag-ui/quit-inspection.mjs', import.meta.url).href)
+  assert.deepEqual(resumePolicy, { policy: 'ask', unsettledPolicy: 'ask' })
 })
 
 test('the guarded bundles, modules and titles are the pinned optional bundles and nothing else declares them', async () => {
