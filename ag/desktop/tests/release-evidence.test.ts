@@ -17,8 +17,9 @@ test('native evidence and both release formats cover every copied adapter exactl
     'desktop-host.mjs',
     'ag-ui/client.js'
   ])
+  copied.delete('ag-ui/orchestra.mjs')
   const expected = [...copied].sort()
-  assert.equal(expected.length, 34)
+  assert.equal(expected.length, 35)
   assert.deepEqual([...compiled].sort(), expected)
 
   const compared = [...comparator.matchAll(/"runtime\/((?:ag-ui\/)?[a-z0-9-]+\.(?:mjs|js|json|d\.mts))"/g)]
@@ -27,6 +28,28 @@ test('native evidence and both release formats cover every copied adapter exactl
     .filter(name => !['desktop-host.mjs', 'ag-ui/client.js'].includes(name))
     .map(name => [name, fileHash(new URL(name, runtime))])
   assert.ok(comparator.includes('rows_hash(copied) == "' + sha(copiedHashes) + '"'))
+})
+
+test('release evidence rejects a missing or un-inventoried runtime adapter', async () => {
+  const { compiled } = await import(new URL('../scripts/native-evidence.mjs', import.meta.url).href)
+  const runtime = new URL('../runtime/', import.meta.url)
+  const inventory = [
+    ...readdirSync(runtime).filter(name => name.endsWith('.mjs')),
+    ...readdirSync(new URL('ag-ui/', runtime)).map(name => 'ag-ui/' + name),
+    'desktop-host.mjs',
+    'ag-ui/client.js'
+  ]
+    .filter(name => name !== 'ag-ui/orchestra.mjs')
+    .sort()
+  assert.throws(
+    () =>
+      assert.deepEqual(
+        [...compiled].sort(),
+        inventory.filter(name => name !== 'ag-ui/gateway.mjs')
+      ),
+    /deep-equal/
+  )
+  assert.throws(() => assert.deepEqual([...compiled, 'ag-ui/orchestra.mjs'].sort(), inventory), /deep-equal/)
 })
 
 test('the source receipts cover the native changes, fork guide and texture build stamp', async () => {
@@ -49,16 +72,16 @@ test('Host and presentation receipts bind distinct ordered paths and both sides 
     const p = defaultPolicy(target)
     const mods: Mod[] = p.mods
     const paths: string[] = featurePaths(p)
-    assert.equal(paths.length, 115)
+    assert.equal(paths.length, 111)
     assert.equal(new Set(paths).size, paths.length)
     const clients = mods.filter(m => m.presentation)
-    assert.equal(clients.length, 21)
+    assert.equal(clients.length, 19)
     assert.ok(clients.every(m => m.group === 'client' && m.path.endsWith('/lib/client.js')))
     assert.equal(clients.at(-1)?.path, '@deepseek-ai/dsh-client-ui-settings-general/lib/client.js')
-    const hosts = mods.slice(21, 25)
+    const hosts = [mods[19], mods[20], mods[22]]
     assert.deepEqual(
       hosts.map(m => m.path),
-      ['dsh-mcp-client', 'dsh-mcp-account', 'dsh-session-auto-resume', 'dsh-plugin-manager'].map(
+      ['dsh-mcp-client', 'dsh-session-auto-resume', 'dsh-experimental-speech-to-text'].map(
         name => '@deepseek-ai/' + name + '/lib/index.js'
       )
     )
@@ -71,7 +94,7 @@ test('Host and presentation receipts bind distinct ordered paths and both sides 
       assert.ok(comparator.includes('rows_hash(rows) == "' + sha(triples) + '", "' + label + ' receipts"'))
     }
     // The independent directory transform has its own stock receipt.
-    const directory = mods[25]
+    const directory = mods[21]
     assert.equal(directory.path, '@deepseek-ai/dsh-api-session-controller/lib/index.js')
     assert.ok(comparator.includes('"sourceSHA256": "' + directory.stockSha + '"'))
     assert.ok(comparator.includes('win["build"]["projectDirectoryPatch"]'))
@@ -87,18 +110,15 @@ test('Host and presentation receipts bind distinct ordered paths and both sides 
     for (const changed of [
       mods.filter(m => m !== hosts[2]),
       mods.filter(m => m !== directory),
-      mods.with(25, hosts[2]),
-      mods.with(24, hosts[1]),
-      mods.with(20, clients[19]),
-      mods.with(20, { ...clients[20], presentation: false }),
+      mods.with(18, { ...clients[18], presentation: false }),
       mods.filter(m => m !== clients[17]),
       mods.with(17, clients[16]),
       mods.with(19, clients[18]),
       mods.with(17, { ...clients[17], presentation: false }),
       mods.with(19, { ...clients[19], presentation: false }),
-      mods.with(21, hosts[2]).with(23, hosts[0]),
-      mods.with(22, { ...hosts[2], group: 'client' }),
-      mods.with(22, { ...hosts[2], presentation: true })
+      mods.with(19, hosts[2]).with(22, hosts[0]),
+      mods.with(20, { ...hosts[2], group: 'client' }),
+      mods.with(20, { ...hosts[2], presentation: true })
     ])
       assert.throws(() => featurePaths({ ...p, mods: changed }), /inventory|package text/i)
   }
@@ -234,7 +254,7 @@ test('both package totals include every changed client and all platform resource
     for (const { path, sha: hash } of p.runtimeInputs.stockInputs) entries.push([path, hash])
     const rows = entries.map(([path, hash]) => ['node_modules/' + path, hash])
     rows.sort(([a], [b]) => (a! < b! ? -1 : a! > b! ? 1 : 0))
-    assert.equal(rows.length, 110)
+    assert.equal(rows.length, 106)
     assert.equal(new Set(rows.map(([key]) => key)).size, rows.length)
     const expected = totals[i][1]
     assert.equal(sha(rows), expected)
