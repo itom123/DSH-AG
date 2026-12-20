@@ -193,6 +193,45 @@ export function takeScreen(request) {
   return check
 }
 
+export function devFixture() {
+  requireScreen(process.env.AG_DEV_EVIDENCE === '1')
+  const rootDir = resolve(import.meta.dirname, '../..')
+  const scratch = process.env.AG_DEV_EVIDENCE_OUT
+  requireScreen(typeof scratch === 'string' && path.isAbsolute(scratch) && realpathSync(scratch) === scratch)
+  const source = pathToFileURL(join(rootDir, 'dist/main/review.mjs')).href
+  let count = 0
+  return {
+    tier: 'dev',
+    source,
+    scratch,
+    shell: join(rootDir, 'node_modules/electron/dist/electron.exe'),
+    launch({ home, data, bootstrap, id, site, server, options }) {
+      requireScreen(++count === 1 && dirname(home) === scratch && peer.localOrigin(site))
+      const request = Object.freeze({
+        ...options,
+        args: Object.freeze([...options.args]),
+        env: Object.freeze({
+          ...options.env,
+          AG_DEV_EVIDENCE: '1',
+          AG_DEV_EVIDENCE_OUT: scratch,
+          AG_REVIEW_ORIGIN: site
+        })
+      })
+      return {
+        tier: 'dev',
+        dev: true,
+        request,
+        proof: undefined,
+        network: undefined,
+        prelogin: true,
+        started() {},
+        record() {}
+      }
+    },
+    finish() {}
+  }
+}
+
 export function screenFixture(name, customer) {
   requireScreen(!process.exitCode && process.execArgv.length === 0)
   const witness = screenWitness.getStore()

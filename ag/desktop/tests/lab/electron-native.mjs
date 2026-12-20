@@ -6,7 +6,8 @@ import { basename, join, resolve, dirname } from 'node:path'
 import { mkdtemp, mkdir, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
 import { randomBytes } from 'node:crypto'
 import peer from './customer-peer.cjs'
-import { checkScreenObserver, screenFixture } from './screen-launch.mjs'
+import { checkScreenObserver, devFixture, screenFixture } from './screen-launch.mjs'
+import { devReceipt, writeDevCapture } from '../../scripts/dev-evidence.mjs'
 import { closeFixture, electronProfile } from './owned-process.mjs'
 import {
   customerEntry,
@@ -31,8 +32,10 @@ const full = /^--origin-customer=([a-f0-9]{64})$/.exec(process.argv[2])
 const customerScreen = Boolean(productionEntry && packaged && screen)
 if (full) assert.ok(customerScreen)
 if (screen) checkScreenObserver(process.platform, screen)
-const boundary = screen ? screenFixture(screen, customerScreen) : undefined
+const dev = process.env.AG_DEV_EVIDENCE === '1'
+const boundary = screen ? screenFixture(screen, customerScreen) : dev ? devFixture() : undefined
 if (mac && !boundary) throw Error('HOLD: non-screen Mac Electron launches require separate review')
+if (dev && (screen || productionEntry || packaged)) throw Error('Dev evidence requires the review entry')
 const { default: playwright } = await import('./owned-playwright.cjs')
 const executablePath = mac
   ? process.env.AG_QA_ELECTRON
@@ -49,9 +52,10 @@ if (mac && !boundary) {
     )
   assert.ok(process.env.AG_SHIPPED && process.env.AG_MAC_NODE)
 }
-const output = join(root, full ? customerScratch : '.tmp-native')
+const output = dev ? process.env.AG_DEV_EVIDENCE_OUT : join(root, full ? customerScratch : '.tmp-native')
 const temp = boundary ? boundary.scratch : await realpath(tmpdir()),
   home = await mkdtemp(join(temp, 'ag-shell-'))
+assert.equal(await realpath(temp), temp)
 assert.equal(await realpath(home), home)
 const data = join(
     home,
@@ -831,11 +835,28 @@ const capture = async name => {
     await new Promise(done => setTimeout(done, 170))
     return (await wc.capturePage()).toPNG().toString('base64')
   })
-  await writeFile(join(output, (english ? 'en-' : '') + name + '.png'), Buffer.from(image, 'base64'))
+  const png = Buffer.from(image, 'base64')
+  if (dev) {
+    const meta = await app.evaluate(async ({ BrowserWindow }) => {
+      const win = BrowserWindow.getAllWindows()[0]
+      const view = win.contentView.children[0]
+      const wc = view?.webContents ?? win.webContents
+      const page = await wc.executeJavaScript(`({language:document.documentElement.lang || 'zh-CN',theme:document.body.hasAttribute('data-ds-dark-theme')?'dark':'light'})`)
+      return {
+        width: win.getContentSize()[0],
+        height: win.getContentSize()[1],
+        deviceScale: win.webContents.getZoomFactor?.() ?? 1,
+        contentZoom: wc.getZoomFactor(),
+        ...page
+      }
+    })
+    writeDevCapture({ out: output, name, png, ...meta, entry: 'Personal' })
+  } else await writeFile(join(output, (english ? 'en-' : '') + name + '.png'), png)
+
 }
 async function launch() {
   const state = boundary?.launch({ home, data, bootstrap, id: fixtureId, site, server, options })
-  app = await profile.launch(() => playwright._electron.launch(screen ? state.request : options), state)
+  app = await profile.launch(() => playwright._electron.launch(screen || dev ? state.request : options), state)
   tab = await app.firstWindow()
   if (screen === 'appearance') {
     await tab.emulateMedia({ colorScheme: null, reducedMotion: 'reduce' })

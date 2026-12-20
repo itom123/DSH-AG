@@ -144,6 +144,43 @@ function validateOptions(kind, options, system, temp) {
     throw Error('Unsupported Electron fixture in isolated lab')
 }
 function launchOptions(kind, supplied, bind) {
+  // Development evidence is a separate, explicit tier. It runs the locally built
+  // review entry against the loopback fixture, but never becomes packaged evidence.
+  if (kind === 'electron' && supplied?.env?.AG_DEV_EVIDENCE === '1') {
+    const { executablePath, args, env, timeout } = supplied
+    const system = process.env.SystemRoot
+    const temp = process.env.TEMP
+    const localFile = file =>
+      typeof file === 'string' &&
+      /^[a-z]:\\[^\\]/i.test(file) &&
+      !/[："/\0\r\n]/.test(file.slice(2))
+    if (
+      env.AG_SHIPPED !== undefined ||
+      env.AG_DEV_EVIDENCE_OUT === undefined ||
+      !localFile(env.AG_DEV_EVIDENCE_OUT) ||
+      kind !== 'electron' ||
+      !Array.isArray(args) ||
+      !args[0]?.startsWith('--user-data-dir=') ||
+      !localFile(args[0].slice(16)) ||
+      !localFile(args.at(-1)) ||
+      !localFile(executablePath) ||
+      !executablePath.endsWith('\\node_modules\\electron\\dist\\electron.exe') ||
+      !Number.isInteger(timeout) ||
+      timeout < 1 ||
+      timeout > 60000 ||
+      !env.HOME ||
+      ![env.USERPROFILE, env.TEMP, env.TMP, env.APPDATA, env.LOCALAPPDATA].every(v => v === env.HOME) ||
+      env.SystemRoot !== system ||
+      env.WINDIR !== system ||
+      env.TEMP !== temp ||
+      env.TMP !== temp ||
+      !/http:\/\/127\.0\.0\.1:[1-9]\d{3,4}$/.test(env.AG_REVIEW_ORIGIN) ||
+      Object.keys(env).some(k => /^(?:ELECTRON_|NODE_OPTIONS|PLAYWRIGHT_|PW(?:_|$))/.test(k))
+    )
+      throw Error('Unsupported development evidence fixture')
+    if (bind) bind(() => {})
+    return structuredClone(supplied)
+  }
   // Screen settings are never added to the ambient Windows allowlist.
   // Only the exact, one-use request created by the screen driver can enter.
   if (kind === 'electron' && supplied?.env?.AG_SCREEN_FIXTURE !== undefined) {
