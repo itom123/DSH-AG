@@ -416,21 +416,21 @@ body .ag-tools button.ag-tool-switch[aria-checked] {
 }
 .ag-tool-switch span {
   position: relative;
-  width: var(--ag-vi-icon-seat);
+  width: calc(var(--ag-vi-icon-seat) + var(--ag-vi-space-4));
   height: calc(var(--ag-vi-icon) + var(--ag-vi-space-4));
   box-sizing: border-box;
   border: var(--ag-vi-rule-width) solid var(--ag-vi-edge);
   display: flex;
   align-items: center;
-  padding: var(--ag-vi-space-4);
+  padding: calc(var(--ag-vi-rule-width) * 3);
   background: var(--ag-vi-paper);
   transition: border-color var(--ag-vi-motion-check) var(--ag-vi-ease-in);
 }
 .ag-tool-switch span::before {
   content: '';
   position: absolute;
-  inset-inline-start: var(--ag-vi-space-4);
-  width: var(--ag-vi-rule-width);
+  inset-inline-start: calc(var(--ag-vi-space-4) + var(--ag-vi-rule-width) * 4);
+  width: var(--ag-vi-focus-width);
   height: var(--ag-vi-space-8);
   background: var(--ag-vi-paper);
   opacity: 0;
@@ -439,8 +439,8 @@ body .ag-tools button.ag-tool-switch[aria-checked] {
 .ag-tool-switch span::after {
   content: '';
   display: block;
-  width: var(--ag-vi-icon);
-  height: var(--ag-vi-icon);
+  width: calc(var(--ag-vi-icon) - var(--ag-vi-space-4) / 2);
+  height: calc(var(--ag-vi-icon) - var(--ag-vi-space-4) / 2);
   background: var(--ag-vi-ink);
   transition:
     background-color var(--ag-vi-motion-check) var(--ag-vi-ease-in),
@@ -455,12 +455,12 @@ body .ag-tools button.ag-tool-switch[aria-checked] {
 }
 .ag-tool-switch[aria-checked='true'] span::after {
   background: var(--ag-vi-paper);
-  transform: translateX(var(--ag-vi-space-8));
+  transform: translateX(calc(var(--ag-vi-space-4) * 4));
 }
-.ag-tool-switch:not(:disabled):not([aria-disabled='true']):hover span::after {
+.ag-tool-switch:not(:disabled):not([aria-disabled='true']):is(:hover, :active) span::after {
   background: var(--ag-vi-state-hover-surface);
 }
-.ag-tool-switch:not(:disabled):not([aria-disabled='true']):active span::after {
+.ag-tool-switch:not(:disabled):not([aria-disabled='true']):active[aria-checked='true'] span::after {
   background: var(--ag-vi-state-press-surface);
 }
 .ag-tool-switch:disabled span,

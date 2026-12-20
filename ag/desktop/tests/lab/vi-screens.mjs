@@ -151,6 +151,7 @@ export async function viScreens({ app, tab, product, capture, output }) {
     if (!(await clickLabel(names))) throw Error('No settings section ' + names[0])
     await pause(520)
   }
+  let skillsMixed = false
   const toolTab = id => async () => {
     await section(['Tools', '工具'])()
     await until(() => !!document.querySelector('.ag-tools'), null, 'Tools settings')
@@ -167,6 +168,19 @@ export async function viScreens({ app, tab, product, capture, output }) {
       null,
       'Tools load'
     )
+    if (id === 'skill' && !skillsMixed) {
+      const hasEnabled = await view(() =>
+        [...document.querySelectorAll('.ag-tools .ag-tool-switch[aria-checked="true"]')].some(inView)
+      )
+      if (!hasEnabled) throw Error('No enabled skill toggle for mixed-state fixture')
+      await clickCss('.ag-tools .ag-tool-switch[aria-checked="true"]')
+      await until(
+        () => [...document.querySelectorAll('.ag-tools .ag-tool-switch[aria-checked="false"]')].some(inView),
+        null,
+        'Mixed skill toggle'
+      )
+      skillsMixed = true
+    }
     await pause(520)
   }
 
