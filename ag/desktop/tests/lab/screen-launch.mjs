@@ -1,6 +1,6 @@
 // A single scenario per disposable driver. Neither a journal-shaped string
 // nor an environment variable can opt a generic Playwright call into this path.
-import { existsSync, lstatSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import path, { basename, dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -193,42 +193,153 @@ export function takeScreen(request) {
   return check
 }
 
-export function devFixture() {
-  requireScreen(process.env.AG_DEV_EVIDENCE === '1')
-  const rootDir = resolve(import.meta.dirname, '../..')
-  const scratch = process.env.AG_DEV_EVIDENCE_OUT
-  requireScreen(typeof scratch === 'string' && path.isAbsolute(scratch) && realpathSync(scratch) === scratch)
-  const source = pathToFileURL(join(rootDir, 'dist/main/review.mjs')).href
+// The dev tier has its own one-use permits. A dev request can never consume a
+// packaged permit (permits above), and takeScreen never returns a dev check.
+const devPermits = new WeakMap()
+export function takeDevScreen(request) {
+  const check = devPermits.get(request)
+  devPermits.delete(request)
+  requireScreen(check)
+  return check
+}
+
+// Development evidence: the locally built review entry (dist/main/review.mjs)
+// in the project's reviewed Electron, with a disposable profile, an isolated
+// home and the loopback fixture. Windows x64 and the VI matrix only. Never
+// packaged evidence: no AG_SHIPPED, no build record and no screen fixture.
+export function devFixture(env = process.env) {
+  requireScreen(!process.exitCode && process.execArgv.length === 0)
+  requireScreen(process.platform === 'win32' && process.arch === 'x64')
+  requireScreen(resolve(process.argv[1]) === join(root, 'tests/lab/electron-native.mjs'))
+  const args = process.argv.slice(2)
+  requireScreen(same(args, ['--vi']) || same(args, ['--vi', '--english']))
+  policy.assertParent(env)
+  const out = env.AG_DEV_EVIDENCE_OUT
+  const system = env.SystemRoot
+  requireScreen(
+    env.AG_DEV_EVIDENCE === '1' &&
+      env.AG_SHIPPED === undefined &&
+      env.AG_SCREEN_FIXTURE === undefined &&
+      env.AG_SCREEN_BUILD_SHA256 === undefined &&
+      env.AG_QA_ELECTRON === undefined &&
+      typeof system === 'string' &&
+      /^[A-Za-z]:\\Windows$/i.test(system) &&
+      typeof out === 'string' &&
+      /^[A-Za-z]:\\[^\\]/.test(out) &&
+      !/[:"/\0\r\n]/.test(out.slice(2)) &&
+      path.win32.normalize(out) === out
+  )
+  // Each run writes into a new, empty, canonical evidence directory.
+  requireScreen(canonical(out).isDirectory() && readdirSync(out).length === 0)
+  const scratch = join(root, '.tmp-native', 'dev')
+  mkdirSync(scratch, { recursive: true })
+  requireScreen(canonical(scratch).isDirectory())
+  const shell = join(root, 'node_modules/electron/dist/electron.exe')
+  checkFile(shell, policy.winShell)
+  const entry = join(root, 'dist/main/review.mjs')
+  requireScreen(existsSync(entry) && canonical(entry).isFile())
+  const entrySHA = fileHash(entry)
+  checkFile(entry, entrySHA)
+  const source = pathToFileURL(entry).href
+  const total = args.includes('--english') ? 2 : 1
   let count = 0
+  let first
+  const launches = []
   return {
     tier: 'dev',
     source,
     scratch,
-    shell: join(rootDir, 'node_modules/electron/dist/electron.exe'),
+    shell,
+    entrySHA,
     launch({ home, data, bootstrap, id, site, server, options }) {
-      requireScreen(++count === 1 && dirname(home) === scratch && peer.localOrigin(site))
+      const attempt = ++count
+      const prelogin = attempt === 1
+      if (prelogin) first = { home, bootstrap, site, server }
+      requireScreen(
+        attempt <= total &&
+          (prelogin || launches[attempt - 2]?.shutdown) &&
+          home === first.home &&
+          bootstrap === first.bootstrap &&
+          site === first.site &&
+          server === first.server &&
+          id === undefined &&
+          dirname(home) === scratch &&
+          /^ag-shell-[A-Za-z0-9]{6}$/.test(basename(home)) &&
+          data === join(home, 'profile') &&
+          peer.localOrigin(site) &&
+          typeof bootstrap === 'string' &&
+          bootstrap.endsWith(
+            '\nimport(process.env.AG_TEST_BEFORE_NAME?null:' + JSON.stringify(source) + ')\n'
+          )
+      )
+      const expected = {
+        executablePath: shell,
+        timeout: 22000,
+        args: ['--user-data-dir=' + data, '--disable-background-networking', join(home, 'main.cjs')],
+        env: {
+          HOME: home,
+          USERPROFILE: home,
+          TEMP: home,
+          TMP: home,
+          APPDATA: home,
+          LOCALAPPDATA: home,
+          SystemRoot: system,
+          WINDIR: system,
+          PATH: join(system, 'System32'),
+          AG_REVIEW_ORIGIN: site,
+          AG_DEV_EVIDENCE: '1'
+        }
+      }
       const request = Object.freeze({
         ...options,
         args: Object.freeze([...options.args]),
-        env: Object.freeze({
-          ...options.env,
-          AG_DEV_EVIDENCE: '1',
-          AG_DEV_EVIDENCE_OUT: scratch,
-          AG_REVIEW_ORIGIN: site
-        })
+        env: Object.freeze({ ...options.env })
       })
+      // Once in the policy and once at the spawn seam, as for packaged screens.
+      let checks = 0
+      const check = actual => {
+        requireScreen(!process.exitCode && checks < 2)
+        policy.assertParent(env)
+        const address = server.address()
+        requireScreen(
+          server.listening &&
+            address?.address === '127.0.0.1' &&
+            site === 'http://127.0.0.1:' + address.port &&
+            same(actual, expected)
+        )
+        for (const dir of [root, scratch, out, home, data]) requireScreen(canonical(dir).isDirectory())
+        const boot = expected.args.at(-1)
+        requireScreen(canonical(boot).nlink === 1)
+        checkFile(boot, sha(bootstrap))
+        checkFile(shell, policy.winShell)
+        checkFile(entry, entrySHA)
+        checks++
+      }
+      devPermits.set(request, check)
+      let record
       return {
         tier: 'dev',
         dev: true,
         request,
         proof: undefined,
         network: undefined,
-        prelogin: true,
-        started() {},
-        record() {}
+        prelogin,
+        started() {
+          requireScreen(!devPermits.has(request) && checks === 2 && !record)
+          record = {}
+          launches.push(record)
+        },
+        record(shutdown) {
+          requireScreen(record && !record.shutdown && !process.exitCode)
+          requireScreen(same(shutdown, { code: 0, signal: null, drained: true }))
+          record.shutdown = shutdown
+        }
       }
     },
-    finish() {}
+    finish() {
+      requireScreen(count === total && launches.length === count && launches.every(l => l.shutdown))
+      checkFile(entry, entrySHA)
+    }
   }
 }
 

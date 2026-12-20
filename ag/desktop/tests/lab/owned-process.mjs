@@ -264,9 +264,20 @@ export function electronProfile(clock = globalThis) {
         .then(async () => {
           const { owner, app } = slot
           if (!owner?.live() || owner.child !== app.process()) throw Error('Electron launch unconfirmed')
+          // A dev launch joins the same exit and drain receipts as an ordinary
+          // close, then records them with its fixture.
           if (slot.screen?.tier === 'dev') {
-            const result = await bounded(Promise.all([app.close(), owner.promise]), 35000, 'Electron close unconfirmed', clock)
-            if (result[0] !== true && result[0] !== undefined) throw Error('Electron close refused')
+            const [ack, result] = await bounded(
+              Promise.all([app.close(), owner.promise]),
+              35000,
+              'Electron close unconfirmed',
+              clock
+            )
+            if (ack === false || owner.child !== app.process())
+              throw Error('Electron close refused or replaced')
+            completionFor(owner.child)
+            requireClean(result)
+            slot.screen.record({ code: result.code, signal: result.signal, drained: true })
             current = undefined
             return
           }
