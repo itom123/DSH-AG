@@ -195,6 +195,8 @@ test('light and dark text, status, focus, and action combinations meet contrast 
       for (const text of ['ink', 'quiet']) verify(text, surface, 4.5)
       for (const ui of ['focus', 'edge']) verify(ui, surface, 3)
     }
+    verify('ink', 'plane', 3)
+    verify('paper', 'ink', 3)
     for (const action of ['action', 'action-over', 'action-press']) verify('on-action', action, 4.5)
     for (const status of ['success', 'warning', 'error', 'processing']) {
       for (const role of ['text', 'icon', 'border']) {
