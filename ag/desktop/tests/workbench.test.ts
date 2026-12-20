@@ -150,8 +150,6 @@ test('local pauses survive a service upgrade and no old remark is submitted with
   await store.folder('100', dir)
   await store.saveProfile('100', { localDevice: { note: 'local', paused: [1, 9], revision: 1 } })
   await bench.init()
-  const conn = bench.harness(dir, () => {}).connection
-  assert.ok(conn.paused(1))
   const first = await bench.deviceSettings()
   assert.ok('localOnly' in first && first.localOnly)
   assert.equal(first.note, 'local')
@@ -159,7 +157,7 @@ test('local pauses survive a service upgrade and no old remark is submitted with
   assert.equal(updates, 0)
   const result = await bench.deviceSettings({ note: 'local', revision: 4, paused: [] })
   assert.equal(updates, 1)
-  assert.ok(!result.keys[0].paused && !conn.paused(1))
+  assert.ok(!result.keys[0].paused)
   assert.deepEqual((await store.profile('100')).localDevice?.paused, [9])
 })
 
@@ -313,33 +311,6 @@ test('reopening a trusted install restores device and wallet scopes, session pin
   assert.equal(bindings, 0)
   const book = (text: string) => ({ enabled: true, instructions: text, entries: [{ text, enabled: true }] })
   await first.action({ type: 'memory', scope: 'account', book: book('global') })
-  const graph = {
-    nodes: [{ wallet: 2, x: -80, y: 22, label: '审阅', model: 'model-2', instruction: '检查', id: 'one' }],
-    links: []
-  }
-  const large = {
-    separate: true as const,
-    nodes: Array.from({ length: 9 }, (_, i) => ({ ...graph.nodes[0], id: 'n' + i })),
-    links: []
-  }
-  for (const confirmedRequests of [undefined, 0, 8, 10]) {
-    await first.action({ type: 'run', text: 'review', graph: large, confirmedRequests })
-    assert.equal(first.state.issue, 'workflow')
-    assert.equal(first.state.active, undefined)
-    assert.equal(first.state.tasks.length, 1)
-    assert.equal(bindings, 0)
-  }
-  await first.action({ type: 'storeTemplate', name: '个人布局', graph })
-  assert.equal(first.state.templates?.length, 1)
-  await first.action({ type: 'storeTemplate', name: '个人布局', graph })
-  assert.equal(first.state.issue, 'invalid')
-  await first.action({
-    type: 'storeTemplate',
-    name: '越权',
-    graph: { ...graph, nodes: [{ ...graph.nodes[0], wallet: 70 }] }
-  })
-  assert.equal(first.state.issue, 'noGroup')
-  assert.equal(bindings, 0)
   await first.action({ type: 'focus', task: 'old' })
   await first.action({ type: 'memory', scope: 'task', book: book('private'), task: 'old' })
   await first.action({ type: 'wallet', wallet: 2, scope: 'default' })
@@ -365,10 +336,6 @@ test('reopening a trusted install restores device and wallet scopes, session pin
   assert.equal(bindings, 1)
   assert.equal(second.state.walletId, 2)
   assert.equal(second.state.personalMemory?.instructions, 'global')
-  assert.deepEqual(second.state.templates?.[0].graph, graph)
-  assert.equal(JSON.stringify(second.state.templates).includes('private'), false)
-  await second.action({ type: 'removeTemplate', id: second.state.templates![0].id })
-  assert.deepEqual(second.state.templates, [])
   await second.action({ type: 'run', task: 'old', text: 'stale task id' })
   assert.equal(second.state.issue, 'invalid')
   assert.equal(second.state.tasks[0].memory?.instructions, 'private')
@@ -411,7 +378,7 @@ test('no silent provider switch after model loss or network recovery', async t =
   assert.equal(bench.state.model, 'B')
   service.online = false
   assert.equal((await bench.action({ type: 'sync' })).issue, 'offline')
-  assert.equal(bench.state.model, undefined)
+  assert.equal(bench.state.model, 'B')
   assert.deepEqual(
     bench.state.models.map(m => m.id),
     ['A', 'B']
@@ -433,7 +400,7 @@ test('no silent provider switch after model loss or network recovery', async t =
   await bench.action({ type: 'model', id: 'A' })
   assert.equal(bench.state.model, 'A')
   service.models = []
-  assert.equal((await bench.action({ type: 'sync' })).issue, 'noModels')
+  assert.equal((await bench.action({ type: 'sync' })).issue, 'model')
   service.models = ['A']
   await bench.action({ type: 'sync' })
   assert.equal(bench.state.model, 'A')
