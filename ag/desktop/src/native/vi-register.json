@@ -1,0 +1,1007 @@
+{
+  "revision": "2026-12-18",
+  "source": "src/strike.css",
+  "tokens": {
+    "--ag-vi-paper": {
+      "role": "paper",
+      "section": "03",
+      "value": "#ffffff",
+      "variants": {
+        "dark": "#000000",
+        "forcedColors": "Canvas"
+      }
+    },
+    "--ag-vi-ink": {
+      "role": "ink",
+      "section": "03",
+      "value": "#000000",
+      "variants": {
+        "dark": "#ffffff",
+        "forcedColors": "CanvasText"
+      }
+    },
+    "--ag-vi-quiet": {
+      "role": "quiet",
+      "section": "03",
+      "value": "#505050",
+      "variants": {
+        "dark": "#b0b0b0",
+        "forcedColors": "CanvasText"
+      }
+    },
+    "--ag-vi-plane": {
+      "role": "plane",
+      "section": "03",
+      "value": "#f5f5f5",
+      "variants": {
+        "dark": "#101010",
+        "forcedColors": "Canvas"
+      }
+    },
+    "--ag-vi-edge": {
+      "role": "edge",
+      "section": "03",
+      "value": "#737373",
+      "variants": {
+        "dark": "#919191",
+        "forcedColors": "ButtonText"
+      }
+    },
+    "--ag-vi-focus": {
+      "role": "focus",
+      "section": "03",
+      "value": "#000000",
+      "variants": {
+        "dark": "#ffffff",
+        "forcedColors": "Highlight"
+      }
+    },
+    "--ag-vi-action": {
+      "role": "action",
+      "section": "03",
+      "value": "#000000",
+      "variants": {
+        "dark": "#ffffff",
+        "forcedColors": "ButtonText"
+      }
+    },
+    "--ag-vi-on-action": {
+      "role": "on action",
+      "section": "03",
+      "value": "#ffffff",
+      "variants": {
+        "dark": "#000000",
+        "forcedColors": "ButtonFace"
+      }
+    },
+    "--ag-vi-action-over": {
+      "role": "action over",
+      "section": "03",
+      "value": "#252525",
+      "variants": {
+        "dark": "#dcdcdc",
+        "forcedColors": "ButtonText"
+      }
+    },
+    "--ag-vi-action-press": {
+      "role": "action press",
+      "section": "03",
+      "value": "#404040",
+      "variants": {
+        "dark": "#c9c9c9",
+        "forcedColors": "ButtonText"
+      }
+    },
+    "--ag-vi-ok": {
+      "role": "ok",
+      "section": "03",
+      "value": "#005e51",
+      "variants": {
+        "dark": "#68debe",
+        "forcedColors": "CanvasText"
+      }
+    },
+    "--ag-vi-good-paper": {
+      "role": "good paper",
+      "section": "03",
+      "value": "#e4f5ef",
+      "variants": {
+        "dark": "#092821",
+        "forcedColors": "Canvas"
+      }
+    },
+    "--ag-vi-warn": {
+      "role": "warn",
+      "section": "03",
+      "value": "#7d4400",
+      "variants": {
+        "dark": "#ffbe68",
+        "forcedColors": "CanvasText"
+      }
+    },
+    "--ag-vi-warn-paper": {
+      "role": "warn paper",
+      "section": "03",
+      "value": "#fff1df",
+      "variants": {
+        "dark": "#301b08",
+        "forcedColors": "Canvas"
+      }
+    },
+    "--ag-vi-fail": {
+      "role": "fail",
+      "section": "03",
+      "value": "#9c0018",
+      "variants": {
+        "dark": "#ff96a1",
+        "forcedColors": "CanvasText"
+      }
+    },
+    "--ag-vi-bad-paper": {
+      "role": "bad paper",
+      "section": "03",
+      "value": "#fce8eb",
+      "variants": {
+        "dark": "#391118",
+        "forcedColors": "Canvas"
+      }
+    },
+    "--ag-vi-run": {
+      "role": "run",
+      "section": "03",
+      "value": "#000000",
+      "variants": {
+        "dark": "#ffffff",
+        "forcedColors": "CanvasText"
+      }
+    },
+    "--ag-vi-connect": {
+      "role": "connect",
+      "section": "03",
+      "value": "#2a9d8f",
+      "variants": {
+        "dark": "#2a9d8f",
+        "forcedColors": "CanvasText"
+      }
+    },
+    "--ag-vi-usage": {
+      "role": "usage",
+      "section": "03",
+      "value": "#6a4c93",
+      "variants": {
+        "dark": "#8a6cbb",
+        "forcedColors": "CanvasText"
+      }
+    },
+    "--ag-vi-apps": {
+      "role": "apps",
+      "section": "03",
+      "value": "#f9a03f",
+      "variants": {
+        "dark": "#dc8227",
+        "forcedColors": "CanvasText"
+      }
+    },
+    "--ag-vi-money": {
+      "role": "money",
+      "section": "03",
+      "value": "#e84a5f",
+      "variants": {
+        "dark": "#e84a5f",
+        "forcedColors": "CanvasText"
+      }
+    },
+    "--ag-vi-system": {
+      "role": "system",
+      "section": "03",
+      "value": "#adb2b8",
+      "variants": {
+        "dark": "#adb2b8",
+        "forcedColors": "CanvasText"
+      }
+    },
+    "--ag-vi-tools": {
+      "role": "tools",
+      "section": "03",
+      "value": "#a78bfa",
+      "variants": {
+        "dark": "#a78bfa",
+        "forcedColors": "CanvasText"
+      }
+    },
+    "--ag-vi-messages": {
+      "role": "messages",
+      "section": "03",
+      "value": "#4d93f8",
+      "variants": {
+        "dark": "#4d93f8",
+        "forcedColors": "CanvasText"
+      }
+    },
+    "--ag-vi-font": {
+      "role": "font",
+      "section": "02",
+      "value": "var(--dsw-font-family, var(--ag-font))",
+      "variants": {}
+    },
+    "--ag-vi-mono": {
+      "role": "mono",
+      "section": "02",
+      "value": "var(--ds-font-family-code, var(--ag-font))",
+      "variants": {}
+    },
+    "--ag-vi-icon": {
+      "role": "icon",
+      "section": "02",
+      "value": "16px",
+      "variants": {}
+    },
+    "--ag-vi-focus-width": {
+      "role": "focus width",
+      "section": "02",
+      "value": "2px",
+      "variants": {}
+    },
+    "--ag-vi-focus-offset": {
+      "role": "focus offset",
+      "section": "02",
+      "value": "2px",
+      "variants": {}
+    },
+    "--ag-vi-field-height": {
+      "role": "field height",
+      "section": "02",
+      "value": "max(32px, calc(var(--ag-vi-body-size) + 18px))",
+      "variants": {}
+    },
+    "--ag-vi-choice-minimum": {
+      "role": "choice minimum",
+      "section": "05",
+      "value": "max(40px, calc(40px + var(--ag-vi-delta)))",
+      "variants": {}
+    },
+    "--ag-vi-type-page-size": {
+      "role": "type page size",
+      "section": "02",
+      "value": "max(1px, calc(16px + var(--ag-vi-delta)))",
+      "variants": {}
+    },
+    "--ag-vi-type-page-line": {
+      "role": "type page line",
+      "section": "02",
+      "value": "round(up, calc(var(--ag-vi-type-page-size) * 24 / 16), 1px)",
+      "variants": {}
+    },
+    "--ag-vi-type-page-weight": {
+      "role": "type page weight",
+      "section": "02",
+      "value": "600",
+      "variants": {}
+    },
+    "--ag-vi-type-section-size": {
+      "role": "type section size",
+      "section": "02",
+      "value": "max(1px, calc(14px + var(--ag-vi-delta)))",
+      "variants": {}
+    },
+    "--ag-vi-type-section-line": {
+      "role": "type section line",
+      "section": "02",
+      "value": "round(up, calc(var(--ag-vi-type-section-size) * 20 / 14), 1px)",
+      "variants": {}
+    },
+    "--ag-vi-type-section-weight": {
+      "role": "type section weight",
+      "section": "02",
+      "value": "600",
+      "variants": {}
+    },
+    "--ag-vi-type-body-size": {
+      "role": "type body size",
+      "section": "02",
+      "value": "max(1px, calc(14px + var(--ag-vi-delta)))",
+      "variants": {}
+    },
+    "--ag-vi-type-body-line": {
+      "role": "type body line",
+      "section": "02",
+      "value": "round(up, calc(var(--ag-vi-type-body-size) * 22 / 14), 1px)",
+      "variants": {}
+    },
+    "--ag-vi-type-body-weight": {
+      "role": "type body weight",
+      "section": "02",
+      "value": "400",
+      "variants": {}
+    },
+    "--ag-vi-type-control-size": {
+      "role": "type control size",
+      "section": "02",
+      "value": "max(1px, calc(13px + var(--ag-vi-delta)))",
+      "variants": {}
+    },
+    "--ag-vi-type-control-line": {
+      "role": "type control line",
+      "section": "02",
+      "value": "round(up, calc(var(--ag-vi-type-control-size) * 18 / 13), 1px)",
+      "variants": {}
+    },
+    "--ag-vi-type-control-weight": {
+      "role": "type control weight",
+      "section": "02",
+      "value": "500",
+      "variants": {}
+    },
+    "--ag-vi-type-hint-size": {
+      "role": "type hint size",
+      "section": "02",
+      "value": "max(1px, calc(12px + var(--ag-vi-delta)))",
+      "variants": {}
+    },
+    "--ag-vi-type-hint-line": {
+      "role": "type hint line",
+      "section": "02",
+      "value": "round(up, calc(var(--ag-vi-type-hint-size) * 18 / 12), 1px)",
+      "variants": {}
+    },
+    "--ag-vi-type-hint-weight": {
+      "role": "type hint weight",
+      "section": "02",
+      "value": "400",
+      "variants": {}
+    },
+    "--ag-vi-type-code-size": {
+      "role": "type code size",
+      "section": "02",
+      "value": "1em",
+      "variants": {}
+    },
+    "--ag-vi-type-code-line": {
+      "role": "type code line",
+      "section": "02",
+      "value": "1lh",
+      "variants": {}
+    },
+    "--ag-vi-type-code-weight": {
+      "role": "type code weight",
+      "section": "02",
+      "value": "400",
+      "variants": {}
+    },
+    "--ag-vi-type-tracking": {
+      "role": "type tracking",
+      "section": "02",
+      "value": "0",
+      "variants": {}
+    },
+    "--ag-vi-space-4": {
+      "role": "space 4",
+      "section": "02",
+      "value": "4px",
+      "variants": {}
+    },
+    "--ag-vi-space-8": {
+      "role": "space 8",
+      "section": "02",
+      "value": "8px",
+      "variants": {}
+    },
+    "--ag-vi-space-12": {
+      "role": "space 12",
+      "section": "02",
+      "value": "12px",
+      "variants": {}
+    },
+    "--ag-vi-space-16": {
+      "role": "space 16",
+      "section": "02",
+      "value": "16px",
+      "variants": {}
+    },
+    "--ag-vi-space-24": {
+      "role": "space 24",
+      "section": "02",
+      "value": "24px",
+      "variants": {}
+    },
+    "--ag-vi-space-32": {
+      "role": "space 32",
+      "section": "02",
+      "value": "32px",
+      "variants": {}
+    },
+    "--ag-vi-rule-width": {
+      "role": "rule width",
+      "section": "02",
+      "value": "1px",
+      "variants": {}
+    },
+    "--ag-vi-control-min-height": {
+      "role": "control min height",
+      "section": "02",
+      "value": "max(var(--ag-vi-space-32), calc(var(--ag-vi-type-body-size) + 18px))",
+      "variants": {}
+    },
+    "--ag-vi-control-padding-inline": {
+      "role": "control padding inline",
+      "section": "02",
+      "value": "var(--ag-vi-space-12)",
+      "variants": {}
+    },
+    "--ag-vi-control-icon-gap": {
+      "role": "control icon gap",
+      "section": "02",
+      "value": "var(--ag-vi-space-8)",
+      "variants": {}
+    },
+    "--ag-vi-icon-seat": {
+      "role": "icon seat",
+      "section": "02",
+      "value": "var(--ag-vi-space-32)",
+      "variants": {}
+    },
+    "--ag-vi-icon-seat-compact": {
+      "role": "icon seat compact",
+      "section": "02",
+      "value": "28px",
+      "variants": {}
+    },
+    "--ag-vi-motion-immediate": {
+      "role": "motion immediate",
+      "section": "06",
+      "value": "0ms",
+      "variants": {}
+    },
+    "--ag-vi-motion-hover": {
+      "role": "motion hover",
+      "section": "06",
+      "value": "100ms",
+      "variants": {
+        "reducedMotionOrForcedColors": "var(--ag-vi-motion-immediate)"
+      }
+    },
+    "--ag-vi-motion-check": {
+      "role": "motion check",
+      "section": "06",
+      "value": "120ms",
+      "variants": {
+        "reducedMotionOrForcedColors": "var(--ag-vi-motion-immediate)"
+      }
+    },
+    "--ag-vi-motion-overlay-in": {
+      "role": "motion overlay in",
+      "section": "06",
+      "value": "160ms",
+      "variants": {
+        "reducedMotionOrForcedColors": "var(--ag-vi-motion-immediate)"
+      }
+    },
+    "--ag-vi-motion-overlay-out": {
+      "role": "motion overlay out",
+      "section": "06",
+      "value": "100ms",
+      "variants": {
+        "reducedMotionOrForcedColors": "var(--ag-vi-motion-immediate)"
+      }
+    },
+    "--ag-vi-motion-tooltip-delay": {
+      "role": "motion tooltip delay",
+      "section": "06",
+      "value": "500ms",
+      "variants": {}
+    },
+    "--ag-vi-motion-overlay-travel": {
+      "role": "motion overlay travel",
+      "section": "06",
+      "value": "var(--ag-vi-space-4)",
+      "variants": {
+        "reducedMotionOrForcedColors": "0px"
+      }
+    },
+    "--ag-vi-ease-in": {
+      "role": "ease in",
+      "section": "06",
+      "value": "cubic-bezier(0.2, 0, 0, 1)",
+      "variants": {}
+    },
+    "--ag-vi-ease-out": {
+      "role": "ease out",
+      "section": "06",
+      "value": "cubic-bezier(0.4, 0, 1, 1)",
+      "variants": {}
+    },
+    "--ag-vi-state-hover-ink-share": {
+      "role": "state hover ink share",
+      "section": "03",
+      "value": "6%",
+      "variants": {}
+    },
+    "--ag-vi-state-hover-surface": {
+      "role": "state hover surface",
+      "section": "03",
+      "value": "color-mix(\n    in srgb,\n    var(--ag-vi-ink) var(--ag-vi-state-hover-ink-share),\n    var(--ag-vi-paper)\n  )",
+      "variants": {
+        "forcedColors": "Canvas"
+      }
+    },
+    "--ag-vi-state-press-ink-share": {
+      "role": "state press ink share",
+      "section": "03",
+      "value": "12%",
+      "variants": {}
+    },
+    "--ag-vi-state-press-surface": {
+      "role": "state press surface",
+      "section": "03",
+      "value": "color-mix(\n    in srgb,\n    var(--ag-vi-ink) var(--ag-vi-state-press-ink-share),\n    var(--ag-vi-paper)\n  )",
+      "variants": {
+        "forcedColors": "Canvas"
+      }
+    },
+    "--ag-vi-state-selected-ink-share": {
+      "role": "state selected ink share",
+      "section": "03",
+      "value": "16%",
+      "variants": {}
+    },
+    "--ag-vi-state-selected-surface": {
+      "role": "state selected surface",
+      "section": "03",
+      "value": "color-mix(\n    in srgb,\n    var(--ag-vi-ink) var(--ag-vi-state-selected-ink-share),\n    var(--ag-vi-paper)\n  )",
+      "variants": {
+        "forcedColors": "Canvas"
+      }
+    },
+    "--ag-vi-focus-isolation": {
+      "role": "focus isolation",
+      "section": "03",
+      "value": "var(--ag-vi-paper)",
+      "variants": {}
+    },
+    "--ag-vi-status-success-text": {
+      "role": "status success text",
+      "section": "03",
+      "value": "var(--ag-vi-ok)",
+      "variants": {}
+    },
+    "--ag-vi-status-success-icon": {
+      "role": "status success icon",
+      "section": "03",
+      "value": "var(--ag-vi-status-success-text)",
+      "variants": {}
+    },
+    "--ag-vi-status-success-border": {
+      "role": "status success border",
+      "section": "03",
+      "value": "var(--ag-vi-status-success-text)",
+      "variants": {}
+    },
+    "--ag-vi-status-success-surface": {
+      "role": "status success surface",
+      "section": "03",
+      "value": "var(--ag-vi-good-paper)",
+      "variants": {}
+    },
+    "--ag-vi-status-warning-text": {
+      "role": "status warning text",
+      "section": "03",
+      "value": "var(--ag-vi-warn)",
+      "variants": {}
+    },
+    "--ag-vi-status-warning-icon": {
+      "role": "status warning icon",
+      "section": "03",
+      "value": "var(--ag-vi-status-warning-text)",
+      "variants": {}
+    },
+    "--ag-vi-status-warning-border": {
+      "role": "status warning border",
+      "section": "03",
+      "value": "var(--ag-vi-status-warning-text)",
+      "variants": {}
+    },
+    "--ag-vi-status-warning-surface": {
+      "role": "status warning surface",
+      "section": "03",
+      "value": "var(--ag-vi-warn-paper)",
+      "variants": {}
+    },
+    "--ag-vi-status-error-text": {
+      "role": "status error text",
+      "section": "03",
+      "value": "var(--ag-vi-fail)",
+      "variants": {}
+    },
+    "--ag-vi-status-error-icon": {
+      "role": "status error icon",
+      "section": "03",
+      "value": "var(--ag-vi-status-error-text)",
+      "variants": {}
+    },
+    "--ag-vi-status-error-border": {
+      "role": "status error border",
+      "section": "03",
+      "value": "var(--ag-vi-status-error-text)",
+      "variants": {}
+    },
+    "--ag-vi-status-error-surface": {
+      "role": "status error surface",
+      "section": "03",
+      "value": "var(--ag-vi-bad-paper)",
+      "variants": {}
+    },
+    "--ag-vi-status-processing-text": {
+      "role": "status processing text",
+      "section": "03",
+      "value": "var(--ag-vi-run)",
+      "variants": {}
+    },
+    "--ag-vi-status-processing-icon": {
+      "role": "status processing icon",
+      "section": "03",
+      "value": "var(--ag-vi-status-processing-text)",
+      "variants": {}
+    },
+    "--ag-vi-status-processing-border": {
+      "role": "status processing border",
+      "section": "03",
+      "value": "var(--ag-vi-status-processing-text)",
+      "variants": {}
+    },
+    "--ag-vi-status-processing-surface": {
+      "role": "status processing surface",
+      "section": "03",
+      "value": "var(--ag-vi-plane)",
+      "variants": {}
+    }
+  },
+  "components": [
+    {
+      "id": "P1.checkbox-toggle",
+      "name": "Checkbox / toggle",
+      "files": [
+        "src/native/controls.css",
+        "src/native/account.jsx",
+        "src/native/tools.jsx",
+        "src/native/tools.css"
+      ],
+      "states": {
+        "required": [
+          "default",
+          "hover",
+          "focus",
+          "pressed",
+          "selected",
+          "disabled",
+          "readonly",
+          "busy",
+          "error",
+          "success"
+        ],
+        "notApplicable": {
+          "empty": "Record the result or empty state on the owning workflow or panel, not on the trigger.",
+          "unknown": "Record on the owning workflow unless an outcome can be unknown; never infer rollback."
+        }
+      },
+      "sizes": {
+        "controlMin": "control-min-height",
+        "inlinePadding": "control-padding-inline",
+        "iconGap": "control-icon-gap",
+        "icon": "icon"
+      },
+      "allowedTokens": [
+        "--ag-vi-control-min-height",
+        "--ag-vi-control-padding-inline",
+        "--ag-vi-control-icon-gap",
+        "--ag-vi-icon",
+        "--ag-vi-focus",
+        "--ag-vi-focus-width",
+        "--ag-vi-focus-offset",
+        "--ag-vi-focus-isolation",
+        "--ag-vi-state-hover-surface",
+        "--ag-vi-state-press-surface",
+        "--ag-vi-state-selected-surface",
+        "--ag-vi-type-body-size",
+        "--ag-vi-type-body-line",
+        "--ag-vi-type-body-weight",
+        "--ag-vi-edge",
+        "--ag-vi-ink",
+        "--ag-vi-paper",
+        "--ag-vi-motion-check",
+        "--ag-vi-ease-in",
+        "--ag-vi-ease-out"
+      ],
+      "checks": [
+        "Selected + hover/focus; error + focus; busy + blur; dark + disabled.",
+        "Keep row and help-button hit areas separate; loading cannot repeat the action."
+      ]
+    },
+    {
+      "id": "P2.settings-section",
+      "name": "Settings section",
+      "files": [
+        "src/native/account.jsx",
+        "src/native/tools.jsx",
+        "src/native/identity.css",
+        "src/native/workspace.css"
+      ],
+      "states": {
+        "required": ["default", "busy", "empty", "error", "success", "unknown"],
+        "notApplicable": {
+          "hover": "This structural container does not itself accept input; record interaction states on its children.",
+          "focus": "This structural container does not itself accept input; record interaction states on its children.",
+          "pressed": "This structural container does not itself accept input; record interaction states on its children.",
+          "selected": "This structural container does not itself accept input; record interaction states on its children.",
+          "disabled": "This structural container does not itself accept input; record interaction states on its children.",
+          "readonly": "This structural container does not itself accept input; record interaction states on its children."
+        }
+      },
+      "sizes": {
+        "sectionGap": "space-24",
+        "innerGap": "space-16"
+      },
+      "allowedTokens": [
+        "--ag-vi-space-24",
+        "--ag-vi-space-16",
+        "--ag-vi-type-section-size",
+        "--ag-vi-type-section-line",
+        "--ag-vi-type-section-weight",
+        "--ag-vi-paper",
+        "--ag-vi-plane",
+        "--ag-vi-ink",
+        "--ag-vi-quiet",
+        "--ag-vi-rule-width"
+      ],
+      "checks": ["Check long labels, narrow windows, empty/loading results, and visible focus on children."]
+    },
+    {
+      "id": "P2.settings-row",
+      "name": "Settings row",
+      "files": [
+        "src/native/account.jsx",
+        "src/native/tools.jsx",
+        "src/native/identity.css",
+        "src/native/tools.css"
+      ],
+      "states": {
+        "required": [
+          "default",
+          "hover",
+          "focus",
+          "pressed",
+          "selected",
+          "disabled",
+          "readonly",
+          "busy",
+          "empty",
+          "error",
+          "success",
+          "unknown"
+        ],
+        "notApplicable": {}
+      },
+      "sizes": {
+        "controlMin": "control-min-height",
+        "inlinePadding": "control-padding-inline",
+        "iconGap": "control-icon-gap",
+        "groupGap": "space-8"
+      },
+      "allowedTokens": [
+        "--ag-vi-control-min-height",
+        "--ag-vi-control-padding-inline",
+        "--ag-vi-control-icon-gap",
+        "--ag-vi-space-8",
+        "--ag-vi-focus",
+        "--ag-vi-focus-width",
+        "--ag-vi-focus-offset",
+        "--ag-vi-focus-isolation",
+        "--ag-vi-state-hover-surface",
+        "--ag-vi-state-press-surface",
+        "--ag-vi-state-selected-surface",
+        "--ag-vi-paper",
+        "--ag-vi-ink",
+        "--ag-vi-quiet",
+        "--ag-vi-edge",
+        "--ag-vi-type-body-size",
+        "--ag-vi-type-body-line",
+        "--ag-vi-type-body-weight"
+      ],
+      "checks": [
+        "Apply interactive states to the control or row only when actionable; readonly permits copy.",
+        "Check selected + hover/focus, error + focus, busy + blur and dark + disabled."
+      ]
+    },
+    {
+      "id": "P3.icon-button",
+      "name": "Icon button",
+      "files": [
+        "src/native/composer.jsx",
+        "src/native/context.jsx",
+        "src/native/workspace.css",
+        "src/native/controls.css"
+      ],
+      "states": {
+        "required": ["default", "hover", "focus", "pressed", "selected", "disabled", "busy"],
+        "notApplicable": {
+          "readonly": "Use a disabled action or a noninteractive indicator; the button has no editable value.",
+          "empty": "Record the result or empty state on the owning workflow or panel, not on the trigger.",
+          "error": "Record the result or empty state on the owning workflow or panel, not on the trigger.",
+          "success": "Record the result or empty state on the owning workflow or panel, not on the trigger.",
+          "unknown": "Record the result or empty state on the owning workflow or panel, not on the trigger."
+        }
+      },
+      "sizes": {
+        "icon": "icon",
+        "standardSeat": "icon-seat",
+        "compactSeat": "icon-seat-compact"
+      },
+      "allowedTokens": [
+        "--ag-vi-icon",
+        "--ag-vi-icon-seat",
+        "--ag-vi-icon-seat-compact",
+        "--ag-vi-focus",
+        "--ag-vi-focus-width",
+        "--ag-vi-focus-offset",
+        "--ag-vi-focus-isolation",
+        "--ag-vi-state-hover-surface",
+        "--ag-vi-state-press-surface",
+        "--ag-vi-state-selected-surface",
+        "--ag-vi-paper",
+        "--ag-vi-ink",
+        "--ag-vi-quiet",
+        "--ag-vi-motion-hover",
+        "--ag-vi-ease-in",
+        "--ag-vi-ease-out"
+      ],
+      "checks": [
+        "Reserve the seat; accessible name does not depend on the tooltip.",
+        "Check selected + hover/focus, busy + blur and dark + disabled. Check error + focus on the owning workflow."
+      ]
+    },
+    {
+      "id": "P3.tooltip",
+      "name": "Tooltip",
+      "files": ["src/native/workspace.css", "src/native/controls.css"],
+      "states": {
+        "required": ["default", "hover", "focus"],
+        "notApplicable": {
+          "pressed": "Informational overlay only; the owning trigger or workflow carries this state.",
+          "selected": "Informational overlay only; the owning trigger or workflow carries this state.",
+          "disabled": "Informational overlay only; the owning trigger or workflow carries this state.",
+          "readonly": "Informational overlay only; the owning trigger or workflow carries this state.",
+          "busy": "Informational overlay only; the owning trigger or workflow carries this state.",
+          "empty": "Informational overlay only; the owning trigger or workflow carries this state.",
+          "error": "Informational overlay only; the owning trigger or workflow carries this state.",
+          "success": "Informational overlay only; the owning trigger or workflow carries this state.",
+          "unknown": "Informational overlay only; the owning trigger or workflow carries this state."
+        }
+      },
+      "sizes": {
+        "padding": "space-8"
+      },
+      "allowedTokens": [
+        "--ag-vi-space-8",
+        "--ag-vi-paper",
+        "--ag-vi-ink",
+        "--ag-vi-edge",
+        "--ag-vi-type-hint-size",
+        "--ag-vi-type-hint-line",
+        "--ag-vi-type-hint-weight",
+        "--ag-vi-motion-tooltip-delay",
+        "--ag-vi-motion-immediate"
+      ],
+      "checks": [
+        "Trigger name is immediate; reveal on hover/focus, remain on pointer transfer, dismiss with Esc, never cover target."
+      ]
+    },
+    {
+      "id": "P3.popover",
+      "name": "Popover",
+      "files": [
+        "src/native/context.jsx",
+        "src/native/models.jsx",
+        "src/native/identity.css",
+        "src/native/context.css"
+      ],
+      "states": {
+        "required": [
+          "default",
+          "hover",
+          "focus",
+          "pressed",
+          "selected",
+          "disabled",
+          "readonly",
+          "busy",
+          "empty",
+          "error",
+          "success",
+          "unknown"
+        ],
+        "notApplicable": {}
+      },
+      "sizes": {
+        "padding": "space-16",
+        "itemGap": "space-8",
+        "maxTravel": "motion-overlay-travel"
+      },
+      "allowedTokens": [
+        "--ag-vi-space-16",
+        "--ag-vi-space-8",
+        "--ag-vi-motion-overlay-travel",
+        "--ag-vi-focus",
+        "--ag-vi-focus-width",
+        "--ag-vi-focus-offset",
+        "--ag-vi-focus-isolation",
+        "--ag-vi-state-hover-surface",
+        "--ag-vi-state-press-surface",
+        "--ag-vi-state-selected-surface",
+        "--ag-vi-paper",
+        "--ag-vi-ink",
+        "--ag-vi-quiet",
+        "--ag-vi-edge",
+        "--ag-vi-motion-overlay-in",
+        "--ag-vi-motion-overlay-out",
+        "--ag-vi-ease-in",
+        "--ag-vi-ease-out"
+      ],
+      "checks": [
+        "Interactive states apply to trigger or content as appropriate. Keep trigger width and anchor stable, flip at edges, scroll long lists, Esc closes only top layer and returns focus."
+      ]
+    },
+    {
+      "id": "composer.status-row",
+      "name": "Composer delivery status row",
+      "files": ["src/native/recovery.jsx", "src/native/composer.jsx", "src/native/workspace.css"],
+      "states": {
+        "required": ["default", "busy", "empty", "error", "success", "unknown"],
+        "notApplicable": {
+          "hover": "This structural container does not itself accept input; record interaction states on its children.",
+          "focus": "This structural container does not itself accept input; record interaction states on its children.",
+          "pressed": "This structural container does not itself accept input; record interaction states on its children.",
+          "selected": "This structural container does not itself accept input; record interaction states on its children.",
+          "disabled": "This structural container does not itself accept input; record interaction states on its children.",
+          "readonly": "This structural container does not itself accept input; record interaction states on its children."
+        }
+      },
+      "sizes": {
+        "icon": "icon",
+        "iconGap": "control-icon-gap",
+        "actionMin": "control-min-height"
+      },
+      "allowedTokens": [
+        "--ag-vi-icon",
+        "--ag-vi-control-icon-gap",
+        "--ag-vi-control-min-height",
+        "--ag-vi-focus",
+        "--ag-vi-focus-width",
+        "--ag-vi-focus-offset",
+        "--ag-vi-focus-isolation",
+        "--ag-vi-type-body-size",
+        "--ag-vi-type-body-line",
+        "--ag-vi-type-body-weight",
+        "--ag-vi-ink",
+        "--ag-vi-paper",
+        "--ag-vi-status-success-text",
+        "--ag-vi-status-success-icon",
+        "--ag-vi-status-success-border",
+        "--ag-vi-status-success-surface",
+        "--ag-vi-status-warning-text",
+        "--ag-vi-status-warning-icon",
+        "--ag-vi-status-warning-border",
+        "--ag-vi-status-warning-surface",
+        "--ag-vi-status-error-text",
+        "--ag-vi-status-error-icon",
+        "--ag-vi-status-error-border",
+        "--ag-vi-status-error-surface",
+        "--ag-vi-status-processing-text",
+        "--ag-vi-status-processing-icon",
+        "--ag-vi-status-processing-border",
+        "--ag-vi-status-processing-surface"
+      ],
+      "checks": [
+        "Keep outcome unknown distinct from error. Persistent text and next action; no automatic resend. Check busy + blur and error + focus on the recovery action."
+      ]
+    }
+  ]
+}

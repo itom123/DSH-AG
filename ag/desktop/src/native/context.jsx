@@ -461,6 +461,7 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
       () => channel?.getSnapshot()
     )
     const [open, show] = useState(false)
+    const pressureTrigger = useRef(null)
     const [syncing, setSyncing] = useState(false)
     const [syncResult, setSyncResult] = useState(null)
     const request = useRef(false)
@@ -527,6 +528,10 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
     useEffect(() => {
       if (blocked) show(false)
     }, [blocked])
+    useEffect(() => {
+      if (!open) return
+      return () => pressureTrigger.current?.focus()
+    }, [open])
     if (blocked)
       return (
         <div className="ag-context ag-missing-route" role="status">
@@ -622,6 +627,7 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
               aria-description={help}
               aria-haspopup="dialog"
               aria-expanded={open}
+              ref={pressureTrigger}
               onClick={() => show(true)}
               type="button"
             >

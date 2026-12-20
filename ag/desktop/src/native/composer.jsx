@@ -37,6 +37,7 @@ export function composer(React, api, read, parts, scope, Tooltip) {
     const [open, setOpen] = useState(null),
       [loading, setLoading] = useState(false)
     const groupGeneration = useRef(0)
+    const groupTrigger = useRef(null)
     const [scopeError, setError] = useState('')
     useEffect(() => {
       const input = inputFor(id)
@@ -155,7 +156,7 @@ export function composer(React, api, read, parts, scope, Tooltip) {
     }, [id, models, p, directory, issue, expired, grant?.paused, running, open, loading])
     const close = () => {
       setOpen(null)
-      queueMicrotask(() => inputFor(id)?.focus())
+      queueMicrotask(() => groupTrigger.current?.focus())
     }
     const show = async mode => {
       if (loading || !p || changing || employee) return
@@ -240,6 +241,7 @@ export function composer(React, api, read, parts, scope, Tooltip) {
               aria-description={guidance || groupName}
               aria-haspopup="dialog"
               aria-expanded={open?.mode === 'group'}
+              ref={groupTrigger}
               className={issue ? 'ag-route-attention' : undefined}
             >
               <Icon name="group" />

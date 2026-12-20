@@ -560,6 +560,60 @@ body [role='tooltip'] kbd {
   min-height: var(--ag-vi-hint-line);
 }
 
+/* P3 shared icon seats and overlays. Native tooltip/popover behaviour remains
+   owned by DSH; these rules only provide the approved geometry and motion. */
+body :is(.ag-settings, .ag-composer, .ag-group-popover, .ag-tools) button:has(> svg:only-child),
+body .ag-icon-tool,
+body .ag-model-favourite > button {
+  box-sizing: border-box;
+  min-width: var(--ag-vi-icon-seat);
+  min-height: var(--ag-vi-icon-seat);
+  padding: var(--ag-vi-space-8);
+  justify-content: center;
+}
+body :is(.ag-settings, .ag-composer, .ag-group-popover, .ag-tools) button:has(> svg:only-child) > svg,
+body .ag-icon-tool > svg,
+body .ag-model-favourite > button > svg {
+  width: var(--ag-vi-icon);
+  height: var(--ag-vi-icon);
+  flex: none;
+}
+body :is(.ag-settings, .ag-composer, .ag-group-popover, .ag-tools) button:has(> svg:only-child):enabled:hover,
+body .ag-icon-tool:enabled:hover,
+body .ag-model-favourite > button:enabled:hover {
+  transition: background-color var(--ag-vi-motion-hover) var(--ag-vi-ease-in);
+}
+body :is(.ag-settings, .ag-composer, .ag-group-popover, .ag-tools) button:has(> svg:only-child):focus-visible,
+body .ag-icon-tool:focus-visible,
+body .ag-model-favourite > button:focus-visible {
+  outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
+  outline-offset: var(--ag-vi-focus-offset);
+  box-shadow: 0 0 0 var(--ag-vi-focus-offset) var(--ag-vi-focus-isolation);
+}
+body :is(.ag-settings, .ag-composer, .ag-group-popover, .ag-tools) button[aria-expanded='true'] {
+  background: var(--ag-vi-state-selected-surface);
+}
+body .ag-group-popover {
+  transition:
+    opacity var(--ag-vi-motion-overlay-in) var(--ag-vi-ease-in),
+    transform var(--ag-vi-motion-overlay-in) var(--ag-vi-ease-in);
+  transform: translateY(var(--ag-vi-motion-overlay-travel));
+}
+body .ag-group-popover[open] {
+  transform: translateY(0);
+}
+body [role='tooltip'] {
+  padding: var(--ag-vi-space-8);
+  transition: opacity var(--ag-vi-motion-overlay-in) var(--ag-vi-ease-in);
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  body .ag-group-popover,
+  body [role='tooltip'] {
+    transition: none;
+    transform: none;
+  }
+}
+
 .ag-decision {
   color: var(--ag-ink);
   font-family: var(--dsw-font-family, var(--ag-font));

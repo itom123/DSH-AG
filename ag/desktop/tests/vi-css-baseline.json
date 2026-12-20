@@ -1,0 +1,67 @@
+{
+  "src/native/context.css": {},
+  "src/native/controls.css": { "font-size font-size 16px": 1 },
+  "src/native/identity.css": { "font-size font 14px": 1, "font-size font 30px": 1 },
+  "src/native/indicators.css": {},
+  "src/native/library.css": {},
+  "src/native/mark.css": { "font-size font 12px": 1, "font-size font 14px": 1 },
+  "src/native/models.css": { "font-size font-size 16px": 1 },
+  "src/native/tools.css": {},
+  "src/native/turn-activity.css": { "duration animation -800ms": 1, "duration animation 2000ms": 1 },
+  "src/native/visuals.css": { "color background rgb(0 0 0/0.42)": 1 },
+  "src/native/window-row.css": {
+    "font-size font 11px": 1,
+    "font-size font 13px": 1,
+    "font-size font 24px": 1
+  },
+  "src/native/workspace.css": { "font-size font 13px": 2 },
+  "src/ui/checks.css": {},
+  "src/ui/command.css": {
+    "duration transition 90ms": 1,
+    "font-size font 14px": 2,
+    "font-size font 16px": 2,
+    "font-size font-size 12px": 1
+  },
+  "src/ui/network.css": {
+    "font-size font 12px": 1,
+    "font-size font 13px": 2,
+    "font-size font 14px": 1,
+    "font-size font 15px": 3,
+    "font-size font 16px": 4,
+    "font-size font 18px": 1,
+    "font-size font 20px": 2,
+    "font-size font 21px": 1
+  },
+  "src/ui/startup.css": {
+    "color --ag-vi-ink #fff": 1,
+    "color --ag-vi-paper #000": 1,
+    "color --ag-vi-quiet #b0b0b0": 1,
+    "color --opening-accent #dc8227": 2,
+    "color --opening-accent #f9a03f": 1,
+    "color --startup-error #a1001c": 1,
+    "color --startup-error #ff8997": 1,
+    "color background #fff": 1,
+    "color color #080808": 1,
+    "color color #505050": 2,
+    "duration animation -3.9s": 4,
+    "duration animation 5s": 4,
+    "font-size font 0px": 1,
+    "font-size font 114px": 1,
+    "font-size font 11px": 1,
+    "font-size font 14px": 1,
+    "font-size font 30px": 1,
+    "font-size font-size 13px": 1,
+    "font-size font-size 14px": 1,
+    "font-size font-size 2px": 1
+  },
+  "src/ui/strike-loader.css": { "duration animation -800ms": 1, "duration animation 2000ms": 1 },
+  "src/ui/style.css": {
+    "color background rgb(80 80 80 / 0.45)": 1,
+    "color background rgb(85 85 85 / 0.24)": 1,
+    "duration animation 0.95s": 1,
+    "font-size font-size 12px": 1,
+    "font-size font-size 13px": 1,
+    "font-size font-size 15px": 1
+  },
+  "src/ui/visuals.css": {}
+}
