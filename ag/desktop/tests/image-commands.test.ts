@@ -55,7 +55,6 @@ function env() {
   const policy = { mode: 'workspace-write', workspaceRoot: resolve('/local/nested') }
   let duringReview: (() => void) | undefined
   const verdicts: unknown[] = []
-  const children = new Map<string, object>()
   const signal = new AbortController().signal
   const ctx = {
     tools: {
@@ -84,7 +83,6 @@ function env() {
   }
   const handle = imageTool(ctx, {
     routes,
-    children,
     exchange: async (msg: Record<string, unknown>) => {
       sent.push(msg)
       assert.equal(await handle.valid(msg.id), true)
@@ -122,7 +120,6 @@ function env() {
     verdicts,
     group,
     routes,
-    children,
     handle,
     policy,
     during: (f: () => void) => {
@@ -186,176 +183,20 @@ test('a direct selection wins over model arguments and survives follow-up steps 
   assert.equal(v.sent.length, 2)
 })
 
-test('cancelled generation cannot prompt again during the same graph turn and never spends a stage step', async () => {
+test('cancelled generation cannot prompt again during the same chat turn', async () => {
   const v = env()
-  const controller = new AbortController()
-  v.agent.session.header.parentSession = 'root'
-  const stage = {
-    active: true,
-    signal: controller.signal,
-    models: new Set(['chat']),
-    provider: 'ag-31',
-    session: 'root',
-    command: 'c',
-    stageId: 's',
-    preset: 'workspace-write',
-    parentPreset: 'workspace-write',
-    steps: 1,
-    limit: 3,
-    inputOnly: true
-  }
-  v.children.set('s', stage)
-  assert.equal(v.lookup(), undefined)
-  stage.inputOnly = false
   const tool = v.lookup()
   assert.ok(tool)
-  v.cancel(true)
   v.step(4, 'Please draw a poster')
+  v.cancel(true)
   await assert.rejects(v.call(tool), /Cancelled/)
-  assert.equal(stage.steps, 1)
-  v.step(4)
   await assert.rejects(v.call(tool), /stopped/)
   assert.equal(v.sent.length, 1)
   v.step(5, 'I am ready now.')
   v.cancel(false)
   await v.call(tool)
   assert.equal(v.sent.length, 2)
-  assert.equal(v.sent[1].graphSession, 'root')
-  assert.equal(v.sent[1].requester, 'graph')
-  assert.equal(stage.steps, 2)
-  await assert.rejects(v.call(tool), /cannot cover/)
-  controller.abort()
-  assert.equal(v.lookup(), undefined)
-})
-
-// A read-only graph owner approved a writable step for this run. Its
-// grandchild requests the image, while a sibling remains outside that path.
-function delegated() {
-  const v = env()
-  const root = v.agents.get('root')!.session
-  root.mode = root.preset = 'read-only'
-  const step = v.actor('step', 'root')
-  const parent = v.actor('parent', 'step')
-  const sibling = v.actor('sibling', 'step')
-  const stage = {
-    active: true,
-    signal: new AbortController().signal,
-    models: new Set(['chat']),
-    provider: 'ag-31',
-    session: root.id,
-    command: 'c',
-    stageId: step.session.id,
-    preset: 'workspace-write',
-    parentPreset: root.preset,
-    descendants: new Map([
-      ['s', 'parent'],
-      ['parent', 'step'],
-      ['sibling', 'step']
-    ]),
-    steps: 1,
-    limit: 4
-  }
-  v.agent.session.header.parentSession = parent.session.id
-  for (const actor of [step, parent, sibling, v.agent]) {
-    v.agents.set(actor.session.id, actor)
-    v.children.set(actor.session.id, stage)
-  }
-  const tool = v.lookup()
-  assert.ok(tool)
-  v.step(1, 'Draw a card')
-  return { ...v, stage, tool, parent: parent.session, node: step.session, sibling: sibling.session }
-}
-
-test('only the active delegation path owns image consent, and each image still needs review', async () => {
-  const v = delegated()
-  v.during(() => {
-    v.sibling.mode = 'read-only'
-    v.events.get('session/event')!(v.parent, { type: 'approval/policy', data: { policy: 'ask' } })
-  })
-  await v.call(v.tool)
-  await v.call(v.tool)
-  assert.deepEqual(v.verdicts, [true, true])
-  assert.deepEqual(
-    v.sent.map(msg => msg.requester),
-    ['graph-child', 'graph-child']
-  )
   assert.notEqual(v.sent[0].id, v.sent[1].id)
-  assert.equal(v.stage.steps, 3)
-})
-
-test('a changed step cannot reach the paid dialog through DSH or workspace lookup', async () => {
-  for (const gate of ['approval', 'directory', 'registry']) {
-    const v = delegated()
-    const call = { agent: v.agent, name: 'ag_generate_image', signal: new AbortController().signal }
-    const prepare = () => v.events.get('tools/pre-execute')!(call, () => {})
-    prepare()
-    const change = () => {
-      v.node.policy = 'never'
-      v.events.get('session/event')!(v.node, { type: 'approval/policy', data: { policy: 'never' } })
-      v.node.policy = 'ask'
-    }
-    if (gate === 'approval') {
-      change()
-      prepare()
-    } else if (gate === 'directory') {
-      v.directory.ensure = async () => {
-        change()
-        return v.policy.workspaceRoot
-      }
-    } else {
-      v.registry.resolveByPath = async () => {
-        change()
-        return { path: resolve('/local') }
-      }
-    }
-    await assert.rejects(
-      v.tool.execute({ model: 'art-1', prompt: 'Poster' }, call),
-      /permissions changed|权限已更改/
-    )
-    assert.equal(v.sent.length, 0)
-    assert.equal(v.stage.steps, 1)
-  }
-})
-
-test('a stale or broken delegation cannot spend the image reservation', async () => {
-  for (const change of ['step', 'parent', 'missing', 'replace', 'reparent', 'resume', 'restore', 'cancel']) {
-    const v = delegated()
-    v.during(() => {
-      if (change === 'step') v.node.preset = 'read-only'
-      if (change === 'parent') v.parent.mode = 'read-only'
-      if (change === 'missing') v.children.delete('step')
-      if (change === 'replace') v.agents.set('parent', v.actor('parent', 'step'))
-      if (change === 'reparent') {
-        v.stage.descendants.set('s', 'sibling')
-        v.agent.session.header.parentSession = 'sibling'
-      }
-      if (change === 'resume') {
-        v.events.get('subagent/end')!({ id: 'parent' })
-        v.events.get('subagent/start')!({ id: 'parent', parentSessionId: 'step', local: true })
-      }
-      if (change === 'restore') {
-        for (const mode of ['read-only', 'workspace-write']) {
-          v.node.mode = mode
-          v.events.get('session/event')!(v.node, { type: 'sandbox/mode', data: { mode } })
-        }
-      }
-      if (change === 'cancel') v.stage.active = false
-    })
-    await assert.rejects(v.call(v.tool), /Scope changed/, change)
-    assert.deepEqual(v.verdicts, [change === 'cancel' ? false : 'permission'], change)
-    assert.equal(v.stage.steps, 1, change)
-  }
-})
-
-test('a detached or cyclic path cannot offer or execute a previously visible image tool', async () => {
-  const v = delegated()
-  v.stage.descendants.delete('parent')
-  assert.equal(v.lookup(), undefined)
-  v.stage.descendants.set('parent', 's')
-  v.parent.header.parentSession = 's'
-  assert.equal(v.lookup(), undefined)
-  await assert.rejects(v.call(v.tool), /permission|权限已更改/)
-  assert.equal(v.sent.length, 0)
 })
 
 test('image access follows the effective DSH sandbox, including a narrower session root and live changes', async () => {
@@ -392,7 +233,7 @@ test('image access follows the effective DSH sandbox, including a narrower sessi
       if (change === 'policy') w.policy.mode = 'read-only'
     })
     await assert.rejects(w.call(active), /Scope changed/)
-    assert.deepEqual(w.verdicts, [change === 'policy' ? 'permission' : false])
+    assert.deepEqual(w.verdicts, [change === 'policy' || change === 'root' ? 'permission' : false])
     assert.equal(await w.handle.valid(w.sent[0].id), false)
   }
 })

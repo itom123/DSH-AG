@@ -121,7 +121,7 @@ async function fixture(t: TestContext, expectedStatus = 200) {
         ...args,
         workspace: root,
         group: 1,
-        requester: 'graph-child',
+        requester: 'chat',
         destination: join(home, 'ignored.png')
       },
       stop.signal,

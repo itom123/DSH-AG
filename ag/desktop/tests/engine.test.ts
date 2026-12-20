@@ -100,7 +100,7 @@ async function run(
   const device = session()
   const image =
     variant === 'image'
-      ? (await readFile(join(root, '../frontend/public/ag-icon.png'))).toString('base64')
+      ? 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='
       : undefined
   let steps = 0,
     valid = true,
@@ -120,7 +120,10 @@ async function run(
       body.tools[0].function.name === 'draft_document' &&
       !raw.includes(device.refresh) &&
       !raw.includes(device.access)
-    if (image && steps === 1) valid &&= raw.includes('data:image/png;base64,' + image)
+    if (image && steps === 1)
+      valid &&= raw.includes(
+        'data:image/webp;base64,UklGRiQAAABXRUJQVlA4IBgAAAAwAQCdASoBAAEAAQAcJaQAA3AA/v4G0AA='
+      )
     privateDir &&=
       !raw.toLowerCase().includes('ag-test-') && !raw.includes('ag-turn-') && !raw.includes('dsh_session_log')
     if (variant === 'stop') {

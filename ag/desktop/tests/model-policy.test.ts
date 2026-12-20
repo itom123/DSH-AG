@@ -7,7 +7,7 @@ import { modelPolicy, offered } from '../src/model-policy.ts'
 import { sessionRoute, suggested } from '../src/native/session-route.ts'
 import { diagramRoutes } from '../src/graph-models.ts'
 import { newCommand } from '../src/commands.ts'
-import { contextBudget, allowedEffort } from '../src/capabilities.ts'
+import { allowedEffort } from '../src/capabilities.ts'
 
 const aliases = [
   'gpt-5.6-sol-xhigh',
@@ -162,7 +162,7 @@ test('native pressure copy follows installed DSH per-step thresholds and message
       contextWindow,
       maxTokens
     )
-    assert.equal(spec.thresholdTokens, contextBudget(model).compact)
+    assert.equal(spec.thresholdTokens, Math.floor(Math.min(contextWindow * 0.8, contextWindow - maxTokens)))
     assert.equal(spec.retainTokens, Math.floor((contextWindow - maxTokens) * 0.16))
   }
 })

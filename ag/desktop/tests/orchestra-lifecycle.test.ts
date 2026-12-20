@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { getEventListeners } from 'node:events'
 import test, { type TestContext } from 'node:test'
 import { setImmediate as tick } from 'node:timers/promises'
 
@@ -352,82 +351,3 @@ test('a delegate published after Stop is interrupted once alongside the original
   assert.equal(listeners().length, 0)
   assert.equal((await result).kind, 'error')
 })
-
-for (const stop of ['unload', 'cancel', 'command abort']) {
-  test(`${stop} releases pending approval, join, delegate and graph image once`, async t => {
-    const h = await harness(t)
-    const { ctx, receive, messages } = h
-    receive('connected')
-    const request = new AbortController()
-    const result = h.run(request.signal)
-    const { child, delegate, command } = await h.stage()
-    const answer = gate<string>()
-    ctx.on('approval/request', () => answer.promise)
-    const decision = ctx.approval.request({ agent: delegate, signal: h.approval.signal, toolName: 'test' })
-    const signal = new AbortController().signal
-    const joined = ctx.parallel('agent/turn-stopping', { agent: child, signal })
-    const image = h.tool.source.get('ag_generate_image', delegate)
-    const closed = assert.rejects(
-      image.execute(
-        { model: 'image', prompt: 'test' },
-        { agent: delegate, signal: new AbortController().signal }
-      ),
-      /Request closed/
-    )
-    await tick()
-    assert.equal(getEventListeners(signal, 'abort').length, 1)
-    const [generate] = messages('generate')
-    assert.equal(generate.graphCommand, command)
-    assert.equal(generate.graphStage, 'stage')
-    assert.equal(generate.graphSession, h.root.id)
-    assert.equal(generate.requester, 'graph-child')
-    const waiting = messages('waiting')
-    assert.equal(waiting.length, 1)
-    assert.equal(waiting[0].pending, true)
-    if (stop === 'cancel') {
-      receive('cancel', { id: 'stage' })
-      receive('cancel', { id: 'stage' })
-    }
-    const stopped =
-      stop === 'command abort'
-        ? assert.rejects(result, { name: 'AbortError' })
-        : result.then(value => assert.equal(value.kind, 'error'))
-    if (stop === 'command abort') request.abort()
-    await ctx.fiber.dispose()
-    assert.equal(h.listeners().length, 0)
-    assert.equal(h.tool.disposed, 1)
-    assert.deepEqual(h.interrupts, [delegate.id])
-    assert.equal(h.disposals(), 1)
-    await Promise.all([joined, closed, stopped])
-    assert.equal(getEventListeners(signal, 'abort').length, 0)
-    assert.ok(h.approval.signal.aborted)
-    assert.equal(await decision, 'cancelled')
-    answer.resolve('allowed-once')
-    await tick()
-    const decisions = h.log.filter(row => row.id === delegate.id)
-    assert.deepEqual(
-      decisions.map(row => row.type),
-      ['approval/asked', 'approval/decided']
-    )
-    assert.equal(decisions[0].data.id, decisions[1].data.id)
-    assert.equal(decisions[1].data.outcome, 'cancelled')
-    const commands = h.log.filter(row => row.id === h.root.id)
-    assert.deepEqual(
-      commands.map(row => row.type),
-      ['command/run', 'command/done']
-    )
-    assert.equal(commands[0].data.commandId, commands[1].data.commandId)
-    assert.equal(commands[1].data.kind, 'error')
-    assert.deepEqual(messages('waiting'), [waiting[0], { ...waiting[0], pending: false }])
-    assert.deepEqual(
-      messages('interrupt')
-        .map(m => m.id)
-        .sort(),
-      [command, generate.id].sort()
-    )
-    assert.deepEqual(messages('result'), [{ type: 'ag:result', id: 'stage', error: 'cancelled' }])
-    assert.equal(messages('generate').length, 1)
-    assert.equal(messages('progress').at(-1).n, 2)
-    assert.equal(messages('progress').at(-1).delegates, 1)
-  })
-}

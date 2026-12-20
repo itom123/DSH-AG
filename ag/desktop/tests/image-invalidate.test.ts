@@ -387,7 +387,7 @@ for (const language of ['zh', 'en'] as const)
       const done = v.toHost.findIndex(m => m.type === 'ag:done')
       assert.ok(route >= 0 && route < done, 'route before the tool result')
       assert.deepEqual(v.pushed(), [
-        { id: 1, provider: 'ag-1', name: 'Projects', models: chatModels, generation: [] }
+        { id: 1, provider: 'ag-1', name: 'Projects', models: chatModels, revision: undefined, generation: [] }
       ])
       assert.deepEqual(v.routes.get('ag-1')?.generation, [])
       await until(() => v.profiles.length > 0)
