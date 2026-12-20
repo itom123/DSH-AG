@@ -1,7 +1,7 @@
 // Data-only. No Electron, sockets, children, package, home or native services.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { mkdirSync, mkdtempDisposableSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempDisposableSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -10,8 +10,15 @@ import { runInNewContext } from 'node:vm'
 import { crc32, deflateSync } from 'node:zlib'
 
 const load = (name: string) => import(new URL('../' + name, import.meta.url).href)
-const { commands, plan, coverage, names, now, observeWrites } = await load('scripts/origin-probe.mjs')
-const { checkRun, checkRoster, customerFolder } = await load('scripts/qa-origin.mjs')
+const privateQaAvailable = existsSync(new URL('../scripts/qa-origin.mjs', import.meta.url))
+const register = privateQaAvailable
+  ? test
+  : (name: string, _optionsOrFn: unknown, _fn?: unknown) =>
+      test(name, { skip: 'private QA origin module not in public export' }, () => {})
+const originProbe = privateQaAvailable ? await load('scripts/origin-probe.mjs') : null
+const qaOrigin = privateQaAvailable ? await load('scripts/qa-origin.mjs') : null
+const { commands, plan, coverage, names, now, observeWrites } = originProbe ?? {}
+const { checkRun, checkRoster, customerFolder } = qaOrigin ?? {}
 const { sha, save, pinned, paths } = await load('scripts/origin-inputs.mjs')
 const { screenChecks, screenArgs, screenFrames } = await load('scripts/qa-screens.mjs')
 const { checkCustomerReceipt, screenOptions, inspectProfile, needsChat, launchFor, launchCount, checkTurns } =
@@ -27,7 +34,7 @@ const makeFolder = (): Disposable & { path: string } => {
   return { path: dir.path, [Symbol.dispose]: dir.remove.bind(dir) }
 }
 
-test('same 11 groups and 111 frames, independent 2 / 4 / 11 customer schedules', () => {
+register('same 11 groups and 111 frames, independent 2 / 4 / 11 customer schedules', () => {
   assert.equal(screenChecks.filter((r: any) => screenArgs(r.name).includes('--asar')).length, 2)
   assert.equal(commands(buildSHA).filter((a: string[]) => a.includes('--asar')).length, 4)
   const all = commands(buildSHA, true)
@@ -74,7 +81,7 @@ const roster = (full: boolean) => ({
     ...(full && { profileSHA: sha(r.name) })
   }))
 })
-test('neither roster can certify mixed, repeated, reordered, relabelled or incomplete attendance', () => {
+register('neither roster can certify mixed, repeated, reordered, relabelled or incomplete attendance', () => {
   checkRoster(roster(true), true)
   checkRoster(roster(false), false)
   for (const full of [false, true]) {
@@ -101,7 +108,7 @@ test('neither roster can certify mixed, repeated, reordered, relabelled or incom
   }
 })
 
-test('the second set copies only the pinned begin and build and never overwrites either set', () => {
+register('the second set copies only the pinned begin and build and never overwrites either set', () => {
   using dir = makeFolder()
   const p = paths('mac', '0.8.0', dir.path)
   mkdirSync(p.evidence, { recursive: true })
@@ -116,7 +123,7 @@ test('the second set copies only the pinned begin and build and never overwrites
   assert.throws(() => customerFolder(p, build, pin))
 })
 
-test('fresh profile inspection refuses aliases, foreign homes and extra switches', () => {
+register('fresh profile inspection refuses aliases, foreign homes and extra switches', () => {
   using dir = makeFolder()
   const scratch = dir.path
   const home = join(scratch, 'ag-shell-abc123')
@@ -209,7 +216,7 @@ function fakePeer(chat = false) {
   return { ...peer.customerPeer(site, chat, send, 'a'.repeat(32)), sent }
 }
 
-test('only one consent callback and the matching S256 exchange reach the synthetic transport', async () => {
+register('only one consent callback and the matching S256 exchange reach the synthetic transport', async () => {
   const client = fakePeer()
   const post = (body: any) =>
     client.fetch(remote + '/api/v1/desktop/token', {
@@ -229,7 +236,7 @@ test('only one consent callback and the matching S256 exchange reach the synthet
   assert.equal(client.counts.refused, 4)
 })
 
-test('no raw loopback, external links, forged callbacks, redirects, unlisted endpoints or wrong verbs', async () => {
+register('no raw loopback, external links, forged callbacks, redirects, unlisted endpoints or wrong verbs', async () => {
   const client = fakePeer(true)
   const post = { method: 'POST', redirect: 'error' }
   for (const url of [
@@ -264,7 +271,7 @@ test('no raw loopback, external links, forged callbacks, redirects, unlisted end
   assert.deepEqual(client.sent, [])
 })
 
-test('only the seven chat scenarios can POST, the other four are silent', async () => {
+register('only the seven chat scenarios can POST, the other four are silent', async () => {
   for (const r of screenChecks) {
     const chat = !['approvals', 'appearance', 'graph', 'mark'].includes(r.name)
     assert.equal(needsChat(r.name), chat)
@@ -365,7 +372,7 @@ function sample(name: string, mac: boolean) {
 }
 
 for (const mac of [false, true]) {
-  test((mac ? 'Mac' : 'Windows') + ' rejects all 121 customer evidence corruptions', () => {
+  register((mac ? 'Mac' : 'Windows') + ' rejects all 121 customer evidence corruptions', () => {
     let rejected = 0
     for (const { name } of screenChecks) {
       const valid = sample(name, mac)
@@ -391,7 +398,7 @@ for (const mac of [false, true]) {
     }
     assert.equal(rejected, 121)
   })
-  test((mac ? 'Mac' : 'Windows') + ' requires independent evidence on every group and every relaunch', () => {
+  register((mac ? 'Mac' : 'Windows') + ' requires independent evidence on every group and every relaunch', () => {
     for (const r of screenChecks) {
       const valid = sample(r.name, mac)
       const verify = (s: any) => checkCustomerReceipt(s.report, s.run, s.build)
@@ -453,7 +460,7 @@ function brand(customer: boolean) {
   }
 }
 
-test('no silent substitute, fake delegation, duplicate prompt or extra title', () => {
+register('no silent substitute, fake delegation, duplicate prompt or extra title', () => {
   const { calls } = sample('automatic', false).report
   const title = { ...calls[0], title: true }
   checkTurns('automatic', [title, ...calls])
@@ -466,7 +473,7 @@ test('no silent substitute, fake delegation, duplicate prompt or extra title', (
   assert.throws(() => checkTurns('automatic', calls))
 })
 
-test('retail and review branding are mutually exclusive, including Mac menu, restart and title', () => {
+register('retail and review branding are mutually exclusive, including Mac menu, restart and title', () => {
   const { calls } = sample('branding', true).report
   for (const customer of [false, true]) {
     const verify = (r: any) => row('branding').verify(r, calls, { customer, mac: true })
@@ -479,7 +486,7 @@ test('retail and review branding are mutually exclusive, including Mac menu, res
   assert.throws(() => row('branding').verify(bad, calls, { customer: true, mac: true }))
 })
 
-test('customer model is selectable via product action, review retains its hidden saved alias', async () => {
+register('customer model is selectable via product action, review retains its hidden saved alias', async () => {
   const actions: string[] = []
   await models.select({
     tab: {
@@ -612,7 +619,7 @@ function image(id = 'x') {
     chunk('IEND', Buffer.alloc(0))
   ])
 }
-test('pairing rechecks each host and rejects one review receipt even with matching platform labels', async () => {
+register('pairing rechecks each host and rejects one review receipt even with matching platform labels', async () => {
   using base = makeFolder()
   const { readSide, crossScreens } = await load('scripts/qa-cross-screens.mjs')
   const checks = [row('branding')]
@@ -641,7 +648,7 @@ test('pairing rechecks each host and rejects one review receipt even with matchi
   assert.equal(compare().verdict, 'defect')
 })
 
-test('real write witnesses bind a synthetic branding receipt and each PNG to the correct launch', async () => {
+register('real write witnesses bind a synthetic branding receipt and each PNG to the correct launch', async () => {
   using scratch = makeFolder()
   using out = makeFolder()
   const begin = new Date(Date.now() - 1000).toISOString()

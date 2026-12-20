@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { Data } from 'resedit'
 import { brandAppearance } from '../src/chrome.ts'
@@ -27,8 +28,10 @@ test('app, fixed panels and native shell can have independent appearances', () =
   }
 })
 
-test('packaged PNG pair is pinned to the two actual AG master paths', async () => {
+test('packaged PNG pair is pinned to the two actual AG master paths', async t => {
   const assets = new URL('../assets/', import.meta.url)
+  if (!existsSync(new URL('ag.png', assets)) || !existsSync(new URL('ag-dark.png', assets)))
+    return t.skip('private AG PNG assets absent from public export')
   const pin = JSON.parse(await readFile(new URL('brand.json', assets), 'utf8'))
   assert.equal(art.sourceDigest(), pin.source)
   assert.deepEqual(art.brandImages, ['ag.png', 'ag-dark.png'])

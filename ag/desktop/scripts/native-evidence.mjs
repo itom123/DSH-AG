@@ -27,7 +27,8 @@ export const compiled = [
   'ag-ui/web-search.mjs',
   'ag-ui/quit-inspection.mjs',
   'ag-ui/package.json',
-  'ag-ui/orchestra.mjs',
+  'ag-ui/gateway.mjs',
+  'ag-ui/summary-profile.mjs',
   'ag-ui/fork-save.mjs',
   'ag-ui/links.mjs',
   'ag-ui/tools.mjs',
@@ -51,7 +52,7 @@ export const compiled = [
 
 // uiCopy writes these before the presentation clients. Keep the production
 // stock readback separate from both the patched index and the client receipt.
-const hosts = ['dsh-mcp-client', 'dsh-mcp-account', 'dsh-session-auto-resume', 'dsh-plugin-manager']
+const hosts = ['dsh-mcp-client', 'dsh-session-auto-resume', 'dsh-experimental-speech-to-text']
 // Source observations at suite time. The origin gate separately binds the
 // complete Git export, generated files and actual build on each builder.
 export const reviewedSources = [
@@ -66,28 +67,28 @@ const directoryController = 'dsh-api-session-controller'
 export function featurePaths(p) {
   const text = packageText(p)
   const stock = p.runtimeInputs.stockInputs
-  assert.equal(text.length, 94, 'Staged package text')
+  assert.equal(text.length, 90, 'Staged package text')
   assert.equal(stock.length, 16, 'Unchanged runtime inputs')
   // Bind group and order before Object.fromEntries can hide duplicates.
   const inventory = [...text.map(m => [m.group, m.path]), ...stock.map(m => ['same', m.path])]
   assert.equal(
     sha(JSON.stringify(inventory)),
-    '3820f3d40af525e405ef9e973165bb0ea3d2d4a0fa6f38884e59f9ad63d537a3',
+    '56a3dee8bcc510afa5127ae2e8d5ab1a0f25bb3f90e897e6b3b2c79a9e6004aa',
     'Runtime feature inventory'
   )
   assert.deepEqual(
     text.filter(m => m.presentation).map(m => m.path),
-    text.slice(0, 21).map(m => m.path),
+    text.slice(0, 19).map(m => m.path),
     'Presentation inventory'
   )
   assert.deepEqual(
-    text.slice(21, 25).map(m => [m.group, m.path]),
+    [text[19], text[20], text[22]].map(m => [m.group, m.path]),
     hosts.map(name => ['host', '@deepseek-ai/' + name + '/lib/index.js']),
     'Host inventory'
   )
   assert.equal(
-    text[25].path,
-    '@deepseek-ai/' + directoryController + '/lib/index.js',
+    text[21].path,
+    '@deepseek-ai/dsh-api-session-controller/lib/index.js',
     'Directory Host inventory'
   )
   return [
