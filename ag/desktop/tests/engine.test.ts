@@ -1,4 +1,5 @@
 import test, { type TestContext } from 'node:test'
+import { existsSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { join, resolve } from 'node:path'
 import { readFile, readdir } from 'node:fs/promises'
@@ -92,6 +93,8 @@ async function run(
   t: TestContext,
   variant: 'success' | 'image' | 'stop' | 'quota' | 'cut' | 'bad-name' | 'limit'
 ) {
+  if (variant === 'image' && !existsSync(join(root, '../frontend/public/ag-icon.png')))
+    return t.skip('private AG icon asset absent from public export')
   const home = await scratch(t)
   const controller = new AbortController()
   const device = session()

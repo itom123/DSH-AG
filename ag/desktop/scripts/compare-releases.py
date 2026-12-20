@@ -52,13 +52,13 @@ def check_hosts(hosts, directory, features):
     # Order is the four index.js writes in uiCopy. Stock is read separately
     # from the production install. Both MCP and Plugin Manager also occur in
     # the declared profile, whose entry hashes must agree with these pins.
-    names = ("dsh-mcp-client", "dsh-mcp-account", "dsh-session-auto-resume", "dsh-plugin-manager")
+    names = ("dsh-mcp-client", "dsh-session-auto-resume", "dsh-experimental-speech-to-text")
     assert [p["path"] for p in hosts] == [
         "node_modules/@deepseek-ai/" + name + "/lib/index.js" for name in names
     ], "Host order"
     assert all(p.keys() == {"path", "sourceSHA256", "sha256"} for p in hosts)
     rows = [(name, p["sourceSHA256"], p["sha256"]) for name, p in zip(names, hosts)]
-    assert rows_hash(rows) == "8de24ab80a559a2408664d49e59374ce85bb708235703783bf2a960832ae2d6f", "Host receipts"
+    assert rows_hash(rows) == "bae9bb243ce47dda199d7ab553a1e4c042e6230fdf7f020f6450be8bf8ab4223", "Host receipts"
     for p in hosts:
         assert features[p["path"]] == p["sha256"] != p["sourceSHA256"], p["path"]
 
@@ -80,21 +80,19 @@ def presentation_files(left, right, features):
         "dsh-cua", "dsh-client-ui-settings-web-search", "dsh-client-ui-model-selection",
         "dsh-client-ui-user-questions", "dsh-client-ui-conversation", "dsh-client-ui-input-trigger",
         "dsh-client-ui-skill", "dsh-client-ui-connectors", "dsh-client-ui-plugin-manager",
-        "dsh-client-ui-plugin-recommendations",
         "dsh-session-auto-resume", "dsh-client-ui-workspace", "dsh-client-ui-primitives",
         "dsh-client-ui-attachment", "dsh-client-ui-sidebar-documentpreview", "dsh-client-ui-message-feedback",
         "dsh-client-ui-plugin-market", "dsh-client-ui-settings-general",
     ]
     # Independently pin every ordered (name, stock, rendering) triple. See parity/README.md.
     rows = [(p["name"], p["sourceSHA256"], p["sha256"]) for p in left]
-    assert rows_hash(rows) == "df9c7b1d54c270c6b3be88ddac0e95173e121c24383e770bb942e4d91a37c6ff", "UI receipts"
+    assert rows_hash(rows) == "7f5aaf0420b455c17fd9b8b311d07f29ae3e6786aa7f4bbf2075d10e75e37aad", "UI receipts"
     prefix = "runtime/node_modules/@deepseek-ai/"
     files = {
         prefix + "dsh-mcp-client/lib/index.js": "fd893a801fa12fb2db69a672aa0d8fc4cfdc0dbe5e0ba767bc222910b1cfbaa9",
-        prefix + "dsh-mcp-account/lib/index.js": "68e1898f584f9d0a10f5ea555adbbf1fe4f9d648f4a810c58884093dd7d9ab33",
         prefix + "dsh-session-auto-resume/lib/index.js": "767e93d8fd74a0ed80483187fcdfd526892bbb75a952e4d1ef27e93b9145a5a1",
-        prefix + "dsh-plugin-manager/lib/index.js": "98e7dba8ef66336c9fe9fc5af2f0da5fd8c9a65bc147bb5694d4e5cf36eebb32",
         prefix + "dsh-api-session-controller/lib/index.js": "2cf80b22d4afe4fbae778a63f642f7da4af6efa5453ba2337a45f0c0e5443330",
+        prefix + "dsh-experimental-speech-to-text/lib/index.js": "a5a26c6a8c40298a4bfae922a54e75a6316aab6e62abf6ec463fabb56dabc7f2",
         prefix + "dsh-command-goal/lib/index.js": "54dc9af6940f64c59545b1208f9d0cb1f2b4e98d82b0642ea71c9e99c969c310",
         prefix + "dsh-client-ui-reference/lib/client.js": "f708a14cb6fb5b6d857fe6a8012e385b36d25f186ac221a92f7892565b3563b9",
     }
@@ -173,17 +171,17 @@ def source_stamps():
 
 def check_adapters(adapter):
     reviewed = ("host.mjs", "worker.mjs", "paused-config.mjs", "startup-recovery.mjs", "ask.mjs",
-                "ag-ui/managed.mjs", "ag-ui/index.mjs", "ag-ui/web-search.mjs", "ag-ui/orchestra.mjs",
+                "ag-ui/managed.mjs", "ag-ui/index.mjs", "ag-ui/web-search.mjs", "ag-ui/gateway.mjs", "ag-ui/summary-profile.mjs",
                 "ag-ui/fork-save.mjs", "ag-ui/import-session.mjs", "ag-ui/retry.mjs",
                 "ag-ui/held-input.mjs", "ag-ui/instructions.mjs",
                 "ag-ui/history-worker.mjs", "ag-ui/speech.mjs", "ag-ui/images.mjs", "ag-ui/workflows.mjs",
                 "ag-ui/mcp-channel.d.mts", "ag-ui/mcp-channel.mjs", "ag-ui/mcp-credentials.mjs")
     rows = sorted((name, adapter[name]) for name in reviewed)
-    assert rows_hash(rows) == "57bf773cf0a005b75def8949846bc897f3d887b8af292af964495d7a5dd448f3", "adapters"
+    assert rows_hash(rows) == "937050e7b991fb631108bb41ddeb3bf65ab8ccc5e520241d54db9dba1e910c82", "adapters"
     generated = {"desktop-host.mjs", "ag-ui/client.js"}
     assert generated <= adapter.keys()
     copied = sorted((k, v) for k, v in adapter.items() if k not in generated)
-    assert rows_hash(copied) == "b5d81888af3d436c1e8b2b81fde6d4ea06c3e345b7ad195a7b89f334c7d60637", "copied adapters"
+    assert rows_hash(copied) == "5847d288576186d409cfd29a5bb005ff6647150dc36bd414a2458dc2d7899738", "copied adapters"
 
 
 def check_sources(sources):
@@ -191,7 +189,7 @@ def check_sources(sources):
     # Include the bilingual session guide separately from the 30 plugin guides.
     assert sources.keys() == {"src/native/recovery.jsx", "src/native/library.jsx", "src/en.json",
                               "src/main/client.ts", "scripts/session-guide.mjs"}
-    assert rows_hash(sorted(sources.items())) == "5fcae1705a17f08fde0519fbacbc11c39e972db251e5d175c92b4e7372ba785d", "reviewed sources"
+    assert rows_hash(sorted(sources.items())) == "23e0473353bd5bf7da63b57a6fa67f7c2cff24ca26cc4dcce3885eeddc74e22c", "reviewed sources"
     for name, sha in sources.items():
         assert hashlib.sha256((desktop / name).read_bytes()).hexdigest() == sha, name
 
@@ -199,11 +197,11 @@ def check_sources(sources):
 def check_features(features):
     native = {"ag-computer-use.json", "engine-version", "speech/assets.json", "speech/AGSpeech.exe",
               "node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/cua-helper.json"}
-    assert len(features) == 115 and native <= features.keys(), "native feature inventory"
-    # All 94 staged package texts and 16 unchanged inputs. Presets are
+    assert len(features) == 111 and native <= features.keys(), "native feature inventory"
+    # All 90 staged package texts and 16 unchanged inputs. Presets are
     # independent profile receipts and must never displace a native key.
     packages = sorted((k, v) for k, v in features.items() if k not in native)
-    assert rows_hash(packages) == "1af4acf93224f70f606bff7e7d2ade64dd842f09773d108109006e2e51b54f7e", "package features"
+    assert rows_hash(packages) == "470423c78889e76b42e4925cec4b89a7ba4a8530d3cb826e623658ca76801c95", "package features"
     for name in sorted(native):
         check("Windows/AG Desktop/resources/runtime/" + name, features[name])
 
@@ -293,7 +291,7 @@ def check_scope(common, apple_voice):
     shared = {path.removeprefix("runtime/"): sha for path, sha in common.items()}
     assert len(shared) == 86 and len(apple_voice) == 24 and shared.keys().isdisjoint(apple_voice)
     packages = sorted({**shared, **apple_voice}.items())
-    assert rows_hash(packages) == "6943ec337d97369f06a1b9ef10bde73ceabaf1826361a6cd452bced9801bbdc6", "macOS package features"
+    assert rows_hash(packages) == "c5f3da39ff927c80891819eed5068ebf1dcb58a6bccc015de296c6c13b428f04", "macOS package features"
 
 
 win = data("evidence/native/suite.json")
@@ -332,7 +330,7 @@ assert len(expected) == 35 and all(k in expected for k in (
     "runtime/ag-ui/held-input.mjs",
     "runtime/ag-ui/managed.mjs", "runtime/ag-ui/retry.mjs",
     "runtime/ask.mjs", "runtime/plugin-consent.mjs",
-    "runtime/ag-ui/client.js", "runtime/ag-ui/orchestra.mjs", "runtime/ag-ui/fork-save.mjs",
+    "runtime/ag-ui/client.js", "runtime/ag-ui/gateway.mjs", "runtime/ag-ui/summary-profile.mjs", "runtime/ag-ui/fork-save.mjs",
     "runtime/ag-ui/links.mjs", "runtime/ag-ui/tools.mjs",
     "runtime/startup-recovery.mjs", "runtime/paused-config.mjs",
     "runtime/ag-ui/quit-inspection.mjs", "runtime/ag-ui/web-search.mjs",
