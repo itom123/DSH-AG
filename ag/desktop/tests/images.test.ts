@@ -269,12 +269,12 @@ test('charge and save both require the same live DSH authority and report only u
         ...always,
         approve: async review => {
           asked++
-          assert.equal(review.requester, 'graph-child')
+          assert.equal(review.requester, 'subagent')
           assert.equal(review.tier, '2K')
           return true
         }
       },
-      { ...input, workspace: folder, size, requester: 'graph-child' },
+      { ...input, workspace: folder, size, requester: 'subagent' },
       AbortSignal.timeout(4000),
       {
         submitted: () => submitted++,
