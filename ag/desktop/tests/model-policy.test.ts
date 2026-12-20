@@ -7,7 +7,7 @@ import { modelPolicy, offered } from '../src/model-policy.ts'
 import { sessionRoute, suggested } from '../src/native/session-route.ts'
 import { diagramRoutes } from '../src/graph-models.ts'
 import { newCommand } from '../src/commands.ts'
-import { contextBudget, allowedEffort } from '../src/capabilities.ts'
+import { allowedEffort } from '../src/capabilities.ts'
 
 const aliases = [
   'gpt-5.6-sol-xhigh',
