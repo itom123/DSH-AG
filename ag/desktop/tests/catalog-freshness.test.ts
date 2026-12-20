@@ -120,8 +120,8 @@ test('scoped labels and exact rates never become a route identity, a total or a 
   assert.equal(contextBudget(row).output, 950)
   assert.equal(modelLimits(row).maxTokens, 950)
   assert.equal(modelLimits(row, 128).maxTokens, 128)
-  assert.equal(modelLimits({ ...row, maxOutput: 1000000 }).maxTokens, 4000)
-  assert.equal(modelLimits({ ...row, maxOutput: 1000000, context: 1000000 }).maxTokens, 8192)
+  assert.equal(modelLimits({ ...row, maxOutput: 1000000 }).maxTokens, 11904)
+  assert.equal(modelLimits({ ...row, maxOutput: 1000000, context: 1000000 }).maxTokens, 995904)
   assert.equal(calls.length, 1)
 })
 

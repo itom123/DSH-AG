@@ -6,6 +6,7 @@ import { runInNewContext } from 'node:vm'
 import ts from 'typescript'
 import { language, setLanguage, tr } from '../src/i18n.ts'
 import { offered, vendorSections } from '../src/model-policy.ts'
+import { modelOptions } from '../src/model-options.ts'
 import { suggested } from '../src/native/session-route.ts'
 import { issues } from '../src/shared.ts'
 
@@ -54,7 +55,7 @@ const original = {
   defaultGroup: 7,
   selected: 7,
   groups: [seven, nine, first],
-  catalogs: { 7: [{ id: 'deepseek-chat' }], 9: [{ id: 'qwen3' }, { id: 'deepseek-chat' }] }
+  catalogs: { 7: [{ id: 'deepseek-v4-pro' }], 9: [{ id: 'kimi-k3' }, { id: 'deepseek-v4-pro' }] }
 }
 const narrowed = { ...original, groups: [seven], catalogs: { 7: original.catalogs[7] } }
 
@@ -97,6 +98,8 @@ function selector(session?: { group: number; model: string }) {
       }
     },
     tr,
+    language,
+    modelOptions,
     suggested,
     offered,
     vendorSections,
@@ -212,16 +215,16 @@ for (const lang of ['en', 'zh'] as const)
 
     test('loss of a mounted selection clears both fields and requires explicit reselection', async () => {
       const s = selector()
-      assert.deepEqual(s.render().values, [7, 'deepseek-chat'])
+      assert.deepEqual(s.render().values, [7, 'deepseek-v4-pro'])
       change(s.render().group, '9')
       const old = s.render()
-      assert.deepEqual(old.values, [9, 'qwen3'])
+      assert.deepEqual(old.values, [9, 'kimi-k3'])
       s.publish(narrowed)
       const lost = s.render()
       assert.deepEqual(lost.values, ['', ''])
       assert.deepEqual(lost.usage, [])
       assert.ok(lost.text.includes(tr('分组已失效，请重新选择。')))
-      assert.doesNotMatch(lost.text, /Authorised\.|已获授权|Nine|qwen3/)
+      assert.doesNotMatch(lost.text, /Authorised\.|已获授权|Nine|kimi-k3/)
       assert.ok(lost.model.disabled && lost.load.disabled && lost.save.disabled && !lost.group.disabled)
       for (const item of [old, lost]) {
         await item.load.onClick()
@@ -232,7 +235,7 @@ for (const lang of ['en', 'zh'] as const)
       assert.deepEqual(s.render().values, ['', ''])
       change(s.render().group, '7')
       await s.render().save.onClick()
-      assert.deepEqual(s.calls, [['default', 7, 'deepseek-chat']])
+      assert.deepEqual(s.calls, [['default', 7, 'deepseek-v4-pro']])
       s.publish({ ...narrowed, groups: [] })
       const none = s.render()
       assert.ok(none.group.disabled && none.load.disabled && none.save.disabled)
@@ -250,13 +253,13 @@ for (const lang of ['en', 'zh'] as const)
       s.publish({
         ...original,
         groups: [seven, nine, { ...first, linked: true }],
-        catalogs: { ...original.catalogs, 12: [{ id: 'gpt-reserve' }, { id: 'first-model' }] }
+        catalogs: { ...original.catalogs, 12: [{ id: 'deepseek-flash' }, { id: 'deepseek-flash' }] }
       })
       await loading
       const loaded = s.render()
-      assert.deepEqual(loaded.values, [12, 'first-model'])
+      assert.deepEqual(loaded.values, [12, 'deepseek-flash'])
       assert.ok(!loaded.save.disabled)
-      assert.doesNotMatch(loaded.text, /gpt-reserve|Authorised\.|已获授权/)
+      assert.doesNotMatch(loaded.text, /deepseek-flash|Authorised\.|已获授权/)
       assert.deepEqual(s.calls, [['load', 12]])
     })
 
@@ -268,19 +271,19 @@ for (const lang of ['en', 'zh'] as const)
         s.publish(narrowed)
         assert.deepEqual(s.render().values, ['', ''])
         await pending
-        assert.doesNotMatch(s.render().text, /Nine|qwen3/)
-        assert.deepEqual(s.calls, [action === 'load' ? ['load', 9] : ['default', 9, 'qwen3']])
+        assert.doesNotMatch(s.render().text, /Nine|kimi-k3/)
+        assert.deepEqual(s.calls, [action === 'load' ? ['load', 9] : ['default', 9, 'kimi-k3']])
       }
-      const s = selector({ group: 9, model: 'deepseek-chat' })
+      const s = selector({ group: 9, model: 'deepseek-v4-pro' })
       const old = s.render()
-      assert.deepEqual(old.values, [9, 'deepseek-chat'])
-      s.publish({ ...original, catalogs: { 9: [{ id: 'qwen3' }] } })
+      assert.deepEqual(old.values, [9, 'deepseek-v4-pro'])
+      s.publish({ ...original, catalogs: { 9: [{ id: 'kimi-k3' }] } })
       const retired = s.render()
       assert.deepEqual(retired.values, [9, ''])
       assert.ok(!retired.model.disabled && retired.save.disabled)
       await retired.save.onClick()
-      change(retired.model, 'qwen3')
-      assert.deepEqual(s.render().values, [9, 'qwen3'])
+      change(retired.model, 'kimi-k3')
+      assert.deepEqual(s.render().values, [9, 'kimi-k3'])
       s.publish({ ...narrowed, catalogs: original.catalogs })
       assert.deepEqual(s.render().values, ['', ''])
       await old.save.onClick()
@@ -288,6 +291,6 @@ for (const lang of ['en', 'zh'] as const)
       change(s.render().group, '7')
       assert.deepEqual(s.calls, [])
       await s.render().save.onClick()
-      assert.deepEqual(s.calls, [['apply', 7, 'deepseek-chat'], ['close']])
+      assert.deepEqual(s.calls, [['apply', 7, 'deepseek-v4-pro'], ['close']])
     })
   })

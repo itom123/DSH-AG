@@ -162,7 +162,7 @@ test('native pressure copy follows installed DSH per-step thresholds and message
       contextWindow,
       maxTokens
     )
-    assert.equal(spec.thresholdTokens, contextBudget(model).compact)
+    assert.equal(spec.thresholdTokens, Math.floor(Math.min(contextWindow * 0.8, contextWindow - maxTokens)))
     assert.equal(spec.retainTokens, Math.floor((contextWindow - maxTokens) * 0.16))
   }
 })

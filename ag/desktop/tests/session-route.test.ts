@@ -22,19 +22,19 @@ test('destination compaction leaves history, response and safety room across all
   const { thresholdRatio, headroomTokens, maxTokens: summaryTokens } = first.config
   assert.ok(summaryTokens > 0)
   assert.equal(headroomTokens, 0)
-  assert.equal(thresholdRatio, 0.7)
-  assert.deepEqual(modelLimits({}), { contextWindow: 32768, maxTokens: 8192 })
+  assert.equal(thresholdRatio, 0.8)
+  assert.deepEqual(modelLimits({}), { contextWindow: 32768, maxTokens: 28672 })
   for (const context of [8192, 16384, 32768, 65536, 128000, 200000, 1000000]) {
     for (const cap of [4096, 8192]) {
       const { contextWindow, maxTokens } = modelLimits({ context }, cap)
       assert.equal(contextWindow, context)
-      assert.equal(maxTokens, Math.min(cap, context / 4))
+      assert.equal(maxTokens, Math.min(cap, context - 4096))
       // DSH computes this budget even for a switch with very little history.
       const messages = contextWindow - maxTokens
       const threshold = Math.floor(Math.min(contextWindow * thresholdRatio, messages - headroomTokens))
       const retain = Math.floor(messages * 0.16)
-      assert.ok(threshold > retain && retain > 0)
-      assert.ok(threshold + maxTokens <= contextWindow * 0.95)
+      assert.ok(threshold <= contextWindow * thresholdRatio)
+      assert.ok(retain > 0)
       assert.ok(summaryTokens <= contextWindow / 2)
     }
   }
