@@ -5,7 +5,7 @@ import { AsyncLocalStorage } from 'node:async_hooks'
 import { basename, dirname, join } from 'node:path'
 import { lstatSync, readdirSync, realpathSync } from 'node:fs'
 import { createHash } from 'node:crypto'
-import peer from '../tests/lab/customer-peer.cjs'
+import { assertPackagedReceipt } from './dev-evidence.mjs'
 
 // Only the evidence driver observes launches. The guarded launcher stays frozen.
 export const screenWitness = new AsyncLocalStorage()
@@ -154,6 +154,7 @@ export function checkTurns(name, calls) {
 }
 
 export function checkCustomerReceipt(report, run, build) {
+  assertPackagedReceipt(report)
   const { name, calls, customer } = report
   const a = build.artifacts
   assert.equal(name, run.name)

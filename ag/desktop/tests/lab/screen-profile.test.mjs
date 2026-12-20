@@ -3,11 +3,37 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
+import { assertPackagedReceipt, validateDevReceipt } from '../../scripts/dev-evidence.mjs'
 import native, { posix, win32 } from 'node:path'
 import test from 'node:test'
 import { compileFunction } from 'node:vm'
 
 const source = readFileSync(new URL('customer-hostnet.cjs', import.meta.url), 'utf8')
+
+test('packaged evidence rejects dev receipts and validates full dev receipts', () => {
+  const receipt = {
+    schema: 'ag-dev-evidence/1',
+    tier: 'dev',
+    sourceSHA: 'a'.repeat(40),
+    dirty: false,
+    dsh: { runtimeVersion: '0.3.0-rc.1', release: 'dsh-v0.3.0-rc.1', ref: 'b'.repeat(40) },
+    entry: 'Personal',
+    platform: 'win32',
+    arch: 'x64',
+    os: 'Windows 11',
+    window: { width: 670, height: 540 },
+    deviceScale: 1.25,
+    contentZoom: 1,
+    language: 'en-GB',
+    theme: 'dark',
+    screen: 'sidebar',
+    pngSHA256: 'c'.repeat(64)
+  }
+  assert.doesNotThrow(() => validateDevReceipt(receipt))
+  assert.throws(() => assertPackagedReceipt(receipt), /Dev evidence/)
+})
+
+
 const load = compileFunction(source + '\nreturn { initChannel, inventory, checkHost }', [
   'module',
   'require',
