@@ -400,33 +400,64 @@ body .ag-tools button.ag-tool-switch[aria-checked] {
   }
 }
 .ag-tools .ag-tool-switch {
-  padding: 4px 0 4px 6px;
-  border: none;
-  min-width: 40px;
+  box-sizing: border-box;
+  min-width: var(--ag-vi-control-min-height);
+  min-height: var(--ag-vi-control-min-height);
+  padding: var(--ag-vi-space-4);
+  border: 0;
+  justify-content: center;
 }
 .ag-tool-switch span {
-  width: 34px;
-  height: 18px;
+  width: var(--ag-vi-icon-seat);
+  height: calc(var(--ag-vi-icon) + var(--ag-vi-space-4));
   box-sizing: border-box;
-  border: 1px solid var(--ag-vi-quiet);
+  border: var(--ag-vi-rule-width) solid var(--ag-vi-edge);
   display: flex;
   align-items: center;
-  padding: 2px;
+  padding: var(--ag-vi-space-4);
+  background: var(--ag-vi-paper);
+  transition:
+    background-color var(--ag-vi-motion-check) var(--ag-vi-ease-in),
+    border-color var(--ag-vi-motion-check) var(--ag-vi-ease-in);
 }
-.ag-tool-switch span:after {
+.ag-tool-switch span::after {
   content: '';
   display: block;
-  width: 12px;
-  height: 12px;
-  background: var(--ag-vi-quiet);
+  width: var(--ag-vi-icon);
+  height: var(--ag-vi-icon);
+  background: var(--ag-vi-edge);
+  transition:
+    background-color var(--ag-vi-motion-check) var(--ag-vi-ease-in),
+    transform var(--ag-vi-motion-check) var(--ag-vi-ease-in);
 }
 .ag-tool-switch[aria-checked='true'] span {
-  background: var(--ag-vi-ink);
+  background: var(--ag-vi-state-selected-surface);
   border-color: var(--ag-vi-ink);
-  justify-content: flex-end;
 }
-.ag-tool-switch[aria-checked='true'] span:after {
-  background: var(--ag-vi-paper);
+.ag-tool-switch[aria-checked='true'] span::after {
+  background: var(--ag-vi-ink);
+  transform: translateX(var(--ag-vi-space-8));
+}
+.ag-tool-switch:enabled:hover span {
+  background: var(--ag-vi-state-hover-surface);
+  border-color: var(--ag-vi-ink);
+}
+.ag-tool-switch:enabled:active span {
+  background: var(--ag-vi-state-press-surface);
+}
+.ag-tool-switch:disabled span,
+.ag-tool-switch[aria-disabled='true'] span {
+  border-color: var(--ag-vi-disabled);
+}
+.ag-tool-switch:disabled span::after,
+.ag-tool-switch[aria-disabled='true'] span::after {
+  background: var(--ag-vi-disabled);
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .ag-tool-switch span,
+  .ag-tool-switch span::after {
+    transition: none;
+  }
 }
 .ag-tools .ag-tool-empty {
   padding: 25px 0;

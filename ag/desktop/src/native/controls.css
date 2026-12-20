@@ -100,6 +100,97 @@ body > [role='alert'][style*='--dsh-toast-hold'] button {
   }
 }
 
+/* P1 checkbox contract: keep the mark aligned to the first text line and
+   preserve a distinct selected shape in every non-forced-colour theme. */
+@media (forced-colors: none) {
+  body .ag-settings input[type='checkbox'] {
+    appearance: none;
+    width: var(--ag-vi-icon);
+    height: var(--ag-vi-icon);
+    flex: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    border: var(--ag-vi-rule-width) solid var(--ag-vi-edge);
+    background: var(--ag-vi-paper);
+    color: var(--ag-vi-on-action);
+    cursor: pointer;
+    transition:
+      background-color var(--ag-vi-motion-check) var(--ag-vi-ease-in),
+      border-color var(--ag-vi-motion-check) var(--ag-vi-ease-in);
+  }
+  body .ag-settings input[type='checkbox']:enabled:hover {
+    background: var(--ag-vi-state-hover-surface);
+    border-color: var(--ag-vi-ink);
+  }
+  body .ag-settings input[type='checkbox']:enabled:active {
+    background: var(--ag-vi-state-press-surface);
+    border-color: var(--ag-vi-ink);
+  }
+  body .ag-settings input[type='checkbox']:is(:checked, :indeterminate) {
+    background: var(--ag-vi-state-selected-surface);
+    border-color: var(--ag-vi-ink);
+    color: var(--ag-vi-ink);
+  }
+  body .ag-settings input[type='checkbox']::after {
+    content: '';
+    display: block;
+    opacity: 0;
+    transition:
+      opacity var(--ag-vi-motion-check) var(--ag-vi-ease-in),
+      transform var(--ag-vi-motion-check) var(--ag-vi-ease-in);
+  }
+  body .ag-settings input[type='checkbox']:checked::after {
+    width: var(--ag-vi-space-8);
+    height: var(--ag-vi-space-4);
+    border-inline-start: var(--ag-vi-focus-width) solid currentColor;
+    border-block-end: var(--ag-vi-focus-width) solid currentColor;
+    opacity: 1;
+    transform: translateY(calc(-1 * var(--ag-vi-rule-width))) rotate(-45deg);
+  }
+  body .ag-settings input[type='checkbox']:indeterminate::after {
+    width: var(--ag-vi-space-8);
+    height: var(--ag-vi-rule-width);
+    background: currentColor;
+    opacity: 1;
+  }
+  body .ag-settings input[type='checkbox']:disabled {
+    border-color: var(--ag-vi-disabled);
+    color: var(--ag-vi-disabled);
+    cursor: default;
+  }
+  body .ag-settings input[type='checkbox']:disabled:is(:checked, :indeterminate) {
+    background: var(--ag-vi-disabled);
+    color: var(--ag-vi-paper);
+  }
+}
+
+/* Keep the row rhythm and the mark-to-label gap stable when labels wrap. */
+body .ag-settings :is(.ag-privacy, .ag-dev-keys label) {
+  min-height: var(--ag-vi-choice-minimum);
+  padding-block: var(--ag-vi-space-8);
+  padding-inline: var(--ag-vi-space-12);
+}
+body .ag-settings :is(.ag-privacy, .ag-dev-keys label) {
+  gap: var(--ag-vi-control-icon-gap);
+}
+body .ag-settings .ag-tool-row:has(> input[type='checkbox']) {
+  min-height: var(--ag-vi-choice-minimum);
+  padding-block: var(--ag-vi-space-8);
+  padding-inline: var(--ag-vi-space-12);
+  gap: var(--ag-vi-control-icon-gap);
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  body .ag-settings input[type='checkbox'] {
+    transition: none;
+  }
+  body .ag-settings input[type='checkbox']::after {
+    transition: none;
+  }
+}
+
 /* Align the built-in plugin surface without changing upstream form and
    switch behaviour. Do not hard-code generated module class names. */
 body [data-plugin-panel] {
