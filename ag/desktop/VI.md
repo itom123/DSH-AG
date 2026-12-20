@@ -7,3 +7,15 @@ Use the `--ag-vi-type-*`, spacing, geometry, interaction and motion roles for ne
 Components must not hard-code colours, shadows, font sizes, easings or negative margins (§01.2). To register a component, give it a stable ID, list its owning files, reference size and allowed role tokens, and account for every §04 state (with a reason where not applicable). Check combined states, both themes, forced colors, keyboard operation and zoom. Register exceptions explicitly before using them.
 
 For approved token changes, edit CSS first, then refresh the snapshot against it and update the approval assertions. Run `node --test tests/vi-tokens.test.ts`. The stylesheet debt baseline is an upper bound, not permission to add literals; reduce the recorded debt when removing occurrences.
+
+## Dev-build evidence tier
+
+The dev tier launches the locally built review entry (`dist/main/review.mjs`) with the Electron lab's loopback fake service. It is admitted only when `AG_DEV_EVIDENCE=1`; it never sets `AG_SHIPPED`, accepts customer/ASAR arguments, or writes packaged evidence. Each PNG has a same-name JSON receipt with `tier: "dev"`, source SHA and dirty state, DSH release and source pin, entry, platform, logical window size, device scale, content zoom, language, theme, screen name, and PNG SHA-256.
+
+From `ag/desktop`, after installing dependencies and running `pnpm run build`:
+
+```sh
+node tests/lab/vi-dev.mjs --screens hub --out "E:/AG Development/design/evidence/vi-dev-before-<shortsha>"
+```
+
+The output is development evidence only. `test-native`, `test-mac`, `screen-preflight`, `qa-screens`, cross-screen comparison, customer receipt validation and native reports reject dev-tier receipts or dev mode. The packaged evidence path remains pinned to `build.json`, `AG_SHIPPED`, exact staged runtime bytes and the reviewed Electron shell.
