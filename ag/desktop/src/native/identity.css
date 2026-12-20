@@ -397,13 +397,13 @@ body [data-plugin] div:has(> div > div > [contenteditable='true'][role='textbox'
   margin: 0;
 }
 .ag-settings h3 {
-  font: var(--ag-vi-question-type);
+  font: var(--ag-vi-section-type);
   margin: 0;
 }
 .ag-settings p,
 .ag-group-popover p {
-  margin: 4px 0 0;
-  color: var(--ag-secondary);
+  margin: 0;
+  color: var(--ag-vi-quiet);
   font: var(--ag-vi-hint-type);
   overflow-wrap: anywhere;
 }
@@ -412,7 +412,7 @@ body [data-plugin] div:has(> div > div > [contenteditable='true'][role='textbox'
 .ag-controls {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--ag-vi-space-8);
 }
 .ag-settings .ag-who {
   padding: 16px 0;
@@ -878,4 +878,41 @@ body [data-plugin] div:has(> div > div > [contenteditable='true'][role='textbox'
     opacity: 1;
     color: GrayText;
   }
+}
+
+/* P2 settings sections and rows. Structural spacing stays independent from
+   the controls so long labels can grow without clipping their focus ring. */
+.ag-settings .ag-account-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ag-vi-space-24);
+}
+.ag-settings .ag-account-main > :is(.ag-who, .ag-privacy, .ag-selector, .ag-usage, .ag-foot) {
+  margin-block-start: 0;
+}
+.ag-settings .ag-account-main > .ag-usage,
+.ag-settings .ag-account-main > .ag-foot {
+  padding-block-start: var(--ag-vi-space-16);
+}
+.ag-settings .ag-fields {
+  gap: var(--ag-vi-space-8) var(--ag-vi-space-16);
+}
+.ag-settings .ag-fields label {
+  min-height: var(--ag-vi-control-min-height);
+  gap: var(--ag-vi-space-4);
+  color: var(--ag-vi-ink);
+  font: var(--ag-vi-body-type);
+}
+.ag-settings .ag-fields :is(input, select, textarea, output) {
+  min-height: var(--ag-vi-control-min-height);
+}
+.ag-settings .ag-tool-set {
+  margin-top: 0;
+}
+.ag-settings .ag-tool-set + .ag-tool-set {
+  margin-top: var(--ag-vi-space-24);
+}
+.ag-settings .ag-tool-set > header {
+  min-height: var(--ag-vi-control-min-height);
+  margin-bottom: var(--ag-vi-space-8);
 }
