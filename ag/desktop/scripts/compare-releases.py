@@ -1,4 +1,9 @@
-"""Read-only cross-check of the two private release formats, using the standard library."""
+"""Read-only cross-check of the two private release formats, using the standard library.
+
+The release identity, profile bundles, guides and native source follow dsh-v0.3.0-rc.4. Counts and
+receipts taken from packaged evidence still describe the 0.8.2 release; re-derive them from the
+next release's evidence.
+"""
 
 import hashlib
 import json
@@ -86,7 +91,7 @@ def presentation_files(left, right, features):
     ]
     # Independently pin every ordered (name, stock, rendering) triple. See parity/README.md.
     rows = [(p["name"], p["sourceSHA256"], p["sha256"]) for p in left]
-    assert rows_hash(rows) == "7f5aaf0420b455c17fd9b8b311d07f29ae3e6786aa7f4bbf2075d10e75e37aad", "UI receipts"
+    assert rows_hash(rows) == "d5e60803bfa11d3b75a82d36ccad248b575145d4c735bd97bc99555dfd5e0893", "UI receipts"
     prefix = "runtime/node_modules/@deepseek-ai/"
     files = {
         prefix + "dsh-mcp-client/lib/index.js": "fd893a801fa12fb2db69a672aa0d8fc4cfdc0dbe5e0ba767bc222910b1cfbaa9",
@@ -109,11 +114,11 @@ def presentation_files(left, right, features):
 
     stock_inputs(("dsh-agent-loop", "dsh-schedule", "dsh-tool-session-control", "dsh-agent",
                   "dsh-llm", "dsh-session-store", "dsh-session-data", "cordis"),
-                 "20da7e2b9cb671c90c56affe914d3b9967010d9ee2f6fd3c4ee03f8ea40173b5", "engine inputs")
+                 "c9f6a0be28722a69c0d937db92fa927e8369947e2a138d84a113abf57843540b", "engine inputs")
     # Fork confirmation and history import also depend on these unchanged DSH modules.
     stock_inputs(("dsh-session", "dsh-session-data-persisted", "dsh-session-persistence",
                   "dsh-session-projection", "dsh-commands", "dsh-permission-presets"),
-                 "d9e22ac01f9179857bf9de04a7d20ef095501fc4f36b48d54f22b4b20f0c536e", "session readback")
+                 "ca7bcc433f7eee0bbd20aa45df172b6349d7583826438eaeff6cf0e80ecedd5d", "session readback")
     # Speech protocol and reasoning translation have the same rendering on both platforms.
     media = (
         "dsh-experimental-speech-to-text/lib/index.js",
@@ -177,11 +182,11 @@ def check_adapters(adapter):
                 "ag-ui/history-worker.mjs", "ag-ui/speech.mjs", "ag-ui/images.mjs", "ag-ui/workflows.mjs",
                 "ag-ui/mcp-channel.d.mts", "ag-ui/mcp-channel.mjs", "ag-ui/mcp-credentials.mjs")
     rows = sorted((name, adapter[name]) for name in reviewed)
-    assert rows_hash(rows) == "937050e7b991fb631108bb41ddeb3bf65ab8ccc5e520241d54db9dba1e910c82", "adapters"
+    assert rows_hash(rows) == "ad83d17b47000fd2ea8945abaf854cb668dfc24730ab0f6ed1c184e45bccf188", "adapters"
     generated = {"desktop-host.mjs", "ag-ui/client.js"}
     assert generated <= adapter.keys()
     copied = sorted((k, v) for k, v in adapter.items() if k not in generated)
-    assert rows_hash(copied) == "5847d288576186d409cfd29a5bb005ff6647150dc36bd414a2458dc2d7899738", "copied adapters"
+    assert rows_hash(copied) == "90eb0c26f10be854baa6f9476a3135846f94d08cc604b59a8fbc3c4771d27b30", "copied adapters"
 
 
 def check_sources(sources):
@@ -197,11 +202,11 @@ def check_sources(sources):
 def check_features(features):
     native = {"ag-computer-use.json", "engine-version", "speech/assets.json", "speech/AGSpeech.exe",
               "node_modules/@deepseek-ai/dsh-cua-windows/native/bin/win-x64/cua-helper.json"}
-    assert len(features) == 111 and native <= features.keys(), "native feature inventory"
-    # All 90 staged package texts and 16 unchanged inputs. Presets are
+    assert len(features) == 109 and native <= features.keys(), "native feature inventory"
+    # All 88 staged package texts and 16 unchanged inputs. Presets are
     # independent profile receipts and must never displace a native key.
     packages = sorted((k, v) for k, v in features.items() if k not in native)
-    assert rows_hash(packages) == "470423c78889e76b42e4925cec4b89a7ba4a8530d3cb826e623658ca76801c95", "package features"
+    assert rows_hash(packages) == "7a1cd6986b8a4ce7158d2b1b80a58aa780dd1494afa1da739e29f1dd7e52788b", "package features"
     for name in sorted(native):
         check("Windows/AG Desktop/resources/runtime/" + name, features[name])
 
@@ -218,7 +223,7 @@ def profile_files(presets, bundles):
     rows = [(p["name"], p["sourceSHA256"], p["sha256"]) for p in presets]
     assert rows_hash(rows) == "77c8f3f325113eaf7026b7d68c279f65ca5fd32a909928c1815d2e3b773bebd8", "preset receipts"
     assert bundles == [
-        {"name": "dsh-base", "sha256": "fe32d4826a6760a87cb9ed18eb431f1db9e6cafba271d7ff5cf1237c24d43153", "inserted": 104},
+        {"name": "dsh-base", "sha256": "846fdee7e4847b661d906fdd6fc08c0d267bdade2826da06679a91c91ad7e3fb", "inserted": 104},
         {"name": "dsh-web-app", "sha256": "b35257903a28d7a94f44539cf0a05b4b8b8163165e52b98fab295323cb704773", "inserted": 121},
     ], "profile bundles"
     prefix = "runtime/node_modules/@deepseek-ai/"
@@ -233,7 +238,7 @@ def plugin_copy(features):
     # The returned paths enter the same direct Windows and reopened archive checks as JS.
     providers = ("speech-to-text-deepseek", "text-to-speech-deepseek", "session-auto-resume")
     guides = (
-        "client-ui-connectors", "cua-bundle", "experimental-auto-review", "experimental-badge-skill-bundle",
+        "client-ui-connectors", "experimental-auto-review", "experimental-badge-skill-bundle",
         "experimental-cot-translation-bundle", "experimental-forge-bundle", "experimental-inspector-profile",
         "experimental-plugin-market-bundle", "experimental-ralph-bundle", "experimental-session-search",
         "experimental-session-titles-bundle", "experimental-terminal-bundle", "experimental-tool-worktree",
@@ -249,7 +254,7 @@ def plugin_copy(features):
     cards = pairs(providers, ("locale/zh.json", "locale/en.json"),
                   "57f2db6623c6baf1645aeeff137a40bb1caa8ee8b2827fe5ebf7c3771b657129")
     details = pairs(guides, ("docs/DETAIL.zh.md", "docs/DETAIL.md"),
-                    "e7b5546d3455bb4a965e3361c338efd7524973608539f93e56f69e254c7da3a2")
+                    "26d705997538e5be2f568c819aa277e5dce8bfb7884a7a389b9313874df539ba")
     return {**cards, **details}
 
 
@@ -289,9 +294,9 @@ def check_voice(features, archive):
 
 def check_scope(common, apple_voice):
     shared = {path.removeprefix("runtime/"): sha for path, sha in common.items()}
-    assert len(shared) == 86 and len(apple_voice) == 24 and shared.keys().isdisjoint(apple_voice)
+    assert len(shared) == 84 and len(apple_voice) == 24 and shared.keys().isdisjoint(apple_voice)
     packages = sorted({**shared, **apple_voice}.items())
-    assert rows_hash(packages) == "c5f3da39ff927c80891819eed5068ebf1dcb58a6bccc015de296c6c13b428f04", "macOS package features"
+    assert rows_hash(packages) == "750c6cb7f508e178a6bec3a9ef506d8d66bd5eebff96c396b5c207d03297673c", "macOS package features"
 
 
 win = data("evidence/native/suite.json")
@@ -345,9 +350,9 @@ assert right["archiveSHA256"] == mac["build"]["archiveSHA256"]
 for key in ("application", "release", "commit", "archive", "pinnedFiles", "profileRows",
             "packages", "disabledByProfile", "conditional", "disabledByHost", "hostModules", "bundles"):
     assert left[key] == right[key], key
-assert left["application"] == version and left["release"] == "dsh-v0.3.0-rc.1"
-assert left["commit"] == "bb6cdc38265d7e445b9ae6e18ff025cc918a9b87" and left["pinnedFiles"] == 52
-assert left["archive"] == "1aab073c551afc35684f62baa29a0c4a12b51992baf674c36cfbecefdef50505"
+assert left["application"] == version and left["release"] == "dsh-v0.3.0-rc.4"
+assert left["commit"] == "22a53e17f6b4c38096bfa655da76c46f2f9887b3" and left["pinnedFiles"] == 52
+assert left["archive"] == "98406bd300c209064af3494480edc37e9d8d8804592b663e62b1d8e710a99c1d"
 assert left["hostModules"] == {k: v for k, v in package["dependencies"].items() if k.startswith("@deepseek-ai/")}
 assert (left["disabledByProfile"], left["conditional"]) == (25, 10)
 check_profile(left["list"])
@@ -394,11 +399,11 @@ check_stamps(win_stamp, app["engineVersionSHA256"])
 assert source_stamps() == (win_stamp, app["engineVersionSHA256"]), "Stale staging sources"
 assert left["presets"] == right["presets"]
 declared.update(profile_files(left["presets"], left["bundles"]))
-assert len(declared) == 300
+assert len(declared) == 298
 
 # graphics.mjs writes the same compact {ref, source} metadata on both hosts.
 # The platform-specific native binaries remain subject to native verification.
-native_source = "806a2b76ee03c6e03a4c7213a28f60a441090f06bbd898a441af137b65eee340"
+native_source = "b7a210ea538c3232828bb6b110ff7ef95eccc3594aab6ff66604e96b8412d1d7"
 check("Windows/AG Desktop/resources/lib/native/win32-x64/source.json", native_source)
 
 # Compare the delivered ASAR bytes, not just Electron's header digest. The

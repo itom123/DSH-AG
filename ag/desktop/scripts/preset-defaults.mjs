@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { readFileSync, realpathSync } from 'node:fs'
 import assert from 'node:assert/strict'
 const pins = {
-  chat: 'e111a73d35aadc0d0368f1022a25dc62cfb3556a23e652c24fa075518447b836',
+  chat: 'e4fd8e336520602f468ad80441a6a80b9e4f936f1f5371e411d85535aa8b67b6',
   cordis: '43cdb2f654f0cc19da79da62cd3940215114b3ca298321ca6b1ec33aedccd3ca',
   minimal: 'fe16a3f788cda556b6c03029e4310a01e666ba749a26eca657911a1e3a71afc2',
   ptc: '79beac32279a727eb87dff00d0711b0ab993bd2ce079a93c503144692b28f92a',

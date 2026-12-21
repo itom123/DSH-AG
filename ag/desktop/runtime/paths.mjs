@@ -15,7 +15,7 @@ const receiver = join(
 export const frameReceiver = existsSync(receiver) ? receiver : undefined
 const office = [
   join(root, 'primary-runtime'),
-  join(root, '..', '.tmp-build', 'primary-bb6cdc38265d', 'primary-runtime')
+  join(root, '..', '.tmp-build', 'primary-22a53e17f6b4', 'primary-runtime')
 ].find(p => existsSync(join(p, 'runtime.json')))
 if (office) process.env.DSH_PRIMARY_RUNTIME = office
 process.env.DSH_DESKTOP_NODE_EXECUTABLE = process.execPath

@@ -67,13 +67,13 @@ const directoryController = 'dsh-api-session-controller'
 export function featurePaths(p) {
   const text = packageText(p)
   const stock = p.runtimeInputs.stockInputs
-  assert.equal(text.length, 90, 'Staged package text')
+  assert.equal(text.length, 88, 'Staged package text')
   assert.equal(stock.length, 16, 'Unchanged runtime inputs')
   // Bind group and order before Object.fromEntries can hide duplicates.
   const inventory = [...text.map(m => [m.group, m.path]), ...stock.map(m => ['same', m.path])]
   assert.equal(
     sha(JSON.stringify(inventory)),
-    '56a3dee8bcc510afa5127ae2e8d5ab1a0f25bb3f90e897e6b3b2c79a9e6004aa',
+    '452c1b9ac769ebac02b33b4fa4a120a87075ef36bf954dc1b370d6abf562212d',
     'Runtime feature inventory'
   )
   assert.deepEqual(

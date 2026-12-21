@@ -3356,7 +3356,7 @@ export function supportEntries(replace) {
     ],
     [
       'dsh-client-ui-user-questions',
-      '6c60f4ae131cf6eb7e5dc2b0cd2a1f22dc4c8230862402941a2dda2dab90053b',
+      '0b38448c748c57c56b6b63a4002352ce019c2b39f0a36a1334cd7c9da8b82754',
       source =>
         replace(
           source,
@@ -3579,12 +3579,12 @@ export function supportEntries(replace) {
     ],
     [
       'dsh-client-ui-connectors',
-      '8d17bdd51f430f715adfca817d46852b74da979dcc901f6556817484a4b75fe0',
+      '40e361b8dce3977bdb053259f6be1e8965f5e1f7816660853c64bab38050be6b',
       source => source
     ],
     [
       'dsh-client-ui-plugin-manager',
-      '0fad6320d976c3d4ccf66793d7215a4ca34ec8ff4621a628c2c81fda96cf82a4',
+      '9d75c17b7d3f36420020fa755d2a3d8d0d114db11eefaba7ac974dca90bfe56d',
       source =>
         replace(
           source,
