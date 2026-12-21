@@ -1,4 +1,4 @@
-// The official Computer Use bundle detects its optional animator by file
+// DSH's built-in Computer use rows detect the optional animator by file
 // presence. npm ships its native sources. Use the vendor's build in an
 // isolated directory and verify its ABI, lock and published executable.
 import { spawnSync } from 'node:child_process'
@@ -10,16 +10,17 @@ import { offlineInputs, windowsOffline } from './build-pnpm.mjs'
 import { auditSettings, checkAuditLog, inputFile, offlineRestore } from './cua-offline.mjs'
 
 const pinned = {
-  'build.mjs': '149266c8ddb1e4c977f78a18d45af274b1c4aad64915ec4a2a751a8415ed78bf',
+  'build.mjs': '25ce32a659a9041d9325ca156d8924565178b3d2171a4ca9afd86425253de1f3',
   'windows/Directory.Build.props': '218bcacdc048352bcb4bec16387d2e286c7ac31e2886b5cda7831b9b8b61b08b',
   'windows/WindowBorder.targets': '7975d02d0a8bf23915b977ab8945fbc0e20874d32a1ce7dc68743ceebb1d953f',
   'windows/animator/CuaAnimator.csproj': 'ba0681f2efca6d49fabe21712804beb2cc38436d5bc53abea12c20cdc86b5c0d',
   'windows/animator/packages.lock.json': 'fb12b4ccc1f94e28911fb01a572c19611ed9a2ef661f26f81b5754d00d959cd9',
-  'cua-helper.json': '10ad8a619688042e9a41bd650969b15bbda9433a11f9e6211852470a8f2df6bc'
+  'cua-helper.json': 'a06a83720d1c08aeece862b2b6b0bad961423bcfb6a3fc9148645d6d3dc91b0e'
 }
-// Remove this servicing step when upstream ships System.Text.Json >= 11.0.1.
-// GHSA-jhxf-6qff-p2jg and GHSA-mr7c-36pq-2g89. The four .NET Framework
-// runtime files come from the same NuGet restore as the animator.
+// Remove this servicing step when upstream ships System.Text.Json >= 11.0.1
+// (0.3.0-rc.4 still ships 11.0.0). GHSA-jhxf-6qff-p2jg and GHSA-mr7c-36pq-2g89.
+// The four .NET Framework runtime files come from the same NuGet restore as
+// the animator. The vendor's Authenticode-signed executable stays unchanged.
 export const serviced = {
   'Microsoft.Bcl.AsyncInterfaces': {
     sha256: '43137785829bcfd65fac031f1f7db4d7a6cdb872ae0202ed207913f6774a8bca',

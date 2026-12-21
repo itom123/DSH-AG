@@ -3,6 +3,10 @@
 // and never reads its expectations from the build. Change this file only after reviewing the build change it
 // describes (README.md, "Re-pinning after an intended change").
 //
+// Engine 0.3.0-rc.4: the stock pins of the five changed clients, the renderings of dsh-cua, user questions and
+// plugin manager, the chat preset, Computer use inputs, engine inputs and the official inventory were re-derived
+// from a production install of the rc.4 lock with the build's own transforms (repin.mjs, both targets). The
+// settings general rendering is byte-identical to rc.1's. Other renderings keep their earlier pins.
 // At 17f0ee543, re-rendered 92 text changes for each target from matching historical development
 // and production inputs checked against the locked store indices. A fresh install is still required.
 // Native builds and full comparisons on both targets remain separate gates. Earlier baseline provenance:
@@ -19,7 +23,7 @@
 //     Apple silicon audit as calibration.
 
 export const POLICY_SCHEMA = 'dsh-parity-policy/3'
-export const ENGINE_RELEASE = '0.3.0-rc.1'
+export const ENGINE_RELEASE = '0.3.0-rc.4'
 const NS = '@deepseek-ai/'
 const COMPACTION = Object.freeze({ thresholdRatio: 0.8, headroomTokens: 0, maxTokens: 4096 })
 
@@ -127,7 +131,7 @@ const CLIENT_RECEIPTS = [
     // restore the same admission ledger, including after navigation (workbench-ui.mjs realmLedger).
     pkg: 'dsh-client-ui-commands',
     stock: '9ec3e252edff9dd2555b740c69997752576389297683b40db33739f1e00c4e95',
-    ag: 'b2ee11f0b5188af28b8b6c2fc2975fb0f83fe8ea7b02f57b65add725a60cb2cb',
+    ag: 'e90983f026a639b4ca1bb3c19f879980e17e09227aff3e3b1e3ccb35f8b66f09',
     has: [
       'const agStar=(function useFavouriteControl(react, item)',
       "'aria-keyshortcuts': 'Alt+Shift+F'", "'aria-pressed': item.starred",
@@ -288,8 +292,8 @@ const CLIENT_RECEIPTS = [
     // Only saved "Always allow" choices change wording. Reconstruct both locales from stock,
     // including the unchanged "Ask again" labels for previously denied apps.
     pkg: 'dsh-cua',
-    stock: '5e5f7af2274b4ba79a57236df418aed2f553d818cf99f5cae400684da62c4b2e',
-    ag: 'e5e69a3062dcad658d20acca5fbac585d53492abca3e9fa75f91a84fe65284ce',
+    stock: '565a9992d08a8990b55da3a07d6c90ebb3b0f912ad32d3a1183509df4fc1c6c0',
+    ag: '472ccae3301ee1010292933ea88122a3e1a4a1ee0cecad4c7082b285b48eed79',
     exactReplacements: true,
     has: [
       'revoke:`Remove saved permission`',
@@ -325,7 +329,7 @@ const CLIENT_RECEIPTS = [
   {
     pkg: 'dsh-client-ui-model-selection',
     stock: 'c1a3808afce300a8829210d0e5fd0c29d56bee7febd2c5022bbbd36e9982668b',
-    ag: '96fbfdbc661e8cc1d3a67d282381e559571963016110a06b39c9267f05b419c0',
+    ag: '1d3c12cb21fad2d1423c62ad5f3d7d85d211c993c878f66a0f6385bd4df0869f',
     has: [
       "agQuote&&(0,react_jsx_runtime.jsx)(ModelRate,{react,children:(0,react_jsx_runtime.jsx)(\"div\",{role:\"note\",className:\"ag-model-quote\",\"aria-keyshortcuts\":\"PageUp PageDown\",title:agQuote,children:agQuote})},JSON.stringify([agActive.provider,agActive.model,agQuote]))",
       'const agStar=(function useFavouriteControl(react, item)',
@@ -365,10 +369,10 @@ const CLIENT_RECEIPTS = [
       'select(selection,agView.profile,state.current?.provider===selection.provider&&state.current.model===selection.model).then(settleSelection)',
       'const result=await selectRemembered(directory,selection,fresh?.result);',
       'if (!outcome?.ok || directory.disposed || generation !== directory.generation) return outcome',
-      'state.current?.provider !== selection.provider || state.current.model !== selection.model ||',
-      'state.current.reasoningEffort !== selection.reasoningEffort) return false',
+      'state.current?.provider !== selection.provider ||\n      state.current.model !== selection.model ||',
+      'state.current.reasoningEffort !== selection.reasoningEffort\n    )\n      return false',
       'if (!commit()) unsubscribe = directory.store.subscribe(commit)',
-      'group, model: row.id, sequence: profile.catalogSequence,',
+      'group,\n        model: row.id,\n        sequence: profile.catalogSequence,',
       'useModelDeadline(react,open?groups.map(g=>g.agGroup?.validUntil):[]);',
       'if(!row||directory.getSnapshot()!==state)return deny(modelWarning());',
       'agView.confirm(row.agGroup,selection.model,()=>directory.getSnapshot()===state?apply():deny(modelWarning()),deny)',
@@ -389,8 +393,8 @@ const CLIENT_RECEIPTS = [
   },
   {
     pkg: 'dsh-client-ui-user-questions',
-    stock: '6c60f4ae131cf6eb7e5dc2b0cd2a1f22dc4c8230862402941a2dda2dab90053b',
-    ag: 'a3f82deea3bf12f83565035e0c208a5a3ba89338c1236f36cc6a1f1bd93e2d7f',
+    stock: '0b38448c748c57c56b6b63a4002352ce019c2b39f0a36a1334cd7c9da8b82754',
+    ag: 'a4a1bb967f4269ac4967c8d3aed304cfcecc25e7ea093bc4affa8a7bdd306c42',
     has: ['function keepAnswers(ctx, binding, text)', ')(ctx,binding,text)'],
     gone: []
   },
@@ -399,7 +403,7 @@ const CLIENT_RECEIPTS = [
     // Continue gate and 15 s receipt bound. Keep the #9 meter, panel, usage bar and Stop glyphs.
     pkg: 'dsh-client-ui-conversation',
     stock: '6bc8a50d7032c42eca5ba2b16b73777a5cf3624fb1586ee1b98f0df95b623d53',
-    ag: '6010e47a2e07ded96ad46f5bf3e041972a2dd0d4ff798c289406663f1e61a0b3',
+    ag: '0b6b2e603539ce227ec9be5f2c514f57bbf299be28a5d1896f97e3cae0e32d3b',
     // Keep the native claim path and first snapshot. Neither cancellation nor a plain
     // submit should touch a second copy of the recovered command in the writer.
     retained: [
@@ -417,9 +421,9 @@ const CLIENT_RECEIPTS = [
       'if (verify) route = await verify()',
       'route?.()\n    ownership?.agCheck?.()',
       'const reply = await (api.employee ? api.verifyModels() : api.verifyModels(group))',
-      "state?.status !== 'ready' || state.pending || !state.routable",
-      'state.current.reasoningEffort !== current.reasoningEffort) deny()',
-      'if (!scope?.linked || scope.paused || scope.stale || scope.needsVerification || !row ||',
+      "state?.status !== 'ready' ||\n      state.pending ||\n      !state.routable",
+      'state.current.reasoningEffort !== current.reasoningEffort\n    )\n      deny()',
+      'if (\n    !scope?.linked ||\n    scope.paused ||\n    scope.stale ||\n    scope.needsVerification ||\n    !row ||',
       ')(globalThis.__AG_PRODUCT__,this.ctx.get("modelDirectories")?.directoryFor(session.sessionId),signal))',
       'const owner = ledger?.promptFailures?.get(error)',
       'owner?.id === sessionId',
@@ -682,7 +686,7 @@ const CLIENT_RECEIPTS = [
     // Assembly 13 retired the connector-tab, Plugins-page and recommendation-card transforms.
     // Native DSH owns these clients; only the Host output filter remains AG-owned.
     pkg: 'dsh-client-ui-connectors',
-    stock: '8d17bdd51f430f715adfca817d46852b74da979dcc901f6556817484a4b75fe0',
+    stock: '40e361b8dce3977bdb053259f6be1e8965f5e1f7816660853c64bab38050be6b',
     ag: 'e987be7974ea2e90688120cc9b613afa04a0dd793c3556b3f9bfc676176d380c',
     forbidden: RETIRED_PLUGIN_HOOKS,
     retained: [
@@ -710,7 +714,7 @@ const CLIENT_RECEIPTS = [
   },
   {
     pkg: 'dsh-client-ui-plugin-manager',
-    stock: '0fad6320d976c3d4ccf66793d7215a4ca34ec8ff4621a628c2c81fda96cf82a4',
+    stock: '9d75c17b7d3f36420020fa755d2a3d8d0d114db11eefaba7ac974dca90bfe56d',
     ag: '184138783a739875e3ff5ee23700e21625cb424e3427df5fdca4b8861d9ee88e',
     forbidden: RETIRED_PLUGIN_HOOKS,
     // Native DSH install, inspect, retry and update calls remain unchanged.
@@ -801,7 +805,7 @@ const CLIENT_RECEIPTS = [
     // Image retry, and aria-current for the selected approval glyph in menus.
     pkg: 'dsh-client-ui-primitives',
     stock: '61ee51dd5af12681961a3c2f7ad7d98596b721c663afb6682c0c3cb281213d2b',
-    ag: '045311720a3dac870b9877331586af7617b58bc88b0d6b89ea5cf7c77c9efa8e',
+    ag: '33e6028ac0b8275f038cf8c4c0e73500505da545c12024e602b172c99bd9eaf5',
     has: [
       'ag-image-retry', 'selected&&icon?.props?.["data-ag-approval"]?true:void 0',
       'function bindImageViewport(node, surface, width, height, changed)',
@@ -845,7 +849,7 @@ const CLIENT_RECEIPTS = [
     // native drag and pan handlers, context menu and non-image zoom behavior.
     pkg: 'dsh-client-ui-sidebar-documentpreview',
     stock: '9ff4c98aa0aa44308374e8ea2e8b300122871f105dd07c19b050b1d853673868',
-    ag: 'cc492e4fb123d19d53d96e3c0a45d9576003ce563f261159df24bd1be8ae2b61',
+    ag: 'b6c88285609930417206a98d09acfeac93d2d4b814c5f60f019e81ca22fea28d',
     retained: [
       'new File([data]', 'fileDrag,...contextMenuProps,resourceAddress', 'original:file',
       'URL.createObjectURL(file)', 'function bindImagePan(', 'fitWidthZoom(viewportWidth,props.intrinsicWidth,props.horizontalInset)'
@@ -905,18 +909,18 @@ const CLIENT_RECEIPTS = [
   },
   {
     pkg: 'dsh-client-ui-settings-general',
-    stock: 'd94ce8a045e78f05cb7f0844c0e9d9b7dbd65d54d7c5276c674538d76753d6f4',
+    stock: 'afb63b125e136bdba40356e7c833b3158fb0b6f4f034d3a0835527f390e6ecc6',
     ag: '50d40ff5073f5aabb9902e361384580b9d6afde854fc672d1e87e393cd6a7ab6',
     has: ['function releaseText(', 'agEdition', 'window.addEventListener("ag-release-label",listener)',
       '"data-ag-version":true', 'const carrier=void 0;', 'About AG Desktop', '关于 AG Desktop',
       'e.options.id==="deepseek-chat-import"', 'Importing creates sessions in the selected workspace.',
       '导入会在所选工作区创建会话', 'onClick:reloadPage,children:t(`hostRelease.reload`)})]}),children:null})}'],
-    gone: ['const UNLOCK_CLICKS_REQUIRED=5;', 'const version=`0.3.0-rc.1`;', 'const carrier=globalThis.dshDesktop;',
+    gone: ['const UNLOCK_CLICKS_REQUIRED=5;', 'const version=`0.3.0-rc.4`;', 'const carrier=globalThis.dshDesktop;',
       'from:serviceFrom,to:serviceTo', 'from:pageFrom,to:pageTo']
   }
 ]
 const PRESET_PINS = Object.freeze({
-  chat: 'e111a73d35aadc0d0368f1022a25dc62cfb3556a23e652c24fa075518447b836',
+  chat: 'e4fd8e336520602f468ad80441a6a80b9e4f936f1f5371e411d85535aa8b67b6',
   cordis: '43cdb2f654f0cc19da79da62cd3940215114b3ca298321ca6b1ec33aedccd3ca',
   minimal: 'fe16a3f788cda556b6c03029e4310a01e666ba749a26eca657911a1e3a71afc2',
   ptc: '79beac32279a727eb87dff00d0711b0ab993bd2ce079a93c503144692b28f92a',
@@ -1009,7 +1013,6 @@ const TITLE_INSTRUCTIONS = {
 // session-auto-resume the F1 wording of d2b0a03c5 (each continuation is chosen in the recovery card).
 const GUIDE_AG = {
   'client-ui-connectors': ['c0b50bd70ee156422c38b443c32074c1a6ceccfd06d2d2663c7c43a0e088fd59', 'c9c4d33fc0fa9667421df36093afe131f1dac608001c66474779a5b952130bef'],
-  'cua-bundle': ['a420a320d7e54fd358813ecf908fdf1fd624e38d0cd4a44b2c436c9487177a62', '3e1b0de6c888086ddfebf9ba88d69fae21781a89ede89854f83b739f1eccbd7b'],
   'experimental-auto-review': ['989d476778efe5289726dabd98540ab1317d679d19d4654b3e6626f8be12f201', '6f6dc5c4e365afcaa403165828a87984398136a887be2738ee9ef11f849fe13f'],
   'experimental-badge-skill-bundle': ['592b42cb3a468d27802faf315100774278813b4a50b86d8399885b2d1dff9c34', '4cbf50dafeb61c927ea09271c4522d0d46a22554e6c49fe24596d61582aa8e21'],
   'experimental-cot-translation-bundle': ['a5f8d995e9aac4c0e471307f5cb59c458340ca177579f548b4cf4702b7a2468a', '1b92a2c1ac06610fcc909907c5f50dbca8ab115dc4d3e013e3a31cba83f3251e'],
@@ -1077,8 +1080,8 @@ const CUA_SERVICED = Object.freeze({
   'System.IO.Pipelines': '6ee3866c537cf73d68967a9b648465816950522220703b1c8117a966453a374a'
 })
 export const CUA_WIN_HELPER = NS + 'dsh-cua-windows/native/bin/win-x64/'
-const CUA_HELPER_STOCK_PIN = '10ad8a619688042e9a41bd650969b15bbda9433a11f9e6211852470a8f2df6bc'
-const CUA_MAC_MANIFEST = { path: NS + 'dsh-cua-macos/cua-helper.json', sha: '10bdbcdfd2353da40f63090dcfae7a80e8691f143847e3cec610389ea2320c86' }
+const CUA_HELPER_STOCK_PIN = 'a06a83720d1c08aeece862b2b6b0bad961423bcfb6a3fc9148645d6d3dc91b0e'
+const CUA_MAC_MANIFEST = { path: NS + 'dsh-cua-macos/cua-helper.json', sha: '2ba3a5b762876f64d4764a5e3b1a8462c5bcba1eed463c7905bed050a5cf0b9b' }
 const MAC_NODE_SHA = '266dec4dce3a6cdcf5cdc38722a00cf5ae6a12cc51068d2a227655bbb75751ec'
 const NODE_LICENSE_SHA = '8e603aa87c70d36e497004f0dec63111511cb61b7d65ace12e10ea791599286c'
 
@@ -1242,12 +1245,12 @@ export function defaultPolicy(target, { sibling = true } = {}) {
     id: 'host:dsh-api-session-controller', group: 'host', verify: 'markers',
     path: NS + 'dsh-api-session-controller/lib/index.js',
     stockSha: 'b01d403a8519fe3f1b18fd7f4a1733b345c0465582776f594d8d13b3b0310c28',
-    agSha: '2cf80b22d4afe4fbae778a63f642f7da4af6efa5453ba2337a45f0c0e5443330',
+    agSha: 'efaa81e766f181dbeeca5e1d4ecc71b442f606f34936da2e11eef1cd088e9491',
     has: [
       'import { mkdir, realpath, stat } from "node:fs/promises";',
       'async function agProjectDirectory(cwd, registered) {',
       "if (registered || error?.code !== 'ENOENT') throw error",
-      "if (!info.isDirectory()) throw Object.assign(new Error('ENOTDIR: expected a project directory')",
+      "if (!info.isDirectory())\n    throw Object.assign(new Error('ENOTDIR: expected a project directory')",
       "if (registered && (await realpath(cwd)) !== cwd) throw new Error('Registered project directory changed')",
       'created = await this.agents.createSession({\n\t\t\t\tregistered: workspace !== void 0,',
       'async claim(sessionId, request) {\n\t\tif (request.registered) await agProjectDirectory(request.cwd, true);',
@@ -1742,7 +1745,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
       'if (refresh) attempt(() => ctx.emit("web/providers-changed"))',
       'if (namespace === "web") schedule()'
     ],
-    // Unmodified DSH 0.3.0-rc.1 / Cordis 4.2.0. A type descriptor, a client subscription or
+    // Unmodified DSH 0.3.0-rc.4 / Cordis 4.2.1. A type descriptor, a client subscription or
     // another emitter cannot stand in for the publisher, lifecycle callback or readiness listener.
     [NS + 'cordis/lib/index.js']: [
       'this.context.emit("internal/status", this, oldState)',
@@ -1866,7 +1869,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
       // F8 relies on internal inbox, claim, session and schedule semantics. These are shipped
       // verbatim, independent of the staging scripts' own receipts (PN-005).
       stockInputs: Object.entries({
-        'dsh-agent-loop': '07e844c0740a06bda2e6d5decab2fa65326d8b4e4bfd14ebe5f4dfa7300018e6',
+        'dsh-agent-loop': '0fd3fdba8bc06c1b88e364495b93ee19809f6ea55eb9d00ab52268b2dc3c14d0',
         'dsh-schedule': '0f088872a0f7295565b90c6eb7e93f6c5afd810b2904b41df795cecc0403c52f',
         'dsh-tool-session-control': 'e242e2f6a22b101b5dbf6acca93ba88629e65fd96a0d8bcae23fa28dfb293f34',
         'dsh-agent': '337db845f34d05255be899166299be01c56b0d92c46dddcf2b7f07eafafd6587',
@@ -1878,7 +1881,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         'dsh-session': 'ccaca187d20608386bd1d1d0e6b6dbff0b34d78350d99f53abd126e551cc43f1',
         'dsh-session-data-persisted': 'b1693a196ded6de157e6e0d8ec11c90e9c1b1b1a2430d6745aeba1382f765fb5',
         'dsh-session-persistence': 'cc0b6d3a224133af611b428d5a49020e300f86c3b4ba28037aeb219029bde3eb',
-        'dsh-session-projection': 'f1ed5371f3dc1cefbbc739be8d9f1588db814ca3e915dc3d4b743c903c18a853',
+        'dsh-session-projection': 'f9d4a5b2de61fd5767885c190a0a3405bd2b78747e5037cba8cb9fc2b931b3ad',
         'dsh-commands': 'a2dac35e18b2ff827655000101da45b5e363372765f94e89b9a4d31c91401f3e',
         'dsh-permission-presets': 'ef1ce297b4a21ddc33868fe39595c6b46162c3993f5eb6489b63af4286f84872'
       }).map(([name, sha]) => ({ id: 'same:' + name, path: NS + name + '/lib/index.js', sha })).concat([
@@ -1971,7 +1974,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         'ask.mjs': '513037852387790967629cb999c936e2b24c328d0f2f5add6da63a41408d4d27',
         'ag-ui/web-search.mjs': 'd501d3bf65c5a4f9c0ecb67c9c95b8d755d9a8299e92c4e09e0e3b51e5a5ff36',
         'host.mjs': '69cd9d29932c204aa5d557ee99443e4f80852dd577badcd4a2eee99fecb50f73',
-        'startup-recovery.mjs': '992f3fd4cc2a0b33d4bee733d553c340167f46141183c8219a8818e1ab0afd8f',
+        'startup-recovery.mjs': 'abe808c4e1b85fb1532abc2dcae5077d4bf04c00c0f96234440d8c894aae183e',
         'paused-config.mjs': '565279e8250711e722583198aaec19d838b60eaf3e0f0759fb1b1ae4f4650a60',
         'worker.mjs': '57a969ed9fb34d41ed648b28f363086c9b16b04f5679d95797ea0ff85bb652c1',
         // Creation-bound shutdown, two-slot guards, scheduled delivery, review usage and retry.
@@ -2117,13 +2120,13 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         '../src/main/preload.ts': '66d5d1430cdfee9fc987720dcc8489619fcc26c1e4737665f627d3ba5f6bdb8d',
         '../src/main/managed/preload.ts': 'f34ed570e4bceb44816c0487e60d2fa036798f50c6525e8eab000bd5c302306d',
         '../src/ui/ClosePreference.vue': '8aff07382daa3b316ce44cf67465f826c56e60ce3cd73bb6ce0899f2bce6f0f9',
-        '../src/ui/GraphModelChoices.vue': 'd2efbc2cfbe65fc5692f41fea08f545b4f01de4e524b0c990ce82244bed61b2b',
+        '../src/ui/GraphModelChoices.vue': '7345e22d8a0a2bf3c139dcbc0bdc1cee3810f82d05414c1108729814d7569fa6',
         '../src/ui/GraphPermissions.vue': '7de4c77937396118c8ff5953a88a0080156958c914df1dc16a91a54c86c36b9c',
         '../src/ui/managed/main.ts': '71c78c5bb3ec61c016b0b3b9c2851fc55a876bc93b0df465377516a11fc1a6b4',
         '../src/native/context.css': '89b9b27d5b7a80df6dde3b6ba7db177c542b01c419130ed216bcc2e5967815ba',
         'runtime.mjs': '1b06493d4ed7fe9830dde62897512be8410cb7f680716d561b46b9fa303a93fa',
         'project-directory.mjs': '0c817e941f801bea0e7f6cb3af502ad7cd69fc276b46954897be6db1070f5ec2',
-        'ui-copy.mjs': '1f5f387d570c6e34a7944649081f289d9ceb7eba632b908786315f8d16230389',
+        'ui-copy.mjs': '3b2550a7e6091af66611c23a170e118bb0f2bf738a85bc0963dc21c47289372f',
         'approval-ui.mjs': 'cfd16ea99eb8b11c1d41751620035fc78272b9785e985217438c939214703b9e',
         // The two glyph factories and identity generator share the Strike catalogue.
         'indicator-ui.mjs': '302850ba38758b9cb5d6e8ab58824c874ad5c1ed3b6deeb732fe39c130641405',
@@ -2132,29 +2135,29 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         '../assets/strike.ts': '5e29592fc628361db04bcd074294562d78f066d740769b80e2ae4c118fd2441c',
         '../assets/strike-icons.json': '4921683c8aac7258e74b3189736df7a2d638d1aaa6653508814a91774ddbc591',
         'identity.mjs': '675ab9e95d6b4fb3dd6f2a3a1e5aa0e51b98636a7d8b06972108319f0255ba59',
-        'artwork.mjs': 'cbd4be39cc7bdcd06af8ccc78a48847b6cd021cd38c0d09e5475e2afc6440870',
+        'artwork.mjs': 'c60fc9091029a8c10b47fe2c5190a6c1687d1b1daa5928bada47d167fdeda8b9',
         'bridges.mjs': '7e0b3073377ecd41d19e61b742e3196cc2e5d59ece6feb37fda671846fa5accc',
         'plugin-state.mjs': '5e7656f139e233b789a449cdd96b5d7c1c2f98a7552ff9f23f9b6118057602a5',
         'market-display.mjs': 'd2df1b432f49c839f401004eae9eb7d1aa3f58846e19e331eaf9cde3d1e2b5c6',
-        'plugin-guides.mjs': 'd4734323512ff32ffc8fcacd24c752963065883169cf3a987ac571c1bd640678',
+        'plugin-guides.mjs': '082a6201e7c0c12d2966d83f44fb594ae4e5058913edf5f0cd0bf13b50e4f8a0',
         'recovery.mjs': '6ebf07fdc18b614d87264168b8f7fc6ca61ea8f89e4215b12a209b3959a9227b',
-        'workbench-ui.mjs': 'e81a13e51c7da49741f4622ebec77906f7b3c93468d3eca9507789caa23f0a94',
+        'workbench-ui.mjs': '0f5f54383eea2b0d4f0f892bedd4e2aea527c1c9f806fdb50b79e2609e76816c',
         'build-pnpm.mjs': '0100acb27aca491dc10c74602d5eb3965460344da7719c489d899567cc432aaf',
-        'cua-native.mjs': '8072138a8560df8a26065c4546f2c7b0f5899be57563dfda32a93fe463be84e1',
+        'cua-native.mjs': '25950ea162e141ccb150deffcd6ca4a21de8fe53c3f1c18b0e071cfcf191f507',
         'cua-offline.mjs': '51efbee7281a9f8e90efecad4ad780e380033406d7735bd31029a6e20ae7fee5',
         'primary.mjs': '1a17c6586269e070d0a94a908dd47f058043f1633454b5a7a3053bdd2f7cedf3',
         'upstream.mjs': '278113a2f6820b8608ec98ba15df81f0af993e5b4af9d7d1d7513727f6e2468e',
         'voice-assets.mjs': '83df85b3e74c9fb3bdcd53e4c2358f5cb23b875a46369c098b21733e05decc07',
         'voice-copy.mjs': 'fb0585e179b79cca2d970974832503fd940c9c03d9ae9b3270adfa4e71462f9c',
         'media-choice.mjs': 'cd8e5ada72f9fc733de3ca7be255f87d39cf20797c11140de79eef41d52a63e7',
-        '../src/en.json': '448f496cec047a1448343db156c630cfe2f77d4df60179c36fa29b581f6009cd',
+        '../src/en.json': 'd9f9281e014661f5057d66b72234a7a3d837d1ff78dca5bbf66b60ec5d5fcb21',
         // The composer budget and Host output cap use the same limit.
         '../src/capabilities.ts': 'dbbf8281ab2803c6ccf14db2d537c306cac6b83c998f4791d7f75469dd16a6a0',
         '../runtime/presets.mjs': '4b70f8f939c6b1466f707831ba9ceae23b8f8cae145097ae321c7fc581ca8dc7',
         '../src/graph-access.ts': 'd14108a5bd3e7dcf5ab2db40334b4ce11d543a9a66481c822819ccbc26e31f72',
         '../src/shared.ts': 'a5c69d5fbfe0164573c267e334713302c8e6a237e66f9e8a4be1e0df0533235f',
         '../src/startup-recovery.ts': '003760e9d9ecd73958fe77a8bc0a13862f531322213b34f0aa09a2fe7bab5f82',
-        '../src/ui/App.vue': '4e6f64509b7c3a2e1b1eed09cb77a0757e2d6352f5c117fbb70c05b808166f09',
+        '../src/ui/App.vue': '1fee481d097acb0983a7cc78000f160149bc9b0ca2831406b572f6fb6fb1071a',
         '../src/ui/DeliveryChoice.vue': 'e9286efbf2de99b58f74ddbd3c5c8daac74530ce04fd445111c5fce5dc5f10b2',
         '../src/ui/style.css': '88381957cd9e8773de7efcf67a5ebb14b8032385c4f6bd1b8b331e4df3701f06',
         '../src/ui/RunNetwork.vue': 'bcb5b2205fb0ee9997747f3338c9dcb6714df877a9cd572569d60f06eeceb5b6',
@@ -2189,7 +2192,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         '../src/main/host-profile.ts': '47233d28b7a2fbc96252205e010798f32436f7ae0e1edfad9d4beb61d5947689',
         '../src/main/commands.ts': '7cb18fd96ab0580919bd68085cabaf92928ad64dce56bec07da8efdc7bc8dbc0',
         '../src/main/images.ts': '7cb90c06c77583da80348b97138817be5bf5405c0248f4906a361975642dc05b',
-        '../src/main/native.ts': 'b1fae2bbb1d50ac67a379dccb33ccec4139376c881adf156d52707d3d8bed910',
+        '../src/main/native.ts': 'cbbc9e419e989e05b4a29671ced30c57bf9c847ccc6f1df36e497ddc1edc5cfe',
         '../src/main/native-view.ts': '341a0c678746c1ade02d7c10f4824be2651acc496df897fa0affec78b970ae34',
         '../src/main/workbench-load.ts': '60ce4bafec98a8dbe1002601bc53ebe6798ff76649c466a997705ad84484ca8b',
         '../src/main/workbench.ts': 'b2dfddc40016ebff9d8c430514fb15fe76dec2c22b35ed2f764e1bc598d0fa76',
@@ -2208,7 +2211,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         '../src/main/index.ts': '3d2c771fb2b09c5277876ae953d98ecccbc65e3b054e358c68fd7797b8f0beb8',
         '../src/main/model-memory.ts': 'a711f2f8c2091b91e6844c5e36a00ebbbe1d02f6c29934b3cbfe891c0174cca0',
         '../src/native/session-route.ts': '705ba9ca2697c632623bd529c3b46b6265cd53e2e4adb9a2db785260e14db06f',
-        '../src/ui/CommandCanvas.vue': '6cde58fbb8306d8a0df06bcd6610761bdb27fa7af326d5dc80ca0f1205db60e4',
+        '../src/ui/CommandCanvas.vue': 'e2ad355c9b2cbed472c3b23cd03e7157be8090d150b8d9d6eed1818fad62a721',
         '../src/native/identity.css': '0fe530fd8f77cff4e8784c2bf81fe63bf4c771d9d0888cf51e26ce13a4a01a7f',
         '../src/main/managed/main.ts': '41dd60189b123af6b9484b4eb23c7c47cc423b37ce925fe6bd29dc4c81d78f84',
         '../src/main/managed/bench.ts': '1cf5232ea0b4ae6e7cdd70f4225d682da753c6fc854a0c5ce44960cb4b060080',
@@ -2257,11 +2260,11 @@ export function defaultPolicy(target, { sibling = true } = {}) {
       files: ['ui-copy.mjs', 'workbench-ui.mjs', 'project-directory.mjs', 'preset-defaults.mjs', 'voice-assets.mjs', 'voice-copy.mjs', 'media-choice.mjs', 'cua-native.mjs', 'mac-resources.mjs', 'runtime.mjs', 'build-pnpm.mjs', 'cua-offline.mjs', 'recovery.mjs'],
       ignore: { 'dsh-sources.json': 'upstream source archive pins, checked by PN-006' },
       known: {
-        '054f9acef884cc6e8a5592d9e2294e652941a71788d97710426ee078fcd180bb': '111 browser clients including the separate AG entry (pin covers 110 vendor paths)',
+        f6f62bbad428e1b74a2cba624156f869b129476553e62e117e0d9481206b333a: '112 browser clients including the separate AG entry (pin covers 111 vendor paths)',
         c4a676c1b3dfeebe6a7de279dcf35dcc073fb6f89a175e316eaad0e951766b0b: '12 ESM client export paths',
         '218bcacdc048352bcb4bec16387d2e286c7ac31e2886b5cda7831b9b8b61b08b': 'CUA animator windows/Directory.Build.props',
         '7975d02d0a8bf23915b977ab8945fbc0e20874d32a1ce7dc68743ceebb1d953f': 'CUA animator windows/WindowBorder.targets',
-        '149266c8ddb1e4c977f78a18d45af274b1c4aad64915ec4a2a751a8415ed78bf': 'CUA animator source build.mjs (build input, not shipped)',
+        '25ce32a659a9041d9325ca156d8924565178b3d2171a4ca9afd86425253de1f3': 'CUA animator source build.mjs (build input, not shipped)',
         ba0681f2efca6d49fabe21712804beb2cc38436d5bc53abea12c20cdc86b5c0d: 'CUA animator CuaAnimator.csproj (build input)',
         fb12b4ccc1f94e28911fb01a572c19611ed9a2ef661f26f81b5754d00d959cd9: 'CUA animator packages.lock.json (build input)',
         d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b: 'NuGet licence text microsoft.bcl.hashcode LICENSE',
@@ -2343,9 +2346,9 @@ export function defaultPolicy(target, { sibling = true } = {}) {
     policy.unmodified.push({ id: 'native-stock:' + m.id, path: m.path, sha: m.stockSha })
   policy.mods = policy.mods.filter(m => !nativeStock.has(m.id))
   const changedClient = id => policy.mods.find(m => m.id === 'client:' + id)
-  changedClient('dsh-client-ui-chat').agSha = '868705370ac2baa16e237545a46eab471e2681f78311b86dac837103bc52dc5c'
+  changedClient('dsh-client-ui-chat').agSha = '535ed28da41a695134c5db1852a52009ab7ef32dab3a670a29d7a5f4713d148c'
   Object.assign(changedClient('dsh-client-ui-plugin-manager'), {
-    agSha: 'f5dcc1679c5ff9cf31fdc8591ca60ecc0207b126f88dcd37a14aeb643bd6ba2b',
+    agSha: 'eb8112a329754d1f01385fe81b0a3b9d10b1f4abb09a4e4ece455776ab6a0482',
     has: ['openWebSearch:()=>{if(!ctx.slots.entries("plugins.item").some(item=>item.options.id==="web-search"))return false;',
       'openList();instance.actions.setView({kind:"item",id:"web-search"});return true}',
       'openConnectors:page=>{openList();instance.actions.setTab(`connectors`);if(page)instance.actions.setView({kind:`tabPage`,tab:`connectors`,page})}'],
@@ -2354,11 +2357,11 @@ export function defaultPolicy(target, { sibling = true } = {}) {
       'this.ctx.remote.pluginManager.waitForInstall(request.requestId)']
   })
   Object.assign(changedClient('dsh-client-ui-settings-general'), {
-    agSha: 'c088981b427fc4e0bcc7d74c4cbe9c41553f16846a640a11849acf6b41601b4b',
+    agSha: 'dd0ad5de1f69c211ba3235a7e7f0650a946f456f2570c40c4a80f90afc442cdb',
     has: ['function releaseText(', 'function AGUpdateRow(', 'globalThis.__AG_PRODUCT__?.updates',
-      'api.watch(value =>', 'api.read().then(', 'Upgrade AG_>', 'const carrier=void 0;',
+      'api.watch(value =>', 'api\n      .read()\n      .then(', 'Upgrade AG_>', 'const carrier=void 0;',
       'e.options.id===\"deepseek-chat-import\"', 'Importing creates sessions in the selected workspace.'],
-    gone: ['const UNLOCK_CLICKS_REQUIRED=5;', 'const version=`0.3.0-rc.1`;',
+    gone: ['const UNLOCK_CLICKS_REQUIRED=5;', 'const version=`0.3.0-rc.4`;',
       'const carrier=globalThis.dshDesktop;', 'from:serviceFrom,to:serviceTo', 'from:pageFrom,to:pageTo']
   })
   policy.adapters.ui = policy.adapters.ui.map(name => name === 'orchestra.mjs' ? 'gateway.mjs' : name)
@@ -2409,7 +2412,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
   Object.assign(policy.overlay.reviewedModules, {
     'ag-ui/gateway.mjs': '071aa49ce89a1a04d8a1601fb063f0579765d59ae55e117536e6e9ff0302facd',
     'ag-ui/summary-profile.mjs': '8aeacdc10ddbfb81db248aeac5995a0a5a84ef5003d3b1d7af09117a470ce451',
-    'host.mjs': '051fc19a77cae178ac25588ad7d7c1b5755f2adca410a77b0fd9247408bbb9a2',
+    'host.mjs': 'eb960ef9c4d2dbe45b6ee0c92bc7211aa4ce2729fc5d33aeead103b32776c113',
     'worker.mjs': '3cf9b41702c74fe1f49c258465939d6909451f8cc140b82f217056e3226ad77d',
     'ag-ui/retry.mjs': 'd10f8d1bee2eec3b0ee6325b85d589349a4b3155ae565f6fdad6b6ad91fc3142',
     'ag-ui/images.mjs': '1959866ca7c6cab2b63fdca4b15072890737d376ac0cebb044d4cc2901153d28',
@@ -2441,6 +2444,11 @@ export function stagingRules(target) {
 // Official package inventory (PK-004): the exact @deepseek-ai/* packages of the pinned engine, per target.
 // ════════════════════════════════════════════════════════════════════════════
 // Provenance (re-derive after any change to desktop/package.json or pnpm-lock.yaml, then review):
+//   * 0.3.0-rc.4: pnpm-lock.yaml sha256 336641eb5252c6952bfa3181d2ca215630ca4ee7c38f659a11ee859af1699b43. Its
+//     production closure is 659 packages for win32-x64 (72 skipped), 390 official, and 661 for darwin-arm64
+//     (71 skipped), 391 official: dsh-cua-bundle is gone and the Cordis family follows the rc.4 ranges. 379
+//     engine and 9 third-party packages are common to both. win32-x64 was observed name for name in a stock
+//     production install; darwin-arm64 was derived from the lockfile only. The notes below are for rc.1.
 //   * desktop/pnpm-lock.yaml sha256 5a279c4d1fa0d00dc371bb8fac591ef4e81854e3847ad64dee913b6cb84aea4b (the same blob
 //     at 9a561d258). Its production closure (lockClosure, with the lockfile's own os/cpu fields) is 660
 //     packages for win32-x64 (72 skipped for platform, node-win-x64 excluded by lockOptionalExcluded), 391 of them
@@ -2592,7 +2600,6 @@ const OFFICIAL_ENGINE_SHARED = Object.freeze([
   'dsh-credentials-local',
   'dsh-cua',
   'dsh-cua-animations',
-  'dsh-cua-bundle',
   'dsh-cua-mcp',
   'dsh-deepseek-account',
   'dsh-deepseek-auth',
@@ -2838,15 +2845,15 @@ const OFFICIAL_ENGINE_SHARED = Object.freeze([
 ])
 // Third-party packages in the engine namespace, installed on every target at these pinned versions.
 const OFFICIAL_THIRD_PARTY = Object.freeze({
-  cordis: '4.2.0',
-  'cordis-plugin-group': '1.2.0',
-  'cordis-plugin-include': '1.2.0',
-  'cordis-plugin-loader': '1.2.0',
-  'cordis-plugin-timer': '1.3.0',
-  cosmokit: '1.10.0',
+  cordis: '4.2.1',
+  'cordis-plugin-group': '1.2.1',
+  'cordis-plugin-include': '1.2.1',
+  'cordis-plugin-loader': '1.2.1',
+  'cordis-plugin-timer': '1.3.1',
+  cosmokit: '1.10.1',
   'libreoffice-kit': '0.2.5',
   'node-addon-system': '0.1.2',
-  schemastery: '3.20.0'
+  schemastery: '3.20.1'
 })
 // Official packages the lockfile restricts with os/cpu: a target installs exactly those its os and cpu satisfy; any
 // other one in a runtime was built for another platform.
@@ -2866,10 +2873,10 @@ const OFFICIAL_PLATFORM = Object.freeze({
 })
 // Recorded counts per target (checked against the lists above as well as against the runtime), and the role counts.
 const OFFICIAL_COUNTS = Object.freeze({
-  'win32-x64': Object.freeze({ officialPackages: 391, engineTrainPackages: 381 }),
-  'darwin-arm64': Object.freeze({ officialPackages: 392, engineTrainPackages: 381 })
+  'win32-x64': Object.freeze({ officialPackages: 390, engineTrainPackages: 380 }),
+  'darwin-arm64': Object.freeze({ officialPackages: 391, engineTrainPackages: 380 })
 })
-const OFFICIAL_ROLES = Object.freeze({ bundles: 28, clientModules: 113, toolPackages: 30 })
+const OFFICIAL_ROLES = Object.freeze({ bundles: 27, clientModules: 114, toolPackages: 30 })
 
 /**
  * The recorded official inventory of one target: train (names at ENGINE_RELEASE), nonTrain (name -> pinned version),

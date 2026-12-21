@@ -792,7 +792,7 @@ onBeforeUnmount(() => {
             <path :d="AG_MARK_A" />
             <path :d="AG_MARK_G" />
           </svg>
-          {{ tr('指挥画布') }}
+          {{ tr('指挥模式') }}
         </h2>
         <div class="row frame-actions">
           <GraphPermissions

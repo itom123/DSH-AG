@@ -161,6 +161,7 @@ async function launch(message) {
   await mkdir(runtime, { recursive: true, mode: 0o700 })
   if (safe) pausedHome = await mkdtemp(join(runtime, 'paused-'))
   const bundles = PROFILE_TEMPLATES.web.bundles
+  // DSH's profile loader can rewrite the saved profile here (startup-recovery.mjs).
   const prepared = prepareProfile(
     { initProfile, loadProfileDirectory, sanitizeProfile, loadOptionalPatches, composeEntries },
     { dir: projectDir, installAnchor, bundles, recovery, home, pausedHome }

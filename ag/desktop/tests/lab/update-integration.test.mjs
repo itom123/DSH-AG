@@ -20,7 +20,7 @@ const generalSettings = runInNewContext(prelude + transformation + '\ngeneralSet
 })
 const fixture = [
   'var react={},react_jsx_runtime={};',
-  'const UNLOCK_CLICKS_REQUIRED=5;function CurrentVersionRow(){const version=`0.3.0-rc.1`;return "DSH CORE UPDATE"}',
+  'const UNLOCK_CLICKS_REQUIRED=5;function CurrentVersionRow(){const version=`0.3.0-rc.4`;return "DSH CORE UPDATE"}',
   'var DeveloperToolsRow_module_css_default={};const carrier=globalThis.dshDesktop;',
   'function HostReleasePrompt(){return({children:(0,react_jsx_runtime.jsxs)(`div`,{className:HostReleasePrompt_module_css_default.transitions,children:[{done:false})]})})}const zh={',
   '"general.group.updates":`版本与更新`};const en={"general.group.updates":`Version and updates`};',

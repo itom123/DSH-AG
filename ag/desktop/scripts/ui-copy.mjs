@@ -39,7 +39,7 @@ function releaseText(root = document.documentElement) {
 export function generalSettings(source) {
   const start = source.indexOf('const UNLOCK_CLICKS_REQUIRED=5;function CurrentVersionRow(')
   const end = source.indexOf('var DeveloperToolsRow_module_css_default=', start)
-  assert.ok(start > 0 && end > start && source.slice(start, end).includes('const version=`0.3.0-rc.1`;'))
+  assert.ok(start > 0 && end > start && source.slice(start, end).includes('const version=`0.3.0-rc.4`;'))
   source = replace(
     source,
     source.slice(start, end),
@@ -471,7 +471,7 @@ const receipts = [
   ],
   [
     'dsh-cua',
-    '5e5f7af2274b4ba79a57236df418aed2f553d818cf99f5cae400684da62c4b2e',
+    '565a9992d08a8990b55da3a07d6c90ebb3b0f912ad32d3a1183509df4fc1c6c0',
     source => savedAppPermission(source)
   ],
   [
@@ -509,7 +509,7 @@ const receipts = [
   ],
   [
     'dsh-client-ui-settings-general',
-    'd94ce8a045e78f05cb7f0844c0e9d9b7dbd65d54d7c5276c674538d76753d6f4',
+    'afb63b125e136bdba40356e7c833b3158fb0b6f4f034d3a0835527f390e6ecc6',
     generalSettings
   ]
 ]
@@ -521,7 +521,7 @@ export function parseClient(text, filename) {
 
 // SHA-256 of sorted, LF-joined paths relative to @deepseek-ai. The two sets
 // are independent of the staged directory and of the 20 transformed files.
-const browserPaths = '054f9acef884cc6e8a5592d9e2294e652941a71788d97710426ee078fcd180bb'
+const browserPaths = 'f6f62bbad428e1b74a2cba624156f869b129476553e62e117e0d9481206b333a'
 const modulePaths = 'c4a676c1b3dfeebe6a7de279dcf35dcc073fb6f89a175e316eaad0e951766b0b'
 const example = 'dsh-agent-preset/skills/dsh-doc/templates/decoration/client.js'
 

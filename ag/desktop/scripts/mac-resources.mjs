@@ -31,12 +31,12 @@ export function macNode(target) {
 export function verifyMacHelper(target) {
   const helper = join(target, 'node_modules/@deepseek-ai/dsh-cua-macos')
   const manifest = join(helper, 'cua-helper.json')
-  if (sha(manifest) !== '10bdbcdfd2353da40f63090dcfae7a80e8691f143847e3cec610389ea2320c86')
+  if (sha(manifest) !== '2ba3a5b762876f64d4764a5e3b1a8462c5bcba1eed463c7905bed050a5cf0b9b')
     throw Error('Review the updated upstream Computer Use manifest')
   const info = JSON.parse(readFileSync(manifest, 'utf8'))
   const hash = info.applications.find(x => x.architecture === 'arm64').bundle
   const app = join(helper, 'native/bin/darwin-arm64', hash, 'DSH Computer Use.app')
-  if (realpathSync(app) !== app || info.version !== '0.3.0-rc.1')
+  if (realpathSync(app) !== app || info.version !== '0.3.0-rc.3')
     throw Error('Unexpected Computer Use bundle')
   command('/usr/bin/codesign', [
     '--verify',
@@ -61,7 +61,7 @@ export function macComputerUse(target) {
   const files = readdirSync(join(origin, 'macos'))
     .filter(x => x.endsWith('.swift'))
     .sort()
-  if (files.length !== 7) throw Error('Review animator sources')
+  if (files.length !== 8) throw Error('Review animator sources')
   command('/usr/bin/xcrun', [
     'swiftc',
     '-O',

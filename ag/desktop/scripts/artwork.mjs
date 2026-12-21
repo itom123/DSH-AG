@@ -237,7 +237,6 @@ export const plugins = {
   'web-search': 'M2 7L7 2H13L18 7V13L13 18H7L2 13ZM10 3V17M3 10H17M15 15L22 22',
   'agent-loop': 'M3 12V6H20M16 2L20 6L16 10M21 12V18H4M8 14L4 18L8 22',
   shell: 'M3 4L11 12L3 20M13 20H22',
-  'cua-bundle': 'M8 20H3V3H21V10M3 8H21M10 10L22 15L17 17L15 22Z',
   'experimental-voice-input-bundle': 'M3 10V14M7.5 6V18M12 2V22M16.5 7V17M21 10V14',
   'read-aloud-bundle': speaker + 'M17 8V16M21 5V19',
   'experimental-plugin-market-bundle': 'M3 3H10V10H3ZM14 3H21V10H14ZM3 14H10V21H3ZM17.5 14V21M14 17.5H21',

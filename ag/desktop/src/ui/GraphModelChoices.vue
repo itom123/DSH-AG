@@ -226,7 +226,7 @@ async function save(undo: boolean, explicit = false) {
           <span>{{ tr('原生插件 ·') }} {{ value.enabled ? tr('已开启') : tr('未开启') }}</span
           ><span>{{ tr('已授权') }} {{ total }} / {{ rows.length }}</span>
         </div>
-        <div class="choice-list" role="group" :aria-label="tr('指挥图中的同组模型')">
+        <div class="choice-list" role="group" :aria-label="tr('允许图内同组模型')">
           <template v-for="(route, index) in rows" :key="route.key">
             <h4 v-if="route.provider !== rows[index - 1]?.provider">
               <bdi>{{ route.group }}</bdi>

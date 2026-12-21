@@ -19,13 +19,7 @@ export const optional = {
 // Rows in the official optional bundles, including groups whose children
 // own the actual switches. A shared module in two packages keeps one sign.
 export const components = {
-  'cua-provider-registry': 'M2 3H9V9H2ZM15 3H22V9H15ZM6 9V13H18V9M12 13V21M8 21H16',
-  'cua-macos': 'M3 4H21V18H3ZM3 14H21M7 8V10M17 8V10M12 18V21M8 21H16',
-  'cua-windows': 'M3 4L21 2V22L3 20ZM3 12H21M11 4V20',
-  'ui-cua': 'M4 3H20V8M4 3V19H9M9 8L22 14L16 16L14 21Z',
   'frame-forwarding': 'M9 3H3V9M15 3H21V9M3 15V21H9M21 15V21H15M7 12H17M14 9L17 12L14 15',
-  'app-cast': 'M3 15V4H21V17H12M3 19H5V21H3ZM3 12H8L11 15V21',
-  'cua-animations': 'M2 9H7V15H2ZM11 5L19 12L11 19M21 5V19',
   'speech-to-text': 'M2 9V15M6 6V18M10 8V16M14 7H22M18 7V18M16 18H20',
   'speech-to-text-sensevoice': 'M4 6H20V20H4ZM8 11V15M12 9V17M16 11V15M9 3V6M15 3V6',
   'speech-to-text-deepseek': 'M3 4H14L21 11V14L14 21H3ZM8 10V15M12 7V17M16 11V14',

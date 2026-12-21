@@ -95,7 +95,7 @@ async function verifyManagedWindows() {
   const { summary } = profileInventory(engine)
   const features = await verifyBundles(true)
   assert.equal(features.localSpeechBytes, 241357257)
-  assert.equal(features.guides, 15)
+  assert.equal(features.guides, 14)
   console.log(
     'Managed Windows package components only. No review, installer, activation, receipt or native acceptance.',
     summary
@@ -159,7 +159,7 @@ if (args.includes('--managed')) {
   const { summary, bundles, hostModules, office, list, presets, presentation } = profileInventory(runtime)
   const features = await verifyBundles()
   assert.equal(features.localSpeechBytes, 241357257)
-  assert.equal(features.guides, 15)
+  assert.equal(features.guides, 14)
   record('native-components', {
     features,
     ...summary,

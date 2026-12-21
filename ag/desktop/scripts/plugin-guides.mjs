@@ -8,10 +8,6 @@ export const routes = {
     '在「连接器」里添加服务或自定义 MCP 服务器，连接前请核对服务地址和授权范围。',
     'Open Connectors to add a service or an MCP server. Check the address and permissions before connecting.'
   ],
-  'cua-bundle': [
-    '先选择允许操作的应用。开启实时预览可查看操作过程，使用系统鼠标和键盘仍需在当前会话中确认。切换会话不会停止任务，请在原会话中选择「停止生成」，并单独删除不需要的排队消息。',
-    'Choose which apps the agent can use. Live preview shows its actions. System mouse and keyboard control still requires confirmation in the session. Switching conversations won’t stop a task, so choose “Stop generating” in the original conversation and remove unwanted queued messages.'
-  ],
   'experimental-auto-review': [
     '在输入框的访问模式菜单里选择自动审查。未自动通过的请求会留在对话中，由你决定。AG_> 已内置并始终开启，无需在这里启用。',
     'Choose auto review in the access menu below the composer. Requests that need your decision stay in the conversation. It is built into AG_> and always on, so there is nothing to turn on here.'

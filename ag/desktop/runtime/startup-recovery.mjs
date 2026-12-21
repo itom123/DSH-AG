@@ -5,8 +5,10 @@
 //    nothing here writes a log. After a start, only a capped count of added
 //    plugins that did not start leaves it.
 // 2. Compose the default bundles in a private launch directory. Neither
-//    the saved profile nor the home patch is a boot layer.
-//    Only a reset the user confirmed in a native dialog rewrites the profile.
+//    the saved profile nor the home patch is a boot layer. AG rewrites the
+//    profile only for a reset the user confirmed in a native dialog. DSH's
+//    loader also rewrites it while loading it, to drop retired bundles and
+//    to turn a selected Computer use bundle into the ui-cua setting.
 // 3. Serialize access to the profile before either kind of launch.
 import { lstatSync } from 'node:fs'
 import { isAbsolute, join, normalize, toNamespacedPath } from 'node:path'
@@ -251,8 +253,10 @@ export function apply(ctx) {
 /**
  * Prepare the Desktop profile for one launch with the pinned DSH facilities.
  * `reset` backs up the profile patch and keeps only the default bundles.
- * Installed packages, sessions and settings outside the patch stay. `safe`
- * reads only off switches and home web provider ids. The Host supplies a
+ * Installed packages, sessions and settings outside the patch stay. Normal and
+ * reset starts load the saved profile through `loadProfileDirectory`, which writes
+ * it when it still selects `@deepseek-ai/dsh-cua-bundle` or a retired bundle.
+ * `safe` reads only off switches and home web provider ids. The Host supplies a
  * new private home for the loader, including its generated cordis.yml root.
  * @param dsh - `initProfile`, `loadProfileDirectory`, `sanitizeProfile`, `loadOptionalPatches` and `composeEntries` from `@deepseek-ai/dsh-app-boot`.
  */

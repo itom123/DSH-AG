@@ -50,6 +50,12 @@ const personal = [
     setup: 'ede49caaa1ba77089af7f8b4eacea537b0a0cf8a6f8a8721a4e4e35ed951b183',
     inventory: '8b337e21e5848b3601da391b7ad99c249ef7bcf2cb0a68e9c56fe7ba4541be5e',
     recovery: 'e2bd81b2e94b72a4ea9115ad71d040e9bc9df5ba4c7f94271b1b71cc2bb55112'
+  },
+  {
+    name: '082.nsh', version: '0.8.2', count: 24220,
+    setup: 'f59142becd1d98123ac66601ee7a0d16bdb8e71acf460153c260c5c2a56779d1',
+    inventory: 'ba2c1133c3a0f34a247fc7defe525b306ccc24a20cd93130b801674b925e3807',
+    recovery: 'aa7c7a0f52e9ef2c1523b475e9d577b5052a28378dec4ad5d7ee5d139fc77b2e'
   }
 ]
 // prettier-ignore
@@ -64,6 +70,12 @@ const managed = [{
     setup: '565293e4de5b3c0d767f800d4b54b3bdbd4cea86a789c32a3b6c1542eb53a552',
     inventory: 'acb8c40ae62d5559c428ce643abe3cc6e88f62bdaf93864297d46698c5e48e9e',
     recovery: '7a9a092608e900dc8d816108eb77778a07062a31fe81c0cd0ae1586d63c232ae'
+  },
+  {
+    name: '082-managed.nsh', version: '0.8.2', count: 24220,
+    setup: '84bb86cfdc29aa82274aa9f26353b5f1188e94af2957c7374204009ec6ff71bd',
+    inventory: 'a5faa094629e7499bde5032472aec867b4722d97b0a1002630cfa0aaeca91e8a',
+    recovery: '6535900d51ab7daf734dd143731a09702b7a8fb25e7d2893dc69ac24d592626a'
   }
 ]
 

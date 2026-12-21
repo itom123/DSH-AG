@@ -72,7 +72,7 @@ test('Host and presentation receipts bind distinct ordered paths and both sides 
     const p = defaultPolicy(target)
     const mods: Mod[] = p.mods
     const paths: string[] = featurePaths(p)
-    assert.equal(paths.length, 111)
+    assert.equal(paths.length, 109)
     assert.equal(new Set(paths).size, paths.length)
     const clients = mods.filter(m => m.presentation)
     assert.equal(clients.length, 19)
@@ -254,7 +254,7 @@ test('both package totals include every changed client and all platform resource
     for (const { path, sha: hash } of p.runtimeInputs.stockInputs) entries.push([path, hash])
     const rows = entries.map(([path, hash]) => ['node_modules/' + path, hash])
     rows.sort(([a], [b]) => (a! < b! ? -1 : a! > b! ? 1 : 0))
-    assert.equal(rows.length, 106)
+    assert.equal(rows.length, 104)
     assert.equal(new Set(rows.map(([key]) => key)).size, rows.length)
     const expected = totals[i][1]
     assert.equal(sha(rows), expected)

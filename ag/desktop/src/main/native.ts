@@ -567,7 +567,7 @@ export async function openNative(c: HostConfig, recovery?: Recovery): Promise<Na
         DSH_HOME: directory,
         DSH_AGENTS_HOME: join(directory, 'agents'),
         DSH_TELEMETRY_MODE: 'DISABLED',
-        DSH_CLIENT_VERSION: '0.3.0-rc.1'
+        DSH_CLIENT_VERSION: '0.3.0-rc.4'
       }
     })
     const { env } = built

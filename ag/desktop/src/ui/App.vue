@@ -1288,7 +1288,7 @@ onUnmounted(() => {
               </div>
               <div>
                 <dt>{{ tr('本地引擎') }}</dt>
-                <dd>DeepSeek Harness · 0.3.0-rc.1</dd>
+                <dd>DeepSeek Harness · 0.3.0-rc.4</dd>
               </div>
             </dl>
             <p class="muted">
@@ -1536,7 +1536,6 @@ onUnmounted(() => {
                     :pinned="!!prefs?.wallet"
                     :disabled="running || busy"
                     :issue="state.issue ? issues[state.issue] : undefined"
-                    :custom="false"
                     @change="switchWallet"
                   />
                   <div class="picker" @click.stop>
