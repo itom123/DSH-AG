@@ -86,6 +86,50 @@ const fixture = {
   group_platform: 'composite',
   ...(english ? { label: 'AG Studio' } : {})
 }
+// The VI dev fixture uses the same catalog response contract as the shell, with
+// real Desktop-compatible IDs and metadata so Group models can render its table.
+// The other lab scenarios retain their contract-only rows below.
+const viModels = [
+  {
+    id: 'claude-haiku-5-5',
+    context_window: 200000,
+    max_output_tokens: 8192,
+    supported_reasoning_efforts: ['low', 'medium', 'high'],
+    default_reasoning_effort: 'medium',
+    vendor_id: 'anthropic',
+    vendor_name: 'Anthropic',
+    supports_tools: true,
+    supports_streaming: true,
+    input_modalities: ['text'],
+    output_modalities: ['text']
+  },
+  {
+    id: 'gpt-6.3-astra',
+    context_window: 272000,
+    max_output_tokens: 16384,
+    supported_reasoning_levels: ['low', 'medium', 'high', 'xhigh'],
+    default_reasoning_level: 'high',
+    vendor_id: 'openai',
+    vendor_name: 'OpenAI',
+    supports_tools: true,
+    supports_streaming: true,
+    input_modalities: ['text'],
+    output_modalities: ['text']
+  },
+  {
+    id: 'deepseek-flash',
+    context_window: 1000000,
+    max_output_tokens: 32768,
+    supported_reasoning_efforts: ['low', 'high', 'max'],
+    default_reasoning_effort: 'high',
+    vendor_id: 'deepseek',
+    vendor_name: 'DeepSeek',
+    supports_tools: true,
+    supports_streaming: true,
+    input_modalities: ['text'],
+    output_modalities: ['text']
+  }
+]
 const profileProbe = process.argv.includes('--hub')
 if (profileProbe) fixture.label = 'AG Studio · 研究与设计工作组'
 const linked = grant(100, 8, fixture.access_token.split('.')[1]).access_token
@@ -197,32 +241,34 @@ const server = createServer(async (req, res) => {
   if (req.url === '/v1/models')
     return res.end(
       JSON.stringify({
-        data: [
-          {
-            id: 'claude-contract',
-            ...(suite?.pictures ? { input_modalities: ['text', 'image'] } : {}),
-            ...((threads || compact) && {
-              context_window: 200000,
-              supported_reasoning_efforts: ['low', 'high', 'max']
-            })
-          },
-          {
-            id: 'gpt-contract',
-            ...(threads && {
-              context_window: 128000,
-              supported_reasoning_levels: ['low', 'medium', 'high', 'xhigh']
-            })
-          },
-          ...(retired ? [] : [{ id: 'deepseek-contract' }]),
-          ...(suite?.pictures
-            ? ['gpt-image-2', 'art-1'].map(id => ({
-                id,
-                supported_endpoints: ['/v1/images/generations'],
-                supports_image_generation: true,
-                output_modalities: ['image']
-              }))
-            : [])
-        ]
+        data: dev
+          ? viModels
+          : [
+              {
+                id: 'claude-contract',
+                ...(suite?.pictures ? { input_modalities: ['text', 'image'] } : {}),
+                ...((threads || compact) && {
+                  context_window: 200000,
+                  supported_reasoning_efforts: ['low', 'high', 'max']
+                })
+              },
+              {
+                id: 'gpt-contract',
+                ...(threads && {
+                  context_window: 128000,
+                  supported_reasoning_levels: ['low', 'medium', 'high', 'xhigh']
+                })
+              },
+              ...(retired ? [] : [{ id: 'deepseek-contract' }]),
+              ...(suite?.pictures
+                ? ['gpt-image-2', 'art-1'].map(id => ({
+                    id,
+                    supported_endpoints: ['/v1/images/generations'],
+                    supports_image_generation: true,
+                    output_modalities: ['image']
+                  }))
+                : [])
+            ]
       })
     )
   if (req.url === '/v1/usage')
@@ -801,7 +847,7 @@ async function observeCustomer() {
 }
 const read = async () =>
   app.evaluate(
-    async ({ BrowserWindow }, { screen, customerScreen }) => {
+    async ({ BrowserWindow }, { screen, customerScreen, dev }) => {
       const win = BrowserWindow.getAllWindows()[0]
       const view = win?.contentView.children[0]
       if (!view) return { views: 0 }
@@ -821,6 +867,7 @@ const read = async () =>
         isolated,
         model:
           body.includes('claude-contract') ||
+          (dev && body.includes('claude-haiku-5-5')) ||
           (screen === 'models' &&
             (body.includes('gpt-6.1-sol') || (customerScreen && body.includes('custom-max')))),
         alternate: body.includes('gpt-only'),
@@ -830,7 +877,7 @@ const read = async () =>
         length: body.length
       }
     },
-    { screen, customerScreen }
+    { screen, customerScreen, dev }
   )
 const capture = async name => {
   // The dev tier records only its VI matrix, each image with a receipt (devCapture).
