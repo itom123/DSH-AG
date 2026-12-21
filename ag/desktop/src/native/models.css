@@ -263,6 +263,7 @@
   text-align: end;
 }
 
+.ag-model-table small,
 .ag-models .ag-model-unloaded code {
   display: block;
   font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size) / var(--ag-vi-hint-line) var(--ag-vi-font);
