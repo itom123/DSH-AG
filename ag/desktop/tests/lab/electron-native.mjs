@@ -6,7 +6,8 @@ import { basename, join, resolve, dirname } from 'node:path'
 import { mkdtemp, mkdir, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises'
 import { randomBytes } from 'node:crypto'
 import peer from './customer-peer.cjs'
-import { checkScreenObserver, screenFixture } from './screen-launch.mjs'
+import { checkScreenObserver, devFixture, screenFixture } from './screen-launch.mjs'
+import { writeDevCapture } from '../../scripts/dev-evidence.mjs'
 import { closeFixture, electronProfile } from './owned-process.mjs'
 import {
   customerEntry,
@@ -31,7 +32,10 @@ const full = /^--origin-customer=([a-f0-9]{64})$/.exec(process.argv[2])
 const customerScreen = Boolean(productionEntry && packaged && screen)
 if (full) assert.ok(customerScreen)
 if (screen) checkScreenObserver(process.platform, screen)
-const boundary = screen ? screenFixture(screen, customerScreen) : undefined
+const dev = process.env.AG_DEV_EVIDENCE !== undefined
+if (dev && (screen || productionEntry || packaged || full))
+  throw Error('Dev evidence requires the review entry')
+const boundary = screen ? screenFixture(screen, customerScreen) : dev ? devFixture() : undefined
 if (mac && !boundary) throw Error('HOLD: non-screen Mac Electron launches require separate review')
 const { default: playwright } = await import('./owned-playwright.cjs')
 const executablePath = mac
@@ -49,9 +53,10 @@ if (mac && !boundary) {
     )
   assert.ok(process.env.AG_SHIPPED && process.env.AG_MAC_NODE)
 }
-const output = join(root, full ? customerScratch : '.tmp-native')
+const output = dev ? process.env.AG_DEV_EVIDENCE_OUT : join(root, full ? customerScratch : '.tmp-native')
 const temp = boundary ? boundary.scratch : await realpath(tmpdir()),
   home = await mkdtemp(join(temp, 'ag-shell-'))
+assert.equal(await realpath(temp), temp)
 assert.equal(await realpath(home), home)
 const data = join(
     home,
@@ -721,7 +726,14 @@ if (screen && !mac)
     WINDIR: process.env.SystemRoot,
     PATH: join(process.env.SystemRoot, 'System32')
   })
-if (!screen)
+if (dev)
+  Object.assign(env, {
+    SystemRoot: process.env.SystemRoot,
+    WINDIR: process.env.SystemRoot,
+    PATH: join(process.env.SystemRoot, 'System32'),
+    AG_DEV_EVIDENCE: '1'
+  })
+if (!screen && !dev)
   for (const key of [
     'PATH',
     'SystemRoot',
@@ -821,6 +833,8 @@ const read = async () =>
     { screen, customerScreen }
   )
 const capture = async name => {
+  // The dev tier records only its VI matrix, each image with a receipt (devCapture).
+  if (dev) return
   const image = await app.evaluate(async ({ BrowserWindow }) => {
     const win = BrowserWindow.getAllWindows()[0],
       view = win.contentView.children[0]
@@ -833,9 +847,46 @@ const capture = async name => {
   })
   await writeFile(join(output, (english ? 'en-' : '') + name + '.png'), Buffer.from(image, 'base64'))
 }
+const devCapture = async (name, crop) => {
+  assert.ok(dev)
+  const shot = await app.evaluate(async ({ BrowserWindow, screen }, crop) => {
+    const win = BrowserWindow.getAllWindows()[0],
+      view = win.contentView.children[0]
+    const wc = view.webContents
+    await wc.executeJavaScript('document.fonts.ready.then(()=>true)')
+    wc.invalidate()
+    await wc.capturePage()
+    await new Promise(done => setTimeout(done, 170))
+    const page = await wc.executeJavaScript(
+      `({language:document.documentElement.lang,theme:document.body.hasAttribute('data-ds-dark-theme')?'dark':'light'})`
+    )
+    const [width, height] = win.getContentSize()
+    return {
+      image: (await (crop ? wc.capturePage(crop) : wc.capturePage())).toPNG().toString('base64'),
+      width,
+      height,
+      deviceScale: screen.getDisplayMatching(win.getBounds()).scaleFactor,
+      contentZoom: wc.getZoomFactor(),
+      ...page
+    }
+  }, crop ?? null)
+  const { image, ...meta } = shot
+  return writeDevCapture({
+    out: output,
+    name,
+    png: Buffer.from(image, 'base64'),
+    ...meta,
+    ...(crop && { crop }),
+    entry: 'Personal',
+    entrySHA256: boundary.entrySHA
+  })
+}
 async function launch() {
   const state = boundary?.launch({ home, data, bootstrap, id: fixtureId, site, server, options })
-  app = await profile.launch(() => playwright._electron.launch(screen ? state.request : options), state)
+  app = await profile.launch(
+    () => playwright._electron.launch(screen || dev ? state.request : options),
+    state
+  )
   tab = await app.firstWindow()
   if (screen === 'appearance') {
     await tab.emulateMedia({ colorScheme: null, reducedMotion: 'reduce' })
@@ -945,7 +996,23 @@ nativeTest: try {
     await probe.select({ tab })
   }
   await button('选择本地文件夹').click()
-  if (!productionEntry) await button('工作台').click()
+  if (!productionEntry && !dev) await button('工作台').click()
+  // A loopback origin puts the review entry in lab mode, which keeps the shell's own
+  // task view. Open the workbench with the shell's request, as its enterHarness does.
+  if (dev) {
+    await tab.waitForFunction(async () => {
+      const s = await window.ag.send({ type: 'state' })
+      return !!(s.account && s.workspace && s.model)
+    })
+    // The main process refuses with 'workspace' until its own state is ready.
+    let opened
+    for (let n = 0; n < 20; n++) {
+      opened = await tab.evaluate(() => window.ag.harness(true, false))
+      if (opened.ready || opened.failure !== 'workspace') break
+      await tab.waitForTimeout(500)
+    }
+    assert.equal(opened.ready, true, 'Workbench did not open: ' + opened.failure)
+  }
   // Windows may scan the bundled speech and Office runtimes on their first launch.
   const first = await wait(c => c.model && c.brand && c.shown && c.workspace && c.preset, 260)
   console.log(first)
@@ -969,6 +1036,11 @@ nativeTest: try {
       await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].getTitle()),
       'AG_>'
     )
+  }
+  if (dev) {
+    const { viScreens } = await import('./vi-screens.mjs')
+    await viScreens({ app, tab, product, capture: devCapture, output })
+    break nativeTest
   }
   if (probe) {
     assert.ok(
@@ -1463,6 +1535,7 @@ nativeTest: try {
     if (site) await closeFixture(server)
   }
   if (process.exitCode) throw Error('Native probe failed. Retain scratch.')
+  if (dev) boundary.finish()
   if (probe) assert.deepEqual(traffic, finalTraffic, 'Unexpected late fixture traffic')
   assert.equal(dirname(home), temp)
   assert.ok(basename(home).startsWith('ag-shell-') && (await realpath(home)) === home)

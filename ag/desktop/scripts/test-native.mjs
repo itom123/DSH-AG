@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os'
 import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
 import { root, output, sha, packageInfo, copy } from './runtime.mjs'
+import { assertPackagedEnvironment } from './evidence-tier.mjs'
 import { fingerprint, frameScales, native as winEvidence, runtime as winRuntime } from './native-evidence.mjs'
 import { verifyApp, fileHash } from './verify-mac.mjs'
 import { runScreens, screenRuns, verifyScreenFrames } from './qa-screens.mjs'
@@ -13,6 +14,7 @@ import { preflightScreens } from './screen-preflight.mjs'
 import { runToolChecks, toolRuns } from './qa-tools.mjs'
 import { diagramShots, verifyShared } from './qa-native.mjs'
 
+assertPackagedEnvironment()
 const mac = process.platform === 'darwin'
 const apple = join(output, 'macOS', 'AG Desktop.app')
 const runtime = mac ? join(apple, 'Contents/Resources/runtime') : winRuntime

@@ -10,6 +10,7 @@ import { screenArgs, screenChecks } from './qa-screens.mjs'
 import { checkMacPlist, checkScreenObserver, platformSettings } from '../tests/lab/screen-launch.mjs'
 import hostnet from '../tests/lab/customer-hostnet.cjs'
 import policy from '../tests/lab/playwright-policy.cjs'
+import { assertPackagedEnvironment, assertPackagedReceipt } from './evidence-tier.mjs'
 
 const disk = { root, paths, lstatSync, realpathSync, readFileSync, fileHash, trees }
 const digest = value => typeof value === 'string' && hashPattern.test(value)
@@ -58,6 +59,7 @@ export function checkMacBackground(info) {
 // Empty arguments mean the entire native suite, including on the outer Mac
 // wrapper. Only the origin commands supply a build pin in place of the env pin.
 export function preflightScreens({ platform, arch, env }, version, args = [], io = disk) {
+  assertPackagedEnvironment(env)
   const mac = platform === 'darwin'
   assert.ok(mac ? arch === 'arm64' : platform === 'win32' && arch === 'x64')
   const origin = args.length === 1 ? /^--origin-(screens|customer)=([a-f0-9]{64})$/.exec(args[0]) : null
@@ -124,6 +126,7 @@ export function preflightScreens({ platform, arch, env }, version, args = [], io
   assert.ok(canonical(record).isFile())
   const bytes = io.readFileSync(record)
   assert.ok(sha(bytes) === buildSHA, 'Wrong screen build record')
+  assertPackagedReceipt(JSON.parse(bytes))
   const build = JSON.parse(bytes)
   const a = build.artifacts
   assert.ok(

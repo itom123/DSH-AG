@@ -8,10 +8,13 @@ import { basename, dirname, join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { root, output, packageInfo, copy } from './runtime.mjs'
+import { root, output, packageInfo, copy } from './runtime.mjs'
 import { toolChecks } from './qa-tools.mjs'
+import { assertPackagedEnvironment } from './evidence-tier.mjs'
 import { checkScreenOutput, screenArgs } from './qa-screens.mjs'
 import { customerScratch } from './qa-customer.mjs'
 import { checkMacBackground, preflightScreens } from './screen-preflight.mjs'
+assertPackagedEnvironment()
 assert.equal(process.platform, 'darwin')
 assert.equal(process.arch, 'arm64')
 const screens = preflightScreens(process, packageInfo.version, process.argv.slice(2))

@@ -1,6 +1,7 @@
 // Each row is an isolated Electron interaction. Pin the exact accepted
 // frames rather than globbing across old runs or across local profiles.
 import assert from 'node:assert/strict'
+import { assertPackagedReceipt } from './evidence-tier.mjs'
 import {
   approvalPixels,
   approvalScale,
@@ -402,7 +403,7 @@ export function verifyScreens({ suite, check, mac }) {
   const unique = new Set()
   for (const row of screenChecks) {
     assert.ok(sections.has(row.item), row.name)
-    const result = check(screenReceipt(row))
+    const result = assertPackagedReceipt(check(screenReceipt(row)))
     assert.equal(result.name, row.name)
     assert.equal(result.platform, mac ? 'darwin' : 'win32')
     assert.equal(result.arch, mac ? 'arm64' : 'x64')

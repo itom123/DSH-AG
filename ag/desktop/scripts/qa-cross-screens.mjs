@@ -41,6 +41,7 @@ import { isDeepStrictEqual, parseArgs } from 'node:util'
 import { approvalClients, compareApprovals, readPng, verifyFrames } from './qa-approvals.mjs'
 import { screenChecks, screenFrames, screenReceipt, verifyScreens } from './qa-screens.mjs'
 import { checkCustomerReceipt } from './qa-customer.mjs'
+import { assertPackagedReceipt } from './evidence-tier.mjs'
 
 export const crossSides = {
   win: { platform: 'win32', arch: 'x64', label: 'Windows' },
@@ -408,7 +409,7 @@ function pairScreen(row, sides, { version, pairing, clients, add, customerBuilds
     }
     let report
     try {
-      report = JSON.parse(capture.receipt.bytes.toString('utf8'))
+      report = assertPackagedReceipt(JSON.parse(capture.receipt.bytes.toString('utf8')))
     } catch (error) {
       flag('defect', receipt + ' is not JSON: ' + reason(error))
       continue

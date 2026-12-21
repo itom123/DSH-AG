@@ -144,6 +144,15 @@ function validateOptions(kind, options, system, temp) {
     throw Error('Unsupported Electron fixture in isolated lab')
 }
 function launchOptions(kind, supplied, bind) {
+  // Development evidence is a separate tier with its own one-use permits. Only
+  // the exact request created by the dev driver can enter; never packaged evidence.
+  if (kind === 'electron' && supplied?.env?.AG_DEV_EVIDENCE !== undefined) {
+    const check = require('./screen-launch.mjs').takeDevScreen(supplied)
+    const options = structuredClone(supplied)
+    check(options)
+    bind(check)
+    return options
+  }
   // Screen settings are never added to the ambient Windows allowlist.
   // Only the exact, one-use request created by the screen driver can enter.
   if (kind === 'electron' && supplied?.env?.AG_SCREEN_FIXTURE !== undefined) {
