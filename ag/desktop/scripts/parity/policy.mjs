@@ -2164,7 +2164,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         '../src/native/visuals.jsx': '992af309ff2b595b409a10aa4349dd67a3653f1c4ca28a3edceedf81c00a6e59',
         '../src/native/account.jsx': '42aa6d7b38925475ca3c0a1b37fe411609b30b9b111594282100975576e102bb',
         '../src/native/tools.jsx': 'a012b8dd284088d71b8064a73a73993e60b0526d2b06da4ff69e60aed138424f',
-        '../src/native/tools.css': '78cf8f4b1e1196e6fb94d14fbd5c8d463096d0cc0952dccdba438b27e6510d25',
+        '../src/native/tools.css': '3db2a8d31199fa3b419a47c866c9196f42a0c1ae1a5c3b83af43f1b42b490484',
         '../src/native/workspace.css': 'cd2a18a5cfdba7c5b3e798beb47fec811cf19dd23e39c7797469192d0a9e694a',
         '../src/native/composer.jsx': 'e4114390ad7b5b81124c988c5b45ccc2e9266addb0df148282581f617137b1dd',
         // Identity bundles these session, catalogue and image controls outside uiCopy.
