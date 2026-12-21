@@ -55,8 +55,9 @@ type Fact = {
 const view: {
   environmentRows: (status: unknown) => Row[]
   engineRows: (status: unknown) => Fact[]
+  environmentView: (status: unknown) => { rows: Row[]; facts: Fact[]; hidden: string[]; notes: string[] }
 } = await import(new URL('../src/native/environment.mjs', import.meta.url).href)
-const { engineRows, environmentRows } = view
+const { engineRows, environmentRows, environmentView } = view
 
 // Everything below is synthetic: a fake file system, a fake shell, a loopback AG and a reversible
 // storage codec. No real profile, shell, agent socket, proxy or network is touched.
@@ -632,6 +633,56 @@ test('the running engine marks only the refused or failed part of a fact', () =>
     assert.equal(row.text, row.parts.map(p => p.text).join(' · '))
 })
 
+// The page leaves out what this platform never provides: no row, no switch and no engine fact for
+// the Windows SSH agent or a non-macOS login shell, and one note says so. What the platform does
+// provide keeps its row, its switch and its facts exactly as environmentRows and engineRows build them.
+test('the page hides choices this platform cannot provide and keeps the supported ones unchanged', () => {
+  const engine = engineReport(new Set(['proxy', 'ssh-agent', 'login-shell']), {
+    env: { HTTPS_PROXY: 'x' },
+    notes: ['PATH kept=35 added=2 dropped=0', 'rejected SSH_AUTH_SOCK', 'login-shell skipped: macOS only']
+  })
+  const ids = (rows: { id: string }[]) => rows.map(row => row.id)
+  const windows = environmentStatus({ ...plan({ platform: 'win32' }), engine })
+  const shown = environmentView(windows)
+  assert.deepEqual(ids(shown.rows), ['proxy'])
+  assert.deepEqual(shown.rows, environmentRows(windows).slice(0, 1))
+  assert.deepEqual(shown.hidden, ['ssh-agent', 'login-shell'])
+  assert.deepEqual(ids(shown.facts), ['path', 'proxy'])
+  assert.deepEqual(shown.facts, engineRows(windows).slice(0, 2))
+  assert.equal(shown.facts[0].text, '35 项沿用 · 2 项新增 · 0 项丢弃')
+  assert.equal(shown.notes.length, 1)
+  assert.match(shown.notes[0], /仅适用于 macOS.*Windows/)
+  // The proxy switch stays an ordinary, unlocked switch that reads the saved choice.
+  assert.deepEqual([shown.rows[0].control, shown.rows[0].checked], ['switch', false])
+  const saved = environmentView(environmentStatus(plan({ platform: 'win32', saved: ['proxy'] })))
+  assert.deepEqual([saved.rows[0].control, saved.rows[0].checked], ['switch', true])
+  // A launch option asking for what Windows lacks adds one more note and still shows no row.
+  const asked = environmentView(
+    environmentStatus(plan({ platform: 'win32', source: { AG_DESKTOP_HOST_ENV: 'ssh-agent,login-shell' } }))
+  )
+  assert.deepEqual(ids(asked.rows), ['proxy'])
+  assert.equal(asked.notes.length, 2)
+  assert.match(asked.notes[1], /AG_DESKTOP_HOST_ENV/)
+  // macOS provides every choice: nothing is hidden and nothing is said.
+  const mac = environmentStatus({ ...plan({}), engine })
+  assert.deepEqual(environmentView(mac), {
+    rows: environmentRows(mac),
+    facts: engineRows(mac),
+    hidden: [],
+    notes: []
+  })
+  // Linux passes an owned agent socket when the launch option names it, but never reads a login shell.
+  const linux = environmentView(
+    environmentStatus(plan({ platform: 'linux', source: { AG_DESKTOP_HOST_ENV: 'ssh-agent' } }))
+  )
+  assert.deepEqual([ids(linux.rows), linux.hidden], [['proxy', 'ssh-agent'], ['login-shell']])
+  assert.equal(linux.notes.length, 1)
+  assert.deepEqual(environmentView(undefined), { rows: [], facts: [], hidden: [], notes: [] })
+  // Hidden choices stay refused by the main process, whatever the page sends.
+  for (const choice of ['ssh-agent', 'login-shell'] as const)
+    assert.ok(!offered(choice, 'win32') && !provided(choice, 'win32'))
+})
+
 // The Environment switch keeps keyboard focus while its request runs: it is aria-disabled, ignores
 // presses until the answer arrives, and nothing moves focus. Locked rows stay truly disabled.
 test('the Environment switch keeps focus while busy and is disabled only when locked', async () => {
@@ -713,7 +764,10 @@ test('the Environment styles use AG tokens, do not rely on colour alone and fold
     /(?:^|[;{\s])(?:color|background(?:-color)?|border(?:-\w+)?):\s*([^;]+);/g
   ))
     assert.match(value, /var\(--ag-[a-z-]+\)|^0$|^none$/, value)
-  assert.match(block, /small\[data-state='pending'\]\s*\{[^}]*color: var\(--ag-ink\);[^}]*font-weight: 600;/)
+  assert.match(
+    block,
+    /small\[data-state='pending'\]\s*\{[^}]*color: var\(--ag-vi-ink\);[^}]*font-weight: 600;/
+  )
   assert.match(
     block,
     /@container ag-tools \(width < 28em\)\s*\{\s*\.ag-environment-facts div\s*\{[^}]*grid-template-columns: minmax\(0, 1fr\);/

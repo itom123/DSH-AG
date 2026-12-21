@@ -212,6 +212,13 @@
 .ag-tools .ag-tool-selection p {
   flex: 1 0 100%;
 }
+/* One quiet line under a section: what was left out on this platform, or what a list means. */
+.ag-tools .ag-environment-hint {
+  margin-block: var(--ag-vi-space-8) 0;
+}
+.ag-tools .ag-tool-set > header + .ag-environment-hint {
+  margin-block: 0 var(--ag-vi-space-8);
+}
 .ag-tools :is(.ag-tool-set header, .ag-tool-location) button:not(.ag-primary) {
   padding-inline: 4px;
   font-size: var(--ag-vi-hint-size);

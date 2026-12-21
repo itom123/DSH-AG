@@ -1,7 +1,7 @@
 import { tr, language, onLanguageChange } from '../i18n.ts'
 import { deliveryLabels, issues } from '../shared.ts'
 import { mainThread } from './threads.ts'
-import { engineRows, environmentRows } from './environment.mjs'
+import { environmentView } from './environment.mjs'
 import { connectorLabel, connectorStatus } from './connector-status.mjs'
 import {
   declinedLinks,
@@ -494,14 +494,19 @@ export function installTools(ctx, React, api, read, parts) {
         alive.current = false
       }
     }, [])
-    const rows = environmentRows(status)
-    const facts = engineRows(status)
+    const { rows, facts, notes: left } = environmentView(status)
     if (!status)
       return (
         <div className="ag-environment" aria-busy={busy}>
           {error ? <p role="alert">{error}</p> : <p role="status">{tr('正在读取环境集成…')}</p>}
           {error && (
-            <button type="button" disabled={busy} onClick={() => run(() => api.environment())}>
+            <button
+              type="button"
+              aria-disabled={busy || undefined}
+              onClick={() => {
+                if (!busy) void run(() => api.environment())
+              }}
+            >
               <Icon name="refresh" />
               {tr('重试')}
             </button>
@@ -570,6 +575,11 @@ export function installTools(ctx, React, api, read, parts) {
               </li>
             ))}
           </ul>
+          {left.map(text => (
+            <p key={text} className="ag-environment-hint" data-ag-hidden={true}>
+              {text}
+            </p>
+          ))}
         </section>
         {status.managed && (
           <p role="note">
@@ -589,6 +599,9 @@ export function installTools(ctx, React, api, read, parts) {
             <header>
               <h3>{tr('当前引擎')}</h3>
             </header>
+            <p className="ag-environment-hint">
+              {tr('本次引擎启动时交给本机工具的环境：只列名称和数量，不显示具体值。')}
+            </p>
             <dl className="ag-environment-facts">
               {facts.map(row => (
                 <div key={row.id} data-trouble={!!row.trouble}>

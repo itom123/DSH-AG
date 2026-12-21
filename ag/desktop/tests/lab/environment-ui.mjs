@@ -621,6 +621,11 @@ const row = id =>
   }, id)
 const notes = async () =>
   (await view(() => [...document.querySelectorAll('.ag-environment > p')].map(p => p.textContent))) ?? []
+// D21: the one note under Optional integrations naming what this platform leaves out.
+const hidden = async () =>
+  (await view(() =>
+    [...document.querySelectorAll('.ag-environment [data-ag-hidden]')].map(p => p.textContent)
+  )) ?? []
 const facts = () =>
   view(() =>
     [...document.querySelectorAll('.ag-environment-facts > div')].map(d => ({
@@ -1142,7 +1147,6 @@ const words = {
   pendingOn: t('下次启动开启'),
   pendingOff: t('下次启动关闭'),
   launch: t('启动选项已开启'),
-  windows: t('Windows 不适用'),
   gesture: t('请直接点击开关，再在系统对话框中确认。'),
   invalid: t('无法完成此操作。请检查当前选择。'),
   declined: t('已取消，没有更改。'),
@@ -1150,8 +1154,10 @@ const words = {
   saved: t('已保存。'),
   pendingNote: t('更改在下次启动引擎时生效，例如重启 AG 后。正在进行的任务不会中断。'),
   launchNote: t('启动 AG 时由环境变量 AG_DESKTOP_HOST_ENV 开启的集成不能在这里关闭。'),
-  launchUnsupported: t('启动选项 AG_DESKTOP_HOST_ENV 包含此项，但此系统不支持，因此没有传递或运行任何内容。'),
-  agentWindows: t('未传递：Windows 不适用'),
+  launchUnsupported: t('启动选项 AG_DESKTOP_HOST_ENV 包含此系统不支持的集成，没有传递或运行任何内容。'),
+  hiddenWindows: t(
+    'SSH 代理和登录 shell 路径仅适用于 macOS。Windows 自带的 OpenSSH 直接使用系统 SSH 代理，PATH 沿用系统设置。'
+  ),
   proxyTitle: t('代理与证书'),
   agentTitle: t('SSH 代理'),
   shellTitle: t('登录 shell 路径'),
@@ -1249,20 +1255,13 @@ try {
       same(r.switch, { checked: 'false', disabled: false }),
     r
   )
-  for (const [id, title] of [
-    ['ssh-agent', words.agentTitle],
-    ['login-shell', words.shellTitle]
-  ]) {
-    const other = await row(id)
-    check(
-      'row ' + id + ': "' + words.windows + '" without a switch',
-      other?.state === 'platform' &&
-        other.label === words.windows &&
-        other.title === title &&
-        other.switch === null,
-      other
-    )
-  }
+  // D21: Windows provides neither choice, so neither has a row; one note says so instead.
+  for (const id of ['ssh-agent', 'login-shell'])
+    check('row ' + id + ': hidden on Windows', (await row(id)) === null)
+  check(
+    'hidden note: macOS only, Windows uses OpenSSH and the PATH',
+    same(await hidden(), [words.hiddenWindows])
+  )
   const intro = await view(() => document.querySelector('.ag-tool-intro p')?.textContent)
   check(
     'intro: integrations need confirmation in a system dialog',
@@ -1299,22 +1298,19 @@ try {
     }
   await theme('light')
   await size(670)
-  await click('.ag-environment [data-ag-environment="ssh-agent"] button.ag-tool-info')
-  const agentFacts = (await row('ssh-agent'))?.expanded ?? []
+  await click('.ag-environment [data-ag-environment="proxy"] button.ag-tool-info')
+  const proxyFacts = (await row('proxy'))?.expanded ?? []
   check(
-    'SSH agent on Windows: named pipe owner cannot be confirmed; SSH_AUTH_SOCK set for AG but not passed',
-    agentFacts.includes(t('AG 无法核对 Windows 命名管道的所有者，因此不传递 SSH_AUTH_SOCK。')) &&
-      agentFacts.includes(t('AG 的环境中设置了 SSH_AUTH_SOCK，不会传给工具。')),
-    agentFacts
+    'proxy on Windows: the details name what is passed and that credentials are refused',
+    proxyFacts.includes(
+      t(
+        '传递 HTTP(S)_PROXY、ALL_PROXY、NO_PROXY 和 CA 证书路径。含用户名或密码的代理一律拒绝，本机回环始终直连。'
+      )
+    ),
+    proxyFacts
   )
-  layout('expanded 670 light', await shot('expanded-ssh-670-light', { theme: 'light' }))
-  await click('.ag-environment [data-ag-environment="ssh-agent"] button.ag-tool-info')
-  const shellSummary = (await row('login-shell'))?.summary
-  check(
-    'login shell on Windows: macOS only, no shell is run',
-    shellSummary === t('仅适用于 macOS。Windows 上 AG 沿用系统与用户 PATH，不运行 shell 读取环境。'),
-    shellSummary
-  )
+  layout('expanded 670 light', await shot('expanded-proxy-670-light', { theme: 'light' }))
+  await click('.ag-environment [data-ag-environment="proxy"] button.ag-tool-info')
 
   // 3. Unintended script actions: none may open a dialog or save anything.
   stage = 'script actions'
@@ -1548,7 +1544,7 @@ try {
   await answer('cancel')
   await press('Space')
   await pause(250)
-  await click('.ag-environment [data-ag-environment="ssh-agent"] button.ag-tool-info')
+  await click('.ag-environment [data-ag-environment="proxy"] button.ag-tool-info')
   await settle(count + 1)
   await pause(300)
   where = await focused()
@@ -1557,7 +1553,7 @@ try {
     where.info && !where.onSwitch && (await note()).status === words.declined,
     where
   )
-  await click('.ag-environment [data-ag-environment="ssh-agent"] button.ag-tool-info')
+  await click('.ag-environment [data-ag-environment="proxy"] button.ag-tool-info')
   await click('.ag-tools [data-ag-tab=environment]')
   must('switch reached again with Tab', (await tabTo(SWITCH)) >= 0)
   count = await dialogCount()
@@ -1798,51 +1794,23 @@ try {
     r.state === 'launch' && r.label === words.launch && same(r.switch, { checked: 'true', disabled: true }),
     r
   )
-  const agentRow = await row('ssh-agent')
-  const shellRow = await row('login-shell')
+  // D21: what the option names but Windows does not provide has no row and no switch; the note
+  // under Optional integrations says the option changed nothing here.
   check(
-    'launch option: no switch for SSH agent or login shell on Windows',
-    agentRow.switch === null && shellRow.switch === null
+    'launch option: no row for SSH agent or login shell on Windows',
+    (await row('ssh-agent')) === null && (await row('login-shell')) === null
   )
   check('launch note names AG_DESKTOP_HOST_ENV', (await notes()).includes(words.launchNote))
+  check(
+    'launch option on Windows: the hidden note says the option changed nothing here',
+    same(await hidden(), [words.hiddenWindows, words.launchUnsupported]),
+    await hidden()
+  )
   const engine3 = await facts()
-  // env-focus14 changes this expectation: on Windows the agent line gives the platform as the
-  // reason (was "the socket is missing or not yours") and is not marked as trouble.
   check(
-    'Current engine with the launch option: agent not passed (not on Windows, was socket missing), shell skipped (macOS only), neither as trouble',
-    engine3.some(
-      f => f.label === words.agentTitle && f.text === words.agentWindows && f.trouble === 'false'
-    ) &&
-      engine3.some(
-        f => f.label === words.shellTitle && f.text === t('已跳过：') + t('仅 macOS') && f.trouble === 'false'
-      ),
+    'Current engine with the launch option: no agent or login shell line on Windows',
+    !engine3.some(f => f.label === words.agentTitle || f.label === words.shellTitle),
     engine3
-  )
-  if (agentRow.label === words.launch || shellRow.label === words.launch)
-    report.observations.push({
-      id: 'windows-launch-label',
-      rows: { 'ssh-agent': agentRow.label, 'login-shell': shellRow.label },
-      note: 'With AG_DESKTOP_HOST_ENV naming ssh-agent or login-shell(-interactive) on Windows, those rows show the launch label in the ready tone while the Host gets no SSH_AUTH_SOCK and no shell runs (Current engine says so).'
-    })
-  // env-focus14: what the option names but Windows does not provide reads as unavailable, in
-  // the muted tone, and its facts say the option changed nothing.
-  check(
-    'launch option on Windows: SSH agent and login shell read "' + words.windows + '" in the muted tone',
-    [agentRow, shellRow].every(
-      x => x.state === 'platform' && x.label === words.windows && x.tone === 'muted'
-    ),
-    { agentRow, shellRow }
-  )
-  const unsupportedFacts = []
-  for (const id of ['ssh-agent', 'login-shell']) {
-    await click('.ag-environment [data-ag-environment="' + id + '"] button.ag-tool-info')
-    unsupportedFacts.push((await row(id))?.expanded ?? [])
-  }
-  await click('.ag-environment [data-ag-environment="login-shell"] button.ag-tool-info')
-  check(
-    'launch option on Windows: both rows say the option changed nothing here',
-    unsupportedFacts.every(list => list.includes(words.launchUnsupported)),
-    unsupportedFacts
   )
   // The info-button clicks above leave the pointer over a summary; move it off before the photo.
   await inputs([{ type: 'mouseMove', x: 2, y: 2 }])
@@ -1908,13 +1876,12 @@ try {
     r.state === 'off' && r.label === words.off && same(r.switch, { checked: 'false', disabled: false }),
     r
   )
-  const only = [await row('ssh-agent'), await row('login-shell')]
   check(
-    'unsupported launch option: both rows "' + words.windows + '", muted, without a switch',
-    only.every(
-      x => x.state === 'platform' && x.label === words.windows && x.tone === 'muted' && x.switch === null
-    ),
-    only
+    'unsupported launch option: no row for SSH agent or login shell, and the note says nothing ran',
+    (await row('ssh-agent')) === null &&
+      (await row('login-shell')) === null &&
+      same(await hidden(), [words.hiddenWindows, words.launchUnsupported]),
+    await hidden()
   )
   check(
     'unsupported launch option: no note says an integration was turned on',
@@ -1923,13 +1890,8 @@ try {
   )
   const engine4 = await facts()
   check(
-    'unsupported launch option: Current engine says not passed (not on Windows) and skipped (macOS only), neither as trouble',
-    engine4.some(
-      f => f.label === words.agentTitle && f.text === words.agentWindows && f.trouble === 'false'
-    ) &&
-      engine4.some(
-        f => f.label === words.shellTitle && f.text === t('已跳过：') + t('仅 macOS') && f.trouble === 'false'
-      ),
+    'unsupported launch option: Current engine has no agent or login shell line on Windows',
+    !engine4.some(f => f.label === words.agentTitle || f.label === words.shellTitle),
     engine4
   )
   layout('unsupported launch 670 light', await shot('unsupported-launch-670-light', { theme: 'light' }))
