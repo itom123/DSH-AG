@@ -52,7 +52,10 @@ export function vendorSections<T extends { id: string; vendor?: string; vendorId
 ) {
   const sections = new Map<string, { key: string; name: string; models: T[] }>()
   for (const row of rows) {
-    const name = row.vendor?.trim() || modelPolicy(row.id).family
+    const declared = row.vendor?.trim()
+    const family = modelPolicy(row.id).family
+    const declaredFamily = declared ? modelPolicy(declared).family : ''
+    const name = family && declaredFamily && family !== declaredFamily ? family : declared || family
     const key = row.vendorId ? 'id:' + row.vendorId : 'name:' + name
     let section = sections.get(key)
     if (!section) {

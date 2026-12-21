@@ -98,7 +98,7 @@ export function modelsSection(React, parts, forms) {
   }
   function Group({ group, profile }) {
     const heading = 'ag-models-' + group.id
-    const headers = [tr('模型'), tr('上下文'), tr('输出上限'), tr('推理强度')]
+    const headers = [tr('模型'), tr('上下文'), tr('输出上限'), tr('推理强度'), tr('默认')]
     return (
       <section className="ag-model-group" aria-labelledby={heading}>
         <div className="ag-model-head">
@@ -141,7 +141,7 @@ export function modelsSection(React, parts, forms) {
             {vendorSections(group.models).map(section => (
               <div role="rowgroup" key={section.key} aria-label={section.name || tr('其他模型')}>
                 <div role="row" className="ag-model-brand">
-                  <span role="rowheader" aria-colspan="4">
+                  <span role="rowheader" aria-colspan="5">
                     {section.name || tr('其他模型')}
                   </span>
                 </div>
@@ -173,6 +173,9 @@ export function modelsSection(React, parts, forms) {
                     </span>
                     <span role="cell" data-label={headers[3]}>
                       <Levels model={model} />
+                    </span>
+                    <span role="cell" data-label={headers[4]}>
+                      {model.isDefault ? tr('新会话默认') : '—'}
                     </span>
                   </div>
                 ))}

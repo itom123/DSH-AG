@@ -1,6 +1,13 @@
 import { language, tr } from '../i18n.ts'
 import { modelOptions } from '../model-options.ts'
-import { allowedEffort, contextBudget, tokenNumber, pressureValue, fallbackWindow } from '../capabilities.ts'
+import {
+  allowedEffort,
+  contextBudget,
+  contextPresets,
+  tokenNumber,
+  pressureValue,
+  fallbackWindow
+} from '../capabilities.ts'
 import { applied, projected, sessionRoute } from './session-route.ts'
 import { effortName } from '../thinking.ts'
 import { realmAdmissions } from './admission.mjs'
@@ -17,9 +24,10 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
     const directory = modelOptions(profile?.catalogs[group], 'tools', model.id, language())
     const label = directory.options.find(m => m.id === model.id) ?? directory.retained
     const saved = !employee && profile?.modelMemory?.[group]?.preferences?.find(row => row.id === model.id)
+    const savedCap = saved?.cap ?? model.cap
     const [effort, choose] = useState(initial ?? ''),
       [child, pin] = useState(saved?.childEffort ?? model.childEffort ?? ''),
-      [cap, limit] = useState((saved?.cap ?? model.cap)?.toString() ?? '')
+      [cap, limit] = useState(savedCap && contextPresets(model).includes(savedCap) ? savedCap.toString() : '')
     const [busy, working] = useState(false),
       [error, fail] = useState('')
     const [confirm, ask] = useState(false),
@@ -38,6 +46,7 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
       return () => el.close()
     }, [])
     const full = model.context ?? fallbackWindow
+    const presets = contextPresets(model)
     const capacity = cap ? Number(cap) : full
     const valid = cap === '' || (Number.isSafeInteger(capacity) && capacity >= 8192 && capacity <= full)
     const peers = profile?.catalogs[group]
@@ -223,7 +232,7 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
               {label?.name ?? model.id}
               {label?.detail ? ' · ' + label.detail : ''}
             </bdi>
-            {directory.retained && <p role="status">{directory.retained.reason}</p>}
+            {directory.retained && profile && <p role="status">{directory.retained.reason}</p>}
           </div>
           {employee && (
             <p className="ag-context-model" role="status">
@@ -308,31 +317,42 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
                 )}
               </p>
               <div className="ag-tune-grid">
-                <label>
-                  {tr('上下文上限')}
-                  {employee ? (
-                    <output>{exact(active.window)} tokens</output>
-                  ) : (
-                    <input
-                      inputMode="numeric"
-                      type="number"
+                {!employee && (
+                  <label>
+                    {tr('上下文上限')}
+                    <select
                       aria-label={tr('上下文上限')}
-                      aria-invalid={!valid}
-                      min={8192}
-                      max={full}
-                      step={1}
-                      value={cap}
-                      placeholder={String(full)}
                       disabled={locked || busy || full < 8192}
+                      value={cap}
                       onChange={e => limit(e.target.value)}
-                    />
-                  )}
-                </label>
+                    >
+                      <option value="">
+                        {tr('默认')} · {tokenNumber(full)} tokens
+                      </option>
+                      {presets.map(value => (
+                        <option key={value} value={value}>
+                          {tokenNumber(value)} tokens
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                )}
+                {employee && (
+                  <label>
+                    {tr('上下文上限')}
+                    <output>{exact(active.window)} tokens</output>
+                  </label>
+                )}
                 <label>
                   {tr('自动压缩')} {valid && '· ~' + percentage + '%'}
                   <output>{valid ? exact(compact) : '—'} tokens</output>
                 </label>
               </div>
+              {!employee && (
+                <p className="ag-context-impact">
+                  {tr('较小上限会更早自动压缩，较大上限可保留更多近期上下文。')}
+                </p>
+              )}
               <p>
                 {!model.context
                   ? tr('未报告容量，采用保守上限。')
@@ -340,7 +360,7 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
                     ? tr('容量参考内置模型资料。')
                     : tr('容量来自分组的模型目录。')}{' '}
                 {tr('上限')} {exact(full)}
-                {!employee && tr('，留空恢复默认。修改影响本分组所有使用此模型的会话。')}
+                {!employee && <> {tr('选择默认恢复设置。修改影响本分组所有使用此模型的会话。')}</>}
               </p>
               {(!valid || proposed !== active.window) && (
                 <p className="ag-route-note">

@@ -161,7 +161,14 @@
   outline-offset: var(--ag-vi-focus-offset, 2px);
 }
 .ag-model-favourite > button > span {
-  font-size: 16px;
+  font-size: var(--ag-vi-icon);
+  line-height: 1;
+}
+.ag-model-favourite kbd {
+  font-family: var(--ag-vi-mono);
+  font-size: var(--ag-vi-hint-size);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
 }
 .ag-model-favourite [aria-pressed='true'] > span {
   color: var(--ag-vi-ink);
@@ -221,7 +228,10 @@
 }
 .ag-model-table [role='row'] {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 0.65fr) minmax(0, 1.3fr);
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 0.65fr) minmax(0, 1.3fr) minmax(
+      0,
+      0.75fr
+    );
   gap: 12px;
   align-items: baseline;
   padding: 8px 0;
@@ -249,7 +259,10 @@
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
-.ag-model-table small,
+.ag-model-table :is([role='columnheader']:nth-child(5), [role='cell']:last-child) {
+  text-align: end;
+}
+
 .ag-models .ag-model-unloaded code {
   display: block;
   font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size) / var(--ag-vi-hint-line) var(--ag-vi-font);

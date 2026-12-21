@@ -60,6 +60,19 @@ export function contextSize(model?: Model) {
   const full = model?.context ?? fallbackWindow
   return model?.cap && size(model.cap) ? Math.min(model.cap, full) : full
 }
+
+// The context card offers only values derived from the model's reported or
+// referenced maximum. Keep these choices stable so a selection cannot widen a
+// route or introduce a model-specific arbitrary number.
+export function contextPresets(model?: Model) {
+  const full = model?.context ?? fallbackWindow
+  const values = new Set<number>()
+  for (const ratio of [0.75, 0.5, 0.25]) {
+    const value = Math.floor(full * ratio)
+    if (value >= 8192 && value < full && Number.isSafeInteger(value)) values.add(value)
+  }
+  return [...values]
+}
 // Mirrors the locked adapter's unconfigured route default for display.
 // The actual call fits the input and may be limited further by the service.
 const nativeDefault = 128000
