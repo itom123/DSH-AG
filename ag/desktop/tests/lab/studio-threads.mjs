@@ -190,7 +190,7 @@ export async function exercise(args) {
     window.threadEdit = change
     change(document.querySelector('.ag-tuning select'), 'high')
     change(document.querySelectorAll('.ag-tuning select')[1], 'low')
-    change(document.querySelector('.ag-tuning input'), '64000')
+    change(document.querySelector('.ag-tuning select[aria-label="上下文上限"]'), '64000')
   })
   await check(() => document.querySelector('.ag-tuning output').textContent.includes('44,800'))
   await snap('tuning')

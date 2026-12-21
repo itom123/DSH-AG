@@ -87,11 +87,11 @@ export async function compact(args) {
   }
   await until(() => !!document.querySelector('.ag-context .ag-pressure'))
   await product(() => document.querySelector('.ag-pressure').click())
-  await until(() => !!document.querySelector('.ag-tuning input'))
+  await until(() => !!document.querySelector('.ag-tuning select[aria-label="上下文上限"]'))
   await product(() => {
-    const el = document.querySelector('.ag-tuning input')
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, '32000')
-    el.dispatchEvent(new Event('input', { bubbles: true }))
+    const el = document.querySelector('.ag-tuning select[aria-label="上下文上限"]')
+    el.value = '32000'
+    el.dispatchEvent(new Event('change', { bubbles: true }))
   })
   await until(() => document.querySelector('.ag-tuning output').textContent.includes('22,400'))
   assert.equal(await product(() => document.querySelector('.ag-compact').disabled), true)

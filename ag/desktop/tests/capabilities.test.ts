@@ -6,6 +6,7 @@ import {
   checkedTuning,
   contextBudget,
   contextSize,
+  contextPresets,
   effortLevels,
   pressureValue,
   tokenNumber,
@@ -80,6 +81,11 @@ test('only exact known model IDs receive reference capabilities and unknown defa
   assert.equal(model('deepseek-v4-flash').effortSource, 'reference')
 })
 
+test('context presets are fixed fractions of the validated model capacity', () => {
+  assert.deepEqual(contextPresets({ id: 'large', images: false, context: 128000 }), [96000, 64000, 32000])
+  assert.deepEqual(contextPresets({ id: 'small', images: false, context: 8192 }), [])
+  assert.ok(contextPresets({ id: 'unknown', images: false }).every(value => value >= 8192))
+})
 test('the UI cap and auto-compaction point match the native DSH preset on every pinned route', async () => {
   const { modelLimits, compaction } = await import(new URL('../runtime/presets.mjs', import.meta.url).href)
   const { thresholdRatio, headroomTokens } = compaction().config
