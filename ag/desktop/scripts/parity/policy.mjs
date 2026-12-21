@@ -2123,7 +2123,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         '../src/native/context.css': '89b9b27d5b7a80df6dde3b6ba7db177c542b01c419130ed216bcc2e5967815ba',
         'runtime.mjs': '1b06493d4ed7fe9830dde62897512be8410cb7f680716d561b46b9fa303a93fa',
         'project-directory.mjs': '0c817e941f801bea0e7f6cb3af502ad7cd69fc276b46954897be6db1070f5ec2',
-        'ui-copy.mjs': '8d77d62bbea2d0412b8e16d0046ca7dd0134a7d5f87485a88df3141537d873e1',
+        'ui-copy.mjs': '1f5f387d570c6e34a7944649081f289d9ceb7eba632b908786315f8d16230389',
         'approval-ui.mjs': 'cfd16ea99eb8b11c1d41751620035fc78272b9785e985217438c939214703b9e',
         // The two glyph factories and identity generator share the Strike catalogue.
         'indicator-ui.mjs': '302850ba38758b9cb5d6e8ab58824c874ad5c1ed3b6deeb732fe39c130641405',
