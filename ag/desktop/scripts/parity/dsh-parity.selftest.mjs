@@ -1910,14 +1910,8 @@ test('joined saved app copy changes only the two approved fields in each locale'
       ok(check(updated.replace(value, m.gone[i])).includes('MOD-MARKER-MISSING'))
       ok(check(updated + value, source + m.gone[i]).includes('MOD-DERIVATION'))
     }
-    for (const [doc, stale] of [
-      ['DETAIL.zh.md', '2a87ead43a3351a5566c5015c14ff7820a9c9946e6e329bcc135ff7aeb18dac6'],
-      ['DETAIL.md', '61c02fc1371c0f239299699aa3cada5016f97729149f9d8f7be30bd4ff3bf101']
-    ]) {
-      const guide = p.mods.find(r => r.id === 'guide:cua-bundle:' + doc)
-      const old = { ...tree('Previous instruction\n'), sha: () => stale }
-      eq(P.verifyMods({ mods: [guide] }, old, null).findings.map(f => f.code), ['MOD-AG-PIN'])
-    }
+    // DSH 0.3.0-rc.4 retired the Computer use bundle and its detail page. No guide rendering remains pinned.
+    ok(!p.mods.some(r => r.id.startsWith('guide:cua-bundle:')))
   }
 })
 test('joined lazy SQLite dependency requires the reviewed operation and a usable transaction API', () => {

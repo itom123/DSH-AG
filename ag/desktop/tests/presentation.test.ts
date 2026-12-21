@@ -214,7 +214,7 @@ test('native sign inventory follows every pinned product icon and file class', a
     new Set(Object.keys(files)),
     new Set(Array.from(types.matchAll(/\| '([^']+)'/g), m => m[1]))
   )
-  assert.equal(new Set(Object.values(plugins)).size, 21)
+  assert.equal(new Set(Object.values(plugins)).size, 20)
   const sheet = iconSheet()
   for (const key of new Set(icons))
     for (const weight of ['regular', 'medium']) {

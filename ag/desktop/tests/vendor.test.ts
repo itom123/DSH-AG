@@ -19,7 +19,7 @@ const { patchAnimatorFile, serviced } = await import(
 const vendor = fileURLToPath(new URL('../node_modules/@deepseek-ai/', import.meta.url))
 
 test('all compact official guides keep the original non-image documentation in both languages', async () => {
-  assert.equal(Object.keys(routes).length, 15)
+  assert.equal(Object.keys(routes).length, 14)
   for (const key of Object.keys(routes)) {
     for (const [index, file] of ['DETAIL.zh.md', 'DETAIL.md'].entries()) {
       const source = await readFile(join(vendor, 'dsh-' + key, 'docs', file), 'utf8')
@@ -140,7 +140,7 @@ test('native computer-use staging pins and services the supported assemblies wit
         verbatimSymlinks: true
       })
       const verified = verifyMacHelper(folder)
-      assert.equal(verified.version, '0.3.0-rc.1')
+      assert.equal(verified.version, '0.3.0-rc.3')
       assert.equal(verified.team, 'NAN929V4UM')
       assert.match(verified.bundle, /^[a-f0-9]{64}$/)
       await writeFile(join(target, 'cua-helper.json'), '{}')

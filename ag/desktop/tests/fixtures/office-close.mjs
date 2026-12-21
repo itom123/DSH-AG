@@ -9,7 +9,7 @@ import { Script } from 'node:vm'
 // Execute only the pinned lifecycle code. No module loader, native bindings, real clocks or I/O in the fixture.
 const desktop = new URL('../../', import.meta.url)
 const pin = JSON.parse(readFileSync(new URL('scripts/dsh-sources.json', desktop)))
-assert.equal(pin.ref, 'bb6cdc38265d7e445b9ae6e18ff025cc918a9b87')
+assert.equal(pin.ref, '22a53e17f6b4c38096bfa655da76c46f2f9887b3')
 
 function source(file, digest) {
   const data = readFileSync(new URL('node_modules/@deepseek-ai/' + file, desktop))
@@ -37,7 +37,7 @@ const frames = source(
 )
 const renderer = source(
   'dsh-frame-forwarding/lib/client.js',
-  '8ef64520d1bfc3ec75be30bc5e7ed33fcf1de996769de425b939994abdcdf323'
+  '25c5a33c88ae7a647bbea13c5e8f4641a997481114d287e5e90f2f39d058a543'
 )
 const editor = source(
   'libreoffice-kit/lib/editor.js',

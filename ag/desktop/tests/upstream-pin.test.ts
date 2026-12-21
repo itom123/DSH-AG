@@ -97,3 +97,12 @@ test('materialize rejects an offline cache with no archive', async t => {
   const { root, spec } = await fixture(t)
   await assert.rejects(materialize(join(root, 'empty'), spec, offline), /Offline build needs/)
 })
+
+// scripts/primary.mjs stages the Office runtime under the release commit. The
+// unpackaged runtime must look for the same directory.
+test('the development Office runtime path follows the release pin', async () => {
+  const release = JSON.parse(await readFile(new URL('../scripts/dsh-sources.json', import.meta.url), 'utf8'))
+  const paths = await readFile(new URL('../runtime/paths.mjs', import.meta.url), 'utf8')
+  const layouts = [...paths.matchAll(/'primary-([a-f0-9]+)'/g)].map(match => match[1])
+  assert.deepEqual(layouts, [release.ref.slice(0, 12)])
+})
