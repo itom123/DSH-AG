@@ -1,0 +1,816 @@
+/* One shared grid for local sources, active links and native connectors. */
+.ag-settings.ag-tools {
+  padding-top: 0;
+  container-name: ag-tools;
+  --ag-tool-height: max(58px, calc(2.8 * var(--ag-vi-control-size) + 19px));
+  font: var(--ag-vi-control-weight) var(--ag-vi-control-size)/var(--ag-vi-control-line) var(--ag-vi-font);
+}
+.ag-tools
+  :where(
+    .ag-tool-head,
+    .ag-tool-controls,
+    .ag-tool-selection,
+    .ag-tool-set header,
+    .ag-tool-row,
+    .ag-tool-tabs,
+    .ag-tool-title,
+    .ag-tool-actions,
+    .ag-tool-location
+  ) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ag-tools :is(.ag-tool-head, .ag-tool-set header, .ag-tool-location) {
+  justify-content: space-between;
+}
+.ag-tools .ag-visual-tools .ag-tool-row .ag-tool-title strong {
+  flex: 0 0 8ch;
+}
+.ag-tools .ag-visual-tools .ag-tool-row .ag-tool-title span {
+  max-width: none;
+}
+.ag-tools .ag-visual-tools .ag-visual-group {
+  display: grid;
+  gap: 7px;
+  padding: 13px 0;
+}
+.ag-tools .ag-visual-list {
+  display: grid;
+  grid-template-columns: minmax(5em, auto) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 12px;
+  font-size: var(--ag-vi-hint-size);
+  overflow-wrap: anywhere;
+}
+.ag-visual-list > span:first-child {
+  color: var(--ag-vi-quiet);
+}
+.ag-visual-list summary {
+  cursor: pointer;
+  color: var(--ag-vi-ink);
+}
+.ag-visual-tools > p {
+  margin: 10px 0;
+}
+/* One primary action. Status and errors stay beside it, in text. */
+.ag-tools .ag-image-access p {
+  margin: 4px 0 0;
+}
+.ag-tools .ag-image-access .ag-tool-controls {
+  margin: 10px 0;
+}
+.ag-tools .ag-image-access .ag-tool-controls button {
+  white-space: normal;
+  max-width: 100%;
+}
+.ag-tools .ag-image-access .ag-pairing-code {
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+@container ag-tools (width < 28em) {
+  .ag-tools .ag-tool-tabs {
+    column-gap: 9px;
+    row-gap: 0;
+  }
+  .ag-tools .ag-tool-tabs button {
+    white-space: nowrap;
+  }
+  .ag-tools .ag-tool-tabs:has(:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex: 1;
+  }
+}
+
+.ag-tool-head {
+  min-height: 48px;
+  border-bottom: 1px solid var(--ag-vi-rule);
+  margin-bottom: 10px;
+}
+.ag-tools .ag-tool-tabs {
+  gap: clamp(14px, 4.6cqi, 26px);
+  flex-wrap: wrap;
+}
+.ag-tools .ag-tool-tabs button {
+  padding: 8px 0;
+  min-height: 48px;
+  font-size: var(--ag-vi-control-size);
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--ag-vi-quiet);
+}
+.ag-tools .ag-tool-tabs button:hover {
+  background: none;
+  color: var(--ag-vi-ink);
+}
+.ag-tools .ag-tool-tabs [aria-pressed='true'] {
+  border-color: var(--ag-vi-ink);
+  color: var(--ag-vi-ink);
+  font-weight: 650;
+}
+.ag-tools .ag-service-choices {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+}
+.ag-tools .ag-service-choices section {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+.ag-tools .ag-service-choices section > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ag-tools .ag-service-choices button {
+  min-height: var(--ag-vi-common-hit);
+  height: auto;
+  white-space: normal;
+}
+.ag-tool-intro {
+  min-height: 26px;
+  margin-bottom: 10px;
+}
+.ag-tool-controls {
+  flex-wrap: wrap;
+  margin: 0 0 16px;
+}
+.ag-tools .ag-tool-controls label {
+  display: flex;
+  align-items: center;
+  gap: var(--ag-vi-space-8);
+  box-sizing: border-box;
+  flex: 1 1 142px;
+  min-width: 115px;
+  padding: var(--ag-vi-space-8) var(--ag-vi-space-12);
+  border: 1px solid var(--ag-vi-edge);
+  color: var(--ag-vi-ink);
+  min-height: var(--ag-vi-control-min-height);
+}
+.ag-tool-controls label:focus-within {
+  border-color: var(--ag-vi-ink);
+  outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
+  outline-offset: var(--ag-vi-focus-offset);
+}
+.ag-tool-controls :is(input, select) {
+  color: var(--ag-vi-ink);
+  font: inherit;
+  background: var(--ag-vi-paper);
+  border-radius: 0;
+}
+.ag-tool-controls label input[type='search'] {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: var(--ag-vi-control-size);
+}
+.ag-tool-controls select {
+  border-color: var(--ag-vi-edge);
+  width: clamp(105px, 24cqi, 166px);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.ag-tool-controls > button {
+  flex-shrink: 0;
+}
+.ag-tools .ag-icon-tool {
+  min-width: var(--ag-vi-field-height);
+  width: var(--ag-vi-field-height);
+  padding: 4px;
+}
+.ag-tools .ag-tool-head .ag-icon-tool {
+  border-color: transparent;
+}
+.ag-tools :is(.ag-tool-location, .ag-tool-selection) {
+  gap: 6px;
+  flex-wrap: wrap;
+  padding-block: 6px;
+  border-bottom: 1px solid var(--ag-vi-rule);
+}
+.ag-tools .ag-tool-location span {
+  overflow-wrap: anywhere;
+}
+.ag-tools .ag-tool-selection {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  background: var(--ag-vi-paper);
+  border-color: var(--ag-vi-ink);
+}
+.ag-tool-selection span {
+  flex: 1;
+}
+/* The staged-change bar: the count, Cancel and Apply on one line, the review note below. */
+.ag-tools .ag-tool-selection p {
+  flex: 1 0 100%;
+}
+/* Settings → Tools → Images: a group's status, then its one action, on the title line. */
+.ag-tools .ag-visual-group .ag-tool-title button {
+  flex: none;
+  white-space: normal;
+}
+.ag-tools .ag-visual-group > p[role='alert'] {
+  margin: 0;
+}
+/* One quiet line under a section: what was left out on this platform, or what a list means. */
+.ag-tools .ag-environment-hint {
+  margin-block: var(--ag-vi-space-8) 0;
+}
+.ag-tools .ag-tool-set > header + .ag-environment-hint {
+  margin-block: 0 var(--ag-vi-space-8);
+}
+.ag-tools :is(.ag-tool-set header, .ag-tool-location) button:not(.ag-primary) {
+  padding-inline: 4px;
+  font-size: var(--ag-vi-hint-size);
+  border: none;
+  color: var(--ag-vi-ink);
+}
+.ag-tools .ag-tool-set {
+  margin-top: 16px;
+}
+.ag-tools .ag-tool-set + .ag-tool-set {
+  margin-top: var(--ag-vi-space-24);
+}
+.ag-tools .ag-tool-set header {
+  min-height: var(--ag-vi-control-min-height);
+  margin-bottom: var(--ag-vi-space-8);
+}
+.ag-tools .ag-tool-set header {
+  min-height: var(--ag-vi-control-min-height);
+  flex-wrap: wrap;
+  margin-bottom: var(--ag-vi-space-8);
+}
+.ag-tools .ag-tool-set h3 {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 9px;
+}
+.ag-tools .ag-tool-set :is(small, .ag-tool-title span) {
+  font-size: var(--ag-vi-hint-size);
+  color: var(--ag-vi-quiet);
+  font-weight: 400;
+}
+.ag-tool-set ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  border-top: 1px solid var(--ag-vi-rule);
+}
+.ag-tool-set li {
+  border-bottom: 1px solid var(--ag-vi-rule);
+  padding: 0;
+  margin: 0;
+}
+.ag-tools .ag-tool-row {
+  min-height: max(var(--ag-tool-height), var(--ag-vi-choice-minimum));
+  box-sizing: border-box;
+  gap: var(--ag-vi-space-8);
+  padding: var(--ag-vi-space-8) var(--ag-vi-space-12);
+}
+.ag-tool-symbol,
+.ag-tool-row input[type='checkbox'] {
+  width: 16px;
+  flex: none;
+  height: 16px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+/* checks.css provides checked/mixed glyphs and leaves system checks native
+   in forced colours. Avoid a second indicator under that check. */
+.ag-tool-symbol {
+  color: var(--ag-vi-quiet);
+}
+.ag-tool-row :is(.ag-tool-main, .ag-tool-title) {
+  flex: 1;
+  min-width: 0;
+}
+.ag-tool-title :is(strong, span, small) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.ag-tools .ag-tool-title small,
+.ag-tools .ag-visual-group .ag-tool-title strong {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.ag-tool-title strong {
+  font-weight: var(--ag-vi-control-weight);
+  font-size: var(--ag-vi-control-size);
+}
+.ag-tool-title span {
+  max-width: 34%;
+}
+.ag-tool-title small {
+  margin-inline-start: auto;
+}
+.ag-tools .ag-tool-set small:is([data-state='ready'], [data-state='connected']) {
+  color: var(--ag-vi-ok);
+}
+.ag-tools .ag-tool-set small[data-state='running'] {
+  color: var(--ag-vi-ongoing);
+}
+.ag-tools .ag-tool-set small:is([data-state='failed'], [data-state='disconnected']),
+.ag-tools [role='alert'],
+.ag-tools button.ag-tool-info[data-trouble='true'] {
+  color: var(--ag-vi-fail);
+}
+/* Environment: the same rows as tools, a pending state that does not rely on colour, and the
+   running engine's names and counts in one two-column list. Only a refused or failed part of a
+   fact takes the critical colour: names that did pass keep the ink. */
+.ag-environment > p {
+  margin: 10px 0;
+  font-size: var(--ag-vi-hint-size);
+  color: var(--ag-vi-quiet);
+}
+.ag-environment > p:is([role='note'], [role='status']) {
+  color: var(--ag-vi-ink);
+}
+.ag-tools .ag-tool-set small[data-state='pending'] {
+  color: var(--ag-vi-ink);
+  font-weight: 600;
+}
+.ag-environment-facts {
+  display: grid;
+  margin: 0;
+  border-top: 1px solid var(--ag-vi-rule);
+  font-size: var(--ag-vi-hint-size);
+}
+.ag-environment-facts div {
+  display: grid;
+  grid-template-columns: minmax(7em, 28%) minmax(0, 1fr);
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--ag-vi-rule);
+}
+.ag-environment-facts dt {
+  color: var(--ag-vi-quiet);
+}
+.ag-environment-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.ag-environment-facts dd [data-trouble='true'] {
+  color: var(--ag-vi-fail);
+}
+@container ag-tools (width < 28em) {
+  .ag-environment-facts div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+.ag-tools button.ag-tool-info {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: left;
+  padding: 0;
+  min-height: var(--ag-vi-compact-hit);
+  margin: 1px 0 0;
+  color: var(--ag-vi-quiet);
+  font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size)/var(--ag-vi-hint-line) var(--ag-vi-font);
+  border: none;
+}
+.ag-tools button.ag-tool-info:hover {
+  background: transparent;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ag-tool-expanded {
+  padding: 10px 12px;
+  background: var(--ag-vi-plane);
+  overflow-wrap: anywhere;
+}
+.ag-tool-expanded span {
+  font-weight: 600;
+}
+.ag-tool-actions:empty {
+  display: none;
+}
+.ag-tools .ag-tool-actions {
+  flex: none;
+  gap: 4px;
+}
+body .ag-tools button.ag-tool-switch[aria-checked] {
+  background: transparent;
+}
+.ag-tools button.ag-tool-more {
+  width: 100%;
+  border: none;
+  background: var(--ag-vi-plane);
+  margin-top: 5px;
+}
+@container ag-tools (min-width:34em) {
+  .ag-tools .ag-tool-controls[data-for='mcp'] {
+    display: grid;
+    grid-template-columns: minmax(100px, 1fr) minmax(98px, 21%) auto auto;
+  }
+  .ag-tools .ag-tool-controls[data-for='mcp'] select {
+    width: 100%;
+  }
+  .ag-tools .ag-tool-controls[data-for='mcp'] button {
+    padding-inline: 7px;
+  }
+}
+.ag-tools .ag-tool-switch {
+  box-sizing: border-box;
+  min-width: var(--ag-vi-control-min-height);
+  min-height: var(--ag-vi-control-min-height);
+  padding: var(--ag-vi-space-4);
+  border: 0;
+  justify-content: center;
+}
+.ag-tool-switch span {
+  position: relative;
+  width: calc(var(--ag-vi-icon-seat) + var(--ag-vi-space-4));
+  height: calc(var(--ag-vi-icon) + var(--ag-vi-space-4));
+  box-sizing: border-box;
+  border: var(--ag-vi-rule-width) solid var(--ag-vi-edge);
+  display: flex;
+  align-items: center;
+  padding: calc(var(--ag-vi-rule-width) * 3);
+  background: var(--ag-vi-paper);
+  transition: border-color var(--ag-vi-motion-check) var(--ag-vi-ease-in);
+}
+.ag-tool-switch span::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(var(--ag-vi-space-4) + var(--ag-vi-rule-width) * 4);
+  width: var(--ag-vi-focus-width);
+  height: var(--ag-vi-space-8);
+  background: var(--ag-vi-paper);
+  opacity: 0;
+  transition: opacity var(--ag-vi-motion-check) var(--ag-vi-ease-in);
+}
+.ag-tool-switch span::after {
+  content: '';
+  display: block;
+  width: calc(var(--ag-vi-icon) - var(--ag-vi-space-4) / 2);
+  height: calc(var(--ag-vi-icon) - var(--ag-vi-space-4) / 2);
+  background: var(--ag-vi-ink);
+  transition:
+    background-color var(--ag-vi-motion-check) var(--ag-vi-ease-in),
+    transform var(--ag-vi-motion-check) var(--ag-vi-ease-in);
+}
+.ag-tool-switch[aria-checked='true'] span {
+  background: var(--ag-vi-ink);
+  border-color: var(--ag-vi-ink);
+}
+.ag-tool-switch[aria-checked='true'] span::before {
+  opacity: 1;
+}
+.ag-tool-switch[aria-checked='true'] span::after {
+  background: var(--ag-vi-paper);
+  transform: translateX(calc(var(--ag-vi-space-4) * 4));
+}
+.ag-tool-switch:not(:disabled):not([aria-disabled='true']):is(:hover, :active) span::after {
+  background: var(--ag-vi-state-hover-surface);
+}
+.ag-tool-switch:not(:disabled):not([aria-disabled='true']):active[aria-checked='true'] span::after {
+  background: var(--ag-vi-state-press-surface);
+}
+.ag-tool-switch:disabled span,
+.ag-tool-switch[aria-disabled='true'] span {
+  border-color: var(--ag-vi-disabled);
+}
+.ag-tool-switch:disabled span::after,
+.ag-tool-switch[aria-disabled='true'] span::after {
+  background: var(--ag-vi-disabled);
+}
+.ag-tool-switch[aria-checked='true']:is(:disabled, [aria-disabled='true']) span {
+  background: var(--ag-vi-disabled);
+}
+.ag-tool-switch[aria-checked='true']:is(:disabled, [aria-disabled='true']) span::before {
+  background: var(--ag-vi-paper);
+  opacity: 1;
+}
+.ag-tool-switch[aria-checked='true']:is(:disabled, [aria-disabled='true']) span::after {
+  background: var(--ag-vi-paper);
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .ag-tool-switch span,
+  .ag-tool-switch span::before,
+  .ag-tool-switch span::after {
+    transition: none;
+  }
+}
+.ag-tools .ag-tool-empty {
+  padding: 25px 0;
+  border-top: 1px solid var(--ag-vi-rule);
+}
+@container ag-tools (width < 34em) {
+  .ag-tools .ag-tool-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ag-tools .ag-tool-controls[data-for='skill'] label {
+    grid-column: span 2;
+  }
+  .ag-tools .ag-tool-controls select {
+    width: 100%;
+    min-width: 0;
+  }
+  .ag-tools .ag-tool-controls :is(button, select) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    padding-inline: 5px;
+  }
+  .ag-tools .ag-tool-controls label {
+    min-width: 0;
+  }
+  .ag-tools .ag-tool-row {
+    gap: 8px;
+  }
+  .ag-tools .ag-tool-row .ag-tool-symbol {
+    display: none;
+  }
+  .ag-tools .ag-tool-title {
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .ag-tools .ag-tool-row .ag-tool-title span {
+    display: none;
+  }
+  .ag-tool-actions .ag-icon-tool {
+    width: 28px;
+    min-width: var(--ag-vi-compact-hit);
+  }
+  .ag-tools .ag-tool-tabs {
+    gap: 10px;
+  }
+  .ag-tools .ag-tool-tabs button {
+    font-size: var(--ag-vi-hint-size);
+    min-height: 38px;
+  }
+}
+/* Global instructions reuse the tools grid; the order list stays plain text. */
+.ag-instructions .ag-tool-head {
+  align-items: flex-start;
+}
+.ag-instructions .ag-tool-head p {
+  margin: 0;
+}
+.ag-instructions .ag-instruction-order {
+  margin: 0;
+  padding: 6px 0 0 1.5em;
+  font-size: var(--ag-vi-hint-size);
+}
+.ag-tool-set .ag-instruction-order li {
+  border: 0;
+  padding: 2px 0;
+}
+.ag-instructions .ag-instruction-note {
+  margin: 8px 0 0;
+  font-size: var(--ag-vi-hint-size);
+  color: var(--ag-vi-quiet);
+}
+
+/* Only an explicit /image has an extra dock. Align with the native input. */
+.ag-picture-dock {
+  container: ag-picture / inline-size;
+  width: min(var(--dsh-composer-card-max-width, 880px), calc(100% - 32px));
+  margin: 0 auto;
+}
+.ag-picture-bar {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size)/var(--ag-vi-hint-line) var(--ag-vi-font);
+  font-variant-numeric: tabular-nums;
+  color: var(--ag-vi-quiet);
+  padding: 2px 0 4px;
+}
+.ag-picture-bar :is(select, button) {
+  min-inline-size: 0;
+  border-radius: 0;
+  background: var(--ag-vi-paper);
+  border: 1px solid var(--ag-vi-edge);
+  color: var(--ag-vi-ink);
+  padding-inline: 7px;
+  min-height: var(--ag-vi-field-height);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  font: inherit;
+}
+.ag-picture-bar button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.ag-picture-bar button:first-child {
+  max-width: 29%;
+  border-color: transparent;
+}
+.ag-picture-bar svg {
+  width: var(--ag-vi-icon);
+  height: var(--ag-vi-icon);
+  flex: none;
+}
+.ag-picture-bar span {
+  min-width: 0;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.ag-picture-bar [role='status'] {
+  margin-inline-start: auto;
+  padding-inline: 4px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  flex: 0 1 auto;
+}
+.ag-picture-bar [data-warning='true'] {
+  color: var(--ag-vi-fail);
+}
+.ag-picture-bar :is(button, select):hover {
+  border-color: var(--ag-vi-ink);
+}
+.ag-picture-bar :is(button, select):focus-visible {
+  outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
+  outline-offset: -2px;
+}
+.ag-picture-bar [aria-label]:is(select) {
+  max-width: min(36%, 245px);
+}
+@container ag-picture (width < 565px) {
+  .ag-picture-bar {
+    flex-wrap: wrap;
+  }
+  .ag-picture-bar button:first-child {
+    flex: 0 1 auto;
+    max-width: 100%;
+  }
+  .ag-picture-bar [role='status'][data-warning='false'] {
+    flex-basis: 100%;
+  }
+  .ag-picture-bar[data-ready='true'] select {
+    flex: 1 1 8em;
+  }
+  .ag-picture-bar[data-ready='true'] [aria-label]:is(select) {
+    max-width: none;
+  }
+  .ag-picture-bar [data-warning='true'] {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+@container ag-picture (width < 350px) {
+  .ag-picture-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ag-picture-bar button,
+  .ag-picture-bar [role='status'] {
+    grid-column: 1 / -1;
+    margin-inline-start: 0;
+  }
+}
+
+/* VI-00096–103, VI-00126–128. Use the manager's actual release, approval,
+   connector and failure states. Never style provider artwork as AG icons. */
+body .ag-tools .ag-tool-set > header h3,
+body [data-install-approval] > h3 {
+  color: var(--ag-vi-ink);
+  font: var(--ag-vi-section-weight) var(--ag-vi-section-size)/var(--ag-vi-section-line) var(--ag-vi-font);
+}
+body .ag-tools .ag-tool-title,
+body .ag-tools .ag-tool-main {
+  line-height: var(--ag-vi-control-line);
+}
+body .ag-tools .ag-tool-title small,
+body .ag-tools :is(.ag-tool-intro, .ag-tool-expanded, .ag-environment, .ag-image-access) p {
+  font-size: var(--ag-vi-hint-size);
+  line-height: var(--ag-vi-hint-line);
+}
+body .ag-tools .ag-tool-info[aria-expanded='true'] {
+  color: var(--ag-vi-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+body .ag-tools .ag-tool-tabs [aria-pressed='true'] {
+  border-bottom: 2px solid var(--ag-vi-ink);
+}
+body .ag-tools :is(.ag-tool-actions, .ag-tool-selection) button {
+  min-height: var(--ag-vi-common-hit);
+}
+body .ag-tools [data-ag-paused],
+body [data-install-approval] {
+  padding: 12px 16px;
+  color: var(--ag-vi-warn);
+  background: var(--ag-vi-warn-paper);
+  border: 0;
+  border-inline-start: 2px solid var(--ag-vi-warn);
+  border-radius: 0;
+  overflow-wrap: anywhere;
+}
+body [data-install-approval] :is(p, li) {
+  color: var(--ag-vi-ink);
+  font: var(--ag-vi-body-weight) var(--ag-vi-body-size)/var(--ag-vi-body-line) var(--ag-vi-font);
+  overflow-wrap: anywhere;
+}
+body [data-install-approval] button,
+body [data-client-sync-failure] button,
+body [data-plugin-panel] [class*='_failureRetry'] {
+  min-height: var(--ag-vi-common-hit);
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+body [data-plugin-panel] :is([data-market-entry], [data-plugin-package], [data-plugin-item]) {
+  border-radius: 0;
+  border-color: var(--ag-vi-rule);
+}
+body [data-plugin-panel] :is([data-plugin-source], [data-plugin-scope], [data-plugin-status]),
+body [data-connector-page] p,
+body [data-custom-server-page] label {
+  font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size)/var(--ag-vi-hint-line) var(--ag-vi-font);
+  overflow-wrap: anywhere;
+}
+body
+  :is([data-connector-page], [data-custom-server-page])
+  :is(input:not([type='checkbox'], [type='radio']), select) {
+  min-height: var(--ag-vi-field-height);
+  border-color: var(--ag-vi-edge);
+  border-radius: 0;
+  color: var(--ag-vi-ink);
+  background: var(--ag-vi-paper);
+}
+body .ag-tools p[role='alert'],
+body .ag-visual-tools .ag-image-access p[role='alert'],
+body
+  :is([data-client-sync-failure], [data-plugin-panel], [data-connector-page], [data-custom-server-page])
+  [role='alert'],
+body [data-plugin-runtime-error] {
+  color: var(--ag-vi-fail);
+  background: var(--ag-vi-bad-paper);
+  border-inline-start: 2px solid var(--ag-vi-fail);
+  padding: 8px 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+body
+  :is(
+    .ag-tools,
+    [data-connector-page],
+    [data-custom-server-page],
+    [data-install-approval],
+    [data-client-sync-failure]
+  )
+  :is(button, summary, select):focus-visible {
+  outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
+  outline-offset: var(--ag-vi-focus-offset);
+}
+@container ag-tools (width < 24em) {
+  .ag-tools .ag-tool-row,
+  .ag-tools .ag-tool-row .ag-tool-actions {
+    flex-wrap: wrap;
+  }
+  .ag-tools .ag-tool-row .ag-tool-main {
+    flex-basis: 12em;
+  }
+  .ag-tools .ag-tool-row .ag-tool-actions {
+    max-width: 100%;
+    margin-inline-start: auto;
+  }
+}
+@media (forced-colors: active) {
+  .ag-tool-switch span {
+    background: Canvas;
+    border-color: ButtonText;
+    forced-color-adjust: none;
+  }
+  .ag-tool-switch span::before {
+    background: Canvas;
+  }
+  .ag-tool-switch span::after {
+    background: ButtonText;
+  }
+  .ag-tool-switch[aria-checked='true'] span {
+    background: ButtonText;
+    border-color: ButtonText;
+  }
+  .ag-tool-switch[aria-checked='true'] span::before {
+    background: Canvas;
+  }
+  .ag-tool-switch[aria-checked='true'] span::after {
+    background: Canvas;
+  }
+  body .ag-tools .ag-tool-tabs [aria-pressed='true'] {
+    border-color: Highlight;
+  }
+}

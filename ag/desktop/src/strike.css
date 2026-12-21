@@ -1,0 +1,341 @@
+/* Strike A.1 · VI-00114, VI-00135, VI-00150. One scope per renderer:
+   document root, DSH body (its preferences live there), or Studio host.
+   Keep palette roles separate even when two values happen to match. */
+:root {
+  --ag-vi-paper: #ffffff;
+  --ag-vi-ink: #000000;
+  --ag-vi-quiet: #505050;
+  --ag-vi-plane: #f5f5f5;
+  --ag-vi-rule: #d6d6d6;
+  --ag-vi-edge: #737373;
+  --ag-vi-over: #eeeeee;
+  --ag-vi-press: #dedede;
+  --ag-vi-chosen: #fff0dc;
+  --ag-vi-focus: #000000;
+  --ag-vi-action: #000000;
+  --ag-vi-on-action: #ffffff;
+  --ag-vi-action-over: #252525;
+  --ag-vi-action-press: #404040;
+  --ag-vi-disabled: #575757;
+  --ag-vi-link: #005f59;
+  --ag-vi-visited: #573978;
+  --ag-vi-ok: #005e51;
+  --ag-vi-good-paper: #e4f5ef;
+  --ag-vi-warn: #7d4400;
+  --ag-vi-warn-paper: #fff1df;
+  --ag-vi-fail: #9c0018;
+  --ag-vi-bad-paper: #fce8eb;
+  --ag-vi-run: #000000;
+  --ag-vi-connect: #2a9d8f;
+  --ag-vi-usage: #6a4c93;
+  --ag-vi-apps: #f9a03f;
+  --ag-vi-money: #e84a5f;
+  --ag-vi-system: #adb2b8;
+  --ag-vi-tools: #a78bfa;
+  --ag-vi-messages: #4d93f8;
+  --ag-vi-ongoing: #00774d;
+  --ag-vi-complete: #606060;
+  --ag-vi-failure: #a1001c;
+  --ag-vi-select-bg: #000000;
+  --ag-vi-select-ink: #ffffff;
+  --ag-vi-cursor: #000000;
+  --ag-vi-overlay: #dedede;
+  --ag-vi-paper-edge: #ffffff;
+}
+:root.dark,
+body[data-ds-dark-theme] {
+  --ag-vi-paper: #000000;
+  --ag-vi-ink: #ffffff;
+  --ag-vi-quiet: #b0b0b0;
+  --ag-vi-plane: #101010;
+  --ag-vi-rule: #363636;
+  --ag-vi-edge: #919191;
+  --ag-vi-over: #191919;
+  --ag-vi-press: #282828;
+  --ag-vi-chosen: #31200d;
+  --ag-vi-focus: #ffffff;
+  --ag-vi-action: #ffffff;
+  --ag-vi-on-action: #000000;
+  --ag-vi-action-over: #dcdcdc;
+  --ag-vi-action-press: #c9c9c9;
+  --ag-vi-disabled: #adadad;
+  --ag-vi-link: #77ded0;
+  --ag-vi-visited: #d8b5ff;
+  --ag-vi-ok: #68debe;
+  --ag-vi-good-paper: #092821;
+  --ag-vi-warn: #ffbe68;
+  --ag-vi-warn-paper: #301b08;
+  --ag-vi-fail: #ff96a1;
+  --ag-vi-bad-paper: #391118;
+  --ag-vi-run: #ffffff;
+  --ag-vi-connect: #2a9d8f;
+  --ag-vi-usage: #8a6cbb;
+  --ag-vi-apps: #dc8227;
+  --ag-vi-money: #e84a5f;
+  --ag-vi-system: #adb2b8;
+  --ag-vi-tools: #a78bfa;
+  --ag-vi-messages: #4d93f8;
+  --ag-vi-ongoing: #67d99d;
+  --ag-vi-complete: #a6a6a6;
+  --ag-vi-failure: #ff8997;
+  --ag-vi-select-bg: #ffffff;
+  --ag-vi-select-ink: #000000;
+  --ag-vi-cursor: #ffffff;
+  --ag-vi-overlay: #242424;
+  --ag-vi-paper-edge: #000000;
+}
+@media (forced-colors: active) {
+  :root,
+  :root.dark,
+  body[data-ds-dark-theme] {
+    --ag-vi-paper: Canvas;
+    --ag-vi-ink: CanvasText;
+    --ag-vi-quiet: CanvasText;
+    --ag-vi-plane: Canvas;
+    --ag-vi-rule: CanvasText;
+    --ag-vi-edge: ButtonText;
+    --ag-vi-over: Canvas;
+    --ag-vi-press: Canvas;
+    --ag-vi-chosen: Canvas;
+    --ag-vi-focus: Highlight;
+    --ag-vi-action: ButtonText;
+    --ag-vi-on-action: ButtonFace;
+    --ag-vi-action-over: ButtonText;
+    --ag-vi-action-press: ButtonText;
+    --ag-vi-disabled: GrayText;
+    --ag-vi-link: LinkText;
+    --ag-vi-visited: VisitedText;
+    --ag-vi-ok: CanvasText;
+    --ag-vi-good-paper: Canvas;
+    --ag-vi-warn: CanvasText;
+    --ag-vi-warn-paper: Canvas;
+    --ag-vi-fail: CanvasText;
+    --ag-vi-bad-paper: Canvas;
+    --ag-vi-run: CanvasText;
+    --ag-vi-connect: CanvasText;
+    --ag-vi-usage: CanvasText;
+    --ag-vi-apps: CanvasText;
+    --ag-vi-money: CanvasText;
+    --ag-vi-system: CanvasText;
+    --ag-vi-tools: CanvasText;
+    --ag-vi-messages: CanvasText;
+    --ag-vi-ongoing: CanvasText;
+    --ag-vi-complete: CanvasText;
+    --ag-vi-failure: CanvasText;
+    --ag-vi-select-bg: Highlight;
+    --ag-vi-select-ink: HighlightText;
+    --ag-vi-cursor: CanvasText;
+    --ag-vi-overlay: Canvas;
+    --ag-vi-paper-edge: Canvas;
+  }
+}
+
+/* Bridge existing AG surfaces without replacing the Studio font or artwork. */
+:root,
+:root.dark,
+body,
+html body[data-ds-dark-theme] {
+  --ag-paper: var(--ag-vi-paper);
+  --ag-paper-2: var(--ag-vi-plane);
+  --ag-ink: var(--ag-vi-ink);
+  --ag-secondary: var(--ag-vi-quiet);
+  --ag-surface: var(--ag-vi-plane);
+  --ag-line: var(--ag-vi-rule);
+  --ag-rule-strong: var(--ag-vi-edge);
+  --ag-rule: var(--ag-vi-ink);
+  --ag-zone-apps: var(--ag-vi-apps);
+  --ag-zone-observe: var(--ag-vi-usage);
+  --ag-zone-money: var(--ag-vi-money);
+  --ag-zone-connect: var(--ag-vi-connect);
+  --ag-tint-apps: var(--ag-vi-chosen);
+  --ag-good-ink: var(--ag-vi-ok);
+  --ag-crit-ink: var(--ag-vi-fail);
+  --ag-live: var(--ag-vi-ongoing);
+  --ag-warn: var(--ag-vi-warn);
+  --ag-warn-soft: var(--ag-vi-warn-paper);
+  --ag-ui-size: clamp(13px, var(--ag-vi-body-size), 22px);
+  --ag-hint-size: var(--ag-vi-hint-size);
+  --ag-field-height: var(--ag-vi-field-height);
+  --ag-marker-size: var(--ag-vi-status-square);
+}
+
+/* DSH publishes the active locale independently of the document language.
+   A shadow host inherits this value, including on live locale changes. */
+html[data-ag-locale='zh'],
+html:not([data-ag-locale]):lang(zh) {
+  --ag-vi-leading: 10px;
+}
+:root,
+body {
+  --ag-vi-font: var(--dsw-font-family, var(--ag-font));
+  --ag-vi-mono: var(--ds-font-family-code, var(--ag-font));
+  --ag-vi-delta: var(--dsh-content-font-delta, calc(var(--dsh-content-font-size, 14px) - 14px));
+  --ag-vi-code-delta: var(--dsh-code-font-delta, calc(var(--dsh-code-font-size, 11px) - 11px));
+  --ag-vi-display-size: calc(30px + var(--ag-vi-delta));
+  --ag-vi-display-line: calc(38px + var(--ag-vi-delta));
+  --ag-vi-display-weight: 650;
+  --ag-vi-page-size: calc(18px + var(--ag-vi-delta));
+  --ag-vi-page-line: calc(26px + var(--ag-vi-delta));
+  --ag-vi-page-weight: 650;
+  --ag-vi-section-size: calc(16px + var(--ag-vi-delta));
+  --ag-vi-section-line: calc(24px + var(--ag-vi-delta));
+  --ag-vi-section-weight: 600;
+  --ag-vi-question-size: calc(15px + var(--ag-vi-delta));
+  --ag-vi-question-line: calc(22px + var(--ag-vi-delta));
+  --ag-vi-question-weight: 650;
+  --ag-vi-body-size: calc(14px + var(--ag-vi-delta));
+  --ag-vi-body-line: calc(var(--ag-vi-body-size) + var(--ag-vi-leading, 9px));
+  --ag-vi-body-weight: 400;
+  /* Preserve the existing small-label floor, including Chinese captions. */
+  --ag-vi-control-size: max(12px, calc(13px + var(--ag-vi-delta)));
+  --ag-vi-control-line: calc(var(--ag-vi-control-size) + 7px);
+  --ag-vi-control-weight: 550;
+  --ag-vi-hint-size: max(12px, calc(12px + var(--ag-vi-delta)));
+  --ag-vi-hint-line: calc(var(--ag-vi-hint-size) + 6px);
+  --ag-vi-hint-weight: 450;
+  --ag-vi-code-size: calc(13px + var(--ag-vi-code-delta));
+  --ag-vi-code-line: calc(21px + var(--ag-vi-code-delta));
+  --ag-vi-code-weight: 450;
+  --ag-vi-amount-size: var(--ag-vi-page-size);
+  --ag-vi-amount-line: var(--ag-vi-page-line);
+  --ag-vi-amount-weight: 600;
+
+  --ag-vi-display-type: var(--ag-vi-display-weight) var(--ag-vi-display-size)/var(--ag-vi-display-line)
+    var(--ag-vi-font);
+  --ag-vi-page-type: var(--ag-vi-page-weight) var(--ag-vi-page-size)/var(--ag-vi-page-line) var(--ag-vi-font);
+  --ag-vi-section-type: var(--ag-vi-section-weight) var(--ag-vi-section-size)/var(--ag-vi-section-line)
+    var(--ag-vi-font);
+  --ag-vi-question-type: var(--ag-vi-question-weight) var(--ag-vi-question-size)/var(--ag-vi-question-line)
+    var(--ag-vi-font);
+  --ag-vi-body-type: var(--ag-vi-body-weight) var(--ag-vi-body-size)/var(--ag-vi-body-line) var(--ag-vi-font);
+  --ag-vi-control-type: var(--ag-vi-control-weight) var(--ag-vi-control-size)/var(--ag-vi-control-line)
+    var(--ag-vi-font);
+  --ag-vi-hint-type: var(--ag-vi-hint-weight) var(--ag-vi-hint-size)/var(--ag-vi-hint-line) var(--ag-vi-font);
+  --ag-vi-code-type: var(--ag-vi-code-weight) var(--ag-vi-code-size)/var(--ag-vi-code-line) var(--ag-vi-mono);
+  --ag-vi-amount-type: var(--ag-vi-amount-weight) var(--ag-vi-amount-size)/var(--ag-vi-amount-line)
+    var(--ag-vi-mono);
+
+  --ag-vi-icon: 16px;
+  --ag-vi-focus-width: 2px;
+  --ag-vi-focus-offset: 2px;
+  --ag-vi-status-square: 8px;
+  --ag-vi-compact-hit: max(28px, calc(28px + var(--ag-vi-delta)));
+  --ag-vi-common-hit: max(32px, calc(32px + var(--ag-vi-delta)));
+  --ag-vi-field-height: max(32px, calc(var(--ag-vi-body-size) + 18px));
+  --ag-vi-menu-row: max(34px, calc(34px + var(--ag-vi-delta)));
+  --ag-vi-choice-minimum: max(40px, calc(40px + var(--ag-vi-delta)));
+  --ag-vi-hover: 90ms;
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  :root,
+  body {
+    --ag-vi-hover: 0ms;
+  }
+}
+
+/* Approved VI foundation (2026-12-18 §§02–06). Existing Strike roles above
+   remain live until their consuming components migrate. */
+:root,
+body {
+  --ag-vi-type-page-size: max(1px, calc(16px + var(--ag-vi-delta)));
+  --ag-vi-type-page-line: round(up, calc(var(--ag-vi-type-page-size) * 24 / 16), 1px);
+  --ag-vi-type-page-weight: 600;
+  --ag-vi-type-section-size: max(1px, calc(14px + var(--ag-vi-delta)));
+  --ag-vi-type-section-line: round(up, calc(var(--ag-vi-type-section-size) * 20 / 14), 1px);
+  --ag-vi-type-section-weight: 600;
+  --ag-vi-type-body-size: max(1px, calc(14px + var(--ag-vi-delta)));
+  --ag-vi-type-body-line: round(up, calc(var(--ag-vi-type-body-size) * 22 / 14), 1px);
+  --ag-vi-type-body-weight: 400;
+  --ag-vi-type-control-size: max(1px, calc(13px + var(--ag-vi-delta)));
+  --ag-vi-type-control-line: round(up, calc(var(--ag-vi-type-control-size) * 18 / 13), 1px);
+  --ag-vi-type-control-weight: 500;
+  --ag-vi-type-hint-size: max(1px, calc(12px + var(--ag-vi-delta)));
+  --ag-vi-type-hint-line: round(up, calc(var(--ag-vi-type-hint-size) * 18 / 12), 1px);
+  --ag-vi-type-hint-weight: 400;
+  --ag-vi-type-code-size: 1em;
+  --ag-vi-type-code-line: 1lh;
+  --ag-vi-type-code-weight: 400;
+  --ag-vi-type-tracking: 0;
+  --ag-vi-space-4: 4px;
+  --ag-vi-space-8: 8px;
+  --ag-vi-space-12: 12px;
+  --ag-vi-space-16: 16px;
+  --ag-vi-space-24: 24px;
+  --ag-vi-space-32: 32px;
+  --ag-vi-rule-width: 1px;
+  --ag-vi-control-min-height: max(var(--ag-vi-space-32), calc(var(--ag-vi-type-body-size) + 18px));
+  --ag-vi-control-padding-inline: var(--ag-vi-space-12);
+  --ag-vi-control-icon-gap: var(--ag-vi-space-8);
+  --ag-vi-icon-seat: var(--ag-vi-space-32);
+  --ag-vi-icon-seat-compact: 28px;
+  --ag-vi-motion-immediate: 0ms;
+  --ag-vi-motion-hover: 100ms;
+  --ag-vi-motion-check: 120ms;
+  --ag-vi-motion-overlay-in: 160ms;
+  --ag-vi-motion-overlay-out: 100ms;
+  --ag-vi-motion-tooltip-delay: 500ms;
+  --ag-vi-motion-overlay-travel: var(--ag-vi-space-4);
+  --ag-vi-ease-in: cubic-bezier(0.2, 0, 0, 1);
+  --ag-vi-ease-out: cubic-bezier(0.4, 0, 1, 1);
+}
+
+:root,
+:root.dark,
+body[data-ds-dark-theme] {
+  --ag-vi-state-hover-ink-share: 6%;
+  --ag-vi-state-hover-surface: color-mix(
+    in srgb,
+    var(--ag-vi-ink) var(--ag-vi-state-hover-ink-share),
+    var(--ag-vi-paper)
+  );
+  --ag-vi-state-press-ink-share: 12%;
+  --ag-vi-state-press-surface: color-mix(
+    in srgb,
+    var(--ag-vi-ink) var(--ag-vi-state-press-ink-share),
+    var(--ag-vi-paper)
+  );
+  --ag-vi-state-selected-ink-share: 16%;
+  --ag-vi-state-selected-surface: color-mix(
+    in srgb,
+    var(--ag-vi-ink) var(--ag-vi-state-selected-ink-share),
+    var(--ag-vi-paper)
+  );
+  --ag-vi-focus-isolation: var(--ag-vi-paper);
+  --ag-vi-status-success-text: var(--ag-vi-ok);
+  --ag-vi-status-success-icon: var(--ag-vi-status-success-text);
+  --ag-vi-status-success-border: var(--ag-vi-status-success-text);
+  --ag-vi-status-success-surface: var(--ag-vi-good-paper);
+  --ag-vi-status-warning-text: var(--ag-vi-warn);
+  --ag-vi-status-warning-icon: var(--ag-vi-status-warning-text);
+  --ag-vi-status-warning-border: var(--ag-vi-status-warning-text);
+  --ag-vi-status-warning-surface: var(--ag-vi-warn-paper);
+  --ag-vi-status-error-text: var(--ag-vi-fail);
+  --ag-vi-status-error-icon: var(--ag-vi-status-error-text);
+  --ag-vi-status-error-border: var(--ag-vi-status-error-text);
+  --ag-vi-status-error-surface: var(--ag-vi-bad-paper);
+  --ag-vi-status-processing-text: var(--ag-vi-run);
+  --ag-vi-status-processing-icon: var(--ag-vi-status-processing-text);
+  --ag-vi-status-processing-border: var(--ag-vi-status-processing-text);
+  --ag-vi-status-processing-surface: var(--ag-vi-plane);
+}
+
+@media (forced-colors: active) {
+  :root,
+  :root.dark,
+  body[data-ds-dark-theme] {
+    --ag-vi-state-hover-surface: Canvas;
+    --ag-vi-state-press-surface: Canvas;
+    --ag-vi-state-selected-surface: Canvas;
+  }
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  :root,
+  body {
+    --ag-vi-motion-hover: var(--ag-vi-motion-immediate);
+    --ag-vi-motion-check: var(--ag-vi-motion-immediate);
+    --ag-vi-motion-overlay-in: var(--ag-vi-motion-immediate);
+    --ag-vi-motion-overlay-out: var(--ag-vi-motion-immediate);
+    --ag-vi-motion-overlay-travel: 0px;
+  }
+}

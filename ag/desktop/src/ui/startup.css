@@ -1,0 +1,234 @@
+/* Share the same signature box before Vue mounts and while native.show waits. */
+@font-face {
+  font-family: 'AG Opening Mono';
+  src: url('../../../frontend/public/fonts/jetbrains-mono-latin.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+}
+.ag-startup {
+  --opening-accent: var(--ag-vi-apps, #f9a03f);
+  --startup-error: #a1001c;
+  color: var(--ag-vi-ink, #080808);
+  background: var(--ag-vi-paper, #fff);
+}
+:root.dark .ag-startup {
+  --opening-accent: var(--ag-vi-apps, #dc8227);
+  --startup-error: #ff8997;
+}
+.ag-first-paint,
+.start.ag-startup {
+  display: flex;
+  align-items: center;
+  justify-content: safe center;
+  min-height: 0;
+  padding: clamp(16px, 4vmin, 40px);
+  overflow: auto;
+}
+.ag-first-paint {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+}
+@media (prefers-color-scheme: dark) {
+  .ag-first-paint {
+    --ag-vi-paper: #000;
+    --opening-accent: #dc8227;
+    --ag-vi-ink: #fff;
+    --ag-vi-quiet: #b0b0b0;
+  }
+}
+.ag-startup-line {
+  width: min(100%, 32rem);
+  text-align: center;
+  flex: none;
+  overflow-wrap: anywhere;
+  font:
+    500 calc(14px + var(--dsh-content-font-delta, 0px)) / 1.65 'AG Opening Mono',
+    'Noto Sans SC Variable',
+    'PingFang SC',
+    'Microsoft YaHei UI',
+    sans-serif;
+}
+/* Keep the mark and terminal suffix fixed through the document handoff. */
+.ag-opening-terminal {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  max-width: 100%;
+  margin: 0 auto 20px;
+  font:
+    600 30px/38px 'AG Opening Mono',
+    monospace;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.ag-opening-terminal > .ag-opening-mark {
+  width: 64px;
+  height: 36px;
+  flex: none;
+  margin-inline-end: 13px;
+  overflow: visible;
+}
+.ag-opening-stroke {
+  color: var(--opening-accent);
+  font-weight: 800;
+}
+.ag-opening-cursor {
+  display: inline-block;
+  width: 1ch;
+  text-align: left;
+}
+.ag-startup-label {
+  color: var(--ag-vi-quiet, #505050);
+  text-wrap: balance;
+  min-height: 1.65em;
+}
+.ag-recovery-advice > span {
+  display: block;
+  text-wrap: pretty;
+  line-break: strict;
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+.ag-opening-mark .ag-slip,
+.ag-opening-mark .ag-symbols {
+  opacity: 0;
+}
+.ag-opening-mark .ag-symbols {
+  font:
+    800 114px 'AG Opening Mono',
+    monospace;
+}
+/* Step only the ink. A remount never moves or resizes the mark. */
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .ag-startup-line[data-running] .ag-opening-cursor {
+    animation: ag-cursor 5s steps(1, end) -3.9s infinite;
+  }
+  .ag-startup-line[data-running] .ag-solid {
+    animation: ag-solid 5s steps(1, end) -3.9s infinite;
+  }
+  .ag-startup-line[data-running] .ag-slip {
+    animation: ag-slip 5s steps(1, end) -3.9s infinite;
+  }
+  .ag-startup-line[data-running] .ag-symbols {
+    animation: ag-keys 5s steps(1, end) -3.9s infinite;
+  }
+  .ag-startup-line[data-running] .ag-return {
+    animation-name: ag-return;
+  }
+}
+@keyframes ag-cursor {
+  0%,
+  90%,
+  96%,
+  100% {
+    opacity: 1;
+  }
+  89%,
+  94% {
+    opacity: 0.26;
+  }
+}
+@keyframes ag-solid {
+  0%,
+  97% {
+    opacity: 1;
+  }
+  89%,
+  96% {
+    opacity: 1;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3px;
+  }
+  90.4% {
+    opacity: 0;
+  }
+}
+@keyframes ag-slip {
+  0%,
+  89%,
+  98.4% {
+    opacity: 0;
+  }
+  87.6% {
+    opacity: 1;
+    transform: translateX(-14px);
+  }
+  96% {
+    opacity: 1;
+    transform: translateX(11px);
+  }
+  97% {
+    opacity: 1;
+    transform: translateX(-9px);
+  }
+}
+@keyframes ag-keys {
+  0%,
+  92.8%,
+  96% {
+    opacity: 0;
+  }
+  90.4%,
+  95.2% {
+    opacity: 1;
+  }
+}
+@keyframes ag-return {
+  0%,
+  95.2% {
+    opacity: 0;
+  }
+  92.8% {
+    opacity: 1;
+  }
+}
+/* VI-01401–01404. Leave recovery actions in the original order and scroll area. */
+.native-loading.ag-startup > h2 {
+  font-size: calc(var(--ag-vi-body-size, 14px) + 2px);
+  line-height: var(--status-line);
+  font-weight: 600;
+}
+.native-loading.ag-startup > svg,
+.native-loading.ag-startup > h2 {
+  color: var(--ag-vi-failure, var(--startup-error));
+}
+.native-loading.ag-startup > :is(p, small, button) {
+  max-width: min(100%, 36rem);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  flex: none;
+}
+.native-loading.ag-startup > small:last-child {
+  font-family: var(--ag-vi-mono, var(--ag-font-mono, monospace));
+}
+.native-loading.ag-startup > button {
+  font-size: var(--ag-vi-control-size, 13px);
+  line-height: calc(20 / 13);
+}
+@media (forced-colors: active) {
+  .ag-opening-stroke {
+    color: CanvasText;
+  }
+  .ag-startup,
+  .ag-startup-label {
+    background: Canvas;
+    color: CanvasText;
+  }
+}
+
+.ag-opening-terminal {
+  gap: 13px;
+}
+.ag-startup-label > .ag-strike-loader {
+  vertical-align: -0.12em;
+}
+.ag-powered-by {
+  display: block;
+  margin-top: 8px;
+  color: var(--ag-vi-quiet, #505050);
+  font:
+    11px/16px 'AG Opening Mono',
+    monospace;
+}

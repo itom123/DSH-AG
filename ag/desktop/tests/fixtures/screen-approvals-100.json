@@ -1,0 +1,1426 @@
+{
+  "platform": "win32",
+  "arch": "x64",
+  "name": "approvals",
+  "calls": [],
+  "result": {
+    "env": {
+      "viewport": [
+        1250,
+        769
+      ],
+      "dpr": 1,
+      "lang": "en",
+      "theme": "light",
+      "electron": "45.7.0",
+      "version": "0.8.0",
+      "clientsSHA256": "6a5306d91cdfd1fa6468544fbed3d553b24681c2712ce91c18be85c0ef0f2162"
+    },
+    "results": [
+      {
+        "mode": "read",
+        "opened": {
+          "trigger": {
+            "mode": "read",
+            "count": 1,
+            "label": "Read Only",
+            "spoken": "Access mode, current: Read Only",
+            "marker": 0,
+            "current": null,
+            "focus": true,
+            "fit": true,
+            "size": [
+              124.203125,
+              28
+            ],
+            "padding": "0px 4px 0px 12px",
+            "gap": "4px",
+            "icon": [
+              16,
+              16
+            ],
+            "weight": "1.8px",
+            "path": "M3 4L12 2L21 4V15L12 22L3 15ZM7 11L10 8H14L17 11L14 14H10Z",
+            "visible": true,
+            "offset": [
+              12,
+              0
+            ],
+            "labelLeft": 32
+          },
+          "open": "true",
+          "has": "menu",
+          "rows": [
+            {
+              "mode": "read",
+              "count": 1,
+              "label": "Read Only",
+              "spoken": null,
+              "marker": 1,
+              "current": "true",
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM7 11L10 8H14L17 11L14 14H10Z",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            },
+            {
+              "mode": "workspace",
+              "count": 1,
+              "label": "Workspace Write",
+              "spoken": null,
+              "marker": 0,
+              "current": null,
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM8 15L9 12L14 7L17 10L12 15Z",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            },
+            {
+              "mode": "ask",
+              "count": 1,
+              "label": "Always ask",
+              "spoken": null,
+              "marker": 0,
+              "current": null,
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM9 9V8L10 7H14L15 8V10L12 12V13M12 15V17",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            },
+            {
+              "mode": "full",
+              "count": 1,
+              "label": "Full access",
+              "spoken": null,
+              "marker": 0,
+              "current": null,
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM12 6L9 12H15L12 17",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            },
+            {
+              "mode": "auto",
+              "count": 1,
+              "label": "Auto review EXP",
+              "spoken": null,
+              "marker": 0,
+              "current": null,
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM8 11L11 14L16 9",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            }
+          ]
+        },
+        "closed": {
+          "trigger": {
+            "mode": "read",
+            "count": 1,
+            "label": "Read Only",
+            "spoken": "Access mode, current: Read Only",
+            "marker": 0,
+            "current": null,
+            "focus": true,
+            "fit": true,
+            "size": [
+              124.203125,
+              28
+            ],
+            "padding": "0px 4px 0px 12px",
+            "gap": "4px",
+            "icon": [
+              16,
+              16
+            ],
+            "weight": "1.8px",
+            "path": "M3 4L12 2L21 4V15L12 22L3 15ZM7 11L10 8H14L17 11L14 14H10Z",
+            "visible": true,
+            "offset": [
+              12,
+              0
+            ],
+            "labelLeft": 32
+          },
+          "open": "false",
+          "has": "menu",
+          "rows": []
+        }
+      },
+      {
+        "mode": "workspace",
+        "opened": {
+          "trigger": {
+            "mode": "workspace",
+            "count": 1,
+            "label": "Workspace Write",
+            "spoken": "Access mode, current: Workspace Write",
+            "marker": 0,
+            "current": null,
+            "focus": true,
+            "fit": true,
+            "size": [
+              171,
+              28
+            ],
+            "padding": "0px 4px 0px 12px",
+            "gap": "4px",
+            "icon": [
+              16,
+              16
+            ],
+            "weight": "1.8px",
+            "path": "M3 4L12 2L21 4V15L12 22L3 15ZM8 15L9 12L14 7L17 10L12 15Z",
+            "visible": true,
+            "offset": [
+              12,
+              0
+            ],
+            "labelLeft": 32
+          },
+          "open": "true",
+          "has": "menu",
+          "rows": [
+            {
+              "mode": "read",
+              "count": 1,
+              "label": "Read Only",
+              "spoken": null,
+              "marker": 0,
+              "current": null,
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM7 11L10 8H14L17 11L14 14H10Z",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            },
+            {
+              "mode": "workspace",
+              "count": 1,
+              "label": "Workspace Write",
+              "spoken": null,
+              "marker": 1,
+              "current": "true",
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM8 15L9 12L14 7L17 10L12 15Z",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            },
+            {
+              "mode": "ask",
+              "count": 1,
+              "label": "Always ask",
+              "spoken": null,
+              "marker": 0,
+              "current": null,
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM9 9V8L10 7H14L15 8V10L12 12V13M12 15V17",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            },
+            {
+              "mode": "full",
+              "count": 1,
+              "label": "Full access",
+              "spoken": null,
+              "marker": 0,
+              "current": null,
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM12 6L9 12H15L12 17",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            },
+            {
+              "mode": "auto",
+              "count": 1,
+              "label": "Auto review EXP",
+              "spoken": null,
+              "marker": 0,
+              "current": null,
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM8 11L11 14L16 9",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            }
+          ]
+        },
+        "closed": {
+          "trigger": {
+            "mode": "workspace",
+            "count": 1,
+            "label": "Workspace Write",
+            "spoken": "Access mode, current: Workspace Write",
+            "marker": 0,
+            "current": null,
+            "focus": true,
+            "fit": true,
+            "size": [
+              171,
+              28
+            ],
+            "padding": "0px 4px 0px 12px",
+            "gap": "4px",
+            "icon": [
+              16,
+              16
+            ],
+            "weight": "1.8px",
+            "path": "M3 4L12 2L21 4V15L12 22L3 15ZM8 15L9 12L14 7L17 10L12 15Z",
+            "visible": true,
+            "offset": [
+              12,
+              0
+            ],
+            "labelLeft": 32
+          },
+          "open": "false",
+          "has": "menu",
+          "rows": []
+        }
+      },
+      {
+        "mode": "ask",
+        "opened": {
+          "trigger": {
+            "mode": "ask",
+            "count": 1,
+            "label": "Always ask",
+            "spoken": "Access mode, current: Always ask",
+            "marker": 0,
+            "current": null,
+            "focus": true,
+            "fit": true,
+            "size": [
+              132,
+              28
+            ],
+            "padding": "0px 4px 0px 12px",
+            "gap": "4px",
+            "icon": [
+              16,
+              16
+            ],
+            "weight": "1.8px",
+            "path": "M3 4L12 2L21 4V15L12 22L3 15ZM9 9V8L10 7H14L15 8V10L12 12V13M12 15V17",
+            "visible": true,
+            "offset": [
+              12,
+              0
+            ],
+            "labelLeft": 32
+          },
+          "open": "true",
+          "has": "menu",
+          "rows": [
+            {
+              "mode": "read",
+              "count": 1,
+              "label": "Read Only",
+              "spoken": null,
+              "marker": 0,
+              "current": null,
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM7 11L10 8H14L17 11L14 14H10Z",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            },
+            {
+              "mode": "workspace",
+              "count": 1,
+              "label": "Workspace Write",
+              "spoken": null,
+              "marker": 0,
+              "current": null,
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM8 15L9 12L14 7L17 10L12 15Z",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            },
+            {
+              "mode": "ask",
+              "count": 1,
+              "label": "Always ask",
+              "spoken": null,
+              "marker": 1,
+              "current": "true",
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM9 9V8L10 7H14L15 8V10L12 12V13M12 15V17",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            },
+            {
+              "mode": "full",
+              "count": 1,
+              "label": "Full access",
+              "spoken": null,
+              "marker": 0,
+              "current": null,
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM12 6L9 12H15L12 17",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            },
+            {
+              "mode": "auto",
+              "count": 1,
+              "label": "Auto review EXP",
+              "spoken": null,
+              "marker": 0,
+              "current": null,
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM8 11L11 14L16 9",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            }
+          ]
+        },
+        "closed": {
+          "trigger": {
+            "mode": "ask",
+            "count": 1,
+            "label": "Always ask",
+            "spoken": "Access mode, current: Always ask",
+            "marker": 0,
+            "current": null,
+            "focus": true,
+            "fit": true,
+            "size": [
+              132,
+              28
+            ],
+            "padding": "0px 4px 0px 12px",
+            "gap": "4px",
+            "icon": [
+              16,
+              16
+            ],
+            "weight": "1.8px",
+            "path": "M3 4L12 2L21 4V15L12 22L3 15ZM9 9V8L10 7H14L15 8V10L12 12V13M12 15V17",
+            "visible": true,
+            "offset": [
+              12,
+              0
+            ],
+            "labelLeft": 32
+          },
+          "open": "false",
+          "has": "menu",
+          "rows": []
+        }
+      },
+      {
+        "mode": "full",
+        "opened": {
+          "trigger": {
+            "mode": "full",
+            "count": 1,
+            "label": "Full access",
+            "spoken": "Access mode, current: Full access",
+            "marker": 0,
+            "current": null,
+            "focus": true,
+            "fit": true,
+            "size": [
+              139.8125,
+              28
+            ],
+            "padding": "0px 4px 0px 12px",
+            "gap": "4px",
+            "icon": [
+              16,
+              16
+            ],
+            "weight": "1.8px",
+            "path": "M3 4L12 2L21 4V15L12 22L3 15ZM12 6L9 12H15L12 17",
+            "visible": true,
+            "offset": [
+              12,
+              0
+            ],
+            "labelLeft": 32
+          },
+          "open": "true",
+          "has": "menu",
+          "rows": [
+            {
+              "mode": "read",
+              "count": 1,
+              "label": "Read Only",
+              "spoken": null,
+              "marker": 0,
+              "current": null,
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM7 11L10 8H14L17 11L14 14H10Z",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            },
+            {
+              "mode": "workspace",
+              "count": 1,
+              "label": "Workspace Write",
+              "spoken": null,
+              "marker": 0,
+              "current": null,
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM8 15L9 12L14 7L17 10L12 15Z",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            },
+            {
+              "mode": "ask",
+              "count": 1,
+              "label": "Always ask",
+              "spoken": null,
+              "marker": 0,
+              "current": null,
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM9 9V8L10 7H14L15 8V10L12 12V13M12 15V17",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            },
+            {
+              "mode": "full",
+              "count": 1,
+              "label": "Full access",
+              "spoken": null,
+              "marker": 1,
+              "current": "true",
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM12 6L9 12H15L12 17",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            },
+            {
+              "mode": "auto",
+              "count": 1,
+              "label": "Auto review EXP",
+              "spoken": null,
+              "marker": 0,
+              "current": null,
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM8 11L11 14L16 9",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            }
+          ]
+        },
+        "closed": {
+          "trigger": {
+            "mode": "full",
+            "count": 1,
+            "label": "Full access",
+            "spoken": "Access mode, current: Full access",
+            "marker": 0,
+            "current": null,
+            "focus": true,
+            "fit": true,
+            "size": [
+              139.8125,
+              28
+            ],
+            "padding": "0px 4px 0px 12px",
+            "gap": "4px",
+            "icon": [
+              16,
+              16
+            ],
+            "weight": "1.8px",
+            "path": "M3 4L12 2L21 4V15L12 22L3 15ZM12 6L9 12H15L12 17",
+            "visible": true,
+            "offset": [
+              12,
+              0
+            ],
+            "labelLeft": 32
+          },
+          "open": "false",
+          "has": "menu",
+          "rows": []
+        }
+      },
+      {
+        "mode": "auto",
+        "opened": {
+          "trigger": {
+            "mode": "auto",
+            "count": 1,
+            "label": "Auto review",
+            "spoken": "Access mode, current: Auto review",
+            "marker": 0,
+            "current": null,
+            "focus": true,
+            "fit": true,
+            "size": [
+              139.8125,
+              28
+            ],
+            "padding": "0px 4px 0px 12px",
+            "gap": "4px",
+            "icon": [
+              16,
+              16
+            ],
+            "weight": "1.8px",
+            "path": "M3 4L12 2L21 4V15L12 22L3 15ZM8 11L11 14L16 9",
+            "visible": true,
+            "offset": [
+              12,
+              0
+            ],
+            "labelLeft": 32
+          },
+          "open": "true",
+          "has": "menu",
+          "rows": [
+            {
+              "mode": "read",
+              "count": 1,
+              "label": "Read Only",
+              "spoken": null,
+              "marker": 0,
+              "current": null,
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM7 11L10 8H14L17 11L14 14H10Z",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            },
+            {
+              "mode": "workspace",
+              "count": 1,
+              "label": "Workspace Write",
+              "spoken": null,
+              "marker": 0,
+              "current": null,
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM8 15L9 12L14 7L17 10L12 15Z",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            },
+            {
+              "mode": "ask",
+              "count": 1,
+              "label": "Always ask",
+              "spoken": null,
+              "marker": 0,
+              "current": null,
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM9 9V8L10 7H14L15 8V10L12 12V13M12 15V17",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            },
+            {
+              "mode": "full",
+              "count": 1,
+              "label": "Full access",
+              "spoken": null,
+              "marker": 0,
+              "current": null,
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM12 6L9 12H15L12 17",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            },
+            {
+              "mode": "auto",
+              "count": 1,
+              "label": "Auto review EXP",
+              "spoken": null,
+              "marker": 1,
+              "current": "true",
+              "focus": false,
+              "fit": true,
+              "size": [
+                184,
+                34
+              ],
+              "padding": "6px 8px",
+              "gap": "6px",
+              "icon": [
+                16,
+                16
+              ],
+              "weight": "1.8px",
+              "path": "M3 4L12 2L21 4V15L12 22L3 15ZM8 11L11 14L16 9",
+              "visible": true,
+              "offset": [
+                8,
+                0
+              ],
+              "labelLeft": 30
+            }
+          ]
+        },
+        "closed": {
+          "trigger": {
+            "mode": "auto",
+            "count": 1,
+            "label": "Auto review",
+            "spoken": "Access mode, current: Auto review",
+            "marker": 0,
+            "current": null,
+            "focus": true,
+            "fit": true,
+            "size": [
+              139.8125,
+              28
+            ],
+            "padding": "0px 4px 0px 12px",
+            "gap": "4px",
+            "icon": [
+              16,
+              16
+            ],
+            "weight": "1.8px",
+            "path": "M3 4L12 2L21 4V15L12 22L3 15ZM8 11L11 14L16 9",
+            "visible": true,
+            "offset": [
+              12,
+              0
+            ],
+            "labelLeft": 32
+          },
+          "open": "false",
+          "has": "menu",
+          "rows": []
+        }
+      }
+    ],
+    "gates": [
+      {
+        "mode": "full",
+        "cancelPreserved": "ask",
+        "confirmationRequired": true
+      },
+      {
+        "mode": "auto",
+        "cancelPreserved": "full",
+        "confirmationRequired": true
+      }
+    ],
+    "slash": [
+      {
+        "mode": "read",
+        "label": "Read Only"
+      },
+      {
+        "mode": "workspace",
+        "label": "Workspace Write"
+      },
+      {
+        "mode": "ask",
+        "label": "Always ask\nReview each tool call before it runs with your OS account’s permissions."
+      },
+      {
+        "mode": "full",
+        "label": "Full access"
+      },
+      {
+        "mode": "auto",
+        "label": "Auto review\nEXP\nRun without a sandbox after an experimental same-model review of every native tool call and PTC inner call."
+      }
+    ],
+    "dark": {
+      "trigger": {
+        "mode": "workspace",
+        "count": 1,
+        "label": "Workspace Write",
+        "spoken": "Access mode, current: Workspace Write",
+        "marker": 0,
+        "current": null,
+        "focus": true,
+        "fit": true,
+        "size": [
+          171,
+          28
+        ],
+        "padding": "0px 4px 0px 12px",
+        "gap": "4px",
+        "icon": [
+          16,
+          16
+        ],
+        "weight": "1.8px",
+        "path": "M3 4L12 2L21 4V15L12 22L3 15ZM8 15L9 12L14 7L17 10L12 15Z",
+        "visible": true,
+        "offset": [
+          12,
+          0
+        ],
+        "labelLeft": 32
+      },
+      "open": "true",
+      "has": "menu",
+      "rows": [
+        {
+          "mode": "read",
+          "count": 1,
+          "label": "Read Only",
+          "spoken": null,
+          "marker": 0,
+          "current": null,
+          "focus": false,
+          "fit": true,
+          "size": [
+            184,
+            34
+          ],
+          "padding": "6px 8px",
+          "gap": "6px",
+          "icon": [
+            16,
+            16
+          ],
+          "weight": "1.8px",
+          "path": "M3 4L12 2L21 4V15L12 22L3 15ZM7 11L10 8H14L17 11L14 14H10Z",
+          "visible": true,
+          "offset": [
+            8,
+            0
+          ],
+          "labelLeft": 30
+        },
+        {
+          "mode": "workspace",
+          "count": 1,
+          "label": "Workspace Write",
+          "spoken": null,
+          "marker": 1,
+          "current": "true",
+          "focus": false,
+          "fit": true,
+          "size": [
+            184,
+            34
+          ],
+          "padding": "6px 8px",
+          "gap": "6px",
+          "icon": [
+            16,
+            16
+          ],
+          "weight": "1.8px",
+          "path": "M3 4L12 2L21 4V15L12 22L3 15ZM8 15L9 12L14 7L17 10L12 15Z",
+          "visible": true,
+          "offset": [
+            8,
+            0
+          ],
+          "labelLeft": 30
+        },
+        {
+          "mode": "ask",
+          "count": 1,
+          "label": "Always ask",
+          "spoken": null,
+          "marker": 0,
+          "current": null,
+          "focus": false,
+          "fit": true,
+          "size": [
+            184,
+            34
+          ],
+          "padding": "6px 8px",
+          "gap": "6px",
+          "icon": [
+            16,
+            16
+          ],
+          "weight": "1.8px",
+          "path": "M3 4L12 2L21 4V15L12 22L3 15ZM9 9V8L10 7H14L15 8V10L12 12V13M12 15V17",
+          "visible": true,
+          "offset": [
+            8,
+            0
+          ],
+          "labelLeft": 30
+        },
+        {
+          "mode": "full",
+          "count": 1,
+          "label": "Full access",
+          "spoken": null,
+          "marker": 0,
+          "current": null,
+          "focus": false,
+          "fit": true,
+          "size": [
+            184,
+            34
+          ],
+          "padding": "6px 8px",
+          "gap": "6px",
+          "icon": [
+            16,
+            16
+          ],
+          "weight": "1.8px",
+          "path": "M3 4L12 2L21 4V15L12 22L3 15ZM12 6L9 12H15L12 17",
+          "visible": true,
+          "offset": [
+            8,
+            0
+          ],
+          "labelLeft": 30
+        },
+        {
+          "mode": "auto",
+          "count": 1,
+          "label": "Auto review EXP",
+          "spoken": null,
+          "marker": 0,
+          "current": null,
+          "focus": false,
+          "fit": true,
+          "size": [
+            184,
+            34
+          ],
+          "padding": "6px 8px",
+          "gap": "6px",
+          "icon": [
+            16,
+            16
+          ],
+          "weight": "1.8px",
+          "path": "M3 4L12 2L21 4V15L12 22L3 15ZM8 11L11 14L16 9",
+          "visible": true,
+          "offset": [
+            8,
+            0
+          ],
+          "labelLeft": 30
+        }
+      ]
+    },
+    "settings": [
+      {
+        "mode": "read",
+        "count": 1,
+        "label": "Read Only",
+        "spoken": null,
+        "marker": 0,
+        "current": null,
+        "focus": false,
+        "fit": true,
+        "size": [
+          184,
+          34
+        ],
+        "padding": "6px 8px",
+        "gap": "6px",
+        "icon": [
+          16,
+          16
+        ],
+        "weight": "1.8px",
+        "path": "M3 4L12 2L21 4V15L12 22L3 15ZM7 11L10 8H14L17 11L14 14H10Z",
+        "visible": true,
+        "offset": [
+          8,
+          0
+        ],
+        "labelLeft": 30
+      },
+      {
+        "mode": "workspace",
+        "count": 1,
+        "label": "Workspace Write",
+        "spoken": null,
+        "marker": 1,
+        "current": "true",
+        "focus": false,
+        "fit": true,
+        "size": [
+          184,
+          34
+        ],
+        "padding": "6px 8px",
+        "gap": "6px",
+        "icon": [
+          16,
+          16
+        ],
+        "weight": "1.8px",
+        "path": "M3 4L12 2L21 4V15L12 22L3 15ZM8 15L9 12L14 7L17 10L12 15Z",
+        "visible": true,
+        "offset": [
+          8,
+          0
+        ],
+        "labelLeft": 30
+      },
+      {
+        "mode": "ask",
+        "count": 1,
+        "label": "Always ask",
+        "spoken": null,
+        "marker": 0,
+        "current": null,
+        "focus": false,
+        "fit": true,
+        "size": [
+          184,
+          34
+        ],
+        "padding": "6px 8px",
+        "gap": "6px",
+        "icon": [
+          16,
+          16
+        ],
+        "weight": "1.8px",
+        "path": "M3 4L12 2L21 4V15L12 22L3 15ZM9 9V8L10 7H14L15 8V10L12 12V13M12 15V17",
+        "visible": true,
+        "offset": [
+          8,
+          0
+        ],
+        "labelLeft": 30
+      },
+      {
+        "mode": "full",
+        "count": 1,
+        "label": "Full access",
+        "spoken": null,
+        "marker": 0,
+        "current": null,
+        "focus": false,
+        "fit": true,
+        "size": [
+          184,
+          34
+        ],
+        "padding": "6px 8px",
+        "gap": "6px",
+        "icon": [
+          16,
+          16
+        ],
+        "weight": "1.8px",
+        "path": "M3 4L12 2L21 4V15L12 22L3 15ZM12 6L9 12H15L12 17",
+        "visible": true,
+        "offset": [
+          8,
+          0
+        ],
+        "labelLeft": 30
+      }
+    ],
+    "graph": [
+      {
+        "key": "inherit",
+        "mode": "workspace",
+        "fit": true
+      },
+      {
+        "key": "read",
+        "mode": "read",
+        "fit": true
+      },
+      {
+        "key": "workspace",
+        "mode": "workspace",
+        "fit": true
+      },
+      {
+        "key": "ask",
+        "mode": "ask",
+        "fit": true
+      },
+      {
+        "key": "full",
+        "mode": "full",
+        "fit": true
+      },
+      {
+        "key": "auto",
+        "mode": "auto",
+        "fit": true
+      }
+    ]
+  }
+}

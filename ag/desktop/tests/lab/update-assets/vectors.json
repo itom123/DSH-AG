@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "now": "2026-12-16T04:30:00Z",
+  "key_id": "offline-v1",
+  "public_key_spki_der_b64url": "MCowBQYDK2VwAyEAfeZisDvJSsGAT8jzSqBEOBxcS62bjF_lemf5vMoc_SA",
+  "lanes": [
+    {
+      "edition": "personal",
+      "target": "win32-x64",
+      "path": "/api/v1/desktop/updates/v1/stable/personal/win32-x64",
+      "installed": {
+        "version": "0.8.0",
+        "build": 10,
+        "install_id": "31d551cca12691e752150b722533f867"
+      },
+      "artifact_b64url": "T0ZGTElORSBURVNUIFRFWFQgT05MWSB8IHBlcnNvbmFsIHwgd2luMzIteDY0IHwgYnVpbGQgMTEK",
+      "available": "{\"key_id\":\"offline-v1\",\"payload\":\"eyJzY2hlbWEiOjEsInByb2R1Y3QiOiJhZy1kZXNrdG9wIiwiY2hhbm5lbCI6InN0YWJsZSIsImVkaXRpb24iOiJwZXJzb25hbCIsInRhcmdldCI6IndpbjMyLXg2NCIsInNlcmlhbCI6MSwiaXNzdWVkX2F0IjoiMjAyNi0xMi0xNlQwNDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0xNlQwNTowMDowMFoiLCJzdGF0ZSI6ImF2YWlsYWJsZSIsInZlcnNpb24iOiIwLjguMCIsImJ1aWxkIjoxMSwibWluX3ZlcnNpb24iOiIwLjguMCIsIm1pbl9idWlsZCI6MTAsImluc3RhbGxfaWQiOiI4YjIxY2RhZGY2YTJmMjc2MzJjYzFmMWE1NzY5NmFiMiIsImtpbmQiOiJleGUiLCJzaXplIjo1Nywic2hhMjU2IjoiN2RjOWM0NDU0NmE3NzQ0OTRlYjY2OTYxN2EzZDVhOGQyZGZjMjZlZjZlNGZkMzVmY2Q2ZGY5YTQwMWQ1YzFkMiJ9\",\"signature\":\"WQfqsqkMqdon71PKKi33QI_s_kGfJ3wD5TSbywOwhXdLiwjuA0afkPnCC3NmETSE5zfSLSYmnX3b59deb8Q0Ag\"}",
+      "none": "{\"key_id\":\"offline-v1\",\"payload\":\"eyJzY2hlbWEiOjEsInByb2R1Y3QiOiJhZy1kZXNrdG9wIiwiY2hhbm5lbCI6InN0YWJsZSIsImVkaXRpb24iOiJwZXJzb25hbCIsInRhcmdldCI6IndpbjMyLXg2NCIsInNlcmlhbCI6MiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0xNlQwNDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0xNlQwNTowMDowMFoiLCJzdGF0ZSI6Im5vbmUifQ\",\"signature\":\"9Eh7da_m9F0OnzbX-bgKu59-cDg-GF7fRjweixDDZQPnFVRZTvfxiO9ASJpXJ-jMyQcBJlERzCf9RvlZNi7yCQ\"}",
+      "stopped": "{\"key_id\":\"offline-v1\",\"payload\":\"eyJzY2hlbWEiOjEsInByb2R1Y3QiOiJhZy1kZXNrdG9wIiwiY2hhbm5lbCI6InN0YWJsZSIsImVkaXRpb24iOiJwZXJzb25hbCIsInRhcmdldCI6IndpbjMyLXg2NCIsInNlcmlhbCI6MywiaXNzdWVkX2F0IjoiMjAyNi0xMi0xNlQwNDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0xNlQwNTowMDowMFoiLCJzdGF0ZSI6InN0b3BwZWQifQ\",\"signature\":\"Qs7aHD4bQJ-gKFMCaDU4ztbDAz0KMAQzr3WGNvYErwljYuTyvxd80AgjoPf6P2Td9t9R50j75I7A1jn7koL8DQ\"}",
+      "withdrawn": "{\"key_id\":\"offline-v1\",\"payload\":\"eyJzY2hlbWEiOjEsInByb2R1Y3QiOiJhZy1kZXNrdG9wIiwiY2hhbm5lbCI6InN0YWJsZSIsImVkaXRpb24iOiJwZXJzb25hbCIsInRhcmdldCI6IndpbjMyLXg2NCIsInNlcmlhbCI6NCwiaXNzdWVkX2F0IjoiMjAyNi0xMi0xNlQwNDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0xNlQwNTowMDowMFoiLCJzdGF0ZSI6IndpdGhkcmF3biIsInRocm91Z2hfYnVpbGQiOjExfQ\",\"signature\":\"MRrxVPZXOlZ51jUMLG3AHpmP5erMUGLMTc-dyJzP6yqL4F5nnvDHAvaCttwYmYVYZqTsuAQ9RGw_TmFSLf3tDQ\"}"
+    },
+    {
+      "edition": "personal",
+      "target": "darwin-arm64",
+      "path": "/api/v1/desktop/updates/v1/stable/personal/darwin-arm64",
+      "installed": {
+        "version": "0.8.0",
+        "build": 10,
+        "install_id": "8f39b9abd63d4a47feaf80bca6a21b70"
+      },
+      "artifact_b64url": "T0ZGTElORSBURVNUIFRFWFQgT05MWSB8IHBlcnNvbmFsIHwgZGFyd2luLWFybTY0IHwgYnVpbGQgMTEK",
+      "available": "{\"key_id\":\"offline-v1\",\"payload\":\"eyJzY2hlbWEiOjEsInByb2R1Y3QiOiJhZy1kZXNrdG9wIiwiY2hhbm5lbCI6InN0YWJsZSIsImVkaXRpb24iOiJwZXJzb25hbCIsInRhcmdldCI6ImRhcndpbi1hcm02NCIsInNlcmlhbCI6MSwiaXNzdWVkX2F0IjoiMjAyNi0xMi0xNlQwNDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0xNlQwNTowMDowMFoiLCJzdGF0ZSI6ImF2YWlsYWJsZSIsInZlcnNpb24iOiIwLjguMCIsImJ1aWxkIjoxMSwibWluX3ZlcnNpb24iOiIwLjguMCIsIm1pbl9idWlsZCI6MTAsImluc3RhbGxfaWQiOiJhMWFjNjZmMzgxY2FhOGVmODcwNWY4ZmZkN2NhYmE0MCIsImtpbmQiOiJwa2ciLCJzaXplIjo2MCwic2hhMjU2IjoiNTRjOWE3ZWVlY2E1ZmExMDc3YmY1ZmJiZDI1ZjhmNTEyZWU2YTU4MTdhMDM0OWFlMGI2YjQwN2IzNWM2ODhhMCJ9\",\"signature\":\"XkVvK4aolFkGF_4vSktp1z0roTNaYDlLg5LD4Y-uqseGXWy9-89bzRfyW3hKFn8yXUCZ0YBnUop8xhzBSVfhCA\"}",
+      "none": "{\"key_id\":\"offline-v1\",\"payload\":\"eyJzY2hlbWEiOjEsInByb2R1Y3QiOiJhZy1kZXNrdG9wIiwiY2hhbm5lbCI6InN0YWJsZSIsImVkaXRpb24iOiJwZXJzb25hbCIsInRhcmdldCI6ImRhcndpbi1hcm02NCIsInNlcmlhbCI6MiwiaXNzdWVkX2F0IjoiMjAyNi0xMi0xNlQwNDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0xNlQwNTowMDowMFoiLCJzdGF0ZSI6Im5vbmUifQ\",\"signature\":\"yjEjio_bhS6stf0InxZXo3F1C3J8JD4k-MllNYALbxxzmLDRYW1616oYf_Ab0zOLpzhFnDD2bHPGC7CEpgGuDQ\"}",
+      "stopped": "{\"key_id\":\"offline-v1\",\"payload\":\"eyJzY2hlbWEiOjEsInByb2R1Y3QiOiJhZy1kZXNrdG9wIiwiY2hhbm5lbCI6InN0YWJsZSIsImVkaXRpb24iOiJwZXJzb25hbCIsInRhcmdldCI6ImRhcndpbi1hcm02NCIsInNlcmlhbCI6MywiaXNzdWVkX2F0IjoiMjAyNi0xMi0xNlQwNDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0xNlQwNTowMDowMFoiLCJzdGF0ZSI6InN0b3BwZWQifQ\",\"signature\":\"azGCIenJacQT2vwGTExXA9X-WiCS7iX_r_7dzo9OBQ0mbQz2wtbVWJhzmKTyI8lruICyVJkF2xu1Ysvz4xVoAw\"}",
+      "withdrawn": "{\"key_id\":\"offline-v1\",\"payload\":\"eyJzY2hlbWEiOjEsInByb2R1Y3QiOiJhZy1kZXNrdG9wIiwiY2hhbm5lbCI6InN0YWJsZSIsImVkaXRpb24iOiJwZXJzb25hbCIsInRhcmdldCI6ImRhcndpbi1hcm02NCIsInNlcmlhbCI6NCwiaXNzdWVkX2F0IjoiMjAyNi0xMi0xNlQwNDowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNi0xMi0xNlQwNTowMDowMFoiLCJzdGF0ZSI6IndpdGhkcmF3biIsInRocm91Z2hfYnVpbGQiOjExfQ\",\"signature\":\"HIr1huXIX_YVlLGGCH4Sr0QdtFORyAQXL-Kpqc01svbuBr-7VD4OGv162lhYPRj3-nosxfohXi0lbHR4qSzxBA\"}"
+    },
+    {
+      "edition": "managed",
+      "target": "win32-x64",
+      "path": "/api/v1/desktop/updates/v1/stable/managed/win32-x64",
+      "installed": {
+        "version": "0.8.0",
+        "build": 10,
+        "install_id": "f7c36973b0135987beb3b577531aea7b"
+      },
+      "artifact_b64url": "T0ZGTElORSBURVNUIFRFWFQgT05MWSB8IG1hbmFnZWQgfCB3aW4zMi14NjQgfCBidWlsZCAxMQo",
+      "available": "{\"key_id\":\"offline-v1\",\"payload\":\"eyJzY2hlbWEiOjEsInByb2R1Y3QiOiJhZy1kZXNrdG9wIiwiY2hhbm5lbCI6InN0YWJsZSIsImVkaXRpb24iOiJtYW5hZ2VkIiwidGFyZ2V0Ijoid2luMzIteDY0Iiwic2VyaWFsIjoxLCJpc3N1ZWRfYXQiOiIyMDI2LTEyLTE2VDA0OjAwOjAwWiIsImV4cGlyZXNfYXQiOiIyMDI2LTEyLTE2VDA1OjAwOjAwWiIsInN0YXRlIjoiYXZhaWxhYmxlIiwidmVyc2lvbiI6IjAuOC4wIiwiYnVpbGQiOjExLCJtaW5fdmVyc2lvbiI6IjAuOC4wIiwibWluX2J1aWxkIjoxMCwiaW5zdGFsbF9pZCI6IjMxMTA4Nzc0YzY0Y2NmNmQyYjBkNTU1ZmUyZjNjMTljIiwia2luZCI6ImV4ZSIsInNpemUiOjU2LCJzaGEyNTYiOiJhNTVmYThkOGUyMmE4MjJlMTQ5Y2U2ZGE0NzZhNTRmZTFkZGQxMjUyMzQyYTVjNGU0NjllYjJhMWExOWZlY2JhIn0\",\"signature\":\"M-x__YETHR67Nwki0MWR2fDjsmRf2Oe2mjxMhuFaWR6YXUacADk0hlRsCEEzhVKu_sVbq7PC9rAaMVqHLwqTDQ\"}",
+      "none": "{\"key_id\":\"offline-v1\",\"payload\":\"eyJzY2hlbWEiOjEsInByb2R1Y3QiOiJhZy1kZXNrdG9wIiwiY2hhbm5lbCI6InN0YWJsZSIsImVkaXRpb24iOiJtYW5hZ2VkIiwidGFyZ2V0Ijoid2luMzIteDY0Iiwic2VyaWFsIjoyLCJpc3N1ZWRfYXQiOiIyMDI2LTEyLTE2VDA0OjAwOjAwWiIsImV4cGlyZXNfYXQiOiIyMDI2LTEyLTE2VDA1OjAwOjAwWiIsInN0YXRlIjoibm9uZSJ9\",\"signature\":\"hC4rZwBkMWeybo1RtRIEfEHIm2MSDI03xWBOo_PRnjHyuoiSkwC5NiEoErMnv9Gi7pxVgWv_A-F_BX0bvZunCQ\"}",
+      "stopped": "{\"key_id\":\"offline-v1\",\"payload\":\"eyJzY2hlbWEiOjEsInByb2R1Y3QiOiJhZy1kZXNrdG9wIiwiY2hhbm5lbCI6InN0YWJsZSIsImVkaXRpb24iOiJtYW5hZ2VkIiwidGFyZ2V0Ijoid2luMzIteDY0Iiwic2VyaWFsIjozLCJpc3N1ZWRfYXQiOiIyMDI2LTEyLTE2VDA0OjAwOjAwWiIsImV4cGlyZXNfYXQiOiIyMDI2LTEyLTE2VDA1OjAwOjAwWiIsInN0YXRlIjoic3RvcHBlZCJ9\",\"signature\":\"ZZYXsYcnval0F-FT1Aqi7KGBoMexXgvY0nrjdXbPdX84UySu8LbB2zoEbBSYKzSW3ux0B4ui2lpXaBVwzhD4Ag\"}",
+      "withdrawn": "{\"key_id\":\"offline-v1\",\"payload\":\"eyJzY2hlbWEiOjEsInByb2R1Y3QiOiJhZy1kZXNrdG9wIiwiY2hhbm5lbCI6InN0YWJsZSIsImVkaXRpb24iOiJtYW5hZ2VkIiwidGFyZ2V0Ijoid2luMzIteDY0Iiwic2VyaWFsIjo0LCJpc3N1ZWRfYXQiOiIyMDI2LTEyLTE2VDA0OjAwOjAwWiIsImV4cGlyZXNfYXQiOiIyMDI2LTEyLTE2VDA1OjAwOjAwWiIsInN0YXRlIjoid2l0aGRyYXduIiwidGhyb3VnaF9idWlsZCI6MTF9\",\"signature\":\"faW71_rClaz7Kj9zkHzLSRFuH7U8YjlX3LkBmfpFUrHcY6iL2XwDCelLa6D-0SL10bEm_uLEHY_PJYwaJFwnDQ\"}"
+    },
+    {
+      "edition": "managed",
+      "target": "darwin-arm64",
+      "path": "/api/v1/desktop/updates/v1/stable/managed/darwin-arm64",
+      "installed": {
+        "version": "0.8.0",
+        "build": 10,
+        "install_id": "ec0d3d534d7bf5788ec805ac524f3c79"
+      },
+      "artifact_b64url": "T0ZGTElORSBURVNUIFRFWFQgT05MWSB8IG1hbmFnZWQgfCBkYXJ3aW4tYXJtNjQgfCBidWlsZCAxMQo",
+      "available": "{\"key_id\":\"offline-v1\",\"payload\":\"eyJzY2hlbWEiOjEsInByb2R1Y3QiOiJhZy1kZXNrdG9wIiwiY2hhbm5lbCI6InN0YWJsZSIsImVkaXRpb24iOiJtYW5hZ2VkIiwidGFyZ2V0IjoiZGFyd2luLWFybTY0Iiwic2VyaWFsIjoxLCJpc3N1ZWRfYXQiOiIyMDI2LTEyLTE2VDA0OjAwOjAwWiIsImV4cGlyZXNfYXQiOiIyMDI2LTEyLTE2VDA1OjAwOjAwWiIsInN0YXRlIjoiYXZhaWxhYmxlIiwidmVyc2lvbiI6IjAuOC4wIiwiYnVpbGQiOjExLCJtaW5fdmVyc2lvbiI6IjAuOC4wIiwibWluX2J1aWxkIjoxMCwiaW5zdGFsbF9pZCI6IjRmNzk2YzNmMWMxNzVlZmNiMjRlNmIxZDViZWMyOTI0Iiwia2luZCI6InBrZyIsInNpemUiOjU5LCJzaGEyNTYiOiJkYjI2NjUxNmFlM2VlMGQ1Yzc2OTBjYjZiZTI4MGU5MjAxYTc5MTE3MjllMGNjMzZkZDlkYTY5NjgwMzBmYjI5In0\",\"signature\":\"ponOl-L25TGUIHnqTE6MIq8FIA1p197eUN_f3TmIT-WCHVzYP353qQa3-24HM2gVzGpE8lHWiy_bhlfURV47Bw\"}",
+      "none": "{\"key_id\":\"offline-v1\",\"payload\":\"eyJzY2hlbWEiOjEsInByb2R1Y3QiOiJhZy1kZXNrdG9wIiwiY2hhbm5lbCI6InN0YWJsZSIsImVkaXRpb24iOiJtYW5hZ2VkIiwidGFyZ2V0IjoiZGFyd2luLWFybTY0Iiwic2VyaWFsIjoyLCJpc3N1ZWRfYXQiOiIyMDI2LTEyLTE2VDA0OjAwOjAwWiIsImV4cGlyZXNfYXQiOiIyMDI2LTEyLTE2VDA1OjAwOjAwWiIsInN0YXRlIjoibm9uZSJ9\",\"signature\":\"HCfmOXDBDDqCOlrS4cBYL-UEuMFg8qDQlZ2mR0Sh9u0xdz8QZqti2CcRMFRmvz313DA-5PiMY_EnSccW6fVbBg\"}",
+      "stopped": "{\"key_id\":\"offline-v1\",\"payload\":\"eyJzY2hlbWEiOjEsInByb2R1Y3QiOiJhZy1kZXNrdG9wIiwiY2hhbm5lbCI6InN0YWJsZSIsImVkaXRpb24iOiJtYW5hZ2VkIiwidGFyZ2V0IjoiZGFyd2luLWFybTY0Iiwic2VyaWFsIjozLCJpc3N1ZWRfYXQiOiIyMDI2LTEyLTE2VDA0OjAwOjAwWiIsImV4cGlyZXNfYXQiOiIyMDI2LTEyLTE2VDA1OjAwOjAwWiIsInN0YXRlIjoic3RvcHBlZCJ9\",\"signature\":\"5IMMFRQsC386Vqu_EK4c6jKs8cIGmsrAcSFkUG_lxzTKqN7eKbkqcTLHegba6NQewqL3vcag6-BhKyhDyXnvAA\"}",
+      "withdrawn": "{\"key_id\":\"offline-v1\",\"payload\":\"eyJzY2hlbWEiOjEsInByb2R1Y3QiOiJhZy1kZXNrdG9wIiwiY2hhbm5lbCI6InN0YWJsZSIsImVkaXRpb24iOiJtYW5hZ2VkIiwidGFyZ2V0IjoiZGFyd2luLWFybTY0Iiwic2VyaWFsIjo0LCJpc3N1ZWRfYXQiOiIyMDI2LTEyLTE2VDA0OjAwOjAwWiIsImV4cGlyZXNfYXQiOiIyMDI2LTEyLTE2VDA1OjAwOjAwWiIsInN0YXRlIjoid2l0aGRyYXduIiwidGhyb3VnaF9idWlsZCI6MTF9\",\"signature\":\"_rTd5PqXRUk14O2OFwXxXQ5c1L3qsSkxpqchdi3KbEODl_VS13utTJPcNOeeeVrP3Eivu6ggtAwZF_0oUyYIBg\"}"
+    }
+  ]
+}

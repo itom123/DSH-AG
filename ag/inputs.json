@@ -1,0 +1,4538 @@
+{
+  "version": "0.8.2",
+  "dsh": "bb6cdc38265d7e445b9ae6e18ff025cc918a9b87",
+  "files": {
+    "desktop/.gitattributes": {
+      "sha256": "c2d9bc84c85f900bf7fd5854d85dcc73404f6f6bc8662573a7b547ab3b02a948",
+      "size": 92,
+      "included": true
+    },
+    "desktop/.gitignore": {
+      "sha256": "d004237a86527a1e2ef854f8851b75ee8cd4e04a9907a91bb0022d9fe1d18d8e",
+      "size": 207,
+      "included": true
+    },
+    "desktop/.npmrc": {
+      "sha256": "8c335e1430508ec7111fb8a8fd8c5f41ebcbc180db395bb5adeb577356cc202f",
+      "size": 95,
+      "included": true
+    },
+    "desktop/.prettierignore": {
+      "sha256": "4682bc2db3f655b2f0483b744b6208689f235b52c0537364f1c34959b800e698",
+      "size": 115,
+      "included": true
+    },
+    "desktop/ARCHITECTURE.md": {
+      "sha256": "28d2d0e60914c0255c982db6ba17ac118b020bacf00c938365e3ba041509eef5",
+      "size": 70392,
+      "included": false
+    },
+    "desktop/DESIGN.md": {
+      "sha256": "3f89faa0d64fc738e8ceef77da43ae1e996a4cdfacfa78afc48beb7d581cced6",
+      "size": 36481,
+      "included": false
+    },
+    "desktop/MAC-PACKAGING.md": {
+      "sha256": "6f1af28575e94f1ff28d86c5eb03fce3eab078673ef1ac9950dfa08a7e76095f",
+      "size": 6218,
+      "included": false
+    },
+    "desktop/PROVENANCE.md": {
+      "sha256": "e8ebf95bce9c2903f442d53a3803bbdcbc0a4162c1b2c4f8f5ca289b1565dc4b",
+      "size": 14839,
+      "included": false
+    },
+    "desktop/README.md": {
+      "sha256": "ee0fc80d70ddb453a17acf32ac1f624228b15a45ca5c40896d8cd2fe12e36551",
+      "size": 49027,
+      "included": false
+    },
+    "desktop/SCENARIOS.md": {
+      "sha256": "452bea1ab025573263b411faf734e099e8d113f9d056ee476f0ceae30c6f146b",
+      "size": 23299,
+      "included": false
+    },
+    "desktop/VERIFICATION.md": {
+      "sha256": "83a84c4141ee23bfd062d897b70868cb254aafa1c8b348c27faa2151452cd75c",
+      "size": 118388,
+      "included": false
+    },
+    "desktop/WINDOWS-UPGRADE.md": {
+      "sha256": "6bf488fc86f7b9b0984eb0232d47acfe7f0f99ef4228a754acdd86415d933279",
+      "size": 8251,
+      "included": false
+    },
+    "desktop/WORKSPACE.md": {
+      "sha256": "595eff2212423495a5ec5fb34b2a755a7c571b5bf96e1bee077be1e6aededd3d",
+      "size": 18043,
+      "included": false
+    },
+    "desktop/assets/ag-dark.png": {
+      "sha256": "5dae2df9fb005d6ae9c44a8731cea02a33e6f9f5d9ea6fe74ec2397beb4158ea",
+      "size": 20184,
+      "included": false
+    },
+    "desktop/assets/ag.icns": {
+      "sha256": "c4a5225f9515eed202dcf1e4da6875cb0cf2a4e895280f69987cd513b30ac490",
+      "size": 83752,
+      "included": false
+    },
+    "desktop/assets/ag.png": {
+      "sha256": "485caac06c6396dd311e2a1bbb67cb2a84dfe5a7b4288dc3d11f0039d0f3bac3",
+      "size": 19825,
+      "included": false
+    },
+    "desktop/assets/brand.json": {
+      "sha256": "d3663c4549e372c793da45e9d9b746d0df14a1995c410426211d47626549b7e9",
+      "size": 248,
+      "included": true
+    },
+    "desktop/assets/strike-icons.json": {
+      "sha256": "4921683c8aac7258e74b3189736df7a2d638d1aaa6653508814a91774ddbc591",
+      "size": 12223,
+      "included": true
+    },
+    "desktop/assets/strike.ts": {
+      "sha256": "5e29592fc628361db04bcd074294562d78f066d740769b80e2ae4c118fd2441c",
+      "size": 770,
+      "included": true
+    },
+    "desktop/index.html": {
+      "sha256": "e1a0eab1e8c78a8d8c8863b22ee3b4d85b958cb87233afd7392bb1fd17eb0adf",
+      "size": 2643,
+      "included": true
+    },
+    "desktop/notices/ComputerUse-NOTICE.txt": {
+      "sha256": "ecfddedd744809b9adfaf660870c06fd6494726984f44907f1d4bb8413727b83",
+      "size": 2358,
+      "included": true
+    },
+    "desktop/notices/Diagram-sources.txt": {
+      "sha256": "0f0c40daa13ec9abfe0f12c11658b5a574ae1b893c8965fc6a449282cb3a9c4d",
+      "size": 605,
+      "included": true
+    },
+    "desktop/notices/FunASR-LICENSE.txt": {
+      "sha256": "7dba975a2069691db4992b0592d70828b330d2f8a30a71450f4e152a554e84f8",
+      "size": 5306,
+      "included": true
+    },
+    "desktop/notices/ONNX-Runtime-LICENSE.txt": {
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+      "size": 1073,
+      "included": true
+    },
+    "desktop/notices/Silero-LICENSE.txt": {
+      "sha256": "51c19c8be941a3fb00ccf58f0bf9053de9f7237a0b37327896eabad32dffe873",
+      "size": 1076,
+      "included": true
+    },
+    "desktop/notices/Speech-NOTICE.txt": {
+      "sha256": "09fecab989c0300ced78290bebb9526fa02bfddaf8507a04f1147a75e26789be",
+      "size": 1359,
+      "included": true
+    },
+    "desktop/notices/WindowsAPICodePack-LICENSE.txt": {
+      "sha256": "1d99d32ad19507a6c93092ced2d58dc43121f8b3c6c906bad09d5abebe45ac7b",
+      "size": 1142,
+      "included": true
+    },
+    "desktop/notices/json-everything-OSMFEULA.txt": {
+      "sha256": "af4a3af5dd759dff09ab6f8f34bf9528a9c4b3cb5b97834b8206547aeb12ef33",
+      "size": 3464,
+      "included": true
+    },
+    "desktop/notices/sherpa-onnx-LICENSE.txt": {
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size": 11358,
+      "included": true
+    },
+    "desktop/package.json": {
+      "sha256": "20e12c3d6f66aaeabdc2a00265e6fa40b66637707693b13c62e7e6960d8cc584",
+      "size": 4099,
+      "included": true
+    },
+    "desktop/pnpm-lock.yaml": {
+      "sha256": "5a279c4d1fa0d00dc371bb8fac591ef4e81854e3847ad64dee913b6cb84aea4b",
+      "size": 888069,
+      "included": true
+    },
+    "desktop/review/README.md": {
+      "sha256": "31375f3f9b5046676c84baaa118fe97915ec249d72b4e4b7198f589d9ba5d85d",
+      "size": 6237,
+      "included": false
+    },
+    "desktop/review/report.html": {
+      "sha256": "4e4d75969e72b2a5b3c35528348ed1cb9e45d051f4aa545762f55b0ccc4cf1cc",
+      "size": 24659,
+      "included": false
+    },
+    "desktop/runtime/ag-ui/fork-save.mjs": {
+      "sha256": "b85e777bc2cc5ccb79081e317c275f9bef038c9e3df04f95ae0ea4510a6f65d3",
+      "size": 4155,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/gateway.mjs": {
+      "sha256": "683c9f24e88cd6261d84f862f3d9ef5e458dac658b3fafa942079af735c786fb",
+      "size": 23069,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/held-input.mjs": {
+      "sha256": "0ea495cec1a08c2d4125d682939abcd9d38af4686332e2725dd257e27d81c2c3",
+      "size": 15857,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/history-text.mjs": {
+      "sha256": "b1133da06e6257320e1aae7c4546ff0783cb62489287dac077c50064373be61b",
+      "size": 5024,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/history-worker.mjs": {
+      "sha256": "28f5f87704ed2e187ca9533bad8b06b6377649b940ff0e42fd50d7ea681107cf",
+      "size": 454,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/images.mjs": {
+      "sha256": "21bfe028cefe303ca1f560ef25e30ecd7ed7e33024dd139ab8d1d19efe8ffd3d",
+      "size": 13053,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/import-session.mjs": {
+      "sha256": "c73bd4989edfa6079c39f8b829604cc215ccf6b2f4e4b5ed801000c2abcc65aa",
+      "size": 13391,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/index.mjs": {
+      "sha256": "a6d1db2675a7dee4dd0d99f234df6bcd16698cbb259f6b9760cf8ad786fd2acc",
+      "size": 1183,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/instructions.mjs": {
+      "sha256": "f8fb6ef8e43f1bf5db5784613ced506f3352c19903581426c5ea141e9e0c23c3",
+      "size": 41059,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/links.mjs": {
+      "sha256": "af4a2bd2f69211e92dd6e7ff8c4fa702b191171c607ea4b86d277e20caefb06f",
+      "size": 10713,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/local-history.mjs": {
+      "sha256": "bacd631564205533e834997bcc11cb6917ed48074404fa50bf3fdef8f088be47",
+      "size": 10264,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/managed.mjs": {
+      "sha256": "bfea74383d77a530151bb3025c3059db2ac057a8de4ad2f0e9bfae5083ed722e",
+      "size": 9869,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/mcp-channel.d.mts": {
+      "sha256": "f3aa02b61e4f800c1dcb796c7644204c960485bd97e0d0f14f7e5fb4d2226213",
+      "size": 188,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/mcp-channel.mjs": {
+      "sha256": "63a60910e774c1ab9366fd651fecd34c7b0714dbbb782ff257e04c4ae6245f71",
+      "size": 2365,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/mcp-credentials.mjs": {
+      "sha256": "dc44f2ce9d0ccbadd58d62d57b987679a974f2a3e016ecd89c869d400b94287b",
+      "size": 5343,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/orchestra.mjs": {
+      "sha256": "62767122eacb4c096f68a26e1b7434ce9f6fae2ca3486f37dd02b88dfa6b8cac",
+      "size": 61490,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/package.json": {
+      "sha256": "6eafa771a3a254a2aa3cccbd8c76d958f1a9ab7f13e3e2cf9ba84abd1a803a21",
+      "size": 712,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/picture-intent.mjs": {
+      "sha256": "48456b825c1d6687a501f0d8266ead2644b4599a1cb153fc8ac424d3aa64feb0",
+      "size": 1866,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/quit-inspection.mjs": {
+      "sha256": "2b9f8c681e31ccb9049711b33cd4b82028f907d9cc9c7a42c07ca553eede0a21",
+      "size": 5513,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/retry.mjs": {
+      "sha256": "f83f6eeec56e880e10ee87873cafd931f291d2b414585449270d180405a45c86",
+      "size": 14105,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/speech.mjs": {
+      "sha256": "6161dff3857455b165132bd8ae9e6c2b0665c2ef61f88e9382eb12ccd24be27c",
+      "size": 9000,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/summary-profile.mjs": {
+      "sha256": "411458fa6fbef8ae205bc6a9e4f55c9c26dc8a13c915a4713be2edf9f504cfeb",
+      "size": 4908,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/tools.mjs": {
+      "sha256": "9ae0fde265d632f4b8e25defe98a9e41827cb5ed2a58d0a895a4d63f8c2a0760",
+      "size": 12286,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/web-search.mjs": {
+      "sha256": "4d16eb951df668d6b238762b63a606e1aa7f93d77a6fa3469a517d5a43bc492a",
+      "size": 22888,
+      "included": true
+    },
+    "desktop/runtime/ag-ui/workflows.mjs": {
+      "sha256": "84d153a07ff429d14cdc1be39595dda61317f78c777e1361f94c4a2f56bc7f63",
+      "size": 5391,
+      "included": true
+    },
+    "desktop/runtime/ask.mjs": {
+      "sha256": "ca8132685b98306fd7e72b90ccb6f740255246b5e34cbb1f230f7d090277fa57",
+      "size": 21035,
+      "included": true
+    },
+    "desktop/runtime/draft.mjs": {
+      "sha256": "a2085a2fb048cb2149669d92e273a5c3fa33b50618e651d4b1f24c5a40376242",
+      "size": 1329,
+      "included": true
+    },
+    "desktop/runtime/host.mjs": {
+      "sha256": "e83b021d9e496816cba04e2312cd4f25826791dec9362220a71bf273939b6682",
+      "size": 12078,
+      "included": true
+    },
+    "desktop/runtime/paths.mjs": {
+      "sha256": "e42e6851968f98b03b4ebb907a217e82e0ffa310241bf6e4fdcc11a72dfbd8c3",
+      "size": 751,
+      "included": true
+    },
+    "desktop/runtime/paused-config.mjs": {
+      "sha256": "565279e8250711e722583198aaec19d838b60eaf3e0f0759fb1b1ae4f4650a60",
+      "size": 6603,
+      "included": true
+    },
+    "desktop/runtime/plugin-consent.mjs": {
+      "sha256": "910cdb8ca3b93cca1cacf2fe0cb736418471fd13c75d6348585a5acc112183a1",
+      "size": 7975,
+      "included": true
+    },
+    "desktop/runtime/presets.mjs": {
+      "sha256": "296e9938b241b820a51b37127603c5e9ab46661f104005dec1372555d21329a7",
+      "size": 7409,
+      "included": true
+    },
+    "desktop/runtime/startup-recovery.d.mts": {
+      "sha256": "48b0e049d7b8ad7e5d3bbf6d087c340f3e33bfe296d6b490580a2a5f7325fab3",
+      "size": 185,
+      "included": true
+    },
+    "desktop/runtime/startup-recovery.mjs": {
+      "sha256": "992f3fd4cc2a0b33d4bee733d553c340167f46141183c8219a8818e1ab0afd8f",
+      "size": 13287,
+      "included": true
+    },
+    "desktop/runtime/worker.mjs": {
+      "sha256": "3cf9b41702c74fe1f49c258465939d6909451f8cc140b82f217056e3226ad77d",
+      "size": 12879,
+      "included": true
+    },
+    "desktop/scripts/MacSpeech.swift": {
+      "sha256": "d16e47dc34ace64b292ab3bd81cc9f030948bd9d5de8bfd019df22719a10e81a",
+      "size": 2803,
+      "included": true
+    },
+    "desktop/scripts/WindowsSpeech.cs": {
+      "sha256": "40ff4a5fa792ffe137f22ab0b8a8e7f690f23788c038d6cfc8ab8dc1fe59feb5",
+      "size": 3122,
+      "included": true
+    },
+    "desktop/scripts/approval-ui.mjs": {
+      "sha256": "cfd16ea99eb8b11c1d41751620035fc78272b9785e985217438c939214703b9e",
+      "size": 8297,
+      "included": true
+    },
+    "desktop/scripts/artwork.mjs": {
+      "sha256": "b829eb5afe850db91da63ac7d605bc776c6e4ca805ea3eb6b4d6892d240d648e",
+      "size": 21331,
+      "included": true
+    },
+    "desktop/scripts/brand-art.mjs": {
+      "sha256": "6e30f5c63cb2523856c5833457ffd63d0c1c628ec761f09bd3ef72fb6e566f51",
+      "size": 5356,
+      "included": true
+    },
+    "desktop/scripts/bridges.mjs": {
+      "sha256": "7e0b3073377ecd41d19e61b742e3196cc2e5d59ece6feb37fda671846fa5accc",
+      "size": 4626,
+      "included": true
+    },
+    "desktop/scripts/build-pnpm.mjs": {
+      "sha256": "0100acb27aca491dc10c74602d5eb3965460344da7719c489d899567cc432aaf",
+      "size": 4171,
+      "included": true
+    },
+    "desktop/scripts/build.mjs": {
+      "sha256": "514bdb5da3aa018d9ae02c1ddd984710dd75a37bdd9e04ab1d72e26f09b3136f",
+      "size": 2279,
+      "included": true
+    },
+    "desktop/scripts/compare-releases.py": {
+      "sha256": "2d07e30a0a05e18cbb00e426e8ada7a70fe08d0b12a05577be6b777ec3fcb9c6",
+      "size": 26601,
+      "included": true
+    },
+    "desktop/scripts/cua-native.mjs": {
+      "sha256": "8072138a8560df8a26065c4546f2c7b0f5899be57563dfda32a93fe463be84e1",
+      "size": 10545,
+      "included": true
+    },
+    "desktop/scripts/cua-offline.mjs": {
+      "sha256": "51efbee7281a9f8e90efecad4ad780e380033406d7735bd31029a6e20ae7fee5",
+      "size": 5901,
+      "included": true
+    },
+    "desktop/scripts/dsh-sources.json": {
+      "sha256": "217e0fdf64113e7b1f8e24cc610dbf698f751ee1a87f9931f8f2f30c6072f38d",
+      "size": 6335,
+      "included": true
+    },
+    "desktop/scripts/extension-artwork.mjs": {
+      "sha256": "c6adad2d09bd2acd19ac015cc16a2956565e86013854c2d79df82cc6684da672",
+      "size": 4719,
+      "included": true
+    },
+    "desktop/scripts/gallery.html": {
+      "sha256": "250da78c9529d3db37980dc9716eaec45f606f23e26de865adea93a4393e643a",
+      "size": 15435,
+      "included": true
+    },
+    "desktop/scripts/graphics.mjs": {
+      "sha256": "99c045232cbc30545326a0812a506912696b6910e07773ebebba6831897b93c1",
+      "size": 3113,
+      "included": true
+    },
+    "desktop/scripts/guide-assets.mjs": {
+      "sha256": "592f7d66e94d6674f75db30b5e0e7f8951ff7d679098f8d6bec3a0000f9f549c",
+      "size": 2211,
+      "included": true
+    },
+    "desktop/scripts/guide-en.mjs": {
+      "sha256": "39bb887fb1ab8bbc55c544f7d34c5c6924c7c6e812511ef836e77a8372077962",
+      "size": 5083,
+      "included": true
+    },
+    "desktop/scripts/guide.html": {
+      "sha256": "c234c8ed02ea64b9b62870d13cbfbb8a08fea7cb0968536819e792f00b985f6a",
+      "size": 26702,
+      "included": true
+    },
+    "desktop/scripts/guide.mjs": {
+      "sha256": "fc956a5c80e44a72afd0b8e87ba8f840ac55d72a99b851e88c84e9472557cff2",
+      "size": 1462,
+      "included": true
+    },
+    "desktop/scripts/identity.mjs": {
+      "sha256": "675ab9e95d6b4fb3dd6f2a3a1e5aa0e51b98636a7d8b06972108319f0255ba59",
+      "size": 6056,
+      "included": true
+    },
+    "desktop/scripts/indicator-ui.mjs": {
+      "sha256": "3ec3b628b14f6e24c95d4631275a3549fae6e6cfb49980e94dbdc8c0b1c11a9f",
+      "size": 7207,
+      "included": true
+    },
+    "desktop/scripts/installer-mac.py": {
+      "sha256": "b391f464258c225d94e80e7bc5810bf4e62a13369d652b1fcf07e8ff16fa5cee",
+      "size": 6435,
+      "included": true
+    },
+    "desktop/scripts/installer-plan.mjs": {
+      "sha256": "73be85e0a82cf850f60d5f8826791822ccbde286cff64631de7307a8ef2fd1a0",
+      "size": 6747,
+      "included": true
+    },
+    "desktop/scripts/installer-replacement.mjs": {
+      "sha256": "820442968dbe1b7c121f224e95ab90084a012f95883bec6b71fdcb09351f1ae9",
+      "size": 7091,
+      "included": true
+    },
+    "desktop/scripts/installer-strike.mjs": {
+      "sha256": "7a475b71d747fa5981b8580e85084bbace762c985964ce617fcb5b734ad6573b",
+      "size": 3557,
+      "included": true
+    },
+    "desktop/scripts/installer-type.mjs": {
+      "sha256": "9905529fb91cc00a9041a17e4ae189369855d226eaffa00b8a9daf1727c205de",
+      "size": 7148,
+      "included": true
+    },
+    "desktop/scripts/installer.mjs": {
+      "sha256": "7406997153f7be9b25f5e063e73e343fc313d11e831623601f37ca482c2acdae",
+      "size": 3628,
+      "included": true
+    },
+    "desktop/scripts/mac-helpers.mjs": {
+      "sha256": "dc8c5d79a8275101c9a21822bf10ee4845ac070a9866e2d28aa231dd1a4e7b66",
+      "size": 1683,
+      "included": true
+    },
+    "desktop/scripts/mac-resources.mjs": {
+      "sha256": "8e46fa7cfe48d35295a988466396ef55dedb050b71f216d50b6030b3587d3617",
+      "size": 3917,
+      "included": true
+    },
+    "desktop/scripts/macpkg/installer.py": {
+      "sha256": "b345299fb74c8f17de0808a26f887bc21a1d2cd0121ec47f6253435780a1013c",
+      "size": 13046,
+      "included": true
+    },
+    "desktop/scripts/macpkg/observe.py": {
+      "sha256": "b293b88813146c49bb105dd5cfcaca7f5bf956a7886d7b46315ae7e3ae41abbd",
+      "size": 8100,
+      "included": true
+    },
+    "desktop/scripts/macpkg/test_source.py": {
+      "sha256": "5333eeaafe382c8db3398d6574b7ab18b703dc1146b67a3e6bfb7c2f1c9315cb",
+      "size": 5373,
+      "included": true
+    },
+    "desktop/scripts/macpkg/upgrade_lab.py": {
+      "sha256": "8d25815c3f2270dab4731ea83263ec7caf7d51393cbefc52c8c62815763a8078",
+      "size": 4103,
+      "included": true
+    },
+    "desktop/scripts/market-display.mjs": {
+      "sha256": "d2df1b432f49c839f401004eae9eb7d1aa3f58846e19e331eaf9cde3d1e2b5c6",
+      "size": 3161,
+      "included": true
+    },
+    "desktop/scripts/media-choice.mjs": {
+      "sha256": "cd8e5ada72f9fc733de3ca7be255f87d39cf20797c11140de79eef41d52a63e7",
+      "size": 12409,
+      "included": true
+    },
+    "desktop/scripts/model-index.mjs": {
+      "sha256": "7da4f27a3588e34078576870649cd7b3f52e211bf7f2dbcc4060c7cb8a61540b",
+      "size": 3593,
+      "included": true
+    },
+    "desktop/scripts/native-evidence.mjs": {
+      "sha256": "0e23990429d0d29e27931f494e59d473172128c25f9bc3a2c6ca4d0c39f26b91",
+      "size": 4223,
+      "included": true
+    },
+    "desktop/scripts/native-report.mjs": {
+      "sha256": "89194e14258be23cdbe8085cb15ad909282012592f1d26259c2afb672053e831",
+      "size": 18980,
+      "included": true
+    },
+    "desktop/scripts/origin-inputs.mjs": {
+      "sha256": "435c1be0a49a4c570ab056fa985af5dbb00a375974984d1af58644197b731895",
+      "size": 9525,
+      "included": true
+    },
+    "desktop/scripts/origin-probe.mjs": {
+      "sha256": "41f366065fe68956ce83f4973f1ffaee0cd724e5664673a329a882d9b30f727c",
+      "size": 7909,
+      "included": true
+    },
+    "desktop/scripts/package-core.mjs": {
+      "sha256": "df62756c0da7c53557f38204ff499c9dcde0a8a1e3a5551b11550a03e0ff1edc",
+      "size": 6340,
+      "included": true
+    },
+    "desktop/scripts/package-mac.mjs": {
+      "sha256": "cf10a3becb8cd951da2730d3562d171e67644e2c5944be7d37bcf13962aad9f8",
+      "size": 9758,
+      "included": true
+    },
+    "desktop/scripts/package.mjs": {
+      "sha256": "1f7a41e39df9c91095fe06bf6125fb0ed16dbfea34cc68df46c28bedf7799aac",
+      "size": 2488,
+      "included": true
+    },
+    "desktop/scripts/parity/README.md": {
+      "sha256": "79cebbf3965a5d95927d34a67d7e379554fb79586c292c5f2652322e472e0207",
+      "size": 55559,
+      "included": false
+    },
+    "desktop/scripts/parity/dsh-parity.mjs": {
+      "sha256": "d39edafe80f7b2f67d7de8c4771f27ed9bf66bf2558ded73ee379276ffb6380d",
+      "size": 266117,
+      "included": true
+    },
+    "desktop/scripts/parity/dsh-parity.selftest.mjs": {
+      "sha256": "f767e615fe8d981a07ae2dbe516b2caaae8e9a0a6e7bdfd99ff1432fe27f9048",
+      "size": 281252,
+      "included": true
+    },
+    "desktop/scripts/parity/inventory.mjs": {
+      "sha256": "d4b5fcb7c3c7a8a52d73c5ea2fbfad4020d4e5f96a7b46b1670202e853d6013a",
+      "size": 12714,
+      "included": true
+    },
+    "desktop/scripts/parity/inventory.selftest.mjs": {
+      "sha256": "96e46c35272df2869f3467ea7739fcde2b06fff3311dddfa445a41b15ba54617",
+      "size": 25989,
+      "included": true
+    },
+    "desktop/scripts/parity/policy.mjs": {
+      "sha256": "5603fd812ad209181bc8e5dde581526ce5d3ce07890e66b3d620f2d8ab1d2686",
+      "size": 205398,
+      "included": true
+    },
+    "desktop/scripts/parity/repin.mjs": {
+      "sha256": "9471261b71e9fb31b39b0f5fa2db30f67386a961130ad9ebd13308fc6f868540",
+      "size": 9979,
+      "included": true
+    },
+    "desktop/scripts/parity/repin.selftest.mjs": {
+      "sha256": "69884b0e96cd1729fa4b7b9c9ee708a4406225c60583cc2fa407c013149d5d4d",
+      "size": 3390,
+      "included": true
+    },
+    "desktop/scripts/parity/runtime-inputs.mjs": {
+      "sha256": "67d9fb88310f6b995df7bebb707e16dc0d1a3a8eb9dc3659f88f4754aecef6bf",
+      "size": 33977,
+      "included": true
+    },
+    "desktop/scripts/plugin-guides.mjs": {
+      "sha256": "d4734323512ff32ffc8fcacd24c752963065883169cf3a987ac571c1bd640678",
+      "size": 9877,
+      "included": true
+    },
+    "desktop/scripts/plugin-state.mjs": {
+      "sha256": "8a3a9105444d488f70792795fe77b66dfc098021406f6acf37936345a3189e0d",
+      "size": 52106,
+      "included": true
+    },
+    "desktop/scripts/prepare.mjs": {
+      "sha256": "4c5e50e1c5474b7973bb56740c699f6c89f9086f26ba83b9352d731385ad391b",
+      "size": 3136,
+      "included": true
+    },
+    "desktop/scripts/preset-defaults.mjs": {
+      "sha256": "7a881c02b511129300addda4b40dbcce0894319df5efe6d464ba46f5195921a8",
+      "size": 1893,
+      "included": true
+    },
+    "desktop/scripts/primary.mjs": {
+      "sha256": "1a17c6586269e070d0a94a908dd47f058043f1633454b5a7a3053bdd2f7cedf3",
+      "size": 3332,
+      "included": true
+    },
+    "desktop/scripts/profile-inventory.mjs": {
+      "sha256": "a0c2d560b13349df98d3b4cf513c0e7ff23b6b818be89bdab1dd5ccdacb6ec2a",
+      "size": 6330,
+      "included": true
+    },
+    "desktop/scripts/project-directory.mjs": {
+      "sha256": "41e970ca42026a3ba583618208882b0660819f20e55fc211b4f910280e0451d3",
+      "size": 3591,
+      "included": true
+    },
+    "desktop/scripts/qa-appearance.mjs": {
+      "sha256": "139d45a31a4b94bfc310e82d95b455678fa7339435dcb030f7da040c959c95a7",
+      "size": 4895,
+      "included": true
+    },
+    "desktop/scripts/qa-approvals.mjs": {
+      "sha256": "ef0059110f939b918eed5f1e083b0f4914804d9a12e623f37cdfb4ddcd56aa10",
+      "size": 21556,
+      "included": true
+    },
+    "desktop/scripts/qa-cross-screens.mjs": {
+      "sha256": "23e9240ec83fe2c1be1929e5d5bdcf654a248f34478b90b94a89942da65645af",
+      "size": 30118,
+      "included": true
+    },
+    "desktop/scripts/qa-customer.mjs": {
+      "sha256": "b20b5e72a493e938f21448587019daceaf13735492002a7c3bbe25e5bba2d954",
+      "size": 8771,
+      "included": true
+    },
+    "desktop/scripts/qa-indicators.mjs": {
+      "sha256": "d115f4ad61930b7524a8640be3b5aa349a6b4cb20c2968377207fcf6f9185d40",
+      "size": 6425,
+      "included": true
+    },
+    "desktop/scripts/qa-native.mjs": {
+      "sha256": "07ee95647f93b28fc1885cad69dbe34b6672c8b661c1bf652ede4d27240cd388",
+      "size": 20211,
+      "included": true
+    },
+    "desktop/scripts/qa-origin.mjs": {
+      "sha256": "5c2242644c15d487cfcd0b5d5ec22c8bbc8562371b87e7c1336623aa806f8f47",
+      "size": 19939,
+      "included": false
+    },
+    "desktop/scripts/qa-screens.mjs": {
+      "sha256": "ddf4985c654369f4e500fa2384b0c9cf939fce3c0e09aadb1cc0ec782e033a02",
+      "size": 17167,
+      "included": true
+    },
+    "desktop/scripts/qa-tools.mjs": {
+      "sha256": "ab60df613f3b0004c16f7de41bf2efed25e57953e735769f8c193a84531f957c",
+      "size": 4058,
+      "included": true
+    },
+    "desktop/scripts/recovery.mjs": {
+      "sha256": "6ebf07fdc18b614d87264168b8f7fc6ca61ea8f89e4215b12a209b3959a9227b",
+      "size": 12640,
+      "included": true
+    },
+    "desktop/scripts/review-archive.py": {
+      "sha256": "0e1f243a891ae9d68938f138c62448e9d9e951a9b480f997e9fb418c7d10a19b",
+      "size": 10733,
+      "included": true
+    },
+    "desktop/scripts/review-effort.mjs": {
+      "sha256": "c8ef0d5189002eeb23768aec830b6617aaea86f0535db4fbfe04a2a57f588360",
+      "size": 4730,
+      "included": true
+    },
+    "desktop/scripts/review-gallery.mjs": {
+      "sha256": "89971159e5a0e68872ead1584c24524a1b16779eaea8febf9bfb42d2b461e6fa",
+      "size": 30052,
+      "included": true
+    },
+    "desktop/scripts/review-models.html": {
+      "sha256": "f4b1cc5f7362f6dcfaa96337a1ea0d5b32f62e583d2f9ff1bcb01875c691e11c",
+      "size": 18657,
+      "included": true
+    },
+    "desktop/scripts/review-scope.html": {
+      "sha256": "7f165f9d3ff8c03c77d5fdca348efb5f55e0d1ab27ccc76a1fd3de1eef66abfa",
+      "size": 23542,
+      "included": true
+    },
+    "desktop/scripts/review-service.mjs": {
+      "sha256": "39a727d3cb6525a040a54a2d94e7f13a9b823b0e6ab37f4930aec20c7555f8fa",
+      "size": 14581,
+      "included": true
+    },
+    "desktop/scripts/review.mjs": {
+      "sha256": "7e1feb3a8c5d142ab3be5ad22e0f3e492bdb4d82c7652b8bd43fbab0004c267d",
+      "size": 3493,
+      "included": true
+    },
+    "desktop/scripts/runtime-assets.mjs": {
+      "sha256": "de9032143463ad9b5496b01847118eac8c9e5c5701d28b0831aa0d9204cb4085",
+      "size": 562,
+      "included": true
+    },
+    "desktop/scripts/runtime.mjs": {
+      "sha256": "1b06493d4ed7fe9830dde62897512be8410cb7f680716d561b46b9fa303a93fa",
+      "size": 11112,
+      "included": true
+    },
+    "desktop/scripts/screen-preflight.mjs": {
+      "sha256": "6cd4bc6493efcae7b7893040a9377da29f7aac784df1316288e44079582a5625",
+      "size": 8095,
+      "included": true
+    },
+    "desktop/scripts/session-guide.mjs": {
+      "sha256": "2abf39b609126f9705c4081ff2fe81fd7f13c758774babbeb2414a2402dd90f3",
+      "size": 10886,
+      "included": true
+    },
+    "desktop/scripts/sessions.html": {
+      "sha256": "81fa75b8c5c9036f7ed27d32d0c7351fb409b917a92d86a9c0d96388f88e18b1",
+      "size": 16526,
+      "included": true
+    },
+    "desktop/scripts/setup-guard.nsh": {
+      "sha256": "75b7f53831aee17334729fed2e552eaaf499e8a82a137dd6487a3b08a5204372",
+      "size": 37087,
+      "included": true
+    },
+    "desktop/scripts/setup-layout.nsh": {
+      "sha256": "7351ce4b78ffc5a0b190c6328bf47fe5c84992f043c68f74eac53175404899ed",
+      "size": 23082,
+      "included": true
+    },
+    "desktop/scripts/setup-phase.nsh": {
+      "sha256": "73076894ae7b8d8ceafe5175708721a3f24cf4a69dbafa6cfa8c4f97132d2096",
+      "size": 1066,
+      "included": true
+    },
+    "desktop/scripts/setup-replace.nsh": {
+      "sha256": "35e6c0dad66fe5bc2b2944b1448b7eb9ce4716a8041e0647611f2a85caa172d4",
+      "size": 6495,
+      "included": true
+    },
+    "desktop/scripts/setup.nsi": {
+      "sha256": "e4eb3583a0d666ed59ad17d0a8ffa663915d408bbee171627fae077fbeb0dea1",
+      "size": 14351,
+      "included": true
+    },
+    "desktop/scripts/smoke.mjs": {
+      "sha256": "8d2a79478e95259a13604ab2f73430108bfb70c1ed2ab3c698c8eea9860ae0c9",
+      "size": 15044,
+      "included": true
+    },
+    "desktop/scripts/sources.mjs": {
+      "sha256": "c2d08ad274b9ced23538418864f7338a36789745330833f97aab12e86255e238",
+      "size": 2387,
+      "included": true
+    },
+    "desktop/scripts/test-mac-launcher.mjs": {
+      "sha256": "4167911397ce61273b7cb2004d0f0050b789f7fa668fbe4dcae014c9e73ddc59",
+      "size": 8184,
+      "included": true
+    },
+    "desktop/scripts/test-mac.mjs": {
+      "sha256": "ea41f69b79d9d70b1edc82ba98abdcccc103e2aafb03424026abf17f85337067",
+      "size": 8277,
+      "included": true
+    },
+    "desktop/scripts/test-model-wire.mjs": {
+      "sha256": "d96620097a5154c7b6812900304964febbab451cf69c65c8cae0ca0c771f4289",
+      "size": 6023,
+      "included": true
+    },
+    "desktop/scripts/test-native.mjs": {
+      "sha256": "7aa9fb52fc6d9da89b34f69e515205331ff38bc000f2de0fe4b72b1dc8f06e4d",
+      "size": 11534,
+      "included": true
+    },
+    "desktop/scripts/test-office.mjs": {
+      "sha256": "feb538923af5041ef80437105492bfea74c9d06ed50cf4d078e3c6cbfd735d1c",
+      "size": 4518,
+      "included": true
+    },
+    "desktop/scripts/ui-copy.mjs": {
+      "sha256": "8d77d62bbea2d0412b8e16d0046ca7dd0134a7d5f87485a88df3141537d873e1",
+      "size": 30217,
+      "included": true
+    },
+    "desktop/scripts/update-ui.mjs": {
+      "sha256": "ab1f8d97608c6db193f506b702a9a10b230912dcbaa38c39a81387dc0428b456",
+      "size": 5298,
+      "included": true
+    },
+    "desktop/scripts/upgrade-baselines.mjs": {
+      "sha256": "dcf2e3d6cf7dc4df7661914f52c70d3c2154f0eeafc2bbbb01749d026540ffcd",
+      "size": 686,
+      "included": true
+    },
+    "desktop/scripts/upstream.mjs": {
+      "sha256": "a75e950c6ddf5ce5c81b93a81732131569e6a8ef941e7aa11b751182d4fb3061",
+      "size": 2800,
+      "included": true
+    },
+    "desktop/scripts/verify-bundles.mjs": {
+      "sha256": "a106da1d91ff43a2e7775f65678aa827775d15e9a49342d912747f6742773d39",
+      "size": 5782,
+      "included": true
+    },
+    "desktop/scripts/verify-mac.mjs": {
+      "sha256": "4092b6b8e853924dd57a0df36fcce79c496ba3bd513fdc153ea2b34506967b47",
+      "size": 11881,
+      "included": true
+    },
+    "desktop/scripts/verify-native.mjs": {
+      "sha256": "e5b0de2a693ee3019b807a7c1cef843e714af177cdc85810fda1fa79999ae89a",
+      "size": 17572,
+      "included": true
+    },
+    "desktop/scripts/verify-networks.mjs": {
+      "sha256": "6b782bcf703cae86e5345bad4cb800d6a0628f1765388e371742c478151b44d7",
+      "size": 8636,
+      "included": true
+    },
+    "desktop/scripts/verify.mjs": {
+      "sha256": "78d438071b97a86791334376272dbe6d053bcb9760a794436ee32b266977d7d1",
+      "size": 21565,
+      "included": true
+    },
+    "desktop/scripts/voice-assets.mjs": {
+      "sha256": "83df85b3e74c9fb3bdcd53e4c2358f5cb23b875a46369c098b21733e05decc07",
+      "size": 7651,
+      "included": true
+    },
+    "desktop/scripts/voice-copy.mjs": {
+      "sha256": "fb0585e179b79cca2d970974832503fd940c9c03d9ae9b3270adfa4e71462f9c",
+      "size": 23188,
+      "included": true
+    },
+    "desktop/scripts/windows-brand.mjs": {
+      "sha256": "3660cd69e4aa23f34c3d090e7544a6f467399e2e8537e6d790e5bd7fbf0a1921",
+      "size": 1864,
+      "included": true
+    },
+    "desktop/scripts/windows/InstallCatalog.cs": {
+      "sha256": "6b65f2a7e5845b3748262086646c62a16e6d65d0bff551d465ea381039b704aa",
+      "size": 4164,
+      "included": true
+    },
+    "desktop/scripts/windows/InstallExchange.cs": {
+      "sha256": "fac5016c3ac03e8ee110030597509e7081602dc67e01ed173b73e8962292d97c",
+      "size": 8049,
+      "included": true
+    },
+    "desktop/scripts/windows/InstallFile.cs": {
+      "sha256": "47df61fc4019d68ec7a1913f84bc7111266d8623b8f53214f36b849a47ab37c5",
+      "size": 9818,
+      "included": true
+    },
+    "desktop/scripts/windows/InstallShell.cs": {
+      "sha256": "bb5567e12f4296ee81e403f51a2c427dc5c6c29a0b0b668f3e20c4f555019038",
+      "size": 12196,
+      "included": true
+    },
+    "desktop/scripts/windows/UpdateCollector.cs": {
+      "sha256": "936c9d8521fa1a93eb824b1e6e77bb2b51e48d7042c108e93760e43f30945ab9",
+      "size": 8351,
+      "included": true
+    },
+    "desktop/scripts/workbench-ui.mjs": {
+      "sha256": "b57513b90d884ab42f08a17e681a0ed47760dd5b5e0942463c591bfc10909ea2",
+      "size": 154535,
+      "included": true
+    },
+    "desktop/src/activity.ts": {
+      "sha256": "2e2aea477e69adc4bc0a461bb71795ef6bf106094a7c960fa12fa49c13fc7909",
+      "size": 4787,
+      "included": true
+    },
+    "desktop/src/approval.ts": {
+      "sha256": "603fa6219ae30246767a6a70327cec125b64fa868f88788dd5122aa1f4c5ed5b",
+      "size": 1478,
+      "included": true
+    },
+    "desktop/src/branding.ts": {
+      "sha256": "48c900d06dc0338761b32e656593d13643ef1ba8d0613831db051204d562166c",
+      "size": 665,
+      "included": true
+    },
+    "desktop/src/capabilities.ts": {
+      "sha256": "5fd3d779bccb3cd206aed9c73ce81ff13342e83787e3a53528aa4e77f4f29c15",
+      "size": 5707,
+      "included": true
+    },
+    "desktop/src/chrome.ts": {
+      "sha256": "bb0f1d433345e48d672272ca83563cd86613dcd15e8d86f299918681c9808e07",
+      "size": 1129,
+      "included": true
+    },
+    "desktop/src/commands.ts": {
+      "sha256": "13c624db36a1861d903e9e1e1bd972ea8838ae4b05110591d674cd3976421892",
+      "size": 18148,
+      "included": true
+    },
+    "desktop/src/document.ts": {
+      "sha256": "989e3133b10e6e393691e17b9b9f1929c8f32353f0d02ae4ca16e0ce9ad1ce42",
+      "size": 3833,
+      "included": true
+    },
+    "desktop/src/en.json": {
+      "sha256": "183c76d8d07172f476199e82f0a82cc1e569ad60d441720255ee0ccab7375efd",
+      "size": 131396,
+      "included": true
+    },
+    "desktop/src/graph-access.ts": {
+      "sha256": "d14108a5bd3e7dcf5ab2db40334b4ce11d543a9a66481c822819ccbc26e31f72",
+      "size": 4400,
+      "included": true
+    },
+    "desktop/src/graph-audit.ts": {
+      "sha256": "3fae980f5c8984d42308d682dded2046dbe00ddf446bdcb6b6c5606adaab4f42",
+      "size": 1656,
+      "included": true
+    },
+    "desktop/src/graph-models.ts": {
+      "sha256": "ca945091a05f17a4fd92eeef453d2e8d269e3cfe51be0a669941edbd078cf0bb",
+      "size": 6329,
+      "included": true
+    },
+    "desktop/src/i18n.ts": {
+      "sha256": "e350e95d200b935314f59f9bb5ef7d70c8506eb8818a7839a0d0f73339e7581a",
+      "size": 3016,
+      "included": true
+    },
+    "desktop/src/main/answer.ts": {
+      "sha256": "4ca57a34bd77d4f8982a03dee8846e57ade5fbb032a5c87300ce9fa9b9a6497c",
+      "size": 636,
+      "included": true
+    },
+    "desktop/src/main/catalog.ts": {
+      "sha256": "c0347ed9b9b988ca08b3c6d6681e29c544b3f4d4c2ea5fd3625df5ad7e772e8b",
+      "size": 13962,
+      "included": true
+    },
+    "desktop/src/main/child-lifetime.ts": {
+      "sha256": "a2a15721e62ac2e636397d6df7d5dfa1c811b2264e93bd159718a11dd1456a0c",
+      "size": 4432,
+      "included": true
+    },
+    "desktop/src/main/client-state.ts": {
+      "sha256": "b4195e034d0b278c4ea13676ad7697136bea52dae6120bbe048a0afd552b3274",
+      "size": 27310,
+      "included": true
+    },
+    "desktop/src/main/client.ts": {
+      "sha256": "ec047b78c3260ec3aaf381d7a78bc5bd10f3e5f180321be2f35048786f4562ac",
+      "size": 45063,
+      "included": true
+    },
+    "desktop/src/main/close-preference.ts": {
+      "sha256": "47451091d7e00979ea21fd7ea2b20d71443e08719d6d5c06f84d8abba8fd5584",
+      "size": 1229,
+      "included": true
+    },
+    "desktop/src/main/commands.ts": {
+      "sha256": "1b18c7664f33d374df9b80cb154be4c886fabb98f2bb8bd364420eda9a0d9d85",
+      "size": 13416,
+      "included": true
+    },
+    "desktop/src/main/decision-preload.ts": {
+      "sha256": "9a0e1bd8ec7d250099a6d36bf04be10503bd3e2fb87763894c331a8cec86943e",
+      "size": 6493,
+      "included": true
+    },
+    "desktop/src/main/decision-window.ts": {
+      "sha256": "cafd60b1479a6e697e70edc47489f4078e4b681a66c40e55c02b5d4f48b8f454",
+      "size": 6746,
+      "included": true
+    },
+    "desktop/src/main/decision.ts": {
+      "sha256": "81b91c3fee8734ce42630d80ee51e3117dc6a5fc638e7e9ae47b221b74cf0165",
+      "size": 2402,
+      "included": true
+    },
+    "desktop/src/main/decisions.ts": {
+      "sha256": "374a9140efaf07a127830f513d4dcec58e1224735b48b06d971630b03ccf425d",
+      "size": 3745,
+      "included": true
+    },
+    "desktop/src/main/delivery-protocol.ts": {
+      "sha256": "51681b664255cbe58f4e8f5c0531221e97e9d4efcbcf76f119969cccadf262b2",
+      "size": 23883,
+      "included": true
+    },
+    "desktop/src/main/delivery-transport.ts": {
+      "sha256": "c1c0d896248e446bc0ab5b19105ad1b9c95ad91e6f99c7a800b0ee960ba94624",
+      "size": 3836,
+      "included": true
+    },
+    "desktop/src/main/delivery.ts": {
+      "sha256": "b3f73e164efdf7b68243a56cb48c66a8eb84f8bc6173dfc6d09a84a49bdc3ed2",
+      "size": 34107,
+      "included": true
+    },
+    "desktop/src/main/engine.ts": {
+      "sha256": "c4538f23028a80139e5d73772d48dd9af5849da383a7b39b18bdc78d6968300d",
+      "size": 20757,
+      "included": true
+    },
+    "desktop/src/main/environment-settings.ts": {
+      "sha256": "1b9c89ebe67586c5d9dfeaca32631c23b99622fc2b2b09c31841e6c8efa0e71c",
+      "size": 13615,
+      "included": true
+    },
+    "desktop/src/main/files.ts": {
+      "sha256": "026bfe51503d4aaa629a5ea1ef54b2d5bf873a427631b851537a4c8b6f4a0604",
+      "size": 6955,
+      "included": true
+    },
+    "desktop/src/main/harness.ts": {
+      "sha256": "ced6fde33070a6b787c5b331f7a5eccf08ed8eaac3770831537cb5234368f2af",
+      "size": 10603,
+      "included": true
+    },
+    "desktop/src/main/host-environment.ts": {
+      "sha256": "97007e2964f289e8bffba2b6315444cb90f50c6745b9235805ad54a1fb3b27b9",
+      "size": 33588,
+      "included": true
+    },
+    "desktop/src/main/host-profile.ts": {
+      "sha256": "47233d28b7a2fbc96252205e010798f32436f7ae0e1edfad9d4beb61d5947689",
+      "size": 1509,
+      "included": true
+    },
+    "desktop/src/main/images.ts": {
+      "sha256": "7cb90c06c77583da80348b97138817be5bf5405c0248f4906a361975642dc05b",
+      "size": 17385,
+      "included": true
+    },
+    "desktop/src/main/index.ts": {
+      "sha256": "2991e5feee41b00d05c22b3a4047ade17ce99ec4d10bbe0d3558470c449e9813",
+      "size": 27297,
+      "included": true
+    },
+    "desktop/src/main/installation.ts": {
+      "sha256": "5a8129f023f6169f245f89b6e43558541a164f67d72832ed9bbf6c12fbda4ffd",
+      "size": 1486,
+      "included": true
+    },
+    "desktop/src/main/instruction-review.ts": {
+      "sha256": "dd869b1a1d170b53fe416698893d8fb605686f46a41bc10aeffdf159d37accb1",
+      "size": 1842,
+      "included": true
+    },
+    "desktop/src/main/language.ts": {
+      "sha256": "f13fd152dbbf9d2e5807b981686329871b72da2953845ad5fad38495be90226d",
+      "size": 942,
+      "included": true
+    },
+    "desktop/src/main/library.ts": {
+      "sha256": "357cacfedf37b8cd58e048217d8012ea4444f893b46569e76370fdef99a96aa9",
+      "size": 4480,
+      "included": true
+    },
+    "desktop/src/main/lifecycle.ts": {
+      "sha256": "e4b104e0761c456f41f0125be75cd2b9923a887322f326d85afc651deb234fc8",
+      "size": 10634,
+      "included": true
+    },
+    "desktop/src/main/loopback.ts": {
+      "sha256": "510743fedae081989ddf97acaf3333a53e4bb5e06e47a89abf90b768b0d8ccc1",
+      "size": 1501,
+      "included": true
+    },
+    "desktop/src/main/managed/INTEGRATION.md": {
+      "sha256": "1ced49ef6306194e6c00745561c543742091500cd7d4f32c6a6aa70f3468fb51",
+      "size": 8667,
+      "included": false
+    },
+    "desktop/src/main/managed/allowance.ts": {
+      "sha256": "64e4e646818de09d0d3e9edd5b6fd1da7ad9f85c649f4a193c538a2bfafe5fb2",
+      "size": 3387,
+      "included": true
+    },
+    "desktop/src/main/managed/bench.ts": {
+      "sha256": "beac4b1c5aa5f38da7143563564e55f2a9620351ef976906a7a72e988d1998df",
+      "size": 6454,
+      "included": true
+    },
+    "desktop/src/main/managed/catalogue.ts": {
+      "sha256": "30acad8a010b65e680c98bbd83cf3f2b0bbb89784d6adc8cad3f65da7ebfa5d6",
+      "size": 13072,
+      "included": true
+    },
+    "desktop/src/main/managed/client.ts": {
+      "sha256": "26180d65200e2fc69fde387349fa6da856ef4510191fd4e657584000ce6c4392",
+      "size": 3131,
+      "included": true
+    },
+    "desktop/src/main/managed/contract.ts": {
+      "sha256": "f30f1c7b55073217d35ae1f5fd9ffb0dbec7b6133bc4af4b5c46fc5e4866ce69",
+      "size": 13940,
+      "included": true
+    },
+    "desktop/src/main/managed/controller.ts": {
+      "sha256": "208805f206b1827d93da14aaa3022a1b26e4eeea6e134a267b2e209d3166755e",
+      "size": 104150,
+      "included": true
+    },
+    "desktop/src/main/managed/deps.ts": {
+      "sha256": "96db201db8163ad53d541d0cbcf7cf447a46e540b207569c587388e840ecd8fe",
+      "size": 1324,
+      "included": true
+    },
+    "desktop/src/main/managed/desktop.ts": {
+      "sha256": "0bff3ec432ad7cf13f05faa6cbeb76d45ebe8c0e86c2f8316b10d1d4561150ed",
+      "size": 23444,
+      "included": true
+    },
+    "desktop/src/main/managed/index.ts": {
+      "sha256": "1b4cfc03e21592a075d7d8b549d9e8d0c680212d96b6d4035fe92160a91b54d4",
+      "size": 1960,
+      "included": true
+    },
+    "desktop/src/main/managed/keys.ts": {
+      "sha256": "51d59dcc0f8bccb1d67f998d754a8900c0b6e3612efc48cd765b445e7f7968bb",
+      "size": 2202,
+      "included": true
+    },
+    "desktop/src/main/managed/main.ts": {
+      "sha256": "77d6e93eac6fdcca4e145e61f2779946f965e2ed0990b49c7cdcd4a2f0822ecf",
+      "size": 12189,
+      "included": true
+    },
+    "desktop/src/main/managed/power.ts": {
+      "sha256": "959c73965a13760bb674adabb56fff7fe4811042259858076b6df23f59e2ec87",
+      "size": 1483,
+      "included": true
+    },
+    "desktop/src/main/managed/preload.ts": {
+      "sha256": "f34ed570e4bceb44816c0487e60d2fa036798f50c6525e8eab000bd5c302306d",
+      "size": 1827,
+      "included": true
+    },
+    "desktop/src/main/managed/proof/client.ts": {
+      "sha256": "67471dae0c448ab668ba332066c001504e520a77f9db8c71fd77493a4dcf2659",
+      "size": 39246,
+      "included": true
+    },
+    "desktop/src/main/managed/proof/index.ts": {
+      "sha256": "887b78c3d61dc083d462407d5939000ec435d73f8204d76700d00f921519135a",
+      "size": 870,
+      "included": true
+    },
+    "desktop/src/main/managed/proof/wire.ts": {
+      "sha256": "6141e67013903998ca61a5553d3a11ae8a997efc17dc07b36801867f3bfde44d",
+      "size": 9214,
+      "included": true
+    },
+    "desktop/src/main/managed/protected-store.ts": {
+      "sha256": "b41e3c3d239f743e50d5f875757bbffe7bed7dd13b7b82b553b1dc97d92965b7",
+      "size": 2043,
+      "included": true
+    },
+    "desktop/src/main/managed/quota/catalogue.ts": {
+      "sha256": "bf7381e02b18f930a90511cc17709dd287ffc5e06e53aebaa78c85df29240834",
+      "size": 15659,
+      "included": true
+    },
+    "desktop/src/main/managed/quota/contract.ts": {
+      "sha256": "32d5419dd256e05e733554947d5070ff2f04795739911c75da717741a82d1be1",
+      "size": 9217,
+      "included": true
+    },
+    "desktop/src/main/managed/quota/errors.ts": {
+      "sha256": "e0f1ec8a14de5105484c34dd1e871b31d6960e395b79a9267b4453bd453f7dac",
+      "size": 14377,
+      "included": true
+    },
+    "desktop/src/main/managed/quota/index.ts": {
+      "sha256": "0a720f783a23de36ad3e94a879379b71c265753631246139015a8a57bc2ac93f",
+      "size": 228,
+      "included": true
+    },
+    "desktop/src/main/managed/quota/quota.ts": {
+      "sha256": "ed85db26906853c9295f0934fbbfb7536c22c54e1cf88a7e0a309ff75cf1952b",
+      "size": 13809,
+      "included": true
+    },
+    "desktop/src/main/managed/quota/strict-json.ts": {
+      "sha256": "75f8c473073e1a8054400b265753b0ab9ffb0559249c30ab764c863fa99f4711",
+      "size": 3557,
+      "included": true
+    },
+    "desktop/src/main/managed/reads.ts": {
+      "sha256": "da0bedf1f1cdcb104e70c00ec8d2b07139aad63fa27d3096cc2298862a313e45",
+      "size": 1418,
+      "included": true
+    },
+    "desktop/src/main/managed/route.ts": {
+      "sha256": "77d391e88cebb9d88d7a3ef663a7a0365c39997a34fe72145ab8e79165e0733b",
+      "size": 12431,
+      "included": true
+    },
+    "desktop/src/main/managed/status.ts": {
+      "sha256": "770908c4a5d804b1d8175c38b26108f50e1b59b95d34bd890c875609e8ce6824",
+      "size": 3124,
+      "included": true
+    },
+    "desktop/src/main/managed/stream/errors.ts": {
+      "sha256": "74b2851bdc279425c8cb82bf9513a4da825da79fa727c236562e14dd412f0d4e",
+      "size": 4979,
+      "included": true
+    },
+    "desktop/src/main/managed/stream/gateway.ts": {
+      "sha256": "4d876a8648d0be5e45df847d7eff4891b4e6306d962932c38621c75a45870128",
+      "size": 7819,
+      "included": true
+    },
+    "desktop/src/main/managed/stream/http.ts": {
+      "sha256": "5b2698fa087bda1c875d3b5d6eef02263b82fd3460e9152d72cb835f3cf0f9fb",
+      "size": 2755,
+      "included": true
+    },
+    "desktop/src/main/managed/stream/index.ts": {
+      "sha256": "cbc25a2bb6a136a675e1f0c7df27a40c58a9edc861271a6b48cfeacb0b4e992d",
+      "size": 5503,
+      "included": true
+    },
+    "desktop/src/main/managed/stream/models.ts": {
+      "sha256": "4eb95472e14bdd51fd4acb10cb914e81a458840d2b791d2e23017410ee241a41",
+      "size": 11049,
+      "included": true
+    },
+    "desktop/src/main/managed/stream/reply.ts": {
+      "sha256": "8322f15a1397d155638695e5e3d20e85bf3833573e37e42e5c8721942aa38d13",
+      "size": 9366,
+      "included": true
+    },
+    "desktop/src/main/managed/stream/strict-json.ts": {
+      "sha256": "75f8c473073e1a8054400b265753b0ab9ffb0559249c30ab764c863fa99f4711",
+      "size": 3557,
+      "included": true
+    },
+    "desktop/src/main/managed/wire-port.ts": {
+      "sha256": "b7e53103cb7c123bc28b3e7be5ee0f3b1fce068339cd0c47a18fb5614cd16e6e",
+      "size": 20112,
+      "included": true
+    },
+    "desktop/src/main/mcp-records.ts": {
+      "sha256": "fb02fc87394f19b45a0f7adb9d59c2129708f1e2534d049ae0686ec9e97e40e4",
+      "size": 5534,
+      "included": true
+    },
+    "desktop/src/main/model-memory.ts": {
+      "sha256": "a3478ea95b166bf43fc18de5d56cfdbc7e9d317b1a7f44abbacf09afd9acddb2",
+      "size": 4893,
+      "included": true
+    },
+    "desktop/src/main/native-services.d.mts": {
+      "sha256": "da2d111fdcd1f953ae7a91238eeb4f02edbba11a9c1898f8f7f23e31d898b134",
+      "size": 955,
+      "included": true
+    },
+    "desktop/src/main/native-services.mjs": {
+      "sha256": "bad520f614b1f86beeba87927838a92b09d39ff865f9644b4ea0974373688fb4",
+      "size": 9147,
+      "included": true
+    },
+    "desktop/src/main/native-view.ts": {
+      "sha256": "fcbba53e40b4ba36076ac6c2c3c922befede329f003f9aeab4376f085db2cb20",
+      "size": 26369,
+      "included": true
+    },
+    "desktop/src/main/native.ts": {
+      "sha256": "b28c2a58ab04a828913741711ae89553dfe4d82764605dfa27e11e1516562135",
+      "size": 30366,
+      "included": true
+    },
+    "desktop/src/main/pair.ts": {
+      "sha256": "191553a88b3234b28be748824d4dc485f108219ab3f4d94cd1d7c008ad8c164b",
+      "size": 7710,
+      "included": true
+    },
+    "desktop/src/main/platform-mark.ts": {
+      "sha256": "59d90d1aee8f371cf5f83234c6b3441beb715c4973dfe20b0c54540869629eb9",
+      "size": 754,
+      "included": true
+    },
+    "desktop/src/main/preload.ts": {
+      "sha256": "66d5d1430cdfee9fc987720dcc8489619fcc26c1e4737665f627d3ba5f6bdb8d",
+      "size": 1579,
+      "included": true
+    },
+    "desktop/src/main/print.ts": {
+      "sha256": "bed9a728e0cea49a9751df4e02e7477f1f119faa505ff2e92e8ccc2a01234676",
+      "size": 1944,
+      "included": true
+    },
+    "desktop/src/main/product.ts": {
+      "sha256": "8afdfdb9041735dc6e075207bd1d5fbb4d302439ac975837d737d7682090c4d6",
+      "size": 35927,
+      "included": true
+    },
+    "desktop/src/main/release-label.ts": {
+      "sha256": "c5f6396c19ed8ae60775c7e5912aab10927109252f9ba1f0440e2752561df4bb",
+      "size": 2825,
+      "included": true
+    },
+    "desktop/src/main/renewal.ts": {
+      "sha256": "4e81dbd9107094dd30f810bff4befbd53de5217412fb992ff764949e49241937",
+      "size": 2441,
+      "included": true
+    },
+    "desktop/src/main/shell-types.d.ts": {
+      "sha256": "93a4ad6b20b608ad0ebc9a6cd860ca5db25db1396f8b90b5749031929c3aa21a",
+      "size": 263,
+      "included": true
+    },
+    "desktop/src/main/storage.ts": {
+      "sha256": "34702d72a22ad64087e308ab9eac37b936f7aa0a137ecbb90d5bcc79a9ed22f2",
+      "size": 25550,
+      "included": true
+    },
+    "desktop/src/main/tray.ts": {
+      "sha256": "486e3f0c5c17580b509af9269e8fa4583bcfb5c6f55f61d22899e8b768f05d24",
+      "size": 5987,
+      "included": true
+    },
+    "desktop/src/main/updates/broker-entry.mjs": {
+      "sha256": "3fb5651aff1fc276368130d30fa10f4b73e652f50528071e61105322e889db3c",
+      "size": 3096,
+      "included": true
+    },
+    "desktop/src/main/updates/broker.mjs": {
+      "sha256": "4f7dd615b904e3c8212a128db2e29b5aacc329c0ea54f76bfc6f1ca5e1361a24",
+      "size": 9372,
+      "included": true
+    },
+    "desktop/src/main/updates/inputs.mjs": {
+      "sha256": "2ad9f76152b0f8ea5dd3ea32af468ab0ae85a01ca85a0c54d66f042ca0cf7870",
+      "size": 2405,
+      "included": true
+    },
+    "desktop/src/main/updates/journal.mjs": {
+      "sha256": "aca739be89bc8ecbfd735ac81f623e6883db883701d7c74d1c60fdcfd55c412a",
+      "size": 1358,
+      "included": true
+    },
+    "desktop/src/main/updates/mac-native-host.mjs": {
+      "sha256": "14f34858e7059c70f1187eb47fd02866caf901082387344847ca0f18a0b11f50",
+      "size": 4818,
+      "included": true
+    },
+    "desktop/src/main/updates/mac-update.d.mts": {
+      "sha256": "2cceaab0cde9366a312061c76707fc67482bfa3e002689f7a245a79258e7a4fa",
+      "size": 2828,
+      "included": true
+    },
+    "desktop/src/main/updates/mac-update.mjs": {
+      "sha256": "65e1a1f7ed825736c31bdc140161454538fa6f753bc94450e391edeaa7cc80bf",
+      "size": 6015,
+      "included": true
+    },
+    "desktop/src/main/updates/native-host.mjs": {
+      "sha256": "ea929c1b7b9ada95bd675e5807638364f724c8969ef020e4abe3421d1b63bb8c",
+      "size": 233,
+      "included": true
+    },
+    "desktop/src/main/updates/protocol.mjs": {
+      "sha256": "c7de4dfaaeaa69caf1123c0e48f0abcf3f344ebb7171faf6c4df7722e01a547c",
+      "size": 8930,
+      "included": true
+    },
+    "desktop/src/main/updates/receipts.mjs": {
+      "sha256": "bf1d127cf1bc91d39c739657726b0cef37f9b61bb9bdbc916da56bc940e77a2d",
+      "size": 1408,
+      "included": true
+    },
+    "desktop/src/main/updates/release-inputs.mjs": {
+      "sha256": "f16e054827b9ae6231af57f45f5db1a57b8b38bcc26f4f4f52f0a1783470a41b",
+      "size": 259,
+      "included": true
+    },
+    "desktop/src/main/updates/service.d.mts": {
+      "sha256": "9d398b22f2fbf7d452db27fc8f84e523b0d0156ab393b312c253e905c1b20151",
+      "size": 525,
+      "included": true
+    },
+    "desktop/src/main/updates/service.mjs": {
+      "sha256": "e4c146f5e3de5171c139688032a744fe8cab53eafdf6a8e918989e08b7bbfc5a",
+      "size": 4024,
+      "included": true
+    },
+    "desktop/src/main/updates/status.mjs": {
+      "sha256": "48905a3c678264505ef40385e5475772b471a5849c9ad31737fbd94d361a964f",
+      "size": 2431,
+      "included": true
+    },
+    "desktop/src/main/updates/transport.mjs": {
+      "sha256": "69e649aca81a96e61d58e84bf3e09ac5ce4254ab85ec2804c7445c0fcf06ff7f",
+      "size": 2891,
+      "included": true
+    },
+    "desktop/src/main/updates/update.mjs": {
+      "sha256": "d2dc0603036c2e5eaaa74c652b5071a41c2eeb1a61b3eff83c7978d369f1d8d0",
+      "size": 11852,
+      "included": true
+    },
+    "desktop/src/main/updates/windows-collector.mjs": {
+      "sha256": "455f4123d82e411d2cc64ed3e9ab8c53171b3ee7d2f255e746ca81611df9bd4d",
+      "size": 2824,
+      "included": true
+    },
+    "desktop/src/main/updates/windows-update.mjs": {
+      "sha256": "6fb5b173484210914f373cc32b736bc2711c82ad2577e629b88da3a1251a3869",
+      "size": 5766,
+      "included": true
+    },
+    "desktop/src/main/workbench-load.ts": {
+      "sha256": "60ce4bafec98a8dbe1002601bc53ebe6798ff76649c466a997705ad84484ca8b",
+      "size": 1361,
+      "included": true
+    },
+    "desktop/src/main/workbench.ts": {
+      "sha256": "7d0776190e54d56e3c2da8388e3a3526e0bf7cca7ef892f6aa1379521606ec7d",
+      "size": 103845,
+      "included": true
+    },
+    "desktop/src/main/workflow.ts": {
+      "sha256": "3ab7f42930fab3ac0be73bf2a272c4fedc7586ddc8f2a9d8f47552fcb5067d8f",
+      "size": 3057,
+      "included": true
+    },
+    "desktop/src/main/workspace.ts": {
+      "sha256": "32f89803042ec7c3d052b4d7d9da08c0eee3ef47b27f2a2f39a7effc12b3585b",
+      "size": 3042,
+      "included": true
+    },
+    "desktop/src/managed-desktop.ts": {
+      "sha256": "d31a7583d0aefe62799a632ce4d622dfc87aa356f4331080059c5dfa3ca3da2c",
+      "size": 2821,
+      "included": true
+    },
+    "desktop/src/markdown.ts": {
+      "sha256": "c4532672f2e7283bfd598400a2e08a467f9e0814fadda1e2c8b4ae12b8a89e88",
+      "size": 3066,
+      "included": true
+    },
+    "desktop/src/memory.ts": {
+      "sha256": "06d1a5f60e120b891938acce153152a34b60feec28d5f7532d7863b60533660b",
+      "size": 1946,
+      "included": true
+    },
+    "desktop/src/model-index.json": {
+      "sha256": "498f3e2f247e5f3a4e5e072488726f3c58d84ea6d9a5075ec2fce202729ee7db",
+      "size": 5488,
+      "included": true
+    },
+    "desktop/src/model-options.ts": {
+      "sha256": "b41be349687b3bc69574291d4a896ee09742c0dd942ed596fae5e8223e39cb4f",
+      "size": 4866,
+      "included": true
+    },
+    "desktop/src/model-policy.ts": {
+      "sha256": "93dffaa1a01f1da3856e4036dddbb2c2ec11e35abc531d328ecc83eab10f1a8a",
+      "size": 4461,
+      "included": true
+    },
+    "desktop/src/native-core.ts": {
+      "sha256": "1353bd229be3ef509c419d1b73f76dc1ee05e870f1a26b8316782fd2f659225b",
+      "size": 1000,
+      "included": true
+    },
+    "desktop/src/native/account.jsx": {
+      "sha256": "c55547c5e38a779246019c9d9617576b264a390d2a2d3fee8ed0a0bcb2dc7ef2",
+      "size": 39971,
+      "included": true
+    },
+    "desktop/src/native/admission-store.d.mts": {
+      "sha256": "dd4fe9633e6911938a009537c3d9e7f10f3836d2dfd201b30c98da9ac6363e6a",
+      "size": 1708,
+      "included": true
+    },
+    "desktop/src/native/admission-store.mjs": {
+      "sha256": "88b1b582636e5852e5a8c86c91504b0cf134d2bd24d047f558a85ed5d8b83f61",
+      "size": 8869,
+      "included": true
+    },
+    "desktop/src/native/admission.mjs": {
+      "sha256": "4930f853f40d9df0170e6034ec8f9aba595b13875cadca2c4396e6e56bb353b6",
+      "size": 45059,
+      "included": true
+    },
+    "desktop/src/native/approval.jsx": {
+      "sha256": "aca52ca47d10eba632546b0c85fd8bc7528dcb1c56547bd3e40c51c8920c6a8b",
+      "size": 4300,
+      "included": true
+    },
+    "desktop/src/native/chart-data.mjs": {
+      "sha256": "9b6e9225d0ce802a5b5e8f25d0feb135508ca359f9ab13977c243a9032c321b5",
+      "size": 2641,
+      "included": true
+    },
+    "desktop/src/native/chart.mjs": {
+      "sha256": "188c01cd308a46136ae1839bef2bcd93b19ed599da00180f85b7af656936cbfd",
+      "size": 3071,
+      "included": true
+    },
+    "desktop/src/native/composer.jsx": {
+      "sha256": "1a96df9d994197e08b3899c59abfaf3f877b928c60474a3c9f677789dfd1db69",
+      "size": 13491,
+      "included": true
+    },
+    "desktop/src/native/connector-status.mjs": {
+      "sha256": "eaf00bf46fa982cc92c9775431675643acf10b72b4fb54d2c7d3ee4a99f1f0cf",
+      "size": 5425,
+      "included": true
+    },
+    "desktop/src/native/context.css": {
+      "sha256": "e8f1fcf5686b8280a14d7467b5d91c7872bd377df51ef431dbf8ba0cba7c0bfd",
+      "size": 16650,
+      "included": true
+    },
+    "desktop/src/native/context.jsx": {
+      "sha256": "1744d64633535e2e914e5253d308128c19224dbeac71e974a51eae32686f34f6",
+      "size": 26294,
+      "included": true
+    },
+    "desktop/src/native/controls.css": {
+      "sha256": "5133ddda3af121e1a0762492e488782a2ea3c8fbd28c703888e7592ab285885f",
+      "size": 22814,
+      "included": true
+    },
+    "desktop/src/native/diagram-worker.mjs": {
+      "sha256": "cd6a36a31f0007868aa3e8ff82a27ec0d2c020806a52d323228425c1346baf54",
+      "size": 1613,
+      "included": true
+    },
+    "desktop/src/native/diagram.mjs": {
+      "sha256": "ae9ab1f8b88d3aec30e1169b9ee3b37d5c161c87364beb226f63074b1cc939b6",
+      "size": 6055,
+      "included": true
+    },
+    "desktop/src/native/drafts.ts": {
+      "sha256": "9be9686d50bb69665276c05446c2d2b1b8eb46dfc9e6d155e1be72fcac6d71e0",
+      "size": 4811,
+      "included": true
+    },
+    "desktop/src/native/environment.mjs": {
+      "sha256": "0c159b255f9d3aa8c39b260b3debc4593460d0e96eb58b8844d7fd06118aff92",
+      "size": 6620,
+      "included": true
+    },
+    "desktop/src/native/held-drafts.mjs": {
+      "sha256": "3a3a51d253c6892cebf3d061b3182b01e60d2aaf06310a603d479007e8573d88",
+      "size": 10588,
+      "included": true
+    },
+    "desktop/src/native/identity.css": {
+      "sha256": "bfd127c7e3eaeac62aa6d52cd16dc1b613bb10763382847ba6a03799bc656b9b",
+      "size": 25514,
+      "included": true
+    },
+    "desktop/src/native/identity.mjs": {
+      "sha256": "15ca35d077189fc29d8049e05d2e4a6c1a319b1476ca5e4a2fbd774c58aca77a",
+      "size": 5049,
+      "included": true
+    },
+    "desktop/src/native/indicators.css": {
+      "sha256": "2f8902b08176b1e1559828a7cb9a1983c952aa255b60892bd4b90075ab3e35b7",
+      "size": 5152,
+      "included": true
+    },
+    "desktop/src/native/instructions.mjs": {
+      "sha256": "8cd4f5e955b44a0baa2ad09a85765f18d2fac3c9a6ca24f13528ba5c70cc1c9a",
+      "size": 12816,
+      "included": true
+    },
+    "desktop/src/native/language.mjs": {
+      "sha256": "c1ee56805fd1108854e0a95e0e16a0b3e73ff042b20e3ab6f60e4f44d653d38c",
+      "size": 2010,
+      "included": true
+    },
+    "desktop/src/native/library.css": {
+      "sha256": "0b9a58b954b5e03c6ed31a85912db395ca60e87fb4b40c37af34f9309607ffff",
+      "size": 13328,
+      "included": true
+    },
+    "desktop/src/native/library.jsx": {
+      "sha256": "6cb183a3850ec042a63a7e78744ea1b4ee1c4ed79020f81ad8ebc1c59a4aa085",
+      "size": 43801,
+      "included": true
+    },
+    "desktop/src/native/limits.mjs": {
+      "sha256": "710c0ed57796bbb472d3fdb28fdb0b3a5836b11ecce24622ac17a83198fbb7db",
+      "size": 1955,
+      "included": true
+    },
+    "desktop/src/native/local.jsx": {
+      "sha256": "2229390ae8921a8d4769e1b21010c09107711549115cbc32cb240a4016547c94",
+      "size": 7723,
+      "included": true
+    },
+    "desktop/src/native/mark.css": {
+      "sha256": "cb1b6c9e5e993767c26221f94aac6c50686e66b49e9206e7390cd9f76bec5971",
+      "size": 1131,
+      "included": true
+    },
+    "desktop/src/native/model-summary.mjs": {
+      "sha256": "5ddba4beb8a704e942683e6d98617beebf565b0145e7f6bf05f18e1e6fb414d0",
+      "size": 3646,
+      "included": true
+    },
+    "desktop/src/native/models.css": {
+      "sha256": "f6a91aaf66cc3a0f074fa9d9bd37700c17a6457192d20722791153ae0ba72d5f",
+      "size": 8517,
+      "included": true
+    },
+    "desktop/src/native/models.jsx": {
+      "sha256": "705fc0ab9faba826d2ebaeefb4ff57bb21ae648686a2c52d6ebf7256e0ee508a",
+      "size": 9169,
+      "included": true
+    },
+    "desktop/src/native/pictures.jsx": {
+      "sha256": "b40ac035a93cb66c6006cf319912e6f5f238653b3c1e075298f5ef294bdbc44b",
+      "size": 6571,
+      "included": true
+    },
+    "desktop/src/native/receipts.mjs": {
+      "sha256": "08526e1a818cc3d4682758aa3a55d52d075de0e986f472e8a64e2092596da703",
+      "size": 4664,
+      "included": true
+    },
+    "desktop/src/native/recovery.jsx": {
+      "sha256": "694588851e086dbcf6d7234dbf71a09a2bba27da6e98ca78cb08c24383474053",
+      "size": 27267,
+      "included": true
+    },
+    "desktop/src/native/recovery.mjs": {
+      "sha256": "4c13a13b499b5ce0c4d83ad4cb01de53c689619c8ebccec1c71320e20edfdd74",
+      "size": 6127,
+      "included": true
+    },
+    "desktop/src/native/review.mjs": {
+      "sha256": "96647291f9ff0063b0dd9d73dd079f4034441644469f98e2d4b633283e1f2733",
+      "size": 5518,
+      "included": true
+    },
+    "desktop/src/native/session-route.ts": {
+      "sha256": "dc7fb65b5a689f0bbf46b3566ae2a27864b65e56267496b06c8e2c829622946d",
+      "size": 7336,
+      "included": true
+    },
+    "desktop/src/native/strike-motion.d.mts": {
+      "sha256": "24b573ed17e86b8074d16c5d365f5a7aa9859f9145bb4955fc6ad543fff872ec",
+      "size": 69,
+      "included": true
+    },
+    "desktop/src/native/strike-motion.mjs": {
+      "sha256": "50a72deab55b234cc399506d4a57699ff6f2bf67133cc1d119e42215b4cc17ce",
+      "size": 1130,
+      "included": true
+    },
+    "desktop/src/native/studio.mjs": {
+      "sha256": "c5c6511e9fc07257e770bce525e3e000c28d05445e8243968b6769ced721e7ec",
+      "size": 2014,
+      "included": true
+    },
+    "desktop/src/native/threads.ts": {
+      "sha256": "93a590cac7dbc3302203f748b97d252d4b14af40fe38020e584179a03613b8f7",
+      "size": 7657,
+      "included": true
+    },
+    "desktop/src/native/tools.css": {
+      "sha256": "f9dd2106295d22e2777996d68d666e6e3789982f10af2f0d98dcbe8aac9cb6ea",
+      "size": 17963,
+      "included": true
+    },
+    "desktop/src/native/tools.jsx": {
+      "sha256": "60982e7d936f688ad08e0ba75ed2dbc5e3325fe43ca07c11fe1e8cdb77aad0e3",
+      "size": 50368,
+      "included": true
+    },
+    "desktop/src/native/turn-activity.css": {
+      "sha256": "17925677d6daa710a58efceb1e6d6ddca20bc81784ad8d3475ce46e059da7bf8",
+      "size": 1088,
+      "included": true
+    },
+    "desktop/src/native/viewport.mjs": {
+      "sha256": "d01dcbf487cf051951a9c0e389db180e5acbf5a5a61700b328d75178ec3ab87b",
+      "size": 4775,
+      "included": true
+    },
+    "desktop/src/native/visuals.css": {
+      "sha256": "12dcc926f08258cd631329bac04bfacc14d6338c860d5878d0e3792d9de0b1fc",
+      "size": 18847,
+      "included": true
+    },
+    "desktop/src/native/visuals.jsx": {
+      "sha256": "33144a2999e69a4609fbcaffc27f7ae3569c55c7eef76a5db883953f36027e98",
+      "size": 10849,
+      "included": true
+    },
+    "desktop/src/native/window-command.mjs": {
+      "sha256": "1ecd1bb494780f32e495d355d923105a9a78eac25a42e64a4bb162c7f80cfdb6",
+      "size": 577,
+      "included": true
+    },
+    "desktop/src/native/window-layout.d.mts": {
+      "sha256": "bb3430a6d65011e1485fbd356ad47149163d897057af147df1b8104dde2e493c",
+      "size": 184,
+      "included": true
+    },
+    "desktop/src/native/window-layout.mjs": {
+      "sha256": "39eed9276de74f34fbfd8bae36defb3a31426f2abf40389d919feef9954c1abf",
+      "size": 597,
+      "included": true
+    },
+    "desktop/src/native/window-row.css": {
+      "sha256": "c7c959d0e322fd5244e4d652d0149ae8ddadf0a19a5442373a20ae534ecd0de5",
+      "size": 3523,
+      "included": true
+    },
+    "desktop/src/native/window-row.mjs": {
+      "sha256": "6970d21ff32150f29c0a2574d04c15dddcee49313274f18d3229a1215943e9e5",
+      "size": 3835,
+      "included": true
+    },
+    "desktop/src/native/workbench-mounted.mjs": {
+      "sha256": "422dac11051c2030fdb3fcff3c6f7cdb190a422694bff9417a8daea2238cdd6b",
+      "size": 1193,
+      "included": true
+    },
+    "desktop/src/native/workspace.css": {
+      "sha256": "daad7bc53fe18cc01218c7e202989cf6e549c6bb13ff117bf9476c1cf84fe3c2",
+      "size": 30625,
+      "included": true
+    },
+    "desktop/src/routing.ts": {
+      "sha256": "00b6b0d6d8a09b08e8df415e5fe5756ef029204281668f03a1ce991bdef12b3b",
+      "size": 2550,
+      "included": true
+    },
+    "desktop/src/shared.ts": {
+      "sha256": "a5c69d5fbfe0164573c267e334713302c8e6a237e66f9e8a4be1e0df0533235f",
+      "size": 19203,
+      "included": true
+    },
+    "desktop/src/startup-recovery.ts": {
+      "sha256": "a4210d61828ac608fec9e389daa75df69273fd6938d5048c2c237049cf95468d",
+      "size": 7518,
+      "included": true
+    },
+    "desktop/src/strike.css": {
+      "sha256": "91c824a0b8ec1558b0387db39b1a3cd3bcd5309d7bb3b3f29245d40f2c9f358d",
+      "size": 8316,
+      "included": true
+    },
+    "desktop/src/thinking.ts": {
+      "sha256": "e26d0a0fc8ac807134b22541792426cb6e630513ed4353d01f62946db8652ae6",
+      "size": 526,
+      "included": true
+    },
+    "desktop/src/turn-activity.ts": {
+      "sha256": "70439b2b8f6f72390664b6b3b1c99a0c4b452dde6aa388d4f3412fdb8a6cf962",
+      "size": 643,
+      "included": true
+    },
+    "desktop/src/ui/ActionReview.vue": {
+      "sha256": "3a17b7c1bad735cd569e02d7f4cfa082722b4684884118576b1cd919b8602d86",
+      "size": 5415,
+      "included": true
+    },
+    "desktop/src/ui/App.vue": {
+      "sha256": "bda760a523f267d77a5ad189fc23ec0454f411ca114cfd599a0e1cb2cef43c5c",
+      "size": 68660,
+      "included": true
+    },
+    "desktop/src/ui/ApprovalIcon.vue": {
+      "sha256": "c4e96de817bcab40b8affc4b8aebad95e88b6b7932ddd9136aa3ade08fdeb9a2",
+      "size": 798,
+      "included": true
+    },
+    "desktop/src/ui/ClosePreference.vue": {
+      "sha256": "f032f5411312d603bcda1cfbf084794827cb16b1c6d238cf883c452b739bd352",
+      "size": 2713,
+      "included": true
+    },
+    "desktop/src/ui/CommandCanvas.vue": {
+      "sha256": "9b4316ffd4e6dfe7037f9db020aa3e963af53edf97fa138893d0384dc7611aaa",
+      "size": 50106,
+      "included": true
+    },
+    "desktop/src/ui/DeliveryChoice.vue": {
+      "sha256": "e9286efbf2de99b58f74ddbd3c5c8daac74530ce04fd445111c5fce5dc5f10b2",
+      "size": 3080,
+      "included": true
+    },
+    "desktop/src/ui/GraphModelChoices.vue": {
+      "sha256": "4ae891e2ff147d62da2dfd9eb1583ab210fd9d29f8233e4928655d6f265a06df",
+      "size": 14289,
+      "included": true
+    },
+    "desktop/src/ui/GraphPermissions.vue": {
+      "sha256": "6d142ba972c1363622a500e140061188258acb54d06b3c3f47d8efb367d9abc9",
+      "size": 12469,
+      "included": true
+    },
+    "desktop/src/ui/GraphTeam.vue": {
+      "sha256": "b41fb5b574ac0b948d8523fe399fa561109bf5a32bb6c997c5e0d21c751122df",
+      "size": 5711,
+      "included": true
+    },
+    "desktop/src/ui/LaunchIdentity.vue": {
+      "sha256": "e19b5d87a577b3f95508cdce906f653469a5f4db6225c402ad5a3adda290da3d",
+      "size": 1936,
+      "included": true
+    },
+    "desktop/src/ui/LayoutLibrary.vue": {
+      "sha256": "4b330eae48e245bb35b1e6554dcadb2f3c6dbd46409a13f8fd1b6df8c0fb6baa",
+      "size": 6021,
+      "included": true
+    },
+    "desktop/src/ui/MarkdownText.ts": {
+      "sha256": "4c64a801f816f8c21f2446ca32df495f2b6b0cfc39355a68456ba664f0e01ce8",
+      "size": 813,
+      "included": true
+    },
+    "desktop/src/ui/MemoryEditor.vue": {
+      "sha256": "034673d637f2f034b39d4a51dc2ca07112d5394575ec45ac2ffaa429da6f7091",
+      "size": 12980,
+      "included": true
+    },
+    "desktop/src/ui/NetworkOverview.vue": {
+      "sha256": "6e1b512cf491c5e63fd42c89307fe7938c62dd9296f10b638c57557ea4dfad87",
+      "size": 3677,
+      "included": true
+    },
+    "desktop/src/ui/NetworkRaster.vue": {
+      "sha256": "96e9c07492c701a2cf065900c0dd802e8312f629b79d63cd73b793d86cf3bd2d",
+      "size": 8943,
+      "included": true
+    },
+    "desktop/src/ui/NetworkStage.vue": {
+      "sha256": "77030cdb6821003a17a6c5982f8dfe699f34afdf106a8c4fa1dad6d9413c98e8",
+      "size": 37643,
+      "included": true
+    },
+    "desktop/src/ui/PaneDivider.vue": {
+      "sha256": "e9fe0183894852cf9b5fb54169fb599d34021445b9234a84003c637a9156be5f",
+      "size": 4298,
+      "included": true
+    },
+    "desktop/src/ui/PermissionPicker.vue": {
+      "sha256": "835eeed937e470496c71cff12f27f3cf2ebbad84410270a882ee2c9492b56313",
+      "size": 5161,
+      "included": true
+    },
+    "desktop/src/ui/RunLog.vue": {
+      "sha256": "4f48ca94bb1a3366476780c418b1484b544b22e7a172a2e1e0cc1eef16556382",
+      "size": 8689,
+      "included": true
+    },
+    "desktop/src/ui/RunNetwork.vue": {
+      "sha256": "bcb5b2205fb0ee9997747f3338c9dcb6714df877a9cd572569d60f06eeceb5b6",
+      "size": 27984,
+      "included": true
+    },
+    "desktop/src/ui/Sheets.vue": {
+      "sha256": "3994351a99338e8ed20799d8b47825310721f0b98c0fb852c98d1b6cb37e2302",
+      "size": 2606,
+      "included": true
+    },
+    "desktop/src/ui/StartupStatus.vue": {
+      "sha256": "dfde1def1521240c10a3b1465ce6f0b2dd2f5c3c58935a8f43977595f02186d1",
+      "size": 562,
+      "included": true
+    },
+    "desktop/src/ui/StrikeLoader.vue": {
+      "sha256": "d593d7539d412cbaaf049b4b4b7cf46777fa50254bb8bb7c01c7013f8a795480",
+      "size": 395,
+      "included": true
+    },
+    "desktop/src/ui/VisualBlock.ts": {
+      "sha256": "0de56b2699cdffdc21e5a62d1841111a5c84604272644e2e75da6cc5ca3c0672",
+      "size": 4292,
+      "included": true
+    },
+    "desktop/src/ui/WalletPicker.vue": {
+      "sha256": "2d38a8e29c99d8cffee995e896e6fbf69480cedff9b9e427b2c7cafa7d70e7c0",
+      "size": 4234,
+      "included": true
+    },
+    "desktop/src/ui/WorkflowPicker.vue": {
+      "sha256": "23f7e63f0e2cff54274c38972b13043fbdfeb82d469309782a66b535e8c4f62c",
+      "size": 5173,
+      "included": true
+    },
+    "desktop/src/ui/WorkflowProgress.vue": {
+      "sha256": "d486a7d7b62d29b6b613e673d3772f736faaae4bb3951ef4d14d47fe489a65c5",
+      "size": 1822,
+      "included": true
+    },
+    "desktop/src/ui/WorkflowWindow.vue": {
+      "sha256": "0bc90b02fa0fa5e7058427fff569acfab0a0a25025b53d12df3e19f78041b2f5",
+      "size": 2420,
+      "included": true
+    },
+    "desktop/src/ui/checks.css": {
+      "sha256": "b8b4dedff8ff650bb84d101b217161f4ad2b1437450ece09c6faef71a13987d9",
+      "size": 2204,
+      "included": true
+    },
+    "desktop/src/ui/command.css": {
+      "sha256": "868218d9e2427d138e4a4fb526bad74f2240d5b8b9d60708ac9b2b7c89dd03cb",
+      "size": 12062,
+      "included": true
+    },
+    "desktop/src/ui/execution.ts": {
+      "sha256": "601a55530834377cc1dc96b08f3ac63761e99c1476a1a5df1c03910aeea7c37a",
+      "size": 2198,
+      "included": true
+    },
+    "desktop/src/ui/glyphs.ts": {
+      "sha256": "d3c713bce35c5fa6b1ba8afc9e2fdf2988422e52fd7ff41d2bd9f848f830c5d8",
+      "size": 5162,
+      "included": true
+    },
+    "desktop/src/ui/layout.ts": {
+      "sha256": "dc5e2b6e8945b9561dcf359cf5a2194c288345dbff47bf52b3369a64295ba046",
+      "size": 2383,
+      "included": true
+    },
+    "desktop/src/ui/main.ts": {
+      "sha256": "4328c8d0f25784550b1faf013c53cb07568b0312fbe0376317f33efe499f220b",
+      "size": 780,
+      "included": true
+    },
+    "desktop/src/ui/managed/ManagedDevice.vue": {
+      "sha256": "df50e4bcdfdc5319e763591817312084f692a70c9340e1145d7905271f570c15",
+      "size": 8850,
+      "included": true
+    },
+    "desktop/src/ui/managed/ManagedEntry.vue": {
+      "sha256": "3ae85876da849efa3f88d8c86eec0b1bebdcff0122b90c3926ce1c7aeb3180ff",
+      "size": 3191,
+      "included": true
+    },
+    "desktop/src/ui/managed/ManagedShell.vue": {
+      "sha256": "d1e06fe13e4ac0aca404912681c995dac7fc289233f2be1ed345485431e1a23e",
+      "size": 15193,
+      "included": true
+    },
+    "desktop/src/ui/managed/copy.ts": {
+      "sha256": "aeaa55538466da28bbdacec60723eeb278b8eb4a9a323150c291ecc61aaa90b3",
+      "size": 9327,
+      "included": true
+    },
+    "desktop/src/ui/managed/device.css": {
+      "sha256": "2b5e82afd1a68ccea6913d6e8194367a1d0f50fd6ea0842401319a6082f2876c",
+      "size": 4370,
+      "included": true
+    },
+    "desktop/src/ui/managed/main.ts": {
+      "sha256": "71c78c5bb3ec61c016b0b3b9c2851fc55a876bc93b0df465377516a11fc1a6b4",
+      "size": 1062,
+      "included": true
+    },
+    "desktop/src/ui/managed/view.ts": {
+      "sha256": "5d97ff16dc41927b820e1c704867c52fdd4b04e819919b07d90a0b7e5afaff02",
+      "size": 12960,
+      "included": true
+    },
+    "desktop/src/ui/network.css": {
+      "sha256": "bdbc36ba2bd074c2b6f15f00adcc7f205c93d14f8411d6c8d0d1c92d0c4d93c4",
+      "size": 17604,
+      "included": true
+    },
+    "desktop/src/ui/network.ts": {
+      "sha256": "14f52d574998d2e9d47caedac2b0f7ff31842e03f2db7f03964bb655429291aa",
+      "size": 9385,
+      "included": true
+    },
+    "desktop/src/ui/progress.ts": {
+      "sha256": "1d74abc7ff843a17f24e5c5fb4a6690113db383107a0df2308121b78b0bb3bf0",
+      "size": 896,
+      "included": true
+    },
+    "desktop/src/ui/reactive-language.ts": {
+      "sha256": "057ac5aba02afefa3a0f7a0b2ea1aff4cdbd2548e4a590abfa62cc4f23e17c36",
+      "size": 252,
+      "included": true
+    },
+    "desktop/src/ui/startup-terminal.svg": {
+      "sha256": "a471757b607fe7730423572f679e09853742cfb5f9766c83ec956139f6b1fbb2",
+      "size": 1017,
+      "included": true
+    },
+    "desktop/src/ui/startup.css": {
+      "sha256": "b09155236e503297ae8d0bc980be85070d5926545601bf9e3ce7ea7e87c8c6b1",
+      "size": 4649,
+      "included": true
+    },
+    "desktop/src/ui/strike-loader.css": {
+      "sha256": "75cda1e60d2fdc4110dc4cf622fecaf043aca41eb3e57c9fd352aa4c44e17d84",
+      "size": 7755,
+      "included": true
+    },
+    "desktop/src/ui/style.css": {
+      "sha256": "88381957cd9e8773de7efcf67a5ebb14b8032385c4f6bd1b8b331e4df3701f06",
+      "size": 32384,
+      "included": true
+    },
+    "desktop/src/ui/usePanes.ts": {
+      "sha256": "4fa2e8fa460d90409f68430b92498c71e6337030789edabd44740c646f76e06a",
+      "size": 3267,
+      "included": true
+    },
+    "desktop/src/ui/visuals.css": {
+      "sha256": "01e117f6e428d920daa76680e344f9484b818d68611708c6c4a2d9e98a1cac7e",
+      "size": 2154,
+      "included": true
+    },
+    "desktop/src/vision-index.json": {
+      "sha256": "fb123f11c561b989e5b1172e347761cf65378ba0492d3d4870a6f816022ad70d",
+      "size": 1933,
+      "included": true
+    },
+    "desktop/src/visuals.ts": {
+      "sha256": "17cdd1ccc73079e6cf4a926d28076406d9b71799e5baf4b98cdc8d6024465413",
+      "size": 5701,
+      "included": true
+    },
+    "desktop/src/workflow.ts": {
+      "sha256": "326e3957b85fefbabf8092ce118568c0553faed6d12b0719406b33a0f5d4bc44",
+      "size": 5027,
+      "included": true
+    },
+    "desktop/src/workspace.ts": {
+      "sha256": "0cf1cded8ed906ba80b0c3f3b83a4d7326754f07bcce33b7347d2782d4955b8a",
+      "size": 2557,
+      "included": true
+    },
+    "desktop/tests/activity.test.ts": {
+      "sha256": "e092f7139037e2ca6b91dcb87d2f169ca355763ec5a36e05b20d62730c4e5e2d",
+      "size": 22500,
+      "included": true
+    },
+    "desktop/tests/admission-crash.test.ts": {
+      "sha256": "344498179dde17577b3e7bb719ead3d89cf2bbf94e0e9ddbc5a4683cde947a33",
+      "size": 35415,
+      "included": true
+    },
+    "desktop/tests/admission-entries.test.ts": {
+      "sha256": "1d45c1d711cdac4c51de196e8a311676e88478bced5e79b693711c33e83d3ea3",
+      "size": 43815,
+      "included": true
+    },
+    "desktop/tests/admission-join.test.ts": {
+      "sha256": "9395ddd2a2021f62308bed25d35cd620452464bb667449d3f62dbeca4c60dd0c",
+      "size": 47980,
+      "included": true
+    },
+    "desktop/tests/admission-kit.ts": {
+      "sha256": "9f0ad4df8e43152f913b7ac6583a907be0090627789ed6f38636896e6a84f3ab",
+      "size": 17719,
+      "included": true
+    },
+    "desktop/tests/admission-persist.test.ts": {
+      "sha256": "fd3fbb94b66671a49a9f7a42b210167b5135ba53123022c6ced503dafd91d0fd",
+      "size": 34519,
+      "included": true
+    },
+    "desktop/tests/admission-races.test.ts": {
+      "sha256": "c5995c4f90af9f64be9db1711bdc68892dc242daa744dcd12d739b466d51ade0",
+      "size": 15099,
+      "included": true
+    },
+    "desktop/tests/admission.test.ts": {
+      "sha256": "6cc261843b9b2b3d74f53924a4c6fcfc22c88a5efee3b986768bd617f594bb8d",
+      "size": 56281,
+      "included": true
+    },
+    "desktop/tests/appearance.test.ts": {
+      "sha256": "38072f9e7c75c2f76fa2d2e53e0e718f8f41db7136c9eae330b54399c4f5c814",
+      "size": 3413,
+      "included": true
+    },
+    "desktop/tests/approval.test.ts": {
+      "sha256": "784007782a3edd1697a936fa12cf345cefb831e4756cc24f157f7322853025e9",
+      "size": 2008,
+      "included": true
+    },
+    "desktop/tests/auto-review-guard.test.ts": {
+      "sha256": "5a60ced7b8d17390f7da11bedff61298f07220e88cd67fb3868857a3c176049d",
+      "size": 27627,
+      "included": true
+    },
+    "desktop/tests/balance-refusal.test.ts": {
+      "sha256": "e3419609d13d3fb5ffcd566678de9af9365802201722c1168742044063f7ee26",
+      "size": 9475,
+      "included": true
+    },
+    "desktop/tests/bare-command.test.ts": {
+      "sha256": "641ec95b448446bf80fd396f90ea50017749779420b03248e5fba9befee70252",
+      "size": 35598,
+      "included": true
+    },
+    "desktop/tests/branding.test.ts": {
+      "sha256": "a351dae8ddf44a6d04e8c07799e2917995341b689c379a48e3d70b4d5157dd62",
+      "size": 3049,
+      "included": true
+    },
+    "desktop/tests/build-inputs.test.ts": {
+      "sha256": "13a6cbf4318d09c0a1850f2ff6b630026dd0979cbda205e66a205d55cf0cd752",
+      "size": 7850,
+      "included": true
+    },
+    "desktop/tests/capabilities.test.ts": {
+      "sha256": "4068cb3403f6f5b50b0323dbb42a23048551f0f00a595632f8b61ad165c647a8",
+      "size": 5670,
+      "included": true
+    },
+    "desktop/tests/catalog-freshness.test.ts": {
+      "sha256": "62d8038a144545274e8032b7cd927d5a327fa9671d2c5305050b9d6a62347f87",
+      "size": 54327,
+      "included": true
+    },
+    "desktop/tests/catalog-turns.test.ts": {
+      "sha256": "0607e838098363ddfb544f76d0476ae3ffade6af355ccd59fca77a9d9ac04f05",
+      "size": 19461,
+      "included": true
+    },
+    "desktop/tests/child-lifetime.test.ts": {
+      "sha256": "ba44b2e571b5644cb4bb76509f0c96ee26a5f3611f6f9664614a905169cda823",
+      "size": 10991,
+      "included": true
+    },
+    "desktop/tests/client-state.test.ts": {
+      "sha256": "9b1d5d6d06b61041f1052cf9193b8fccb50a3686864c92fca77f075848a7a151",
+      "size": 44623,
+      "included": true
+    },
+    "desktop/tests/client.test.ts": {
+      "sha256": "ca4d4133f27c9b1eb968790abe0bd46830b7cd4c80fedd4f9db9f51d5889520f",
+      "size": 10543,
+      "included": true
+    },
+    "desktop/tests/close-preference.test.ts": {
+      "sha256": "fdfbc73013821844bf898063a0b134685d7a4dfcf71a096ecee2c66e5bfc6b82",
+      "size": 2523,
+      "included": true
+    },
+    "desktop/tests/commands.test.ts": {
+      "sha256": "ecf35f5eb17be3875ddbae192282c7f947b4a2efde7b13733d147e9dba8dc707",
+      "size": 11270,
+      "included": true
+    },
+    "desktop/tests/composer-drops.test.ts": {
+      "sha256": "179f16f7c71bd277302a4d4d2654e5aad8460484bcb96ebc81c1424a4df0cbeb",
+      "size": 8738,
+      "included": true
+    },
+    "desktop/tests/composer-triggers.test.ts": {
+      "sha256": "01a00a552458a74989998bfeef417e4808b072ce4c0c273f2397ef001af9735d",
+      "size": 54817,
+      "included": true
+    },
+    "desktop/tests/connector-host.test.ts": {
+      "sha256": "6895eda5551a2a47877b502fb3d7f3c780e4268d24f037c5863137f16b18bfc1",
+      "size": 21257,
+      "included": true
+    },
+    "desktop/tests/connector-status.test.ts": {
+      "sha256": "411b3bc82c9ba7c458fbd393ae476f3e1a6a29f43582bb6f30b4c0bea41a1a8c",
+      "size": 11261,
+      "included": true
+    },
+    "desktop/tests/context-preparation.test.ts": {
+      "sha256": "0d408c8c5b52df012fb3cbea16930fe66af3300988841daef6c952abb907f234",
+      "size": 3349,
+      "included": true
+    },
+    "desktop/tests/context-refusal.test.ts": {
+      "sha256": "63c4fd85fbe0ce87e3793ff00ef7c1dcf6469313db26a553d6fce223af7cb3c1",
+      "size": 8128,
+      "included": true
+    },
+    "desktop/tests/continuity-retention.test.ts": {
+      "sha256": "85dbea3a305ccecfec597e5ea639774eaae800ac1135a2dd33bd8066ab012c99",
+      "size": 9947,
+      "included": true
+    },
+    "desktop/tests/decision.test.ts": {
+      "sha256": "105f1507e0f1b73e1230d921bfc4198b381127661f5c5730ccaaf169f1028e71",
+      "size": 7943,
+      "included": true
+    },
+    "desktop/tests/delivery-cancellation.test.ts": {
+      "sha256": "fc021f6a611ba68d737259204c589aadf0ec1e0d01ef2af09fcd82e9be94474f",
+      "size": 4854,
+      "included": true
+    },
+    "desktop/tests/delivery-fake.ts": {
+      "sha256": "4a8046bc0f13b5a897c32393a89ebfe6730930217cbce4329907440f1965751a",
+      "size": 21305,
+      "included": true
+    },
+    "desktop/tests/delivery-protocol.test.ts": {
+      "sha256": "366017fd83eb2adf01b0ea5b67b4f99ce9797f6b5302d9aa016daecd6879e87c",
+      "size": 28076,
+      "included": true
+    },
+    "desktop/tests/delivery-workbench.test.ts": {
+      "sha256": "c0573e23056e09b50b8f3bcbfc4e23929b9118b14cbcc30fc8012ee9da7bab4b",
+      "size": 93497,
+      "included": true
+    },
+    "desktop/tests/delivery.test.ts": {
+      "sha256": "57dde72981787a0bb5649daf7a8f4a029c11113a2783d7f730c8c03830527672",
+      "size": 35273,
+      "included": true
+    },
+    "desktop/tests/deny-delete.ts": {
+      "sha256": "ca1ab8f3193ebad0360ba21a39ca0e44319f1bb64158987425db193696a515c9",
+      "size": 2651,
+      "included": true
+    },
+    "desktop/tests/device-copy.test.ts": {
+      "sha256": "55c9dd3cb8425d63e743dfdd0b4df978b6f890b6a0be324ef10927bc18c63a11",
+      "size": 3507,
+      "included": true
+    },
+    "desktop/tests/document.test.ts": {
+      "sha256": "7b62b9fcc2996236642a846a514c956dfc1070612cdc9efe3e3179b04a766ae9",
+      "size": 4148,
+      "included": true
+    },
+    "desktop/tests/draft-leave-kit.ts": {
+      "sha256": "479baa1287a3bcb1f0c842f5da30df89e52f9a58d177d227986c348388920256",
+      "size": 3883,
+      "included": true
+    },
+    "desktop/tests/draft-leave.test.ts": {
+      "sha256": "de6e048bf6d54a29b7a0d75e6bb3a186e57070ee5c6f612ce3a2edaba5ff1562",
+      "size": 10316,
+      "included": true
+    },
+    "desktop/tests/employee-host.test.ts": {
+      "sha256": "2e0f1e92d3bd6ab01c38d20e29e3ab898dca16ae583ef4584523febd6bd341f6",
+      "size": 18280,
+      "included": true
+    },
+    "desktop/tests/employee-images.test.ts": {
+      "sha256": "048d43749c0c1c04ebdaf53db62fa92c9bdc66996b48bcab47e9b76359d9d15c",
+      "size": 8340,
+      "included": true
+    },
+    "desktop/tests/employee-surfaces.test.ts": {
+      "sha256": "27357d59452a3fe13e8263bcfabb37fa139e1a79547f9cfa604e773aa580ab55",
+      "size": 14620,
+      "included": true
+    },
+    "desktop/tests/engine-version.test.ts": {
+      "sha256": "9c4ede48542254d1ef813600d206eac82040b61013826350e57593966eb1688d",
+      "size": 6892,
+      "included": true
+    },
+    "desktop/tests/engine.test.ts": {
+      "sha256": "d0114b8ebbbaf07ddae6daff465d3eac5d8ec7a6d6ff97e553a1420cdcef06a6",
+      "size": 9162,
+      "included": true
+    },
+    "desktop/tests/entry-policy.test.ts": {
+      "sha256": "6e4a286017f12f0479bd539611bf007e9b20e67da14405f4b673072b92e11695",
+      "size": 12225,
+      "included": true
+    },
+    "desktop/tests/environment-settings.test.ts": {
+      "sha256": "1d101b59f14567c39fbe3232475c9946edf327e7af2eade7f4d60f6f1869d14a",
+      "size": 40714,
+      "included": true
+    },
+    "desktop/tests/feedback-copy.test.ts": {
+      "sha256": "15c93082a9ab51ec1e6d70c34978a6f583e8630ed7447b23972d59ac25fbd86d",
+      "size": 10751,
+      "included": true
+    },
+    "desktop/tests/files.test.ts": {
+      "sha256": "d61e28ffbe24cf7c4ce08887f981402c572c5d92cdc6bd4fba2714e388216153",
+      "size": 5241,
+      "included": true
+    },
+    "desktop/tests/fixture.ts": {
+      "sha256": "d9058238f8a793d8fbcaee689c1808815992df6fbca655600483db591a7da70a",
+      "size": 1644,
+      "included": true
+    },
+    "desktop/tests/fixtures/bridge-host/host.mjs": {
+      "sha256": "9546a6dc57ad3a891159a263a62709d562b9a5939cf862d63d4ca4fdd4d01cf7",
+      "size": 887,
+      "included": true
+    },
+    "desktop/tests/fixtures/delivery-v1.json": {
+      "sha256": "3a0d2f94cd38f9eb160ad5516d7b4748015a4e0a8598ebe3ab1ee10bcc4defec",
+      "size": 4934,
+      "included": true
+    },
+    "desktop/tests/fixtures/native-core.mjs": {
+      "sha256": "75ca0cbe9ae12f418eb1f8ffc0b4cab512187cbc698f77200657079a79bbf545",
+      "size": 2396,
+      "included": true
+    },
+    "desktop/tests/fixtures/office-close.mjs": {
+      "sha256": "c9d3fcb749613f703a2800ff678f01ef006e712acbe6139aea9185f6bc105dc6",
+      "size": 18913,
+      "included": true
+    },
+    "desktop/tests/fixtures/route-ipc.ts": {
+      "sha256": "b1c646b64122cc51820bfdca451dad3a741314c5ea9ae36ee3b868fa6b155979",
+      "size": 1223,
+      "included": true
+    },
+    "desktop/tests/fixtures/screen-approvals-100.json": {
+      "sha256": "220cc36b8f11e1dfa42f9d56d140b5a482a02f5f9238b556091b8ed65dad97b6",
+      "size": 35587,
+      "included": true
+    },
+    "desktop/tests/fixtures/stop-host/host.mjs": {
+      "sha256": "3c5b81423ec379ea8e5b2b96655e9dcaf153cca002201b8754a6649322a4704c",
+      "size": 2234,
+      "included": true
+    },
+    "desktop/tests/fork-confirmation.test.ts": {
+      "sha256": "afc32f4ecdc910407e4ab42886f6ff017f83e143d1c0ab1808d104d99aa66995",
+      "size": 24141,
+      "included": true
+    },
+    "desktop/tests/graph-access.test.ts": {
+      "sha256": "c869b22eb7e6f20bcc2a460f7b17c8de554f1f8603e8b03e64b00d1d65f86cd0",
+      "size": 13727,
+      "included": true
+    },
+    "desktop/tests/graph-models.test.ts": {
+      "sha256": "51a1ad244266912ed153df33dfbfa495e1fd4361cc645a47bc8689d2ce6b2f10",
+      "size": 7892,
+      "included": true
+    },
+    "desktop/tests/group-view.test.ts": {
+      "sha256": "29838b0039f6f8c6815a130243758a7132d94f2d850a521883360140ffe473c3",
+      "size": 12094,
+      "included": true
+    },
+    "desktop/tests/handoff-boundary.test.ts": {
+      "sha256": "bc52de6a2563ddb3d8146a708c81977502027bf701e8b6f92821844719d5752e",
+      "size": 18414,
+      "included": true
+    },
+    "desktop/tests/held-input.test.ts": {
+      "sha256": "6b2d6c32b74136f85312d8aa3053b541f2cd464c49e079a38618a45580162c9d",
+      "size": 39906,
+      "included": true
+    },
+    "desktop/tests/held-intent.test.ts": {
+      "sha256": "b65eb06b06aa2fef209ca1ade29f965c8027db3327a304d29bdc91d29dc445bc",
+      "size": 12143,
+      "included": true
+    },
+    "desktop/tests/held-receipt.test.ts": {
+      "sha256": "4fa6ee034b4c653273e8bbedf9da63545262246ceca78e9ad84fe7159c177317",
+      "size": 10760,
+      "included": true
+    },
+    "desktop/tests/hidden-electron.test.ts": {
+      "sha256": "24b12bd55d1ab70452c18822b75d84512760d56664d8b2294d3e6f4dcb5cd613",
+      "size": 4045,
+      "included": true
+    },
+    "desktop/tests/history.test.ts": {
+      "sha256": "f8b03d3529b04153996997b9c6e2f2c728b990ec0d43309895abeb0ea9393fe3",
+      "size": 13156,
+      "included": true
+    },
+    "desktop/tests/host-environment.test.ts": {
+      "sha256": "6fd468edc7382cc94594480ae5d060c0c3432cb0a0f52940b8fbebbc2cadf3b6",
+      "size": 46918,
+      "fixtureSHA256": "c761c612a0ce385e2baa036a5e67826961e1bd60fa94da745decf9452bfccaf8",
+      "included": true
+    },
+    "desktop/tests/host-profile.test.ts": {
+      "sha256": "456a7f368dc648f2378dd54a5717b76ea2af91ba3bf7fdf8c2e02df9ae5fbaa1",
+      "size": 6374,
+      "included": true
+    },
+    "desktop/tests/host-stop.test.ts": {
+      "sha256": "21f8a45e5252191cceb1e4f5c0163c4fd62d65ef7c4993612f7e8279eaa7deef",
+      "size": 4575,
+      "included": true
+    },
+    "desktop/tests/image-commands.test.ts": {
+      "sha256": "cd51f187d854833d0a0f1bca4478393b925e02451d39490d567f1cee18a87c02",
+      "size": 14471,
+      "included": true
+    },
+    "desktop/tests/image-custom.test.ts": {
+      "sha256": "d8d5c9804064a68681a0f3a7a4498c75ca3e830a309cb4f9745dcd0f602b7509",
+      "size": 9185,
+      "included": true
+    },
+    "desktop/tests/image-delivery.test.ts": {
+      "sha256": "80d5bfa9f4e24b95d8d4920632110b70b0b533228c0ca34267cb48204ca56d2c",
+      "size": 8015,
+      "included": true
+    },
+    "desktop/tests/image-invalidate.test.ts": {
+      "sha256": "5ed5ea1aab5897d64679e6650dc211c5be6bbc74b8df023006226f8072420658",
+      "size": 23038,
+      "included": true
+    },
+    "desktop/tests/image-permission.test.ts": {
+      "sha256": "671854eada014d026ef969838e796dfb14c7b588d8d0ea89bcbc9909392183c7",
+      "size": 29553,
+      "included": true
+    },
+    "desktop/tests/image-publication.test.ts": {
+      "sha256": "7636a087d503648b538da994e6270fa1c981d78143e86d670b623b821220e772",
+      "size": 23093,
+      "included": true
+    },
+    "desktop/tests/image-renewal.test.ts": {
+      "sha256": "f39d56d2f6ac9116a02bf648ef03e3aee9c61b05c4ac438b54602833a22cb699",
+      "size": 31481,
+      "included": true
+    },
+    "desktop/tests/image-viewport.test.ts": {
+      "sha256": "7f72353e82d59b763b73ee3d06264eeddb41f2fd4a4245e384b5473be35057c4",
+      "size": 7100,
+      "included": true
+    },
+    "desktop/tests/images.test.ts": {
+      "sha256": "aaf3aae5ff64c1021d752904f9c4a775224a66a9f4c20a82b9ec29664afb5867",
+      "size": 11322,
+      "included": true
+    },
+    "desktop/tests/import-session.test.ts": {
+      "sha256": "d428436c62b319d065b93ad8f85628365c37e9664d46045780c7d01e40c2e91f",
+      "size": 15503,
+      "included": true
+    },
+    "desktop/tests/indicators.test.ts": {
+      "sha256": "d0724f955a6449b8868e24bd4a32d328654dc0755ede6fe9b14d0eef2b80775b",
+      "size": 2546,
+      "included": true
+    },
+    "desktop/tests/installation-recovery.test.ts": {
+      "sha256": "dbd53555ac7503196aa56e7deba9e181512a1b226e4cb79e2a119852651f26e5",
+      "size": 11571,
+      "included": true
+    },
+    "desktop/tests/installation.test.ts": {
+      "sha256": "2411151e15b22175d146b5f661efe6ae51403a58bcb76bb4c7354d397662f2a1",
+      "size": 1984,
+      "included": true
+    },
+    "desktop/tests/installer-startup.test.ts": {
+      "sha256": "135c7a4e083f7a548eac38c1ca6e1b7cdd9cc22f3394c368ba679daf053b3f51",
+      "size": 11739,
+      "included": true
+    },
+    "desktop/tests/instruction-hold.test.ts": {
+      "sha256": "2115ad8833ba72de9b47d823a496098bbe22530bca7b65a91f8fe309dafacbcf",
+      "size": 45981,
+      "included": true
+    },
+    "desktop/tests/instruction-links.test.ts": {
+      "sha256": "9c759c1cc24a8e1e1049d0703720ffdf35bd5f2fee3b5720187bde2a89eea8a2",
+      "size": 4816,
+      "included": true
+    },
+    "desktop/tests/instruction-provenance.test.ts": {
+      "sha256": "7a46cfabf7adedf5ea977892c1dc8b07071c2c5ee30914c6e6353123afb633fc",
+      "size": 12836,
+      "included": true
+    },
+    "desktop/tests/instructions.test.ts": {
+      "sha256": "d6240beb00981e42a9f3cc253cf89b2fe3a159b8c3a92e15c29dae75eb6b24ac",
+      "size": 34210,
+      "included": true
+    },
+    "desktop/tests/lab/Launcher.cs": {
+      "sha256": "507c75f2e6b57b84f6165f9b8489abb4a23883f2f99cec133b317540245722bf",
+      "size": 6675,
+      "included": true
+    },
+    "desktop/tests/lab/PROCESS-OWNERSHIP.md": {
+      "sha256": "aacd841f376ec9ba4a992a74dfac4c14211ad596cfc0ed94b7013195f45dcf78",
+      "size": 10146,
+      "included": false
+    },
+    "desktop/tests/lab/SCREENSHOTS.md": {
+      "sha256": "737a0d3964db7966cc6e2a6968e622b7ec395f3ae893875730fdf39dc60378ea",
+      "size": 26002,
+      "included": false
+    },
+    "desktop/tests/lab/WINDOW-ART-PROOF.md": {
+      "sha256": "7300a7a437ea394b38f5a799add528d261a146f4a4258203b9b176089db9483d",
+      "size": 4614,
+      "included": false
+    },
+    "desktop/tests/lab/admission-electron.mjs": {
+      "sha256": "58904f14d3040e8d382af6270d927e833c537b784a32f3e335049d003096bf6a",
+      "size": 130536,
+      "included": true
+    },
+    "desktop/tests/lab/appearance-art.test.mjs": {
+      "sha256": "18ebe1f308072407171ccc5886f64219d3d4e4edfb47b1a61b35bfd21b2c78e9",
+      "size": 15401,
+      "included": true
+    },
+    "desktop/tests/lab/appearance-binding.cjs": {
+      "sha256": "2dd540e5a4502a1c518dc20e1a0bdafa24ffe2b9338a005064c39da14652d603",
+      "size": 3948,
+      "included": true
+    },
+    "desktop/tests/lab/appearance-binding.test.mjs": {
+      "sha256": "d100b193e9dc5c2b4b29d77b6be4e2b9a3c33589df8316fcea8ba1840d4af171",
+      "size": 20693,
+      "included": true
+    },
+    "desktop/tests/lab/appearance-host.cjs": {
+      "sha256": "83e1cd304c0f286186bf8de319fac2988b476e47231fb44825a41b39a40c62da",
+      "size": 12415,
+      "included": true
+    },
+    "desktop/tests/lab/appearance-inputs.json": {
+      "sha256": "a6955767623558791e7338d60c5779473bc941ae611966e5b89a8dcffe133e10",
+      "size": 11679,
+      "included": true
+    },
+    "desktop/tests/lab/brand-audit.mjs": {
+      "sha256": "da331e9ad1b70b3283fa8dc8f5020573c3288551749242300403abb5327d727d",
+      "size": 4076,
+      "included": true
+    },
+    "desktop/tests/lab/brand-windows.mjs": {
+      "sha256": "b0fb00d62a37fe4ddfb70e07946ba35c750daf94a9d4af567965323b3549807e",
+      "size": 6671,
+      "included": true
+    },
+    "desktop/tests/lab/cache/main.go": {
+      "sha256": "137e21629e8efc929aa02ce418e730eecbb322bb5f91116500a1c3438a5c76b9",
+      "size": 417,
+      "included": true
+    },
+    "desktop/tests/lab/catalog.mjs": {
+      "sha256": "ed92aab408fc4b7b6d53062d5424af311434308be65a9213e0f09359a4207597",
+      "size": 4419,
+      "included": true
+    },
+    "desktop/tests/lab/client-state-probe.mjs": {
+      "sha256": "6a7535c66a856f3937cc7aabfb93dfde57875455dea921ea3a9fbe97c4eaa658",
+      "size": 4631,
+      "included": true
+    },
+    "desktop/tests/lab/client-state-restart.mjs": {
+      "sha256": "f784ef8416a8bef0af4ef033fcca1da20dd9673777bb0ee61f5726c14aca4e99",
+      "size": 22602,
+      "included": true
+    },
+    "desktop/tests/lab/client-state-shell.cjs": {
+      "sha256": "300c5219db3e0e7b239585bf89f81ef6c02636e9843fbdd05b379afac928aba8",
+      "size": 9511,
+      "included": true
+    },
+    "desktop/tests/lab/command-check.mjs": {
+      "sha256": "9b3ca6043e57fe0ee69dbc99657fea099b32656442aeaadccf31843bb7525af9",
+      "size": 45633,
+      "included": true
+    },
+    "desktop/tests/lab/composer-adverse.mjs": {
+      "sha256": "dad577a126044470c3568071de1dd5e6565ad3402d4a4f19d3b7256c1887ba0f",
+      "size": 8535,
+      "included": true
+    },
+    "desktop/tests/lab/composer-bridge.mjs": {
+      "sha256": "670f787e078a1f1b9b2bff92023bb2b6d54120893b2d2aafbebef5fb503a3069",
+      "size": 21075,
+      "included": true
+    },
+    "desktop/tests/lab/composer-bridge.test.mjs": {
+      "sha256": "b5aa284cdacf95336c66b89df409f8182e498a01f52317ff81fd5ef08897206e",
+      "size": 28486,
+      "included": true
+    },
+    "desktop/tests/lab/composer-clients.mjs": {
+      "sha256": "9d27614f5c72045542791966cb960484eae2c1779dec13e7e85b3e3ff96462d3",
+      "size": 13489,
+      "included": true
+    },
+    "desktop/tests/lab/composer-dsh.mjs": {
+      "sha256": "ec4f90054e3e4126e04252b7b92fbdb90afaa05fa563db83df219c2687a73d57",
+      "size": 23934,
+      "included": true
+    },
+    "desktop/tests/lab/composer-intent.test.mjs": {
+      "sha256": "2a20d8d85bd713f2efb6ccf4efe03fa92bcfcb76f59a7ded5cdd9ed228584dce",
+      "size": 12446,
+      "included": true
+    },
+    "desktop/tests/lab/composer-matrix.mjs": {
+      "sha256": "384b4a4cd276441b74c7b33a48f8167774231325fb868775f414ea94803f01b0",
+      "size": 25384,
+      "included": true
+    },
+    "desktop/tests/lab/composer-permissions.mjs": {
+      "sha256": "9b0dec5c2c6b96b0f7d884d6b81f76229d5464b59c0661a48cec6063f4e66507",
+      "size": 6379,
+      "included": true
+    },
+    "desktop/tests/lab/composer-ports.mjs": {
+      "sha256": "1393b25ff9e5d309b65cd93a80ee42cbe2f1f7bf373a99caa41a8650e20d6aaf",
+      "size": 16960,
+      "included": true
+    },
+    "desktop/tests/lab/composer-recall.test.mjs": {
+      "sha256": "dac2aee203a13100e731f8b315740a32648e26d3ddae074b4e424eb4093ac106",
+      "size": 20817,
+      "included": true
+    },
+    "desktop/tests/lab/composer-withdrawal.test.mjs": {
+      "sha256": "5eef3e8519bb8282e7e3f21a2cf9588c9a6985d6a31ddedfcec858fe69dfd647",
+      "size": 7787,
+      "included": true
+    },
+    "desktop/tests/lab/consent.mjs": {
+      "sha256": "02d051c677a05c7be7452b610e4aa57da01a3a234373236682f1043ba898efd5",
+      "size": 4472,
+      "included": true
+    },
+    "desktop/tests/lab/customer-composer.mjs": {
+      "sha256": "cffcf117989707317b378199ba849116366aed63286c6401b801ce8d3438bf81",
+      "size": 11182,
+      "included": true
+    },
+    "desktop/tests/lab/customer-composer.test.mjs": {
+      "sha256": "87152145462ad6963e14c5382cb39fb68abaf1e1ee96b93d2986b1fb04704342",
+      "size": 28688,
+      "included": true
+    },
+    "desktop/tests/lab/customer-hostnet-preload.mjs": {
+      "sha256": "5cfdcaabbfc1c87e4ed39e62c49c40a51c2ea5b02d09d2b57238eef8bc2c9154",
+      "size": 154,
+      "included": true
+    },
+    "desktop/tests/lab/customer-hostnet.cjs": {
+      "sha256": "c544debceba475c843c360eb1ed7729c462efa39750372100377b61218fae119",
+      "size": 27822,
+      "included": true
+    },
+    "desktop/tests/lab/customer-peer.cjs": {
+      "sha256": "bbb6ca8c0958657100a9753ec1ed3a02f593728f5f5c8c86037adbefe469724d",
+      "size": 4047,
+      "included": true
+    },
+    "desktop/tests/lab/desktop-fixture.mjs": {
+      "sha256": "759b40fc36e23171999d6901fc24b63bd51c694655197aaff53961031d1e04fe",
+      "size": 14325,
+      "included": true
+    },
+    "desktop/tests/lab/devices-native.mjs": {
+      "sha256": "648e413da06d5abb3f7626873bdb61e69045fe6bd6a1e8cc2b72f66a5797cd5a",
+      "size": 9209,
+      "included": true
+    },
+    "desktop/tests/lab/devices-ui.mjs": {
+      "sha256": "f30725a114b4d6a6ec631c0d2fa1e3c9cdddbaffe84e2968247d0fefd8d083b0",
+      "size": 5011,
+      "included": true
+    },
+    "desktop/tests/lab/devices.mjs": {
+      "sha256": "560c5c7e2da1575fbea3603228e749beb57aea1c3bf1847971496c18413040e8",
+      "size": 14542,
+      "included": true
+    },
+    "desktop/tests/lab/dialog.ps1": {
+      "sha256": "fa799d8d465aa76a4f0bca9ec450757e3489b39f3eb287163d6f488701f0354a",
+      "size": 226,
+      "included": true
+    },
+    "desktop/tests/lab/electron-native.mjs": {
+      "sha256": "7559b2ed1a322c316eec77848bb508c0dc23d9f7e946e439c4a81cc0f8e85485",
+      "size": 58507,
+      "included": true
+    },
+    "desktop/tests/lab/engine.mjs": {
+      "sha256": "4926786ec26efdef517c6009510633ca1b324bb7066e35a60de7da8377a38a4d",
+      "size": 2563,
+      "included": true
+    },
+    "desktop/tests/lab/environment-ui.mjs": {
+      "sha256": "3bef19f1d2ae7c6d460eed8b6c24713100c7f317c244cd21279915c2202dfeb9",
+      "size": 82850,
+      "included": true
+    },
+    "desktop/tests/lab/evidence-page.mjs": {
+      "sha256": "ce44cac38650d9b1feefe5966c9b7f65692299d3de5045f90cdae54b93b4cd21",
+      "size": 3769,
+      "included": true
+    },
+    "desktop/tests/lab/flow.mjs": {
+      "sha256": "55d6774dad0914b25457256fff323a4cce54cfd1d123db0bf41e7bfceb7cf683",
+      "size": 1150,
+      "included": true
+    },
+    "desktop/tests/lab/frame.ps1": {
+      "sha256": "5c30597bed03fc1b83fba92f0d0bbca2d82316fb50ad6952ceeeee3182497158",
+      "size": 246,
+      "included": true
+    },
+    "desktop/tests/lab/gallery-models.mjs": {
+      "sha256": "4c2f27eceff56b22086f99571ee130a52cda7b567e8cfe1c75feb45e86d6b23b",
+      "size": 4157,
+      "included": true
+    },
+    "desktop/tests/lab/gallery-page.mjs": {
+      "sha256": "25b7b1c3bd2600dd2f5b7aba59f85c3c4114984f539939fbbda2be69cba14500",
+      "size": 11654,
+      "included": true
+    },
+    "desktop/tests/lab/gateway-diagram.mjs": {
+      "sha256": "d8da3d8e0dc8b06cf7d04d7bccd9060767efc7c0be7bffd19e3125b9c52218bb",
+      "size": 7618,
+      "included": true
+    },
+    "desktop/tests/lab/gateway-effort.mjs": {
+      "sha256": "cf457b175966672d28f97aadddb977a73ac6134001f8e5bf4141599a27391f93",
+      "size": 10907,
+      "included": true
+    },
+    "desktop/tests/lab/gateway-images.mjs": {
+      "sha256": "619c18e2b7bd33cb29e522ba2eed53cd2dc0688ca9d21107f71a872e0b40f2b5",
+      "size": 13435,
+      "included": true
+    },
+    "desktop/tests/lab/gateway-task.mjs": {
+      "sha256": "656d53a51658868ba5f5581d73dd50ddec324deeab594a738e5dad831454608d",
+      "size": 9767,
+      "included": true
+    },
+    "desktop/tests/lab/guide-page.mjs": {
+      "sha256": "541c6c545ce720710b599a2c000dbe895c531ad25520e415cb6818edf5b6dfb2",
+      "size": 8033,
+      "included": true
+    },
+    "desktop/tests/lab/harness-contract.mjs": {
+      "sha256": "c04c05120d9c8b5f83badd5b67e86c07588021bcb5d8f55284848c1ad6a09172",
+      "size": 3787,
+      "included": true
+    },
+    "desktop/tests/lab/harness-page.mjs": {
+      "sha256": "de8d37393113645d7447d87493aa952054fcf19ab372ce03ed6b01d09dc58d10",
+      "size": 4895,
+      "included": true
+    },
+    "desktop/tests/lab/hidden-electron.mjs": {
+      "sha256": "f21bf6987a900df4a6174ce8290fe3c650daf6ad963032e7890f40b94430f3f1",
+      "size": 2072,
+      "included": true
+    },
+    "desktop/tests/lab/history-open.mjs": {
+      "sha256": "7fdd5b4309bbeca8612681f41f97c0f87a3cc829503e47d85d35b653c84ddb35",
+      "size": 7089,
+      "included": true
+    },
+    "desktop/tests/lab/history-tree.mjs": {
+      "sha256": "09c573a21a025d1b599e3c129c7f6584a2a45286b0694d4accaf7e1860eb97b8",
+      "size": 8984,
+      "included": true
+    },
+    "desktop/tests/lab/history-written.mjs": {
+      "sha256": "f6a4e11b1af1a681f5cde144a77ef0039ce94aea071ba36049467a148fb93fbf",
+      "size": 10846,
+      "included": true
+    },
+    "desktop/tests/lab/host-environment-probe.mjs": {
+      "sha256": "551cdd91d02bfe9f642a874440ee4877c9cbc3e6416bcbd7059e4266f242e38e",
+      "size": 4417,
+      "included": true
+    },
+    "desktop/tests/lab/host-journal.cjs": {
+      "sha256": "028b7c9da8e4fe2f93642876169d7fc4faf4426d9874196e3dd706a3f75d2275",
+      "size": 11988,
+      "included": true
+    },
+    "desktop/tests/lab/icon-pixels.ps1": {
+      "sha256": "271e5bf82e0826c543ed2d1d97e9d109a88f3ccb66b3e6bf9ad1259664c5c646",
+      "size": 7902,
+      "included": true
+    },
+    "desktop/tests/lab/installer-editions.mjs": {
+      "sha256": "ca016eb9fd316936499f6ef04264935cd5ed5cddd0ca209caa4295cc9b706eba",
+      "size": 2569,
+      "included": true
+    },
+    "desktop/tests/lab/installer-exchange.cs": {
+      "sha256": "b65fc780f22103172ee197b5aaac296c9f8cb19571b2a5636c45a7ca338f58dc",
+      "size": 15467,
+      "included": true
+    },
+    "desktop/tests/lab/installer-faults.test.mjs": {
+      "sha256": "567120fb7f61d3566267c0fd4c2fc7d0cc260cc454f427ea82cde7a2e078797b",
+      "size": 39281,
+      "included": true
+    },
+    "desktop/tests/lab/installer-guard.test.mjs": {
+      "sha256": "0f9f3c9177a2c145f9e4f20b4530394218f93dfd3d46c5caf63c0a03d97470bb",
+      "size": 29735,
+      "included": true
+    },
+    "desktop/tests/lab/installer-plan.test.mjs": {
+      "sha256": "d90d8d291219f66540fde7bfc890ffdac198b977a00590f0e6cd6826c503c5fb",
+      "size": 3274,
+      "included": true
+    },
+    "desktop/tests/lab/installer-preview.ps1": {
+      "sha256": "44d13156d11851ce74a409a9cfc02ccb373a559917725093cb10f7aea7734d56",
+      "size": 39051,
+      "included": true
+    },
+    "desktop/tests/lab/instructions-hold-plugin.mjs": {
+      "sha256": "8764cd010d002c89eff0d142b4c76d6fbda359d9563451393071e7d50be8dcd7",
+      "size": 3136,
+      "included": true
+    },
+    "desktop/tests/lab/instructions-hold.mjs": {
+      "sha256": "d13ebc0aa4da075073d135820ae42aeb3640cdda83d423c2f4bb549d366069a1",
+      "size": 27639,
+      "included": true
+    },
+    "desktop/tests/lab/instructions-lifecycle.mjs": {
+      "sha256": "0ace9ffcdfefe7ac5972f18e46a26a100745b7f4765d3fc2a8e8ef11fa90b4f8",
+      "size": 18017,
+      "included": true
+    },
+    "desktop/tests/lab/instructions-official.mjs": {
+      "sha256": "a8d106ad4b978df611efb2146d3d57c33a8ac9fbd7f456bed54d23f7b809ee9c",
+      "size": 5019,
+      "included": true
+    },
+    "desktop/tests/lab/instructions-plugin.mjs": {
+      "sha256": "c45b21aeb2db60203e7cc31aa8f5adb2d70180ff259769d5d0e9efb80d63e106",
+      "size": 1742,
+      "included": true
+    },
+    "desktop/tests/lab/instructions-ui-main.mjs": {
+      "sha256": "3ab67ca3ec6ce27d8f10833e6462a6d2f0963f5076b46aa3986b49a20a128b13",
+      "size": 11873,
+      "included": true
+    },
+    "desktop/tests/lab/instructions-ui-preload.cjs": {
+      "sha256": "dbf0c164e8281237f0fb3f67f227a8a35f0d6ca76240dfdc6416132506bc5f8b",
+      "size": 305,
+      "included": true
+    },
+    "desktop/tests/lab/instructions-ui.mjs": {
+      "sha256": "e66291eb65089111f97c8ba27fe83e20d572fa1f56663b87698b547fc16d1670",
+      "size": 13697,
+      "included": true
+    },
+    "desktop/tests/lab/interactive.mjs": {
+      "sha256": "10d99323adf2a79aae0058ea211472329597f495de58758e049a9b580c80f3ae",
+      "size": 5984,
+      "included": true
+    },
+    "desktop/tests/lab/isolated-host-home.mjs": {
+      "sha256": "a943b5a958ae5eeaed58e09c02f5bef0346e2fad1430e3ecc23c5028628b6a26",
+      "size": 994,
+      "included": true
+    },
+    "desktop/tests/lab/launcher-digest.cjs": {
+      "sha256": "8e5703ea95b249e108bc1621cca4b930e3e9a95cd76a91a4b81b108ba43ba086",
+      "size": 579,
+      "included": true
+    },
+    "desktop/tests/lab/launcher-smoke.ps1": {
+      "sha256": "f93cfa25ff554829ef6503b1f5774332909efa7b5fa00cf72e040a15a5f41dc6",
+      "size": 258,
+      "included": true
+    },
+    "desktop/tests/lab/launchers.test.mjs": {
+      "sha256": "930a9f4a4c4aa51500390b1a2291a61b903d71278e7ee4fc1e271fc9320e9685",
+      "size": 15636,
+      "included": true
+    },
+    "desktop/tests/lab/lifecycle-owner.mjs": {
+      "sha256": "654a4bb0ed09a1f5cf28878cadead6a8a30167f257cc7cdfd7d9d3d1f63eb98b",
+      "size": 3811,
+      "included": true
+    },
+    "desktop/tests/lab/lifecycle-preload.cjs": {
+      "sha256": "ef8c50597a48e92acca69871185f9fc8b877c1c81ecdae07333b5c3b48d131f3",
+      "size": 17820,
+      "included": true
+    },
+    "desktop/tests/lab/lifecycle-shell.mjs": {
+      "sha256": "1385ffca033598a57f303f9eead93334e57896b4902047f4408f51a5736f4cbb",
+      "size": 78049,
+      "included": true
+    },
+    "desktop/tests/lab/limited-task.mjs": {
+      "sha256": "6f753b62afeebab39d5088073be52e32c1bd6d371cec9e121ee1e0a8d63d3bd4",
+      "size": 8342,
+      "included": true
+    },
+    "desktop/tests/lab/limited-task.test.mjs": {
+      "sha256": "ae6cb554df6650eb76a72aec7a91c37ea4d919dd79712aa2b5b448fe6c5a8527",
+      "size": 1963,
+      "included": true
+    },
+    "desktop/tests/lab/live.mjs": {
+      "sha256": "b67cb15c828710fcdf7ad88583c9ca8aec9172927caff24e457d20734915dca9",
+      "size": 619,
+      "included": true
+    },
+    "desktop/tests/lab/local-fixture.mjs": {
+      "sha256": "0b1491dbc7abe834b9122e40809fe13eeffc2035a2a48dd3c2dba75fa0a0b00b",
+      "size": 4343,
+      "included": true
+    },
+    "desktop/tests/lab/loopback-guard.mjs": {
+      "sha256": "59ccbebee935582aba5c4426d951cddd2d13c81f060275702f8275372e7fae80",
+      "size": 4201,
+      "included": true
+    },
+    "desktop/tests/lab/mac-capture-handoff.md": {
+      "sha256": "4b2dc0f9ca06546e3fd6bcd0fde0f642fac3bf397ade104d7a3823428e65eac1",
+      "size": 10527,
+      "included": false
+    },
+    "desktop/tests/lab/mac-capture-image.mjs": {
+      "sha256": "247ae3cd09e41b0f296351cee6e6ee51e4fcc5e9375da921ec3d8cd9ad117c86",
+      "size": 6325,
+      "included": true
+    },
+    "desktop/tests/lab/mac-capture-witness.mjs": {
+      "sha256": "b5f365cabd43de74ff67656c55aaee71b21ec18d9f5adef0202169f63562534b",
+      "size": 10196,
+      "included": true
+    },
+    "desktop/tests/lab/mac-capture-witness.test.mjs": {
+      "sha256": "617eb22c6232c0e852b86b934bb03fc79294c43fa6bbcefeeb2c4e4a0ed409e1",
+      "size": 18550,
+      "included": true
+    },
+    "desktop/tests/lab/mac-customer-mode.mjs": {
+      "sha256": "ac9e5ca97172b3fafc3443a0a2a51d74910b2ae3ba20d2bebbe280bf16d3b87d",
+      "size": 300,
+      "included": true
+    },
+    "desktop/tests/lab/mac-customer-reservation.mjs": {
+      "sha256": "0f24449d7c0274afa3c5a4a44c1e9b80dc6053f1a117a353221bbaa42d1c0202",
+      "size": 12266,
+      "included": true
+    },
+    "desktop/tests/lab/mac-customer-reservation.test.mjs": {
+      "sha256": "b4f5655b4071c07f000a1831652b972fe9283d3c74027eecd2d9d167d5600e94",
+      "size": 18460,
+      "included": true
+    },
+    "desktop/tests/lab/mac-early-refusal.test.mjs": {
+      "sha256": "6114d82be9d6fca704a1fe8cca54bdfcc265c4ca26154b8b4922c86135e38e13",
+      "size": 4600,
+      "included": true
+    },
+    "desktop/tests/lab/mac-launcher.cjs": {
+      "sha256": "b589f9fac156aae61e6bfac0aacf12716a0992f40a114779a2eb8070f2f0ebd9",
+      "size": 4766,
+      "included": true
+    },
+    "desktop/tests/lab/mac-prepared-checks.mjs": {
+      "sha256": "0881320e9c176faf1352f557ef7a42e959f42c396e177083a79efe82f6966739",
+      "size": 11017,
+      "included": true
+    },
+    "desktop/tests/lab/mac-prepared-checks.test.mjs": {
+      "sha256": "803651387c62a9dead0f85abf4e3c2dd9a4e9b63e115fd6dece5fe7a08ae7636",
+      "size": 18182,
+      "included": true
+    },
+    "desktop/tests/lab/mac-prepared-copy.mjs": {
+      "sha256": "ed32981e7dabe4773f42ad4cd36cf3d8b48825be70d931ab7de70d8c17221142",
+      "size": 4468,
+      "included": true
+    },
+    "desktop/tests/lab/mac-prepared-dispatch.test.mjs": {
+      "sha256": "20edd54f6b10fef659297f5dfb56a74979c4c4cb4843a927e6f8df74218b4f52",
+      "size": 12119,
+      "included": true
+    },
+    "desktop/tests/lab/mac-prepared-handoff.mjs": {
+      "sha256": "d9e7f57019520a2c3e865853de2ba682bbf62b6e06b5961e4ce106346a787b2b",
+      "size": 3151,
+      "included": true
+    },
+    "desktop/tests/lab/mac-prepared-live.mjs": {
+      "sha256": "7908d0c83fbcdef0bc3f39284e69d89b97c94563e1a04ef0a8624cb36a1f274c",
+      "size": 6332,
+      "included": true
+    },
+    "desktop/tests/lab/managed-build-target.test.mjs": {
+      "sha256": "8575be2dbd6a604490a010418f5ac66499437e8afad6c14095b1c1c6f43d40bb",
+      "size": 10248,
+      "included": true
+    },
+    "desktop/tests/lab/managed-routes.mjs": {
+      "sha256": "7b0f6624c2d9675975a57bb537879383b575918312dd66ea4b68e2d4081c6e47",
+      "size": 8276,
+      "included": true
+    },
+    "desktop/tests/lab/managed-ui.mjs": {
+      "sha256": "88ea78b24403816279c4af4c4e1f249323d8170850ef6856986db64734b271ce",
+      "size": 15596,
+      "included": true
+    },
+    "desktop/tests/lab/managed-web.mjs": {
+      "sha256": "5e808e39f95a02f5ca9fc76918604ebfb4b55bd330c7a37c949c8497bcb2abd0",
+      "size": 18597,
+      "included": true
+    },
+    "desktop/tests/lab/mark-source.py": {
+      "sha256": "5962b8b0617f86763c996ee753a62cf3dce77f8406f3e0505448a59ac1eabfaa",
+      "size": 2081,
+      "included": true
+    },
+    "desktop/tests/lab/market-display.test.mjs": {
+      "sha256": "e128f951e1b2ec8533f7cad38d88c6a6b997682cb6d34ab4fe0c42df6488680b",
+      "size": 7290,
+      "included": true
+    },
+    "desktop/tests/lab/market-stamp.test.mjs": {
+      "sha256": "9926288454c13e7fa4f8e95d5926452cc461e0ab4142f67ad39b6473f0a15f8b",
+      "size": 2259,
+      "included": true
+    },
+    "desktop/tests/lab/mcp-search-fixture.mjs": {
+      "sha256": "c98cb42955b39c7caf054aac538c3beeee921658cd5f4597f1a6ff80d0acfb76",
+      "size": 4081,
+      "included": true
+    },
+    "desktop/tests/lab/media-choice.mjs": {
+      "sha256": "813b37100e4a8de5b873f313cadc0dc62d267b67de120b8bb0998f1666c15f0b",
+      "size": 5250,
+      "included": true
+    },
+    "desktop/tests/lab/native-probe.mjs": {
+      "sha256": "9cd91c7ece048a0b8a6a9db7d192a458c0179dcf0dca47ba0ffb377fd3bad64e",
+      "size": 5107,
+      "included": true
+    },
+    "desktop/tests/lab/native-window-stage.cjs.txt": {
+      "sha256": "2f1f857c298838d4e7241169d0e3d9115c55d67db98fad7cdb8e08ebbfc47001",
+      "size": 3858,
+      "included": true
+    },
+    "desktop/tests/lab/network-pressure.mjs": {
+      "sha256": "f69f665ceb7ff2f6c9dfa860e575191c8b2c966f9655b677675c6a015e4dbaf6",
+      "size": 25851,
+      "included": true
+    },
+    "desktop/tests/lab/network-soak.mjs": {
+      "sha256": "b0a83c4db3e1f1479d9149edcc26acae12f4eddeb21a3df22f12863b694db810",
+      "size": 8861,
+      "included": true
+    },
+    "desktop/tests/lab/office.py": {
+      "sha256": "a318d40f4741ef17d47299118a96ea07f52ad23c9c858f6f36c38703a3543575",
+      "size": 4932,
+      "included": true
+    },
+    "desktop/tests/lab/offline.mjs": {
+      "sha256": "886b8cad9a290ae6fb286fa2f5fdede2539e8a273d03352a024698f57fb4c138",
+      "size": 4806,
+      "included": true
+    },
+    "desktop/tests/lab/offline.test.mjs": {
+      "sha256": "9a5d038fc3e92e260c387604e6ad9f7d2f994fa7bd8282bc7a3432320e32424d",
+      "size": 19143,
+      "included": true
+    },
+    "desktop/tests/lab/owned-playwright.cjs": {
+      "sha256": "619cd1459852d7b1a27f952c46f16b39f05cab0b92ee4a9eb4f29d33564cb505",
+      "size": 1875,
+      "included": true
+    },
+    "desktop/tests/lab/owned-process-checks.mjs": {
+      "sha256": "7b0094c85df5b00b94fd982a582b1003f622c2c5a0360f900e958eaba9f34cb7",
+      "size": 52112,
+      "included": true
+    },
+    "desktop/tests/lab/owned-process-host.mjs": {
+      "sha256": "85773a1811db45de6a42a619fe4e75293e6248e9f217a44b01221215c0fa8d18",
+      "size": 7767,
+      "included": true
+    },
+    "desktop/tests/lab/owned-process-lock.mjs": {
+      "sha256": "e12a4a40f2d5dc3b98d82a52361b32a128d414bb99bdb3e0dcd637b9d9c9bc08",
+      "size": 2976,
+      "included": true
+    },
+    "desktop/tests/lab/owned-process-nested.mjs": {
+      "sha256": "a87f8a0f682daae05106b7227bca5f40f18a4b14d06d7feeb704ac8533d78757",
+      "size": 4568,
+      "included": true
+    },
+    "desktop/tests/lab/owned-process-preload.mjs": {
+      "sha256": "a036b570a9be764568a96ab3ee75c35c0da96bfae0e5eafb9582302cb9e10cb5",
+      "size": 1178,
+      "included": true
+    },
+    "desktop/tests/lab/owned-process.mjs": {
+      "sha256": "27360794b53eda241b0651169fe101aa121f4e7652f479ad134b6eeda768702e",
+      "size": 11326,
+      "included": true
+    },
+    "desktop/tests/lab/owned-process.test.mjs": {
+      "sha256": "6c315a90ee9fb1b8571b472473d1bd24fbafe4db0592bafa0cc5a56241ffcc8e",
+      "size": 6051,
+      "included": true
+    },
+    "desktop/tests/lab/ownership-boundaries.test.mjs": {
+      "sha256": "b6f209a542841b674b3c57baa48f7dcddc1ce0df2d96dd18117ee3f3e7c338d3",
+      "size": 43382,
+      "included": true
+    },
+    "desktop/tests/lab/package-chat.mjs": {
+      "sha256": "5d4e14e1393be15218bec43b0a51452925eb69b9813ac74216840829e0eed1c7",
+      "size": 9309,
+      "included": true
+    },
+    "desktop/tests/lab/package-command.mjs": {
+      "sha256": "9a8f7de7a8b91561a1af1678966fdce8853c6aa4c007a6c592dcff37bae6cba7",
+      "size": 20137,
+      "included": true
+    },
+    "desktop/tests/lab/package-groups.mjs": {
+      "sha256": "cf05ed3da24f9e942baa50b13cc6901826bbe1d73bf4f6d65f70a964584036eb",
+      "size": 8687,
+      "included": true
+    },
+    "desktop/tests/lab/package-layout.mjs": {
+      "sha256": "ca779764d9fee34b24b534229abe776742452501adc6a59a217d7b821140c6a5",
+      "size": 14560,
+      "included": true
+    },
+    "desktop/tests/lab/parity-actions-kit.mjs": {
+      "sha256": "8d55f646343d39244eda054bdbbe8205b366d44269df3dcb8c80719553ca8dfe",
+      "size": 23573,
+      "included": true
+    },
+    "desktop/tests/lab/parity-actions.mjs": {
+      "sha256": "85e7ab195e2ee6dafd9b5c2d01e57bddd8e2857f3c3fdaa73b0ae378b3545615",
+      "size": 26633,
+      "included": true
+    },
+    "desktop/tests/lab/parity-compare.mjs": {
+      "sha256": "9f63b98614819fc056c916e651eaa1915540d2913ae1e573a2de60aba8e4d7b8",
+      "size": 8387,
+      "included": true
+    },
+    "desktop/tests/lab/parity-host.mjs": {
+      "sha256": "4c2e338675ccaef2a507a9db6ca52182ced3bd69227149c15d7940e1761c5c1b",
+      "size": 4156,
+      "included": true
+    },
+    "desktop/tests/lab/parity-kit.test.mjs": {
+      "sha256": "78dd02836e6bdebcb4250e09c0b76b35ebc151f4e0823b14e69661c3b74ff474",
+      "size": 34297,
+      "included": true
+    },
+    "desktop/tests/lab/parity-runtime.mjs": {
+      "sha256": "9cb7bb3bd56a274a662e3b6901bd922e3208355a60fd2652108ac32d94724855",
+      "size": 12209,
+      "included": true
+    },
+    "desktop/tests/lab/parity-stage.mjs": {
+      "sha256": "a9c943affedf065a0b24769eb2008db6ae9cf84c2392214d98b650b7bb24b9fe",
+      "size": 8037,
+      "included": true
+    },
+    "desktop/tests/lab/parity-summary.mjs": {
+      "sha256": "b5ef1b6b0036cd44462b99c481f1274b02fc6706acc17ff96636c34e62b38bdf",
+      "size": 6830,
+      "included": true
+    },
+    "desktop/tests/lab/parity-verdicts.mjs": {
+      "sha256": "65f9e0aeb23a54c1c6216ee3286d2e4e75ba8d11c53bb70de23f24c78840e5bd",
+      "size": 23429,
+      "included": true
+    },
+    "desktop/tests/lab/paused-links.mjs": {
+      "sha256": "8c64c7c587e2c6c7cf35ddbbc9bdca4aa0851da871d00e8530d0d3762317251e",
+      "size": 17474,
+      "included": true
+    },
+    "desktop/tests/lab/paused-settings.mjs": {
+      "sha256": "0b83cf0906376d2b2d0b0607d0f63716dbba8507ee7145f61b4dc406afb811fb",
+      "size": 15162,
+      "included": true
+    },
+    "desktop/tests/lab/permission-matrix.mjs": {
+      "sha256": "f24373cd6f6a02186f7a093b5ef733cff3cfe5c2577ddf499babdc97c415d0af",
+      "size": 11036,
+      "included": true
+    },
+    "desktop/tests/lab/permissions.mjs": {
+      "sha256": "d1aa5ca9831c98dcddcf38b6244f2c6d074d1db98574a60fdcab3206f90f347b",
+      "size": 5324,
+      "included": true
+    },
+    "desktop/tests/lab/playwright-launcher.cjs": {
+      "sha256": "87d60be6c747cba2c9367ce02da076907c5e5ce692fcc6954913ff3db520c6b1",
+      "size": 10763,
+      "included": true
+    },
+    "desktop/tests/lab/playwright-owner.cjs": {
+      "sha256": "8451ee3883f5770f3323683c787f6a4a13369e9b0941451263308874fb6c724f",
+      "size": 6968,
+      "included": true
+    },
+    "desktop/tests/lab/playwright-policy.cjs": {
+      "sha256": "eefa58b8fbaacea39635aafe4f11147359e6d5f00ac4f62bee8212b3fda64b78",
+      "size": 7013,
+      "included": true
+    },
+    "desktop/tests/lab/plugin-install.test.mjs": {
+      "sha256": "a94200d83b4cffd6bbce23e72c93007d61466bf55ef7b80bacf69e2093957027",
+      "size": 18422,
+      "included": true
+    },
+    "desktop/tests/lab/plugin-log.test.mjs": {
+      "sha256": "112566fb6452d4a6e60915038571eb594dbc01a84451e5f111ea103c8fff66e8",
+      "size": 6627,
+      "included": true
+    },
+    "desktop/tests/lab/plugin-manager.mjs": {
+      "sha256": "a4c713ef00477410717eee4f782d292c0c77d8c9224f0507e7ab8dc38b63fbab",
+      "size": 8870,
+      "included": true
+    },
+    "desktop/tests/lab/plugin-native.test.mjs": {
+      "sha256": "ffd8e66a7c13e62b737a0b7faf6b59ae2e04dbac3cd6031046c971555d68ea11",
+      "size": 3912,
+      "included": true
+    },
+    "desktop/tests/lab/plugin-update.test.mjs": {
+      "sha256": "49dcd14416518683e1fed46bb6062e507a0ef4a5cc6bc828bcd98e71ff2f72d4",
+      "size": 8038,
+      "included": true
+    },
+    "desktop/tests/lab/plugin-wire.mjs": {
+      "sha256": "354c131101bd6847852df6eda22520111ca9fe733101110bff51f537e627aa18",
+      "size": 8269,
+      "included": true
+    },
+    "desktop/tests/lab/plugin-wire.test.mjs": {
+      "sha256": "12a600d9a716e8672eae8191f1e0f14dfa764f2fac96afc7fa3a53019c22ac18",
+      "size": 2185,
+      "included": true
+    },
+    "desktop/tests/lab/preflight.mjs": {
+      "sha256": "7589a3b2e2d6b67bf8655c0a1adfa2e572699d634403b3cf2d7c6bd1bce6b7e6",
+      "size": 5169,
+      "included": true
+    },
+    "desktop/tests/lab/prepare-site.py": {
+      "sha256": "6cf2a66a96ae55856b5e266ae2ec4affc2fa1b98592aff51da36176dd7e2c2f5",
+      "size": 6310,
+      "included": true
+    },
+    "desktop/tests/lab/previous-site.mjs": {
+      "sha256": "77f4ed23f963cf451aed72abc68c07d8564a2ded45d97f16f7aefcf958bf6289",
+      "size": 7593,
+      "included": true
+    },
+    "desktop/tests/lab/previous-site.py": {
+      "sha256": "f462c8dd18fb09b41988d017a755ee96100b7dd820a5752456805e725f393a8f",
+      "size": 4028,
+      "included": true
+    },
+    "desktop/tests/lab/protocol-peers.mjs": {
+      "sha256": "cb64ee45ee556c507604d98f66a156b74cc2c7879922f3847162d5f8467c312d",
+      "size": 12711,
+      "included": true
+    },
+    "desktop/tests/lab/providers.mjs": {
+      "sha256": "f58b18ade7fca4f46a2057950a1867e97ad57f8f8858614f300ef3cdbb41892b",
+      "size": 5845,
+      "included": true
+    },
+    "desktop/tests/lab/quit-lifecycle.mjs": {
+      "sha256": "67156bbbd4fc094fc0704ee6da39f6240f152a389fba23350aa33a4a10021814",
+      "size": 7517,
+      "included": true
+    },
+    "desktop/tests/lab/reader-host.mjs": {
+      "sha256": "7f7d0cdb51e4a56b32700e1689e7d2ed2496274f03cd54033522a440042f78b2",
+      "size": 1361,
+      "included": true
+    },
+    "desktop/tests/lab/reader-migration.mjs": {
+      "sha256": "ba0586fc1595c2e1bdfaecb77236176a1534698ef2164420561415f6b168712b",
+      "size": 27470,
+      "included": true
+    },
+    "desktop/tests/lab/reader.ps1": {
+      "sha256": "492a7b620208748ac83cbe2b9435ed8b59b1877a50dc25d0adfc90f761550cb3",
+      "size": 158,
+      "included": true
+    },
+    "desktop/tests/lab/recovery-ui.mjs": {
+      "sha256": "39dcd5ffbe5ea1454337718738d4412e064dccb251f4654eca455ae03865eee1",
+      "size": 89225,
+      "included": true
+    },
+    "desktop/tests/lab/release-groups.mjs": {
+      "sha256": "e77c744232e7cc05948ccb5f0997f545dde6c7a5f47c2de44f90aa3a0dbfdea2",
+      "size": 29340,
+      "included": true
+    },
+    "desktop/tests/lab/restore-grant.mjs": {
+      "sha256": "969f0e06d51f946d71d180cbef795d5cededb910267fcc4f34573a1a61237065",
+      "size": 11123,
+      "included": true
+    },
+    "desktop/tests/lab/review-owner.mjs": {
+      "sha256": "064c011d910820fe347b72d0bb08e35185d4c1bd73eb7a48af0c03305dd7981d",
+      "size": 7221,
+      "included": true
+    },
+    "desktop/tests/lab/review.mjs": {
+      "sha256": "ffac53409bc97fbb1369aee5503e878c1dda883ee93138c0f0ca8b1ef6f1394e",
+      "size": 6813,
+      "included": true
+    },
+    "desktop/tests/lab/run.mjs": {
+      "sha256": "8fc361f07cbee2283af9875e7114ced82466c52cfd7297420cea626f82d92702",
+      "size": 1747,
+      "included": true
+    },
+    "desktop/tests/lab/screen-appearance.mjs": {
+      "sha256": "e9f4332d13ae17c31ce62ced204324915b3ebe6b3dee670ddb4b8ec19db672a9",
+      "size": 11603,
+      "included": true
+    },
+    "desktop/tests/lab/screen-approvals.mjs": {
+      "sha256": "7530d61842913e9017fa596bcd6b22ede893949f54dbb901c8832b3397988ee7",
+      "size": 16110,
+      "included": true
+    },
+    "desktop/tests/lab/screen-branding.mjs": {
+      "sha256": "ccf8d0fc9d9733fd659872921283ac449b448ac70093c9903645274afc4764b4",
+      "size": 3785,
+      "included": true
+    },
+    "desktop/tests/lab/screen-graph.mjs": {
+      "sha256": "76347b05c3ee3de3bd6f6e0f718b68a8d401ca5acbe7f3ab2a0e7b2b8772bac0",
+      "size": 8066,
+      "included": true
+    },
+    "desktop/tests/lab/screen-indicators.mjs": {
+      "sha256": "01307620986d45964c0e4fcb637a7a97e67de77229919ddf30bdb1c9fe9f9098",
+      "size": 14419,
+      "included": true
+    },
+    "desktop/tests/lab/screen-launch.mjs": {
+      "sha256": "95a93988b6cb41b8bdec48734221cce67ff00065d25b7bbd42835bd318cea73c",
+      "size": 16382,
+      "included": true
+    },
+    "desktop/tests/lab/screen-lifecycle.mjs": {
+      "sha256": "acd03beb8e4f7e871881345c4de3d28d1c6ec5ad119e2aecfd5b60e967689fcd",
+      "size": 14571,
+      "included": true
+    },
+    "desktop/tests/lab/screen-mark.mjs": {
+      "sha256": "2ae080eac3dce37f4d42a96f507b9b579be65d34b671b862cc42eefd3cad9f79",
+      "size": 5648,
+      "included": true
+    },
+    "desktop/tests/lab/screen-models.mjs": {
+      "sha256": "e3c3e43bf4c2702d1b0f8e6a39e7fca0707b2f8259d5d0d734cba890f2e645a3",
+      "size": 17615,
+      "included": true
+    },
+    "desktop/tests/lab/screen-owner.test.mjs": {
+      "sha256": "9c4beaa4d065058a057f1eeaaf7feb75e53aaa337a7130bd2d15a5b4989e92c3",
+      "size": 12521,
+      "included": true
+    },
+    "desktop/tests/lab/screen-preflight.test.mjs": {
+      "sha256": "2877e91ded417c3992ff36529cf727b1e228f169162812011f5103da45a5dac3",
+      "size": 13270,
+      "included": true
+    },
+    "desktop/tests/lab/screen-profile.test.mjs": {
+      "sha256": "0d108f979701434cf6c53a71121ba7aa21f73ef53a5fe4739040429726990786",
+      "size": 4806,
+      "included": true
+    },
+    "desktop/tests/lab/screen-status.mjs": {
+      "sha256": "9b40916055ef4d2fd89ffe356d56b65fba40bc8c54742b4ea5180729b92c3700",
+      "size": 6227,
+      "included": true
+    },
+    "desktop/tests/lab/screens.mjs": {
+      "sha256": "2238905da8dea9ff596b86c64f632fb4dfd5a169e3069655f33c162aff0b56bb",
+      "size": 8049,
+      "included": true
+    },
+    "desktop/tests/lab/sdk-pressure.mjs": {
+      "sha256": "f5372f0621632e8e105f1d74b14815882739a5f3e6f0772bbffa9cadce175d26",
+      "size": 7815,
+      "included": true
+    },
+    "desktop/tests/lab/search-choice-web.mjs": {
+      "sha256": "8e3ca8fb65d52600744971e46f6c8e625ca28a6b40c5dcdbd4ef5988c8c9f646",
+      "size": 21643,
+      "included": true
+    },
+    "desktop/tests/lab/search-choice.mjs": {
+      "sha256": "4bea5c04ec826d88f7f7cbe2498cc58860753993d9a00f3a3bc87615a65900aa",
+      "size": 20088,
+      "included": true
+    },
+    "desktop/tests/lab/search-plugin-fixture.mjs": {
+      "sha256": "f5255d5be054acd7152c71b10c1c7d04ae0923b11a109c5f06796e8171b2be5a",
+      "size": 838,
+      "included": true
+    },
+    "desktop/tests/lab/seed/main.go": {
+      "sha256": "87c869e521c692d768b3275ae3f88f4056dbc79021007559bf2192899d27a91c",
+      "size": 10246,
+      "included": true
+    },
+    "desktop/tests/lab/service-egress.mjs": {
+      "sha256": "31e9ad351d8686b8ba09f259539674d511669db7403fb52e6e01671d80b33a71",
+      "size": 1100,
+      "included": true
+    },
+    "desktop/tests/lab/session-guide-page.mjs": {
+      "sha256": "6d59e1eb337de2cb005a8864cc1774ec92d7be6817871c31c60db79a827e8b28",
+      "size": 6921,
+      "included": true
+    },
+    "desktop/tests/lab/shell-icons.ps1": {
+      "sha256": "4f327c727dfd09ff6c94c4775ae1a838caf83b46874c93d77701c6be1dca9979",
+      "size": 7570,
+      "included": true
+    },
+    "desktop/tests/lab/stack.mjs": {
+      "sha256": "fd5bf60291699c928989e5156c80c9c152daffc6a4a1e3c80262d26f097abc37",
+      "size": 13608,
+      "included": true
+    },
+    "desktop/tests/lab/startup-recovery.mjs": {
+      "sha256": "80efc731834b4efb362664aec017ec407caec75032f2535ec7e1fc726475ba01",
+      "size": 9028,
+      "included": true
+    },
+    "desktop/tests/lab/strike-a6.mjs": {
+      "sha256": "6e0a4956b5e86b15b5b33cfd94c6295e475cfa50a8e7dfda369e3f257649f154",
+      "size": 7339,
+      "included": true
+    },
+    "desktop/tests/lab/studio-compact.mjs": {
+      "sha256": "5086662717822112409e0f674cee9c7d7467d3b2ca170ef5bb66f9891586e9b4",
+      "size": 6631,
+      "included": true
+    },
+    "desktop/tests/lab/studio-details.mjs": {
+      "sha256": "02c90fdbfd11ff41455105fe2724fa7099493446f55775d4795aae9b58ebd4da",
+      "size": 5499,
+      "included": true
+    },
+    "desktop/tests/lab/studio-diagram.mjs": {
+      "sha256": "7cd94a4f301d66fb86819bcfa754829e4b4ac0e44f0826b720801227bc03d6c1",
+      "size": 40568,
+      "included": true
+    },
+    "desktop/tests/lab/studio-diagram.test.mjs": {
+      "sha256": "c8f7d6e47b154e7c00cd8dd25ea732ce624c8f9e9c198500c81f1f38f28fc741",
+      "size": 2441,
+      "included": true
+    },
+    "desktop/tests/lab/studio-extensions.mjs": {
+      "sha256": "19887ee508170535390db7a1ccd9056f0c204809bc3d8e6f1d2b436d37d9633f",
+      "size": 14560,
+      "included": true
+    },
+    "desktop/tests/lab/studio-frame.mjs": {
+      "sha256": "14c6000fd79906efa1b9bd8922d8f59a5e24e343a215f9ce54655998151fcbe2",
+      "size": 7847,
+      "included": true
+    },
+    "desktop/tests/lab/studio-generation.mjs": {
+      "sha256": "cecb347489d52382a63874e8be23665a798867a53b68fe67a265f55f5567d27c",
+      "size": 11682,
+      "included": true
+    },
+    "desktop/tests/lab/studio-hub.mjs": {
+      "sha256": "eedddfff464847bd99806e7acbcd5387da58daa42787f08551a53652b0f681f1",
+      "size": 24928,
+      "included": true
+    },
+    "desktop/tests/lab/studio-language.mjs": {
+      "sha256": "a578769c020dacb0b0dbae21a941c185e86c733da667d4e14dd556108b96f6f1",
+      "size": 9373,
+      "included": true
+    },
+    "desktop/tests/lab/studio-media.mjs": {
+      "sha256": "574c64a92b5b3699bfa8e300b981312bfa456e903706ed062dd03e6645f4fd10",
+      "size": 7858,
+      "included": true
+    },
+    "desktop/tests/lab/studio-native.mjs": {
+      "sha256": "7a7410f895379f8fbe933a127fde127051df61f71878ee22cdf9fa610b8bc18a",
+      "size": 19648,
+      "included": true
+    },
+    "desktop/tests/lab/studio-permission-race.mjs": {
+      "sha256": "7ce6d6164c950a80554670390c1b998bc2f95c119f64c0f0843ebe07e58f5ec3",
+      "size": 15346,
+      "included": true
+    },
+    "desktop/tests/lab/studio-plugins.mjs": {
+      "sha256": "754a44a457d10a8f4e14e78fe38fee07b5daf38f17cb72f822f37798c03a0933",
+      "size": 39103,
+      "included": true
+    },
+    "desktop/tests/lab/studio-pressure.mjs": {
+      "sha256": "c5b006cc947407113871dd27a93af2c5a50853c24dac2ad2efb8bfb0bda85d78",
+      "size": 6319,
+      "included": true
+    },
+    "desktop/tests/lab/studio-record.mjs": {
+      "sha256": "5c6a969c5d98c95f760d4cbd29ef67bd019314734601f88e74cc79f3316e7ef1",
+      "size": 4937,
+      "included": true
+    },
+    "desktop/tests/lab/studio-renewal.mjs": {
+      "sha256": "b27e57c6745e6bd4f94673e10bb396c22a98145f4df9b8a14b208fd98243479b",
+      "size": 38640,
+      "included": true
+    },
+    "desktop/tests/lab/studio-renewal.test.mjs": {
+      "sha256": "1080c498650b25b4da0759b31d64e43ee8815bf140c9c6f87e3605dccc30ed85",
+      "size": 4624,
+      "included": true
+    },
+    "desktop/tests/lab/studio-route.mjs": {
+      "sha256": "372a052c57c9cedc2d4f4d01a9f7fcd694f68b8bae289dcae054a7341deaecac",
+      "size": 9683,
+      "included": true
+    },
+    "desktop/tests/lab/studio-task.mjs": {
+      "sha256": "7d07baefe1e82287f13413977d8c6e3afb6ad04eb13d0468bf3254e27f960bea",
+      "size": 12916,
+      "included": true
+    },
+    "desktop/tests/lab/studio-threads.mjs": {
+      "sha256": "25c8af5f6f377b7628e744d09a4d7ae948375227d7bbaa83b921114218b887d1",
+      "size": 31472,
+      "included": true
+    },
+    "desktop/tests/lab/studio-toolbar.mjs": {
+      "sha256": "c1cc37939f9103c08d433ad55b698b59df5c45af1ee65e6b63f0a77c847fe99a",
+      "size": 7616,
+      "included": true
+    },
+    "desktop/tests/lab/studio-visuals.mjs": {
+      "sha256": "4d9b43b35a7ee2d466541d8bd0eef2a8c725c6abd22f29a1eef6cd699c63634b",
+      "size": 7088,
+      "included": true
+    },
+    "desktop/tests/lab/studio-voice.mjs": {
+      "sha256": "f4d03bcdb5ca6b074e84857da7005b5b5139bddd727de2d8b6720d5bda553424",
+      "size": 17302,
+      "included": true
+    },
+    "desktop/tests/lab/subscriptions.mjs": {
+      "sha256": "4aab8e19712852c30c9b310f481fa3b96b5487fb57ea170543f67ece9d65a2f7",
+      "size": 3533,
+      "included": true
+    },
+    "desktop/tests/lab/terminal-adapter.mjs": {
+      "sha256": "8bdbd71c4ac276866cae2b3e854ca9119a6910a97b928466a8b982800ee04628",
+      "size": 3891,
+      "included": true
+    },
+    "desktop/tests/lab/terminal-evidence.mjs": {
+      "sha256": "6f69e6b939e5cb027d561334db5b3711d65e7b01083b4283769ee6974171e9a9",
+      "size": 6138,
+      "included": true
+    },
+    "desktop/tests/lab/terminal-focus.mjs": {
+      "sha256": "86253e70f2a19a5d027501661c2b9514140dbbc98684bc8ff9ef7dde22a8fa4b",
+      "size": 57777,
+      "included": true
+    },
+    "desktop/tests/lab/terminal-guard.mjs": {
+      "sha256": "3cab326f0ca63743eaf59705d99be8dbb33f1273c9a8092374313c4d032d2071",
+      "size": 7086,
+      "included": true
+    },
+    "desktop/tests/lab/terminal-owner.mjs": {
+      "sha256": "0634aa36987c2d8a5bdd4d07a7cc104042c1af454d3af0c9f760e9625fc93f45",
+      "size": 7970,
+      "included": true
+    },
+    "desktop/tests/lab/terminal-pins.cjs": {
+      "sha256": "bf0d64bba040060ad323217c7f57ad3afddbc998d37a4d5d033e3c7bf17bfd60",
+      "size": 19168,
+      "included": true
+    },
+    "desktop/tests/lab/terminal-pipe.mjs": {
+      "sha256": "c58db2fceb33252ef6b9235a567815c721e17d1b07f7fb905262b90f1a759adb",
+      "size": 5299,
+      "included": true
+    },
+    "desktop/tests/lab/terminal-policy.cjs": {
+      "sha256": "03fe259cd55226a8cadda07324878af703441f77fb3997ce19b6d32ddd80a474",
+      "size": 4928,
+      "included": true
+    },
+    "desktop/tests/lab/terminal-recorder.mjs": {
+      "sha256": "2ce0187718ac1dfd339565664a315121769da1a1f3badf4f6ea311292f7f5908",
+      "size": 2571,
+      "included": true
+    },
+    "desktop/tests/lab/terminal-workspace.test.mjs": {
+      "sha256": "4080642dad72c0b29aac89165905fc5b6e98f1b2ed5d55b66b229199638ef8b8",
+      "size": 19959,
+      "included": true
+    },
+    "desktop/tests/lab/update-assets/cases.json": {
+      "sha256": "176fc5b9b41b24cb11b8888f96e74792bc1e0e1afa73c15b20dce2d90842a49b",
+      "size": 25235,
+      "included": true
+    },
+    "desktop/tests/lab/update-assets/mac-update.mjs": {
+      "sha256": "65e1a1f7ed825736c31bdc140161454538fa6f753bc94450e391edeaa7cc80bf",
+      "size": 6015,
+      "included": true
+    },
+    "desktop/tests/lab/update-assets/vectors.json": {
+      "sha256": "2d58e5bca0e56d0c2aa27c98624170a4a5bc10801389e77b10d783ea5730a1b5",
+      "size": 9901,
+      "included": true
+    },
+    "desktop/tests/lab/update-broker.test.mjs": {
+      "sha256": "badd2605f021a5cef52022b2c25ca91344790b467f4a2d254c00c91381b42afb",
+      "size": 10434,
+      "included": true
+    },
+    "desktop/tests/lab/update-contract.test.mjs": {
+      "sha256": "9ca122ec41eabc02abeab4105bd62c4a4565c2d824eefa8606fd390b48539ce1",
+      "size": 4577,
+      "included": true
+    },
+    "desktop/tests/lab/update-fixture.mjs": {
+      "sha256": "37850c65ce63a3f7e687d197f17f5b208ea9bb75d515dc51c3d56be3610d507a",
+      "size": 8098,
+      "included": true
+    },
+    "desktop/tests/lab/update-flow.test.mjs": {
+      "sha256": "fdb2945cbb07099793e2d50bf2532a32d9de55127edaafcea4849099873285a7",
+      "size": 12008,
+      "included": true
+    },
+    "desktop/tests/lab/update-integration.test.mjs": {
+      "sha256": "6117bc12b563ffc1e8e77974d77d2138b37073f9bbcaccc456951c9f99c76b5a",
+      "size": 4160,
+      "included": true
+    },
+    "desktop/tests/lab/update-native-context.test.mjs": {
+      "sha256": "eb7dff4189f9c6be2c9963e02339fd4dc3332ca78a233a920e29ec86f0639e1f",
+      "size": 1184,
+      "included": true
+    },
+    "desktop/tests/lab/update-protocol.test.mjs": {
+      "sha256": "9952f3e3eb336c4b4872bc2ce8561b5823bb6dce46046ebf8c5072641f6933ec",
+      "size": 10240,
+      "included": true
+    },
+    "desktop/tests/lab/update-windows.test.mjs": {
+      "sha256": "5adc93480193abd5231c7f8f81f20b14877316fbff6918158753a7bba9005bcd",
+      "size": 9107,
+      "included": true
+    },
+    "desktop/tests/lab/virtual-audio.mjs": {
+      "sha256": "03c55f622da4004f2ff5c2a8de50e19f45e9c7d99e4024903aec6435f0a78ed9",
+      "size": 4379,
+      "included": true
+    },
+    "desktop/tests/lab/visual-check.mjs": {
+      "sha256": "f6ba5de04b9f36792ba655c242c32dc8c37cff555a725a0ef994c943006e54a3",
+      "size": 9534,
+      "included": true
+    },
+    "desktop/tests/lab/voice-boundary.mjs": {
+      "sha256": "c3a0e25272b0376a918777279590230b784da066a17f3b8bb87b7d995a7a88fe",
+      "size": 32056,
+      "included": true
+    },
+    "desktop/tests/lab/voice-fixture.mjs": {
+      "sha256": "e7aaef14f68f61cd014d295dcb681a1ddd027c595d5eb02d22f98480f23e52db",
+      "size": 3822,
+      "included": true
+    },
+    "desktop/tests/lab/window-art-pixels.mjs": {
+      "sha256": "7d947afd38810121a2992bc06ceb5cb95b3fcd0331ce2d22d10a094476abaf91",
+      "size": 5088,
+      "included": true
+    },
+    "desktop/tests/lab/window-art-proof.mjs": {
+      "sha256": "a4dd4383576e0b0795d7fd5251ed17da0ee83a535090f9e92db50fb1a2c6de23",
+      "size": 9616,
+      "included": true
+    },
+    "desktop/tests/lab/window-art-proof.test.mjs": {
+      "sha256": "1cc80aeffb3f4c8461020dcc2d7ca6f326b261575eb47813f2bb53bb57133144",
+      "size": 21259,
+      "included": true
+    },
+    "desktop/tests/lab/window-art.ps1": {
+      "sha256": "2d4b406ce7e9df3ff2da0a9bd032f45033466df226d64da59087fccd6c0a5d21",
+      "size": 136,
+      "included": true
+    },
+    "desktop/tests/lab/window.mjs": {
+      "sha256": "ee0f01333f48bf3e052df1bfd226fa2168a18c40e3b476c4468820c1d3d127fb",
+      "size": 15618,
+      "included": true
+    },
+    "desktop/tests/lab/windows-ownership.test.mjs": {
+      "sha256": "e74bf684429db9f1a09bc99278a64ded56139cc503bf5c6afb5615f92f108bc0",
+      "size": 20831,
+      "included": true
+    },
+    "desktop/tests/lab/windows.mjs": {
+      "sha256": "7fd632925b5cdeb8827eebcca8f70c937fa492e984130293051f490eb4af01ad",
+      "size": 7332,
+      "included": true
+    },
+    "desktop/tests/lab/worker-web.mjs": {
+      "sha256": "036a5daa539065627eaff638928633a7ca69fd1eb571c8b65dc5808a153e7736",
+      "size": 13838,
+      "included": true
+    },
+    "desktop/tests/lab/workflow.mjs": {
+      "sha256": "b3e3f23311e142828021208634260f2d529cb313e392bbe490935cb7bd3489cd",
+      "size": 6657,
+      "included": true
+    },
+    "desktop/tests/lab/workspace-wait.test.mjs": {
+      "sha256": "2efdfe1bc71a8881f367ee2fe9c15602e20781aecb6273c42b3dfcf61e164b01",
+      "size": 11152,
+      "included": true
+    },
+    "desktop/tests/language.test.ts": {
+      "sha256": "8924f61367eb20bb6fc6e670b0cd9703c6d353948a7e3a8ce98417d15ff81a50",
+      "size": 8345,
+      "included": true
+    },
+    "desktop/tests/late-exchange.test.ts": {
+      "sha256": "3674f60eeb1081b1af135cfccb354659ad2a1a8c8bc978b9120ef14c18780e2f",
+      "size": 28628,
+      "included": true
+    },
+    "desktop/tests/layout.test.ts": {
+      "sha256": "77b76ff432356eb20a8dc32360848bea4e5095dae49cfdaf24ef159c473934c7",
+      "size": 3445,
+      "included": true
+    },
+    "desktop/tests/lifecycle.test.ts": {
+      "sha256": "e1ddd1f2542fa9ebf6ff7655bc4304d0e586e2ceae7bdb207879212c931cc727",
+      "size": 10066,
+      "included": true
+    },
+    "desktop/tests/logout-retirement.test.ts": {
+      "sha256": "ca1b28719ce979fa0685d124f5e0ea84f408202f1cedaecbeac9665a5822bd52",
+      "size": 17557,
+      "included": true
+    },
+    "desktop/tests/mac-helpers.test.ts": {
+      "sha256": "afba5329b5aeb616f17e4643c032d1585efcd06e24ac80d7db4ccce2480a3c13",
+      "size": 3052,
+      "included": true
+    },
+    "desktop/tests/mac-icon.test.ts": {
+      "sha256": "77bf0417a2ce70fe2bc9abcb956c02646cd7e3ace03d270e92ca36b418ea3511",
+      "size": 1567,
+      "included": true
+    },
+    "desktop/tests/managed-control/anchors.test.ts": {
+      "sha256": "e444be5d5b7280127062f09a8659efc1124228b104921759b1558dc10f2d4fda",
+      "size": 18474,
+      "included": true
+    },
+    "desktop/tests/managed-control/device-keys.test.ts": {
+      "sha256": "60b19813d30758306b926cae4b50795a14923c9190ef3f21b5f5d8d281bfa942",
+      "size": 12649,
+      "included": true
+    },
+    "desktop/tests/managed-control/dispatch.test.ts": {
+      "sha256": "cbbe7ed29e879643c59fd57bb44b8f4018559deba64fac4e2a371ca078c8285c",
+      "size": 22725,
+      "included": true
+    },
+    "desktop/tests/managed-control/draft-disposal.test.ts": {
+      "sha256": "306c59ed159459daa30bffea7b0bfef1de84c3090317d2bf8fff8a0c0d877097",
+      "size": 8262,
+      "included": true
+    },
+    "desktop/tests/managed-control/employee-history.test.ts": {
+      "sha256": "e2352cdb8c378bf03f0371bb6e5702378a39e338829d5279a8594a300d7d128d",
+      "size": 19984,
+      "included": true
+    },
+    "desktop/tests/managed-control/error-authority.test.ts": {
+      "sha256": "87f2f099297b278b7eaa6dcc916b0a5c2db42e91cc79f227e4fdecd039dfc0f2",
+      "size": 9891,
+      "included": true
+    },
+    "desktop/tests/managed-control/fixtures/HARNESS-MANAGED-V1.fixture.json": {
+      "sha256": "af8babf23b11e42cd4659a015dac6b6dbab332ad2bca00cf0cfbb4c25ff73357",
+      "size": 6260,
+      "included": true
+    },
+    "desktop/tests/managed-control/lifecycle/fleet.test.ts": {
+      "sha256": "ae6df38fbda22d85b6a923da80d89ca9c1316ca9ef31371112140369fefdd37b",
+      "size": 7717,
+      "included": true
+    },
+    "desktop/tests/managed-control/lifecycle/pairing.test.ts": {
+      "sha256": "220ee1eecd0315d01125b5ac4a0f7436ea2026a7383dcab69b652135364119c7",
+      "size": 12143,
+      "included": true
+    },
+    "desktop/tests/managed-control/lifecycle/pin.test.ts": {
+      "sha256": "83588fc28c42087eca821be22e9e58602646c2382b531677f3f792731f02b7eb",
+      "size": 10074,
+      "included": true
+    },
+    "desktop/tests/managed-control/lifecycle/privacy.test.ts": {
+      "sha256": "7afdc8283ae673a95672d09f4e0e9c5004778f61f68a5135de58479ce472f93d",
+      "size": 6404,
+      "included": true
+    },
+    "desktop/tests/managed-control/lifecycle/retirement.test.ts": {
+      "sha256": "74963fd6a9c53e6b55169824c79b72092aff40b8d5beddff6d94f7f2ed6d3689",
+      "size": 14817,
+      "included": true
+    },
+    "desktop/tests/managed-control/lifecycle/session.test.ts": {
+      "sha256": "d411e69f30403852079e55fbc2a2ddf8e1098ee112d02b73f26b5312a2e01c26",
+      "size": 15387,
+      "included": true
+    },
+    "desktop/tests/managed-control/live-catalogue.test.ts": {
+      "sha256": "4dd2764c21ad9740e57cc3e4ee4fd5fac6ea521fbfe2198b8185b72dfef973ff",
+      "size": 36276,
+      "included": true
+    },
+    "desktop/tests/managed-control/login-guard.test.ts": {
+      "sha256": "57ee7b784ba8b819b76b93cbf0f6c89b590ca80dd83e8f863a5940aad268a7b8",
+      "size": 10801,
+      "included": true
+    },
+    "desktop/tests/managed-control/proof/drift.test.ts": {
+      "sha256": "5089805d956bf93b9e7928765a5d2a8443b90b2d0800b0147ae60c08cf0f4717",
+      "size": 3008,
+      "included": true
+    },
+    "desktop/tests/managed-control/proof/frozen.ts": {
+      "sha256": "6c02d701d03093ee6805807d0798cff9cafa18c5c2a6ac57c8f1b0b440f434b6",
+      "size": 5300,
+      "included": true
+    },
+    "desktop/tests/managed-control/proof/helpers.ts": {
+      "sha256": "a6093a2d0e7a74f7860648cd13018c712c1ec979235d1b5bf7dd36158d98aa4a",
+      "size": 1978,
+      "included": true
+    },
+    "desktop/tests/managed-control/proof/proof.test.ts": {
+      "sha256": "3d12b81232bb8b632e7dac563e263d8ed645174d280a1aa71ab6a0e2b0ec488e",
+      "size": 14626,
+      "included": true
+    },
+    "desktop/tests/managed-control/quota/catalogue.test.ts": {
+      "sha256": "6ccaa9c27068570f04d5fb68148c705ba5d5ff32d6e2f14e6d249b8383577265",
+      "size": 15487,
+      "included": true
+    },
+    "desktop/tests/managed-control/quota/errors.test.ts": {
+      "sha256": "e755fb76441b496330d22deed5cb61e8fab6e527bdaed5acdc3a5a585ce65a3e",
+      "size": 8030,
+      "included": true
+    },
+    "desktop/tests/managed-control/quota/fixture-adapter.ts": {
+      "sha256": "0017c8503587661a4bab91fb3adde9dd592eb50f92fa33c0eb214c68444eca99",
+      "size": 7148,
+      "included": true
+    },
+    "desktop/tests/managed-control/quota/privacy.test.ts": {
+      "sha256": "fd44676a29c35f55313553373631d82c8813f8c9f2a845b721cf667799d42ecb",
+      "size": 11930,
+      "included": true
+    },
+    "desktop/tests/managed-control/quota/quota.test.ts": {
+      "sha256": "f3f63d04e1e6d17e7f8a2683a9f3bed49e9ba7f3d1e76e4ef116313638c8fca7",
+      "size": 22383,
+      "included": true
+    },
+    "desktop/tests/managed-control/refusals.test.ts": {
+      "sha256": "a05349bac1176046eef6b6e016f3ed79c4a50f20cd5337d9465a3b06e2536c57",
+      "size": 2724,
+      "included": true
+    },
+    "desktop/tests/managed-control/screen-lock.test.ts": {
+      "sha256": "18f7af95b9622a6c6a31c7a13e944889e5b6b88f87c7d754bd31c38f6e112180",
+      "size": 11139,
+      "included": true
+    },
+    "desktop/tests/managed-control/sim/clock.ts": {
+      "sha256": "d4b8e691c641c8db09d6c4d720d9f6d56acb8d4afab0b6c5ec3af9b61cb19d26",
+      "size": 1981,
+      "included": true
+    },
+    "desktop/tests/managed-control/sim/composed-rig.ts": {
+      "sha256": "121dd94307bbb4029b159cbfa3b72ebbb9961676c3e4e6c7f4361c662d0f4d5b",
+      "size": 10829,
+      "included": true
+    },
+    "desktop/tests/managed-control/sim/rig.ts": {
+      "sha256": "3c79c2450e79d4d7fe50811f02136f6dd89b01b63a4f80e6d0cfbf43575f93f6",
+      "size": 6942,
+      "included": true
+    },
+    "desktop/tests/managed-control/sim/server.ts": {
+      "sha256": "4438d94bfafa4b604d449983712fe1c57c62a0b0c3859e5bed6ce5ac69c832cd",
+      "size": 36744,
+      "included": true
+    },
+    "desktop/tests/managed-control/sim/signer.ts": {
+      "sha256": "18d7f2936941450b4c58672941a52c12ab7bc82582c0a6fe41ebb894925ee0dd",
+      "size": 1092,
+      "included": true
+    },
+    "desktop/tests/managed-control/sim/split-clock.ts": {
+      "sha256": "3a06ad31b6d90be3fa34abbb9d8303f6ab6ec12ee1aa5ddbdb68e1120b9d55ae",
+      "size": 4638,
+      "included": true
+    },
+    "desktop/tests/managed-control/strict-reads.test.ts": {
+      "sha256": "90dbf6438940f75b00235e6d07a5fe9fc07423904991fadf42d9070c37513ce0",
+      "size": 2233,
+      "included": true
+    },
+    "desktop/tests/managed-control/time-guard.test.ts": {
+      "sha256": "e7b48268d749748d81a3f4024cc9c2756b3e16d009b800a4d9d7c68f2c0f4f37",
+      "size": 24706,
+      "included": true
+    },
+    "desktop/tests/managed-device.test.ts": {
+      "sha256": "523a1e8cf1cfb6d8ba7bd44ed9cf5ed0d3cb6460dde762f16de8436bbb1b7468",
+      "size": 19730,
+      "included": true
+    },
+    "desktop/tests/managed-device/README.md": {
+      "sha256": "9c8d94889c1c4885d1838a712ceb81c4ec046aedd6c540858db4bb35c1d623dd",
+      "size": 6037,
+      "included": false
+    },
+    "desktop/tests/managed-device/host.ts": {
+      "sha256": "13a2d6097c48366a3fd8af30768641b709b22860a6339f1bf2e8d7d43486a56c",
+      "size": 6260,
+      "included": true
+    },
+    "desktop/tests/managed-join.test.ts": {
+      "sha256": "73077b5aaa50efd01f8027a4af7edb20e26c80597f5aca9e583aa76588823655",
+      "size": 32608,
+      "included": true
+    },
+    "desktop/tests/managed-legacy-output.test.ts": {
+      "sha256": "6e234610c50077f32026d7f5a2e8cffb8661c5740cd0410106e106fa8b398d95",
+      "size": 4513,
+      "included": true
+    },
+    "desktop/tests/managed-models.test.ts": {
+      "sha256": "fb17efa469b45d6bc940e075772bd3aa0869f6b5f37019b6c3b1daa9ce0589fa",
+      "size": 6666,
+      "included": true
+    },
+    "desktop/tests/managed-shell.test.ts": {
+      "sha256": "eeec86743b541b9ceec1573ceb73315aa3cb5483f216a47910cce9c7afaae860",
+      "size": 12950,
+      "included": true
+    },
+    "desktop/tests/managed-stream-contract.test.ts": {
+      "sha256": "3be9430108a0c249d12bee2166c94d8d64588fa861c92ed8d386791f6edf25bd",
+      "size": 6978,
+      "included": true
+    },
+    "desktop/tests/managed-stream-fixture.ts": {
+      "sha256": "77958bca1246ef3c3c9ad1e8f2590038a238f4fdf114edc2e08e82d351b32739",
+      "size": 3696,
+      "included": true
+    },
+    "desktop/tests/managed-stream-sdk.test.ts": {
+      "sha256": "66236c0f58f26967aa1955454244787f963192f5d46195c03721412eec991d8a",
+      "size": 6764,
+      "included": true
+    },
+    "desktop/tests/managed-stream.test.ts": {
+      "sha256": "37d072dd5eda24e0979acd4fece0215b394cf55bdf448ecc5fba2eb9bcd7b46e",
+      "size": 18383,
+      "included": true
+    },
+    "desktop/tests/managed-verification.test.ts": {
+      "sha256": "c1741f6d0f014f4d857d363f906a56c5df545f2e4611ae0413d2d247104b0cc7",
+      "size": 9806,
+      "included": true
+    },
+    "desktop/tests/managed-web.test.ts": {
+      "sha256": "6a90efb012309128cc0a38c0e18e632c905cc2a52b61f81cfc44a19356eb06b0",
+      "size": 9944,
+      "included": true
+    },
+    "desktop/tests/markdown.test.ts": {
+      "sha256": "8aaabd8312803e09988e39648267cffe10bf36d91ec9cc5c5dee3484cc979ae1",
+      "size": 1488,
+      "included": true
+    },
+    "desktop/tests/mcp-fixture.ts": {
+      "sha256": "fcbfadd43278de871fb062f8d1affa19948278eba255193f25873392acbb813e",
+      "size": 3109,
+      "included": true
+    },
+    "desktop/tests/mcp-records.test.ts": {
+      "sha256": "71e94b8673da34c916d9b84a1d85524300732c4733f0456bb68b8f3ec4261500",
+      "size": 8467,
+      "included": true
+    },
+    "desktop/tests/mcp-return.test.ts": {
+      "sha256": "61009fb7cef50f7d0ec36aef64e0602f63f881fb5509117132a87c5257834e48",
+      "size": 2310,
+      "included": true
+    },
+    "desktop/tests/memory.test.ts": {
+      "sha256": "f07f3ec3e7d6b53a8e9aff623d8ae51d4183ec2a4a34d79e5bc12d0d71aa6bae",
+      "size": 4533,
+      "included": true
+    },
+    "desktop/tests/menu-input.test.ts": {
+      "sha256": "919a3129faed26b4dd650b15963a45f0d1a94d26caa1170a4252ea6106b9af75",
+      "size": 4927,
+      "included": true
+    },
+    "desktop/tests/model-options.test.ts": {
+      "sha256": "fb61f410a3b23643b5faf4ac494f9edcb81f4dc08bdef98bb10e2e121a48dd57",
+      "size": 4317,
+      "included": true
+    },
+    "desktop/tests/model-picker.test.ts": {
+      "sha256": "d2aa813e5bbda6209ff83880cfc9202643af753821c3c208cb9b8c0e79838e0f",
+      "size": 25100,
+      "included": true
+    },
+    "desktop/tests/model-policy.test.ts": {
+      "sha256": "044225f4ccd0d08c6c260429bc53a9db86743313c38ac7983db561c2adf72e08",
+      "size": 6202,
+      "included": true
+    },
+    "desktop/tests/model-switch-ui.test.ts": {
+      "sha256": "1b4457a75a915278df9e4fd55040ac78ea63fdb53af07b6ff38024035a36a84c",
+      "size": 3711,
+      "included": true
+    },
+    "desktop/tests/native-core.test.ts": {
+      "sha256": "3e4f8d40b213f72bdf3ef718be88b3cf86bb4a02a67cd90fb256e1ef2615da67",
+      "size": 12028,
+      "included": true
+    },
+    "desktop/tests/native-window.test.ts": {
+      "sha256": "442ea1ffb0a8cbfa2b07fcee22501af6575abe1b3504e0861a62fe441d151334",
+      "size": 15681,
+      "included": true
+    },
+    "desktop/tests/office-close.test.ts": {
+      "sha256": "64e96beb586f7266e5cfb4431cf7e7d77890b9e867b78958cd073e489fabdc84",
+      "size": 8896,
+      "included": true
+    },
+    "desktop/tests/orchestra-lifecycle.test.ts": {
+      "sha256": "171922bf6d84f9909b0052bf49009ed241fb0e601098d162ac230d64fcedd947",
+      "size": 16417,
+      "included": true
+    },
+    "desktop/tests/paused-config.test.ts": {
+      "sha256": "1bde6ddd4ac9fb65bb2ab5518e3de4ba3e56ffd8a9091dfe13fc64d493a2ef89",
+      "size": 14990,
+      "included": true
+    },
+    "desktop/tests/paused-links.test.ts": {
+      "sha256": "6e74a680123c0b9b474d1c98c2aeb529cd6ac16d0f1b8dac86cb60d5a04342a4",
+      "size": 15058,
+      "included": true
+    },
+    "desktop/tests/pending-stop.test.ts": {
+      "sha256": "767dd3dddb8dcae4c3056b8afa47fbdd4ab75752f2355015871ea6fec183e99b",
+      "size": 8652,
+      "included": true
+    },
+    "desktop/tests/permission-choice.test.ts": {
+      "sha256": "67a5c9ae7a97048ce63cd8900099f0144a6d7e069e174b89041f1e55a943d0a3",
+      "size": 26511,
+      "included": true
+    },
+    "desktop/tests/permissions.test.ts": {
+      "sha256": "f074fd5da4d6e71fc01b83c9e5a9f898861b99794f6a48e6e3bfc7c808651c14",
+      "size": 8600,
+      "included": true
+    },
+    "desktop/tests/platform-mark.test.ts": {
+      "sha256": "0012f482975d3d2636b7d8b239fbcb22c5038a2b452c084e289b716ccaf2595a",
+      "size": 4652,
+      "included": true
+    },
+    "desktop/tests/plugin-consent.test.ts": {
+      "sha256": "6be57f3a6baa21edac54a73ecd919c7a306f85d252cf9b0c65640cd941f3fdd3",
+      "size": 18464,
+      "included": true
+    },
+    "desktop/tests/plugin-state.test.ts": {
+      "sha256": "b74ebcd3111746997e801dc6ccbcd4cd48d72806b353541bf06b009b24f49804",
+      "size": 29353,
+      "included": true
+    },
+    "desktop/tests/presentation.test.ts": {
+      "sha256": "e0400c0929efdd1d40251a1ea534da508cb7aae2c838fa2e05f25643959f8fb8",
+      "size": 9690,
+      "included": true
+    },
+    "desktop/tests/project-directory.test.ts": {
+      "sha256": "63e34e54e6c207a4a29cd22a90b03d762a31248ab3ffc1d30480af914d5ea779",
+      "size": 14332,
+      "included": true
+    },
+    "desktop/tests/qa-approvals.test.ts": {
+      "sha256": "031e49cf294964bc1ea7d730f4700b124839e9b27c9854632d62233cdae2e823",
+      "size": 36810,
+      "fixtureSHA256": "9ccaf334ed996eb935faa4bd5cf749b37ade5d32d2295543dbf12eec0c5c9719",
+      "included": true
+    },
+    "desktop/tests/qa-cross-screens.test.ts": {
+      "sha256": "f8fff1391e7108eb91adaf7f44a631071410b2f022564ba72a66648a5699301e",
+      "size": 27704,
+      "included": true
+    },
+    "desktop/tests/qa-customer.test.ts": {
+      "sha256": "a8106d6967b90c0f693990bf056418cfc0acad1072629d7c9a26d9af084509cc",
+      "size": 26984,
+      "included": true
+    },
+    "desktop/tests/qa-origin.test.ts": {
+      "sha256": "4f133d11cbf5c28fdfd4cc10c58228e7baf7fa9b6741bf4f27b389475152879f",
+      "size": 13777,
+      "included": true
+    },
+    "desktop/tests/quit-inspection.test.ts": {
+      "sha256": "c4e35d66a9c73ea12a79dd8128657964430d5362d262bb9efe4c5e1124400809",
+      "size": 14089,
+      "included": true
+    },
+    "desktop/tests/rate-refusal.test.ts": {
+      "sha256": "6b07cc2ef65386398f3a22e3cb560ae83fa57768274160414e9defd0d43d9fdc",
+      "size": 47646,
+      "included": true
+    },
+    "desktop/tests/recovery.test.ts": {
+      "sha256": "004caf11de88a3329737da621b001d0aad7590a6121d3e5828582511f782c22b",
+      "size": 8825,
+      "included": true
+    },
+    "desktop/tests/release-evidence.test.ts": {
+      "sha256": "3b92d073ee3b8a9cef1419711cf17468ea461a2f4c66455ff7937a7eca784ba9",
+      "size": 10897,
+      "included": true
+    },
+    "desktop/tests/release-label.test.ts": {
+      "sha256": "b9bd1fe0735ddafeba25711dc42a998243b2f1e2b87d2c9fec376e48171d0fd6",
+      "size": 1491,
+      "included": true
+    },
+    "desktop/tests/renewal-inspection.test.ts": {
+      "sha256": "43b5e7e9d3271cbf6015f94a4f7e9968d1323cf41a02beebabf0f87a5d995df8",
+      "size": 11458,
+      "included": true
+    },
+    "desktop/tests/renewal-intent.test.ts": {
+      "sha256": "da68fa592d6a9e8e2e70620701dc5eef1573dd860da3c9dca358da4b4b90caf6",
+      "size": 7892,
+      "included": true
+    },
+    "desktop/tests/retry.test.ts": {
+      "sha256": "b473bf976680dfa55fd30da011b142cf95230d0a804f106a98ffe588e51ed7f0",
+      "size": 15705,
+      "included": true
+    },
+    "desktop/tests/review-usage.test.ts": {
+      "sha256": "ba04a95bcf4c187abebc85f5f0f124e36577b2b0cb6b5c08164c556ac39f858e",
+      "size": 12329,
+      "included": true
+    },
+    "desktop/tests/routing.test.ts": {
+      "sha256": "0a20d57933c01c1a190cbdd1db6652b89831897464cc3ccece835742ad69ad4f",
+      "size": 4829,
+      "included": true
+    },
+    "desktop/tests/run-stop.test.ts": {
+      "sha256": "4c4d061dee83d63fe568991639ba549e07b475e73eb7fbf51c3a22d8949acd38",
+      "size": 12527,
+      "included": true
+    },
+    "desktop/tests/runtime-seed.test.ts": {
+      "sha256": "4ae4b95c1ce2e3e295ee2905aa671b04798de8a7a828b0ffa98c605f218a94b0",
+      "size": 5224,
+      "included": true
+    },
+    "desktop/tests/search-fixture.ts": {
+      "sha256": "fb84ff8294420dd0aedaae53ab635e3366a681bcdb59b4a086336e858d3995b4",
+      "size": 8483,
+      "included": true
+    },
+    "desktop/tests/selector-late.test.ts": {
+      "sha256": "de158362192e332d11db144f3640a6a8331dbe6703ceb826b0653df3eabd1b92",
+      "size": 21216,
+      "included": true
+    },
+    "desktop/tests/session-route.test.ts": {
+      "sha256": "b6ebde0fcfe8a36484d13fbf13d69afb3cbf45457ee62ef1cdd3f8fdbf983dc4",
+      "size": 7351,
+      "included": true
+    },
+    "desktop/tests/signout-copy.test.ts": {
+      "sha256": "48a68aa596598365e2a74860a4e8f1046c2fab03b6e8dfa2e95096edbe168fcd",
+      "size": 2849,
+      "included": true
+    },
+    "desktop/tests/skill-chips.test.ts": {
+      "sha256": "18c69e7842b1d09d4d4b2ddcdb91dad1c858f4b0df58226821b90f6f80458839",
+      "size": 14124,
+      "included": true
+    },
+    "desktop/tests/sol18-ui.test.mjs": {
+      "sha256": "6952f18030f98f7bbd58b7b60de6ed0baca4f9788216cb3a81ede5f434daf942",
+      "size": 3952,
+      "included": true
+    },
+    "desktop/tests/stale-saves.test.ts": {
+      "sha256": "625772a5148197ec4a0ad43566d963c1a6c35221a9af56a82f9f6ab7d2860bdd",
+      "size": 13064,
+      "included": true
+    },
+    "desktop/tests/startup-recovery.test.ts": {
+      "sha256": "bd329d1225fac89fe910f79149f8bf091097d551d6224e6056d89c36d0e9f348",
+      "size": 23984,
+      "included": true
+    },
+    "desktop/tests/startup-visual.test.ts": {
+      "sha256": "d075cb2801c9d5fc23110d13c0b1d283484ea5150c04ca94b0bb1fb34ae398cf",
+      "size": 4096,
+      "included": true
+    },
+    "desktop/tests/stock-loop-fixture.ts": {
+      "sha256": "5b5a15ddb7ee691e8bca545924fc3b26383d5d123dfedab0d17aaba3a41de628",
+      "size": 7978,
+      "included": true
+    },
+    "desktop/tests/stock-summary.test.ts": {
+      "sha256": "c91852744484ea88fa4c470f4331be6660c6f4be8a12cf3216b970d82cadef06",
+      "size": 7828,
+      "included": true
+    },
+    "desktop/tests/stock-turns.test.ts": {
+      "sha256": "d33080d3478ddb6277142087197c81836d74ab71e8da870dd6ab80598c206bcb",
+      "size": 3382,
+      "included": true
+    },
+    "desktop/tests/strike-a4-synthetic.ts": {
+      "sha256": "6afe610c81ae05f895d287d4c9a00173b29d42f73cdfd6a2cd3744816727ef81",
+      "size": 1934,
+      "included": true
+    },
+    "desktop/tests/strike-a4.test.ts": {
+      "sha256": "308dc03281ce9637af69041bbcfa421473c5deab2d23b715c40ce1211562bf1d",
+      "size": 11522,
+      "included": true
+    },
+    "desktop/tests/strike-artwork.test.ts": {
+      "sha256": "27aeafbbb43b12e3dae29025646a340db1fb9e5884e4facf1119d99786069e3c",
+      "size": 5779,
+      "included": true
+    },
+    "desktop/tests/strike-roles.test.ts": {
+      "sha256": "124aef00007a90b15bed47f343e77189c06c4c2c5b0b65b219847aeb92cc0747",
+      "size": 8529,
+      "included": true
+    },
+    "desktop/tests/summary-reload.test.ts": {
+      "sha256": "52fb26e38672916d324fabe7aaf77b4d490f84cdb6a7b3eacc8e77d5a5d2e840",
+      "size": 5305,
+      "included": true
+    },
+    "desktop/tests/title-copy.test.ts": {
+      "sha256": "9ed6bca0b2c5eb7142f8b5c6901d33390dbca735e52491bea9f6754542fff291",
+      "size": 2332,
+      "included": true
+    },
+    "desktop/tests/tool-charts.test.ts": {
+      "sha256": "f3ced33449590058cc0db7f8f097f26d9cd8db1267843b943ea2ba3566f5a6e3",
+      "size": 3074,
+      "included": true
+    },
+    "desktop/tests/tool-links.test.ts": {
+      "sha256": "f5974f436dc223a95a835d9fdf9c8f5146ac630c7b249819f3279a0b589dd314",
+      "size": 8896,
+      "included": true
+    },
+    "desktop/tests/tools-ui.test.ts": {
+      "sha256": "b67866ae5a769cbd999f89c358ca55b9332cc878ff55b555ffae1133c63bba10",
+      "size": 3807,
+      "included": true
+    },
+    "desktop/tests/topologies.ts": {
+      "sha256": "8b22168e0b9f64f1579878f32a097bcd46e01191714405f542f0efcea20d5124",
+      "size": 9005,
+      "included": true
+    },
+    "desktop/tests/topology.test.ts": {
+      "sha256": "d43abc8a516c871d910dcf029be0b5403ec8896a7d358f9c8c5679afd5d63498",
+      "size": 8276,
+      "included": true
+    },
+    "desktop/tests/trace-storage.test.ts": {
+      "sha256": "cc79c023ac03704ed7f7136b7371bcb4dd5904b7d5e536d119acfe19058ef7ce",
+      "size": 3528,
+      "included": true
+    },
+    "desktop/tests/tray.test.ts": {
+      "sha256": "dd468768049a9e0708a91332b618e464f2307e3285f4970f7344b1e38c2d69cc",
+      "size": 9787,
+      "included": true
+    },
+    "desktop/tests/turn-activity.test.ts": {
+      "sha256": "f6ba7f81ba5c93b96461733aa278a8a0c66ef5d8aa1aed503a618e67da367e5c",
+      "size": 6236,
+      "included": true
+    },
+    "desktop/tests/vendor.test.ts": {
+      "sha256": "00a6ce44cbadb7799bbc5f81d94230daab420f066746ec9c1344cf373dbdc162",
+      "size": 8585,
+      "included": true
+    },
+    "desktop/tests/visuals.test.ts": {
+      "sha256": "54ef82df414b3055c5a9865133502144d83d359b54df54a36779d32922bc672c",
+      "size": 4244,
+      "included": true
+    },
+    "desktop/tests/voice-boundary.test.ts": {
+      "sha256": "2dea52c87e49effc971480f240274dec39ad3a9c24012d06e37540b35693961e",
+      "size": 9915,
+      "included": true
+    },
+    "desktop/tests/voice-copy.test.ts": {
+      "sha256": "090e0b803ab27421be99bae307f9f2574ea943d443d15a70972e1579eee9747d",
+      "size": 5230,
+      "included": true
+    },
+    "desktop/tests/web-search.test.ts": {
+      "sha256": "0b0a0d78dccbda1c6471065eac8adae960dfc84a396c6aaa1da5e8d73581c514",
+      "size": 37769,
+      "included": true
+    },
+    "desktop/tests/web-settings-ui.test.ts": {
+      "sha256": "3fccf937c72fe6a5d782ca095a005d26bde6881fdff3f03839ff41e7adfbcd51",
+      "size": 4175,
+      "included": true
+    },
+    "desktop/tests/workbench-load.test.ts": {
+      "sha256": "3b17bf147d148e24b3b7a3166341f56371679459637ddad7e048a1949fa9b90f",
+      "size": 7033,
+      "included": true
+    },
+    "desktop/tests/workbench.test.ts": {
+      "sha256": "5a9dd3cc5d38d0e54a09c6241f4c52abca9c73629ec6ffc21dea5f7ddf8451a1",
+      "size": 27838,
+      "included": true
+    },
+    "desktop/tests/workflow.test.ts": {
+      "sha256": "b08009abfa073b376503a5af61ff0687f5b2f73720161066ded5d44f6c7a347f",
+      "size": 9699,
+      "included": true
+    },
+    "desktop/tests/workspace-switch.test.ts": {
+      "sha256": "93a0f241a084bafb6f50a9873dc4a58d18331340877844a1867b085c9178f096",
+      "size": 9336,
+      "included": true
+    },
+    "desktop/tests/workspace-transfer.test.ts": {
+      "sha256": "32d13d9468317865b60c5fd5f44a623cb1291e12b39d29b4eca195986190bd7d",
+      "size": 50663,
+      "included": true
+    },
+    "desktop/tsconfig.json": {
+      "sha256": "bd8792bbe0afd7950a23312ab57289e5cebde662ad870eeee47f6bac2048325b",
+      "size": 559,
+      "included": true
+    },
+    "desktop/vite.config.ts": {
+      "sha256": "2e5249115d6575a2cc17a650845bfea6d14c8b5ce4d839d1c9e051e7cd3fcbad",
+      "size": 2533,
+      "included": true
+    },
+    "frontend/public/ag-icon.png": {
+      "sha256": "18792d0db8777eaa305a3af9d6f93099c95755453c0ed812ac8c94860ab8a781",
+      "size": 9542,
+      "included": false
+    },
+    "frontend/public/fonts/JetBrainsMono-LICENSE.txt": {
+      "sha256": "30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad",
+      "size": 4399,
+      "included": true
+    },
+    "frontend/public/fonts/NotoSansSC-LICENSE.txt": {
+      "sha256": "18aabf190848725e2576eefb5c29ba06aac1029d02132252a7f312eac2e50cf3",
+      "size": 4314,
+      "included": true
+    },
+    "frontend/public/fonts/jetbrains-mono-latin-ext.woff2": {
+      "sha256": "79bfdab9ba467e26eea4122e6f2567e188dd8a09a8c730d501fc487c4ab99c6e",
+      "size": 15196,
+      "included": false
+    },
+    "frontend/public/fonts/jetbrains-mono-latin.woff2": {
+      "sha256": "18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e",
+      "size": 40404,
+      "included": false
+    },
+    "frontend/src/components/brand/AgGlitchMark.vue": {
+      "sha256": "735ca6c28ba1995f2c77bdef57a30de0abeb0178a9cac4b443b3069bcdf17f01",
+      "size": 3256,
+      "included": true
+    },
+    "frontend/src/components/brand/GlitchText.vue": {
+      "sha256": "06e9dde007b315c42730d0e603ffc34b82dbc23762cb7b6d3b684ab730260e15",
+      "size": 1314,
+      "included": true
+    },
+    "frontend/src/components/brand/__tests__/brandSource.spec.ts": {
+      "sha256": "7e2f8ee4163af289511febe685e0ad8eecf4052cd9dcdde6d7f52b7ed9b19144",
+      "size": 1341,
+      "included": true
+    },
+    "frontend/src/components/brand/__tests__/glitchClock.spec.ts": {
+      "sha256": "c2475c5fe25ce983a7e983fc3c5a2b819ec91560f32c85b1726bf47230757276",
+      "size": 2251,
+      "included": true
+    },
+    "frontend/src/components/brand/agMark.ts": {
+      "sha256": "89afa3ab687cef96ffa7a6310406d9192cda609601e745599009172736ceb6a4",
+      "size": 1572,
+      "included": true
+    },
+    "frontend/src/components/brand/glitchClock.ts": {
+      "sha256": "5d0c202e8165a2893d190f95f971869490374e6995383f09ea99175500ba3d91",
+      "size": 3371,
+      "included": true
+    },
+    "frontend/src/components/common/PlatformIcon.vue": {
+      "sha256": "095f79199a6745217068d212c72590fd3ae701037f44dd94b56146ef167a9165",
+      "size": 19123,
+      "included": true
+    },
+    "frontend/src/styles/ag-system.css": {
+      "sha256": "3d8fa71d38dbd6f13679ddb9321c20d58f5c8b5621e35368cef8142d3cc8e4f2",
+      "size": 270193,
+      "included": true
+    },
+    "frontend/src/styles/announcement-markdown.css": {
+      "sha256": "8274aa1a58c86a1714eb1cf4e511af1e16f81a9731c2390ad14b41dae37ebec5",
+      "size": 1717,
+      "included": true
+    },
+    "frontend/src/styles/goblin.css": {
+      "sha256": "e3f680c67dff04ade6ee9887f7e751afbf673fffbf45a29736d077d5f0f099b2",
+      "size": 54409,
+      "included": true
+    }
+  }
+}

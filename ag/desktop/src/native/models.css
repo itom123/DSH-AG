@@ -1,0 +1,322 @@
+/* VI-00037/38, VI-00134. The top title stays outside the scrolling vendor
+   groups. Preserve native grouping, row focus, check and search box. */
+[data-ag-model-group] {
+  flex: none;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 8px;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  color: var(--ag-vi-ink);
+  font: var(--ag-vi-section-weight) var(--ag-vi-section-size) / var(--ag-vi-section-line) var(--ag-vi-font);
+}
+:is([data-model-menu], [data-ag-model-popup]) [data-menu-group-heading] {
+  position: static;
+  inset: auto;
+  padding: 4px 8px 2px;
+  color: var(--ag-vi-quiet);
+  font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size) / var(--ag-vi-hint-line) var(--ag-vi-font);
+}
+[data-menu-group-heading] [data-ag-family] {
+  display: block;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  color: var(--ag-vi-quiet);
+}
+[data-menu-group-heading] [data-ag-family]::before {
+  display: inline-block;
+  vertical-align: -2px;
+  width: 14px;
+  height: 14px;
+  margin-inline-end: 6px;
+  background: currentColor;
+}
+[data-model-menu] [role='menuitemradio'] [data-model-id],
+[data-ag-model-popup] [role='option'] {
+  font: var(--ag-vi-control-weight) var(--ag-vi-control-size) / var(--ag-vi-control-line) var(--ag-vi-font);
+}
+[data-ag-model-popup] [role='option'] {
+  box-sizing: border-box;
+  min-height: var(--ag-vi-menu-row);
+}
+/* Keep the search and metadata in flow. Only the list accepts wheel
+   scrolling. The same constraints apply to /model, never other commands. */
+[data-model-menu]:has(> [role='menu'][id$='-models']),
+[data-ag-model-popup] {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  max-inline-size: min(420px, 100dvw - 24px);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+[data-model-menu]:has(> [role='menu'][id$='-models']) > :not([role='menu']),
+[data-ag-model-popup] > :not([role='listbox']) {
+  flex: none;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+[data-model-menu] > [role='menu'][id$='-models']:not([hidden]),
+[data-ag-model-popup] > [role='listbox'] {
+  min-block-size: 0;
+  min-inline-size: 0;
+  flex: 0 1 auto;
+  overflow: hidden auto;
+  overflow-anchor: none;
+  overscroll-behavior: contain;
+  scroll-padding-block: 0;
+  scrollbar-gutter: stable;
+}
+[data-model-menu] [role='menuitemradio'] :is([class$='_modelName'], [class$='_badgedName'], [data-model-id]),
+[data-ag-model-popup] [role='option'] [class$='_label'] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+[data-model-menu] [role='menuitemradio'][data-highlighted],
+[data-ag-model-popup] [role='option'][data-model-id] {
+  height: auto;
+}
+.ag-model-notice,
+.ag-model-quote {
+  padding: 4px 8px;
+  color: var(--ag-vi-warn);
+  font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size) / var(--ag-vi-hint-line) var(--ag-vi-font);
+  overflow-wrap: anywhere;
+}
+.ag-rate-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+}
+.ag-model-quote {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0;
+  max-height: calc(3 * var(--ag-vi-hint-line));
+  color: var(--ag-vi-quiet);
+  font-variant-numeric: tabular-nums;
+  white-space: pre-wrap;
+  overflow: hidden;
+}
+.ag-rate-row [data-rate-page] {
+  display: none;
+  flex: none;
+  min-inline-size: var(--ag-vi-compact-hit, 28px);
+  min-block-size: var(--ag-vi-compact-hit, 28px);
+  padding: 2px 4px;
+  border: 1px solid var(--ag-vi-edge);
+  color: var(--ag-vi-ink);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+.ag-rate-row:has([data-paged]) [data-rate-page] {
+  display: block;
+}
+.ag-rate-row [data-rate-page]:hover {
+  background: var(--ag-vi-over);
+}
+@media (max-height: 560px) {
+  .ag-model-quote {
+    max-height: calc(2 * var(--ag-vi-hint-line));
+  }
+}
+[data-model-menu] [role='menuitemradio'][aria-disabled='true'],
+[data-ag-model-popup] [role='option'][aria-disabled='true'] {
+  color: var(--ag-vi-quiet);
+  cursor: not-allowed;
+}
+
+.ag-model-favourite,
+.ag-model-favourite > button {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  gap: 6px;
+  vertical-align: middle;
+}
+.ag-model-favourite > button {
+  padding: 2px 6px;
+  min-height: var(--ag-vi-compact-hit, 28px);
+  min-width: var(--ag-vi-compact-hit, 28px);
+  background: transparent;
+  justify-content: center;
+  border: 1px solid transparent;
+  color: var(--ag-vi-ink);
+  font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size) / var(--ag-vi-hint-line) var(--ag-vi-font);
+}
+.ag-model-favourite > button:hover {
+  background: var(--ag-vi-over);
+  border-color: var(--ag-vi-edge);
+}
+.ag-model-favourite > button:active {
+  background: var(--ag-vi-press);
+}
+.ag-model-favourite > button:focus-visible {
+  outline: var(--ag-vi-focus-width, 2px) solid var(--ag-vi-focus);
+  outline-offset: var(--ag-vi-focus-offset, 2px);
+}
+.ag-model-favourite > button > span {
+  font-size: var(--ag-vi-icon);
+  line-height: 1;
+}
+.ag-model-favourite kbd {
+  font-family: var(--ag-vi-mono);
+  font-size: var(--ag-vi-hint-size);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+}
+.ag-model-favourite [aria-pressed='true'] > span {
+  color: var(--ag-vi-ink);
+}
+.ag-model-favourite > button > bdi {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ag-model-favourite kbd {
+  color: var(--ag-vi-quiet);
+  white-space: nowrap;
+}
+.ag-model-favourite [role='status']:not(:empty) {
+  color: var(--ag-vi-failure);
+}
+.ag-model-table [role='row'].ag-model-brand {
+  display: block;
+  font: var(--ag-vi-section-weight) var(--ag-vi-section-size) / var(--ag-vi-section-line) var(--ag-vi-font);
+}
+.ag-model-table .ag-model-brand > [role='rowheader'] {
+  padding: 0;
+}
+
+/* Settings → Models. One headed table per group, fine inner rules, tabular
+   figures aligned right. Below 470px each model stacks with its own labels. */
+.ag-models .ag-model-group {
+  margin-top: 20px;
+}
+.ag-models .ag-model-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ag-vi-ink);
+}
+.ag-models .ag-model-head h3 {
+  margin-right: auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ag-models .ag-model-tag {
+  border: 1px solid var(--ag-vi-rule);
+  padding: 0 6px;
+  font-size: var(--ag-vi-hint-size);
+  line-height: var(--ag-vi-hint-line);
+  color: var(--ag-vi-quiet);
+  white-space: nowrap;
+}
+.ag-models .ag-model-paused {
+  border-color: currentColor;
+  color: var(--ag-vi-failure);
+}
+.ag-models .ag-model-group > p {
+  margin-top: 8px;
+}
+.ag-model-table [role='row'] {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 0.65fr) minmax(0, 1.3fr) minmax(
+      0,
+      0.75fr
+    );
+  gap: 12px;
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--ag-vi-rule);
+}
+.ag-model-table [role='columnheader'] {
+  font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size) / var(--ag-vi-hint-line) var(--ag-vi-font);
+  color: var(--ag-vi-quiet);
+}
+.ag-model-table .ag-model-columns [role='row'] {
+  padding: 6px 0;
+}
+.ag-model-table :is([role='cell'], [role='rowheader']) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ag-model-table [role='rowheader'] {
+  font-weight: 500;
+}
+.ag-model-table [role='row'] > :last-child {
+  padding-left: 8px;
+}
+.ag-model-table
+  :is(.ag-model-number, [role='columnheader']:nth-child(2), [role='columnheader']:nth-child(3)) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.ag-model-table :is([role='columnheader']:nth-child(5), [role='cell']:last-child) {
+  text-align: end;
+}
+
+.ag-models .ag-model-unloaded code {
+  display: block;
+  font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size) / var(--ag-vi-hint-line) var(--ag-vi-font);
+  color: var(--ag-vi-quiet);
+}
+.ag-model-table .ag-model-price {
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+  white-space: pre-line;
+  color: var(--ag-vi-ink);
+}
+.ag-models .ag-model-notes {
+  margin-top: 20px;
+}
+.ag-models .ag-model-unloaded {
+  color: var(--ag-vi-failure);
+}
+.ag-models .ag-model-unloaded code {
+  display: inline;
+  font: inherit;
+  color: var(--ag-vi-ink);
+  border: 1px solid var(--ag-vi-rule);
+  padding: 0 4px;
+}
+@container (width<470px) {
+  .ag-model-table .ag-model-columns {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .ag-model-table [role='row'] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .ag-model-table [role='row'] > :last-child {
+    padding-left: 0;
+  }
+  .ag-model-table [role='cell'] {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    justify-content: space-between;
+    text-align: right;
+  }
+  .ag-model-table [role='cell']::before {
+    content: attr(data-label);
+    color: var(--ag-vi-quiet);
+    font-size: var(--ag-vi-hint-size);
+    text-align: left;
+  }
+  .ag-model-table [role='cell'] small {
+    text-align: right;
+  }
+}

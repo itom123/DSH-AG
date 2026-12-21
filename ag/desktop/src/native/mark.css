@@ -1,0 +1,47 @@
+/* Only the reserved eight-pixel mark transforms. Keep the jump target still. */
+:host(.ag-section),
+:host(.ag-section-title) {
+  display: inline-flex !important;
+  align-items: center;
+  font: 600 14px/22px var(--ag-font);
+  color: var(--ag-ink);
+}
+:host(.ag-section-title) > div {
+  width: 4ch;
+  white-space: nowrap;
+  line-height: inherit;
+}
+.ag-pixel {
+  display: grid;
+  place-items: center;
+  width: 8px;
+  height: 8px;
+  font: 800 12px/8px var(--ag-font);
+  background: var(--ag-zone-apps);
+  color: var(--ag-ink);
+}
+.ag-pixel[data-phase='invert'] {
+  box-sizing: border-box;
+  background: transparent;
+  border: 1px solid currentColor;
+}
+.ag-pixel[data-phase='slice'],
+.ag-pixel[data-phase='slice-back'] {
+  box-shadow:
+    -1.5px -1px var(--ag-zone-connect),
+    1.5px 1px var(--ag-zone-money);
+  transform: skewX(-12deg);
+}
+.ag-pixel[data-phase='slice-back'] {
+  transform: skewX(12deg);
+}
+.ag-pixel[data-phase='ascii'] {
+  background: transparent;
+  text-shadow: 1px 0 var(--ag-zone-apps);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ag-pixel {
+    transform: none !important;
+    box-shadow: none !important;
+  }
+}
