@@ -1,6 +1,6 @@
 # AG Desktop development
 
-AG Desktop builds from the published DSH release in `ag/desktop/scripts/dsh-sources.json` (currently `dsh-v0.3.0-rc.1`), matching the runtime dependencies. The tree outside `ag/` is pinned separately by `tracking.ref`. Where its files differ, builds use the release copies, not the checkout copies. These checks do not certify the runtime or any installer.
+AG Desktop builds from the published DSH release in `ag/desktop/scripts/dsh-sources.json` (currently `dsh-v0.3.0-rc.4`), matching the runtime dependencies. The tree outside `ag/` is pinned separately by `tracking.ref`. Where its files differ, builds use the release copies, not the checkout copies. These checks do not certify the runtime or any installer.
 
 ## Branches
 
@@ -39,6 +39,6 @@ The 0.8.2 public export excludes internal documentation, a QA launcher, private 
 
 ## Instruction files
 
-The pinned DSH `0.3.0-rc.1` loader reads user-global `AGENTS.md` files from `$DSH_HOME` and `$DSH_AGENTS_HOME`, then project files from the discovered root to the working directory. In each project directory it checks `AGENTS.md`, `CLAUDE.md`, `AGENTS.local.md` and `CLAUDE.local.md` in that order; `.git` is the default root marker. It follows final-component file symlinks and emits matching trimmed content only once per candidate group, retaining the earlier candidate's heading.
+The pinned DSH `0.3.0-rc.4` loader reads user-global `AGENTS.md` files from `$DSH_HOME` and `$DSH_AGENTS_HOME`, then project files from the discovered root to the working directory. In each project directory it checks `AGENTS.md`, `CLAUDE.md`, `AGENTS.local.md` and `CLAUDE.local.md` in that order; `.git` is the default root marker. It follows final-component file symlinks and emits matching trimmed content only once per candidate group, retaining the earlier candidate's heading.
 
 AG Desktop mounts this loader in the tool-enabled profile through `dsh-base` with a 65,536-byte chain budget. Chat-only turns use the same loader when AG instruction text is present, with a 12,288-byte budget and an ephemeral `.git` project containing the approved AGENTS text. AG's Settings integration deliberately offers only approved files from `.dsh/AGENTS.md`, `.agents/AGENTS.md`, `.codex/AGENTS.md`, `.config/opencode/AGENTS.md` and `.gemini/GEMINI.md`; it excludes private Claude files such as `~/.claude/CLAUDE.md` and never imports them into a session. The focused `tests/instruction-files.test.ts` test covers candidate order, root-to-nested discovery, symlinks, deduplication and this exclusion policy.

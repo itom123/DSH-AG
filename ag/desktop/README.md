@@ -1,7 +1,7 @@
 # AG Desktop
 
 AG Desktop is the Electron desktop application for AG. It embeds DeepSeek Harness (DSH) as
-published npm packages (`@deepseek-ai/dsh*`, currently `0.3.0-rc.1`) under an AG-owned shell,
+published npm packages (`@deepseek-ai/dsh*`, currently `0.3.0-rc.4`) under an AG-owned shell,
 runtime adapters and update machinery. Desktop code lives in `ag/desktop/`; everything outside
 `ag/` is upstream DSH and stays byte-identical to its pinned commit.
 
