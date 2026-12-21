@@ -119,10 +119,10 @@ class ExchangeFixture : Registration {
   static void Inventory(int limit,bool resume) {
     var measured=Catalog.Read();
     var r=measured.Releases[measured.Releases.Count-1];
-    Check(r.Files.Count==24218 && r.Version=="0.8.0");
+    Check(r.Files.Count==24220 && r.Version=="0.8.2");
     Check(r.Files[Catalog.Asar]==(measured.Employee?
-      "082c5eb01bd01b162f57d7bf2cb8af998dbd27317ce0b0fa76c4326ca3cac5d5":
-      "1a0836c9ce4b10a641fc894ab8d9537aadeaa77ae4de5839ba330c3d4a6f42b7"));
+      "e5affe2ef374ea4b941d659a1e96f03b18da9a31408e6e9dda3942ca54dc2dbe":
+      "0e61c35caaea3a172d413f13420f8859afc089f95f79804a7a3c11e935a93fa9"));
     Console.WriteLine("measured "+r.Files.Count+" "+r.Files[measured.App]+" recovery "+r.Uninstaller);
     var clock=Stopwatch.StartNew();
     string baseDir=AppDomain.CurrentDomain.BaseDirectory;
@@ -252,13 +252,13 @@ class ExchangeFixture : Registration {
   static void Run(string[] args) {
     if(args.Length==1 && args[0]=="catalog") {
       var c=Catalog.Read(); var r=c.Releases[c.Releases.Count-1];
-      Check(c.Current.Version=="0.9.0" && r.Version=="0.8.0" && r.Files.Count==24218);
-      Check(r.Files[Catalog.Asar]==(c.Employee?"082c5eb01bd01b162f57d7bf2cb8af998dbd27317ce0b0fa76c4326ca3cac5d5":"1a0836c9ce4b10a641fc894ab8d9537aadeaa77ae4de5839ba330c3d4a6f42b7"));
+      Check(c.Current.Version=="0.9.0" && r.Version=="0.8.2" && r.Files.Count==24220);
+      Check(r.Files[Catalog.Asar]==(c.Employee?"e5affe2ef374ea4b941d659a1e96f03b18da9a31408e6e9dda3942ca54dc2dbe":"0e61c35caaea3a172d413f13420f8859afc089f95f79804a7a3c11e935a93fa9"));
       Console.WriteLine("PASS catalog "+c.Edition+" releases "+c.Releases.Count+" predecessor "+r.Files.Count+" "+r.Uninstaller); return;
     }
     if(args.Length==1 && (args[0]=="cleanup" || args[0]=="recover")) { Cleanup(args[0]=="recover");return; }
     if(args.Length==1 && (args[0]=="interrupt" || args[0]=="retry")) { Interrupted(args[0]=="retry");return; }
-    if(args.Length==1) { Inventory(args[0]=="resume"?24218:Int32.Parse(args[0]),args[0]=="resume");return; }
+    if(args.Length==1) { Inventory(args[0]=="resume"?24220:Int32.Parse(args[0]),args[0]=="resume");return; }
     foreach(bool employee in new[]{false,true}) {
       Sample(employee,"same","");
       Sample(employee,"recovery","");

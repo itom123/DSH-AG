@@ -142,8 +142,16 @@ test('P90 has its own measured personal history entry despite sharing the P89 ve
   const personal = helper.slice(helper.indexOf('const personal ='), helper.indexOf('const managed ='))
   const managed = helper.slice(helper.indexOf('const managed ='), helper.indexOf('function read('))
   const names = (text: string) => [...text.matchAll(/name: '([^']+)'/g)].map(m => m[1])
-  assert.deepEqual(names(personal), ['071.json', 'b019.nsh', 'b020.nsh', 'b028.nsh', 'b033.nsh', 'b035.nsh'])
-  assert.deepEqual(names(managed), ['b021.nsh', 'b037.nsh'])
+  assert.deepEqual(names(personal), [
+    '071.json',
+    'b019.nsh',
+    'b020.nsh',
+    'b028.nsh',
+    'b033.nsh',
+    'b035.nsh',
+    '082.nsh'
+  ])
+  assert.deepEqual(names(managed), ['b021.nsh', 'b037.nsh', '082-managed.nsh'])
   assert.match(helper, /return \(employee \? managed : personal\)\.map\(/)
   const p90 = personal.match(/name: 'b033\.nsh',[^}]+/)?.[0]
   assert.ok(p90)
