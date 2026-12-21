@@ -82,6 +82,12 @@
 }
 .portal[data-match-anchor-width] { min-width: min(anchor-size(width), calc(100vw - 24px)); }
 .portal[data-context-menu] { --dsh-menu-window-top: 12px; }
+.portal[data-anchor-fallback] {
+  right: auto;
+  bottom: auto;
+  align-self: auto;
+  justify-self: auto;
+}
 
 @position-try --dsh-menu-below {
   top: max(var(--dsh-menu-window-top), calc(anchor(bottom) + 4px));

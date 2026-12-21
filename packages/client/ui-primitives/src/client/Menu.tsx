@@ -16,6 +16,14 @@ import { MenuSurface } from './MenuSurface.tsx'
 import { SearchField } from './SearchField.tsx'
 import css from './Menu.module.css'
 
+/** CSS anchor positioning is optional in the browsers that run the Web client. */
+function supportsAnchorPositioning(): boolean {
+  if (typeof CSS === 'undefined' || typeof CSS.supports !== 'function') return true
+  return CSS.supports('anchor-name: --dsh-menu-test')
+    && CSS.supports('position-anchor: --dsh-menu-test')
+    && CSS.supports('top: anchor(top)')
+}
+
 /** Selectable row (optionally with a nested submenu). */
 export interface MenuItem {
   id: string
@@ -338,6 +346,8 @@ export function Menu({ open, anchor, items = [], children, submenuBackLabel, sel
   const anchorName = `--dsh-menu-trigger-${menuId.replace(/[^\w-]/g, '')}`
   const [externalAnchor, setExternalAnchor] = useState<HTMLElement | null>(null)
   const positioned = !portal || anchorRef === undefined || externalAnchor !== null
+  const anchorFallback = portal && !supportsAnchorPositioning()
+  const [fallbackPosition, setFallbackPosition] = useState<{ left: number; top: number }>()
   // External refs can attach after this component or replace their element
   // without changing ref identity. Publish the anchor after all refs commit.
   useEffect(() => {
@@ -372,6 +382,36 @@ export function Menu({ open, anchor, items = [], children, submenuBackLabel, sel
     check()
     return () => { observer.disconnect() }
   }, [open, portal, exiting, anchorRef, externalAnchor, returnFocus])
+  useLayoutEffect(() => {
+    if (!open || !anchorFallback || !positioned) {
+      setFallbackPosition(undefined)
+      return
+    }
+    const anchor = returnFocus?.() ?? (anchorRef === undefined ? rootRef.current : anchorRef.current)
+    const list = listRef.current
+    if (anchor === null || list === null) return
+    const place = (): void => {
+      const rect = anchor.getBoundingClientRect()
+      const width = list.offsetWidth
+      const height = list.offsetHeight
+      const margin = 12
+      let left = align === 'end' ? rect.right - width : rect.left
+      let top = side === 'top' ? rect.top - height - 4 : rect.bottom + 4
+      if (side === 'right') left = rect.right + 4
+      if (left + width > window.innerWidth - margin) left = window.innerWidth - margin - width
+      if (left < margin) left = margin
+      if (top + height > window.innerHeight - margin) top = rect.top - height - 4
+      if (top < margin) top = margin
+      setFallbackPosition(previous => previous?.left === left && previous.top === top ? previous : { left, top })
+    }
+    place()
+    window.addEventListener('resize', place)
+    window.addEventListener('scroll', place, true)
+    return () => {
+      window.removeEventListener('resize', place)
+      window.removeEventListener('scroll', place, true)
+    }
+  }, [align, anchorFallback, anchorRef, open, positioned, returnFocus, side])
   const { arm: armClose, cancel: cancelClose } = usePointerGrace(onClose)
 
   // Opening remembers where the keyboard was, so closing can hand it back to
@@ -593,6 +633,12 @@ export function Menu({ open, anchor, items = [], children, submenuBackLabel, sel
   const searchRowsRole = visible && (items.length > 0 || children != null || !!footer?.length) ? 'menu' : undefined
   const cardStyle: CSSProperties & { '--dsh-menu-visible-rows'?: number } = {
     positionAnchor: portal ? anchorName : undefined,
+    ...(fallbackPosition === undefined ? {} : {
+      left: fallbackPosition.left,
+      top: fallbackPosition.top,
+      right: 'auto',
+      bottom: 'auto',
+    }),
     ...(maxVisibleRows === undefined ? {} : { '--dsh-menu-visible-rows': maxVisibleRows }),
   }
   const updateSearch = useCallback((value: string): void => {
@@ -627,6 +673,7 @@ export function Menu({ open, anchor, items = [], children, submenuBackLabel, sel
       style={cardStyle}
       data-anchor-side={portal ? side : undefined}
       data-anchor-align={portal ? align : undefined}
+      data-anchor-fallback={anchorFallback ? '' : undefined}
       data-match-anchor-width={portal && minWidthFromAnchor ? '' : undefined}
       data-menu-popup={visible && hasSearch ? '' : undefined}
       role={visible && !hasSearch ? 'menu' : undefined}

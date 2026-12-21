@@ -175,7 +175,10 @@ describe('MenuItemButton', () => {
 describe('Menu', () => {
   beforeEach(() => {
     vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
-    vi.stubGlobal('CSS', { supports: (property: string) => property === '-webkit-backdrop-filter' })
+    vi.stubGlobal('CSS', { supports: (property: string) => property === '-webkit-backdrop-filter'
+      || property === 'anchor-name: --dsh-menu-test'
+      || property === 'position-anchor: --dsh-menu-test'
+      || property === 'top: anchor(top)' })
   })
   afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals() })
   const items = [
