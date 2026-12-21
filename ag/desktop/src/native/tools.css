@@ -208,6 +208,10 @@
 .ag-tool-selection span {
   flex: 1;
 }
+/* The staged-change bar: the count, Cancel and Apply on one line, the review note below. */
+.ag-tools .ag-tool-selection p {
+  flex: 1 0 100%;
+}
 .ag-tools :is(.ag-tool-set header, .ag-tool-location) button:not(.ag-primary) {
   padding-inline: 4px;
   font-size: var(--ag-vi-hint-size);

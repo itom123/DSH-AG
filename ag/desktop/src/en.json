@@ -1575,5 +1575,12 @@
   "只影响此账户在这台设备上启动的本机工具，纯聊天保持隔离。不修改系统设置或 shell 文件，不显示或保存变量值。": "Affects only the local tools this account starts on this device. Chat-only turns stay isolated. AG changes no system settings or shell files and never shows or stores variable values.",
   "环境": "Environment",
   "本机工具默认只使用系统目录和常见开发工具路径。开启下列集成需在系统对话框中确认。": "Local tools get system folders and common developer tool paths by default. Turning on an integration below needs your confirmation in a system dialog.",
-  "输入端口": "Input port"
+  "输入端口": "Input port",
+  "待应用": "To apply",
+  "待应用的更改": "Changes to apply",
+  "一次最多链接 256 项。": "Link up to 256 skills at a time.",
+  "链接或重新启用技能前，AG 会请你确认。": "AG asks you to confirm before it links or turns a skill back on.",
+  "技能目录": "Skill folders",
+  "添加目录": "Add folder",
+  "AG 在常用位置和你添加的目录中查找技能。添加目录不会启用其中的技能。": "AG looks for skills in the usual places and in folders you add. Adding a folder turns none of its skills on."
 }
