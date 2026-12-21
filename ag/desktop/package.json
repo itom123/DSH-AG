@@ -22,6 +22,8 @@
     "verify:managed:mac": "node scripts/verify-mac.mjs --managed",
     "typecheck": "vue-tsc --noEmit",
     "test": "node --test --test-concurrency=1 tests/*.test.ts",
+    "test:managed": "node --test --test-concurrency=1 \"tests/managed-control/**/*.test.ts\"",
+    "test:updates": "node --test --test-concurrency=1 tests/lab/update-*.test.mjs",
     "package:mac": "node scripts/build-pnpm.mjs && node scripts/package-mac.mjs",
     "package:win": "node scripts/build-pnpm.mjs && node scripts/package.mjs",
     "test:desktop": "node scripts/smoke.mjs",
