@@ -199,6 +199,34 @@ export async function viScreens({ app, tab, product, capture, output }) {
         })
     },
     {
+      name: 'window-controls-menu',
+      open: async () => {
+        if (!(await clickCss('.ag-window-preference-trigger'))) throw Error('No close preference trigger')
+        await until(
+          () => !!document.querySelector('.ag-window-preference-menu[role=menu]'),
+          null,
+          'Close preference menu'
+        )
+        await pause(420)
+      },
+      close: async () => {
+        await key('Escape')
+        await pause(300)
+      },
+      crop: () =>
+        view(() => {
+          const r = document.querySelector('.ag-window-preference-menu').getBoundingClientRect()
+          const left = Math.max(0, Math.floor(r.left - 8))
+          const top = Math.max(0, Math.floor(r.top - 8))
+          return {
+            x: left,
+            y: top,
+            width: Math.min(innerWidth - left, Math.ceil(r.width) + 16),
+            height: Math.min(innerHeight - top, Math.ceil(r.height) + 16)
+          }
+        })
+    },
+    {
       name: 'sidebar-left',
       open: async () => {
         if (await visible(launcher)) return
