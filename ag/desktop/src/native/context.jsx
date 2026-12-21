@@ -232,7 +232,7 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
               {label?.name ?? model.id}
               {label?.detail ? ' · ' + label.detail : ''}
             </bdi>
-            {directory.retained && <p role="status">{directory.retained.reason}</p>}
+            {directory.retained && profile && <p role="status">{directory.retained.reason}</p>}
           </div>
           {employee && (
             <p className="ag-context-model" role="status">
@@ -360,7 +360,7 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
                     ? tr('容量参考内置模型资料。')
                     : tr('容量来自分组的模型目录。')}{' '}
                 {tr('上限')} {exact(full)}
-                {!employee && tr('，选择默认恢复设置。修改影响本分组所有使用此模型的会话。')}
+                {!employee && <> {tr('选择默认恢复设置。修改影响本分组所有使用此模型的会话。')}</>}
               </p>
               {(!valid || proposed !== active.window) && (
                 <p className="ag-route-note">
