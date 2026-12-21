@@ -134,6 +134,10 @@
 .ag-tuning .ag-compact-guide p {
   margin: 4px 0 8px;
 }
+.ag-context-impact {
+  border-inline-start: 2px solid var(--ag-vi-rule);
+  padding-inline-start: 10px;
+}
 .ag-tune-grid {
   display: grid;
   gap: 12px;

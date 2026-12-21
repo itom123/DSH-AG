@@ -208,6 +208,25 @@
 .ag-tool-selection span {
   flex: 1;
 }
+/* The staged-change bar: the count, Cancel and Apply on one line, the review note below. */
+.ag-tools .ag-tool-selection p {
+  flex: 1 0 100%;
+}
+/* Settings → Tools → Images: a group's status, then its one action, on the title line. */
+.ag-tools .ag-visual-group .ag-tool-title button {
+  flex: none;
+  white-space: normal;
+}
+.ag-tools .ag-visual-group > p[role='alert'] {
+  margin: 0;
+}
+/* One quiet line under a section: what was left out on this platform, or what a list means. */
+.ag-tools .ag-environment-hint {
+  margin-block: var(--ag-vi-space-8) 0;
+}
+.ag-tools .ag-tool-set > header + .ag-environment-hint {
+  margin-block: 0 var(--ag-vi-space-8);
+}
 .ag-tools :is(.ag-tool-set header, .ag-tool-location) button:not(.ag-primary) {
   padding-inline: 4px;
   font-size: var(--ag-vi-hint-size);

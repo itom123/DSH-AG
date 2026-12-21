@@ -253,9 +253,9 @@ export async function models({
   for (const term of ['70%', '16%', '19,169', '4,096', 'overflow', 'fail'])
     assert.ok(original.copy.includes(term), term)
   await product(() => {
-    const e = document.querySelector('.ag-tuning input')
-    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(e), 'value').set.call(e, '32000')
-    e.dispatchEvent(new Event('input', { bubbles: true }))
+    const e = document.querySelector('.ag-tuning select[aria-label="上下文上限"]')
+    e.value = '32000'
+    e.dispatchEvent(new Event('change', { bubbles: true }))
     document.querySelector('.ag-compact-guide').scrollIntoView({ block: 'end' })
   })
   await until(() => document.querySelector('.ag-tuning output')?.innerText === '22,400 tokens')

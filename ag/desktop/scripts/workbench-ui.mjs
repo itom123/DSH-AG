@@ -1774,7 +1774,13 @@ export function modelSections(groups, policy) {
       section.models.push(model)
     }
   }
-  const rank = g => (g.family === 'Anthropic' ? 0 : g.family === 'OpenAI' ? 1 : 2)
+  const rank = g => {
+    const family = g.family || ''
+    return (
+      { Anthropic: 0, OpenAI: 1, DeepSeek: 2, Moonshot: 3, JEV: 4, Google: 5, Qwen: 6, MiniMax: 7 }[family] ??
+      8
+    )
+  }
   return sections.sort((a, b) => rank(a) - rank(b))
 }
 

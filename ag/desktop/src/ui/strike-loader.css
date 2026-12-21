@@ -6,7 +6,7 @@
 @supports (mask-image: linear-gradient(black, black)) and selector(:has(*)) {
   [data-state='ongoing'][aria-hidden='true']:has(> [class*='_spinnerRotor']) {
     position: relative;
-    color: var(--ag-vi-ink, currentColor);
+    color: var(--ag-vi-ongoing, currentColor);
   }
   [data-state='ongoing'][aria-hidden='true']:has(> [class*='_spinnerRotor'])
     > :is([class*='_spinnerTrack'], [class*='_spinnerRotor']) {
@@ -38,6 +38,9 @@
     mask-mode: alpha;
     animation: none;
     transform: none;
+  }
+  svg.ag-strike-loader {
+    color: var(--ag-vi-ongoing, currentColor);
   }
   svg.ag-strike-loader > *,
   svg[class*='_sendingSpinner'] > *,

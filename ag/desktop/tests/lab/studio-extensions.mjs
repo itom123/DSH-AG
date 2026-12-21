@@ -171,13 +171,19 @@ export async function exercise(args) {
   await validate()
   await snap('skills')
   await state('sign-off', 'available')
-  await click('[data-ag-item=brief] button[role=switch]')
+  // A tick only stages a change; Apply sends the staged set.
+  await click('[data-ag-item=brief] input[type=checkbox]')
+  await click('[data-ag-apply]')
   assert.equal(
-    await product(() => document.querySelector('[data-ag-item=brief] button[role=switch]').ariaChecked),
-    'false'
+    await product(() => document.querySelector('[data-ag-item=brief] input[type=checkbox]').checked),
+    false
   )
-  await click(row('sign-off', 'enable'))
+  // A declined link review saves nothing and keeps the staged tick until Cancel.
+  await click('[data-ag-item=sign-off] input[type=checkbox]')
+  await click('[data-ag-apply]')
   await state('sign-off', 'available')
+  assert.ok(await product(() => !!document.querySelector('[data-ag-item=sign-off][data-ag-staged]')))
+  await click('[data-ag-cancel]')
   assert.equal(existsSync(entry(home)), false)
   await permitted(true)
   await app.evaluate(
@@ -191,11 +197,14 @@ export async function exercise(args) {
   await click('[data-ag-item=track-artwork] input')
   await click('[data-ag-item=sign-off] input')
   await snap('selected')
-  await click('[data-ag-link-selected]')
+  await click('[data-ag-apply]')
   await state('sign-off', 'ready')
   await state('track-artwork', 'ready')
-  await click(row('track-artwork', 'disable'))
+  await click('[data-ag-item=track-artwork] input')
+  await click('[data-ag-apply]')
   await state('track-artwork', 'paused')
+  // Unlinking is in the row's details, apart from the checkbox.
+  await click('[data-ag-item=track-artwork] .ag-tool-info')
   await click(row('track-artwork', 'unlink'))
   await state('track-artwork', 'available')
   await click('[data-ag-tab=mcp]')
