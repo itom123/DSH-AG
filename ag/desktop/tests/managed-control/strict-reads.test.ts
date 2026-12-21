@@ -51,8 +51,13 @@ test('duplicate or conflicting error codes never trigger a destructive transitio
       if (!String(input).endsWith('/device/quota')) return response
       return new Response(raw, { status: 403, headers: response.headers })
     }
+    const before = desk.controller.binding()
     const result = await readQuota(desk.controller)
     assert.equal(result.ok, false)
-    assert.equal(desk.phase(), 'active')
+    assert.equal(desk.phase(), 'offline')
+    assert.ok(desk.store.record?.session && desk.store.record.enrolment && !desk.engine.isOpen)
+    globalThis.fetch = routed
+    await desk.controller.revalidate()
+    assert.deepEqual(desk.controller.binding(), before)
   }
 })

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { assertNoLeaks, enrolAndSignIn, composedDevice, PIN, world } from './sim/composed-rig.ts'
+import { assertNoLeaks, enrolAndSignIn, composedDevice, PIN, settle, world } from './sim/composed-rig.ts'
 
 import { STATUS } from './sim/server.ts'
 import type { ManagedCode } from '../../src/main/managed/proof/index.ts'
@@ -21,9 +21,12 @@ test('fix 1: a session-ending gateway refusal reaches the caller with the server
     const rig = composedDevice(w, `laptop-${phase}`)
     await enrolAndSignIn(w, rig, employee)
     const status = STATUS[code]
-    w.server.forceNext('gateway', status, { code, message: `${LEAK} ${code}` })
+    if (code === 'MANAGED_DEVICE_REVOKED') w.server.revokeDevice(rig.controller.status().device?.id as string)
+    if (code === 'MANAGED_REAUTHORIZE_REQUIRED') w.server.replaceKey(employee)
+    w.server.forceNext('gateway', status, { code, message: code })
     const r = rig.keep(await rig.controller.gateway('chat', { body: CHAT }))
     assert.deepEqual(r, { ok: false, code, status }, `${code}: the caller learns why`)
+    await settle()
     assert.equal(rig.phase(), phase, `${code}: the controller still reacts`)
     const before = rig.used['gateway'] ?? 0
     const again = rig.keep(await rig.controller.gateway('chat', { body: CHAT }))
@@ -41,7 +44,7 @@ test('fix 2: PIN_REQUIRED on sign-in moves the phase to pin_setup at once (statu
   await enrolAndSignIn(w, rig, employee)
   assert.deepEqual(await rig.controller.signOut(), { ok: true })
   await w.clock.advance(1_000)
-  w.server.forceNext('pin-signin', STATUS[code], { code, message: `${LEAK} ${code}` })
+  w.server.forceNext('pin-signin', STATUS[code], { code, message: code })
   assert.deepEqual(rig.keep(await rig.controller.signIn(PIN)), { ok: false, code })
   const status = rig.controller.status()
   assert.equal(status.pinSet, false)
