@@ -1,4 +1,11 @@
 {
+  "powered by DSH": "powered by DSH",
+  "关闭窗口时": "When closing the window",
+  "在后台继续运行": "Keep running in the background",
+  "最小化到托盘": "Minimize to tray",
+  "窗口设置不可用，请重试": "Window setting unavailable. Retry",
+  "设备与额度": "Device and quota",
+  "锁定": "Lock",
   "关闭窗口后任务会继续。可从程序坞回到窗口。": "Work continues in the background. Use the Dock to return to this window.",
   "当前没有需要中断的任务。": "No active work will be interrupted.",
   "本次授权无法访问该模型。请核对分组权限或选择其他模型。": "This grant does not include the model. Check group permissions or choose a different model.",

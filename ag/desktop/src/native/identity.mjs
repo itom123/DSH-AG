@@ -48,9 +48,15 @@ window.__ModuleLoader__.load({
       apply(ctx) {
         ctx.effect(() => installStrikeMotion(document))
         windowRow(ctx, React, window.__AG_PRODUCT__)
-        ctx.slots.inject('shell.bottom', () =>
-          ctx.slots.register({ name: 'shell.bottom', id: 'ag-dsh-credit', order: 1000 }, () =>
-            h('small', { className: 'ag-dsh-credit' }, 'powered by DSH')
+        const Credit = () => h('small', { className: 'ag-dsh-credit' }, tr('powered by DSH'))
+        ctx.slots.inject('conversation.composer.dock', () =>
+          ctx.slots.register({ name: 'conversation.composer.dock', id: 'ag-dsh-credit' }, () =>
+            h('div', { className: 'ag-dsh-credit-row' }, h(Credit))
+          )
+        )
+        ctx.slots.inject('shell.overlay', () =>
+          ctx.slots.register({ name: 'shell.overlay', id: 'ag-dsh-credit-fallback' }, () =>
+            h('div', { className: 'ag-dsh-credit-fallback' }, h(Credit))
           )
         )
         ctx.slots.inject('sidebar.brand.mark', () =>
