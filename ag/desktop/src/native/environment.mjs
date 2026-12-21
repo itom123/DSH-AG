@@ -170,3 +170,34 @@ export function engineRows(status) {
     )
   return rows
 }
+
+// What the page shows. A choice this platform never provides has no row and no engine fact:
+// the helper passes no Windows SSH_AUTH_SOCK and reads the login shell on macOS only, so a
+// switch there could never work. One note names what is left out, and says when the launch
+// option asked for it anyway.
+export function environmentView(status) {
+  const all = environmentRows(status)
+  const left = all.filter(row => row.state === 'platform').map(row => row.id)
+  const notes = []
+  if (left.length) {
+    notes.push(
+      left.length > 1
+        ? status.platform === 'win32'
+          ? tr(
+              'SSH 代理和登录 shell 路径仅适用于 macOS。Windows 自带的 OpenSSH 直接使用系统 SSH 代理，PATH 沿用系统设置。'
+            )
+          : tr('SSH 代理和登录 shell 路径仅适用于 macOS。')
+        : left[0] === 'login-shell'
+          ? tr('登录 shell 路径仅适用于 macOS。')
+          : tr('此系统不提供 SSH 代理。')
+    )
+    if (status.choices.some(row => left.includes(row.id) && row.launch))
+      notes.push(tr('启动选项 AG_DESKTOP_HOST_ENV 包含此系统不支持的集成，没有传递或运行任何内容。'))
+  }
+  return {
+    rows: all.filter(row => !left.includes(row.id)),
+    facts: engineRows(status).filter(row => !left.includes(row.id)),
+    hidden: left,
+    notes
+  }
+}

@@ -1,8 +1,17 @@
 import { tr, language, onLanguageChange } from '../i18n.ts'
 import { deliveryLabels, issues } from '../shared.ts'
 import { mainThread } from './threads.ts'
-import { engineRows, environmentRows } from './environment.mjs'
+import { environmentView } from './environment.mjs'
 import { connectorLabel, connectorStatus } from './connector-status.mjs'
+import {
+  declinedLinks,
+  skillChecked,
+  skillChoice,
+  skillRequests,
+  toggleSkill,
+  tooManyLinks
+} from './skill-changes.mjs'
+import { imageGroupState } from './image-groups.mjs'
 
 const connectorModule = '@deepseek-ai/dsh-client-ui-connectors'
 const offerings = () =>
@@ -47,7 +56,7 @@ const message = code =>
 
 export function installTools(ctx, React, api, read, parts) {
   const { createElement: h, useState, useEffect, useRef, useSyncExternalStore } = React
-  const { Icon, useProfile } = parts
+  const { Icon, useProfile, catalog } = parts
   let requested = 'skill'
   let manager, skills, sessions
   const status = connectorStatus([connectorModule, ...offerings().map(row => row.packageName)])
@@ -345,9 +354,40 @@ export function installTools(ctx, React, api, read, parts) {
     const profile = useProfile() ?? loaded
     const list = profile?.groups ?? []
     const active = shortcuts.filter(r => r.active).map(r => r.id)
+    // A load in progress or its failure, by group. Loading reads model lists only.
+    const [loads, setLoads] = useState({})
+    const alive = useRef(true)
+    useEffect(
+      () => () => {
+        alive.current = false
+      },
+      []
+    )
+    const settle = (id, value) =>
+      alive.current &&
+      setLoads(current => {
+        const next = { ...current }
+        if (value) next[id] = value
+        else delete next[id]
+        return next
+      })
+    async function load(group, action) {
+      const id = group.groupId
+      if (loads[id]?.busy) return
+      settle(id, { busy: true })
+      try {
+        if (action === 'connect') await read(api.connect(id))
+        else await catalog.sync(id)
+        settle(id)
+      } catch (e) {
+        settle(id, { error: e.message || tr('无法载入分组') })
+      }
+    }
+    const states = list.map(g => [g, imageGroupState(g, profile, loads[g.groupId])])
+    const ready = states.some(([, state]) => state.state === 'ready')
     return (
       <div className="ag-visual-tools">
-        <section className="ag-tool-set">
+        <section className="ag-tool-set" data-ag-set="previews">
           <header>
             <h3>{tr('聊天内预览')}</h3>
             <button onClick={() => change('skill')}>{tr('管理快捷工作流')}</button>
@@ -356,14 +396,7 @@ export function installTools(ctx, React, api, read, parts) {
             {[
               ['graph', '/diagram', tr('流程、时序与关系图'), 'Mermaid · SVG'],
               ['plot', '/chart', tr('图表、数据与导出'), 'Chart.js · PNG'],
-              [
-                'art',
-                '/image',
-                tr('请求生成图片'),
-                list.some(g => g.linked && !g.paused && g.generation?.length)
-                  ? tr('AG 可用')
-                  : tr('需要生图工具')
-              ]
+              ['art', '/image', tr('请求生成图片'), ready ? tr('AG 可用') : tr('需要可生图的分组')]
             ].map(([icon, id, task, description]) => (
               <li key={id} className="ag-tool-row">
                 <span className="ag-tool-symbol">
@@ -382,70 +415,73 @@ export function installTools(ctx, React, api, read, parts) {
         </section>
         <section className="ag-tool-set" data-ag-set="pictures">
           <header>
-            <h3>{tr('分组与图片模型')}</h3>
-            <button onClick={() => change('mcp')}>{tr('连接 MCP 工具')}</button>
+            <h3>
+              {tr('分组与图片模型')} <small>{list.length}</small>
+            </h3>
           </header>
-          <ul>
-            {list.map(g => {
-              const models = profile.catalogs[g.groupId] ?? []
-              const vision = models.filter(m => m.images).map(m => m.id)
-              const render = g.generation
-              const expired = g.stale
-              const ready = g.linked && !g.paused && !expired && !!models.length && !!render?.length
-              const status = g.paused
-                ? tr('已暂停')
-                : !g.linked
-                  ? render
-                    ? tr('已授权生图 · 未连接')
-                    : tr('未连接')
-                  : expired
-                    ? tr('分组授权已变化，请核对分组和模型。')
-                    : !models.length
-                      ? tr('目录未载入')
-                      : !render
-                        ? tr('未授权生成')
-                        : !render.length
-                          ? tr('无生图模型')
-                          : tr('生成前确认')
-              return (
-                <li key={g.groupId} className="ag-visual-group" data-image-access={ready}>
-                  <div className="ag-tool-title">
-                    <strong title={g.group}>{g.group}</strong>
-                    <small data-state={ready ? 'ready' : 'paused'}>{status}</small>
-                  </div>
-                  {g.linked && !g.paused && !expired && !!models.length && (
-                    <>
-                      <div className="ag-visual-list">
-                        <span>{tr('读图')}</span>
-                        {vision.length > 4 ? (
-                          <details>
-                            <summary>
-                              {vision.length} {tr('个模型')}
-                            </summary>
-                            {vision.join('  ·  ')}
-                          </details>
-                        ) : (
-                          <span>{vision.join('  ·  ') || tr('没有已知支持的模型')}</span>
-                        )}
-                      </div>
-                      {!!render?.length && (
-                        <div className="ag-visual-list">
-                          <span>{tr('生图')}</span>
-                          <span>{render.join('  ·  ')}</span>
-                        </div>
+          {!list.length ? (
+            <p className="ag-tool-empty">{tr('没有已授权的分组。')}</p>
+          ) : (
+            <ul>
+              {states.map(([g, state]) => {
+                const models = profile.catalogs[g.groupId] ?? []
+                const vision = models.filter(m => m.images).map(m => m.id)
+                const render = g.generation
+                const listed = g.linked && !g.paused && !g.stale && !!models.length
+                return (
+                  <li
+                    key={g.groupId}
+                    className="ag-visual-group"
+                    data-image-access={state.state === 'ready'}
+                    data-ag-image-state={state.state}
+                  >
+                    <div className="ag-tool-title">
+                      <strong title={g.group}>{g.group}</strong>
+                      <small data-state={state.tone}>{state.label}</small>
+                      {state.action && (
+                        <button
+                          type="button"
+                          data-ag-action={'image-' + state.action}
+                          disabled={!!loads[g.groupId]?.busy}
+                          onClick={() => void load(g, state.action)}
+                        >
+                          {state.actionLabel}
+                        </button>
                       )}
-                    </>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
+                    </div>
+                    {state.detail && <p>{state.detail}</p>}
+                    {state.error && <p role="alert">{state.error}</p>}
+                    {listed && (
+                      <>
+                        <div className="ag-visual-list">
+                          <span>{tr('读图')}</span>
+                          {vision.length > 4 ? (
+                            <details>
+                              <summary>
+                                {vision.length} {tr('个模型')}
+                              </summary>
+                              {vision.join('  ·  ')}
+                            </details>
+                          ) : (
+                            <span>{vision.join('  ·  ') || tr('没有已知支持的模型')}</span>
+                          )}
+                        </div>
+                        {!!render?.length && (
+                          <div className="ag-visual-list">
+                            <span>{tr('生图')}</span>
+                            <span>{render.join('  ·  ')}</span>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          <p>{tr('读图能力以分组声明为先，缺少声明时参考引擎的同型号记录。')}</p>
         </section>
         <ImageAccess />
-        <p>{tr('读图能力以分组声明为先，缺少声明时参考引擎的同型号记录。')}</p>
-        {list.some(g => g.linked && !g.paused && g.generation?.length === 0) && (
-          <p>{tr('已授权但没有生图模型时，请联系管理员为此分组开放桌面生图模型。')}</p>
-        )}
       </div>
     )
   }
@@ -486,14 +522,19 @@ export function installTools(ctx, React, api, read, parts) {
         alive.current = false
       }
     }, [])
-    const rows = environmentRows(status)
-    const facts = engineRows(status)
+    const { rows, facts, notes: left } = environmentView(status)
     if (!status)
       return (
         <div className="ag-environment" aria-busy={busy}>
           {error ? <p role="alert">{error}</p> : <p role="status">{tr('正在读取环境集成…')}</p>}
           {error && (
-            <button type="button" disabled={busy} onClick={() => run(() => api.environment())}>
+            <button
+              type="button"
+              aria-disabled={busy || undefined}
+              onClick={() => {
+                if (!busy) void run(() => api.environment())
+              }}
+            >
               <Icon name="refresh" />
               {tr('重试')}
             </button>
@@ -562,6 +603,11 @@ export function installTools(ctx, React, api, read, parts) {
               </li>
             ))}
           </ul>
+          {left.map(text => (
+            <p key={text} className="ag-environment-hint" data-ag-hidden={true}>
+              {text}
+            </p>
+          ))}
         </section>
         {status.managed && (
           <p role="note">
@@ -581,6 +627,9 @@ export function installTools(ctx, React, api, read, parts) {
             <header>
               <h3>{tr('当前引擎')}</h3>
             </header>
+            <p className="ag-environment-hint">
+              {tr('本次引擎启动时交给本机工具的环境：只列名称和数量，不显示具体值。')}
+            </p>
             <dl className="ag-environment-facts">
               {facts.map(row => (
                 <div key={row.id} data-trouble={!!row.trouble}>
@@ -621,7 +670,9 @@ export function installTools(ctx, React, api, read, parts) {
     const [error, report] = useState('')
     const [filter, setFilter] = useState('')
     const [source, from] = useState('all')
-    const [selected, choose] = useState([])
+    // Staged skill and quick workflow changes, by row key. Nothing is saved before Apply.
+    const [staged, stage] = useState(() => new Map())
+    const [notice, say] = useState('')
     const [detail, expand] = useState('')
     const [unfolded, showAll] = useState(false)
     const [toolsError, setToolsError] = useState(false)
@@ -648,24 +699,48 @@ export function installTools(ctx, React, api, read, parts) {
         setToolsError(!!sessionId && !result?.ok)
       }
     }
-    async function load(op = 'list', args = {}) {
+    // Sends the requests in order and shows the last answer. A declined link review saved
+    // nothing: the remaining requests are not sent and the staged choices stay for another look.
+    // After a failure part-way, the current list is read again so the page shows what was saved.
+    async function load(requests = [{ op: 'list' }]) {
       const revision = ++current.current
       setBusy(true)
       report('')
+      say('')
       try {
-        const [tools, capabilities] = await Promise.all([
-          read(api.tools({ op, ...args })),
-          read(api.profile())
-        ])
+        let tools,
+          failure,
+          declined = false
+        for (const request of requests) {
+          try {
+            tools = await read(api.tools(request))
+          } catch (e) {
+            failure = e
+            break
+          }
+          if (current.current !== revision) return
+          if (declinedLinks(request, tools)) {
+            declined = true
+            break
+          }
+        }
+        if (failure) {
+          if (!tools) throw failure
+          tools = await read(api.tools({ op: 'poll' }))
+        }
+        const capabilities = await read(api.profile())
         if (current.current !== revision) return
-        if (op !== 'poll') window.dispatchEvent(new Event('ag-tools-changed'))
+        if (requests.some(request => request.op !== 'poll'))
+          window.dispatchEvent(new Event('ag-tools-changed'))
         names = [...(tools.managed ?? []), ...tools.rows.filter(r => r.kind === 'mcp' && r.running)].map(
           row => row.name
         )
         setData(tools)
         setProfile(capabilities)
-        choose([])
-        if (op !== 'list') expand('')
+        if (declined) say(tr('已取消，没有更改。'))
+        else stage(new Map())
+        if (requests.some(request => request.op !== 'list')) expand('')
+        if (failure) report(failure.message || tr('无法读取工具'))
         await Promise.all([sessionSkills(revision), inspect(revision)])
       } catch (e) {
         if (current.current === revision) report(e.message || tr('无法读取工具'))
@@ -759,12 +834,13 @@ export function installTools(ctx, React, api, read, parts) {
         if (currentHost()) setBusy(false)
       }
     }
-    const command = (op, row) => () => load(op, { id: row.id })
+    const command = (op, row) => () => load([{ op, id: row.id }])
     const group = t => {
       select(t)
       from('all')
       setFilter('')
-      choose([])
+      stage(new Map())
+      say('')
       expand('')
       if (panel.current) panel.current.scrollTop = 0
     }
@@ -816,7 +892,7 @@ export function installTools(ctx, React, api, read, parts) {
         (source === 'all' ||
           (source === 'on' ? row.active : source === 'off' ? !row.active : row.source === source.slice(1)))
     )
-    const candidates = filtered.filter(x => !x.active && !x.problem && !x.builtin && !x.native)
+    const requests = tab === 'skill' ? skillRequests(entries, staged) : []
     const sets =
       tab === 'skill'
         ? [
@@ -862,6 +938,9 @@ export function installTools(ctx, React, api, read, parts) {
           ? '/'
           : '') + row.name
       const disabled = row.problem && row.problem !== 'changed'
+      // Skills and quick workflows take one checkbox each; servers keep their own actions.
+      const choice = skillChoice(row)
+      const pending = !!choice?.op && staged.get(choice.key) === choice.op
       return (
         <li
           key={row.id}
@@ -869,51 +948,36 @@ export function installTools(ctx, React, api, read, parts) {
           data-ag-status={row.problem ?? row.status}
           data-ag-origin={origin}
           data-ag-linked={!!row.linked}
+          data-ag-staged={pending || undefined}
           className="ag-tool-entry"
         >
           <div className="ag-tool-row">
-            {skill && !row.builtin && !row.native && !row.active && !disabled ? (
+            {choice ? (
               <input
                 type="checkbox"
-                disabled={busy}
-                checked={selected.includes(row.id)}
-                aria-label={tr('选择') + ' ' + row.name}
-                onChange={event =>
-                  choose(
-                    event.currentTarget.checked ? [...selected, row.id] : selected.filter(x => x !== row.id)
-                  )
-                }
+                disabled={busy || !choice.op}
+                checked={skillChecked(row, staged)}
+                aria-label={title}
+                onChange={() => {
+                  say('')
+                  stage(current => toggleSkill(current, row))
+                }}
               />
             ) : (
               <span className="ag-tool-symbol">
-                <Icon
-                  name={
-                    row.builtin
-                      ? ({
-                          diagram: 'graph',
-                          chart: 'plot',
-                          image: 'art',
-                          brief: 'inbox',
-                          investigate: 'search',
-                          compare: 'compare',
-                          'check-work': 'check',
-                          handoff: 'send'
-                        }[row.name] ?? 'tools')
-                      : skill
-                        ? 'memory'
-                        : row.endpoint?.startsWith('http')
-                          ? 'link'
-                          : 'terminal'
-                  }
-                />
+                <Icon name={skill ? 'memory' : row.endpoint?.startsWith('http') ? 'link' : 'terminal'} />
               </span>
             )}
             <div className="ag-tool-main">
               <div className="ag-tool-title">
                 <strong title={title}>{title}</strong>
                 {!row.builtin && <span title={origin}>{origin}</span>}
-                {((!skill && row.linked && !row.problem) || (row.native && !skill)) && (
-                  <small data-state={row.status}>{message(row.status)}</small>
+                {pending ? (
+                  <small data-state="pending">{tr('待应用')}</small>
+                ) : (
+                  ((!skill && row.linked && !row.problem) || (row.native && !skill)) && (
+                    <small data-state={row.status}>{message(row.status)}</small>
+                  )
                 )}
               </div>
               {!row.native || skill ? (
@@ -928,45 +992,35 @@ export function installTools(ctx, React, api, read, parts) {
                 </button>
               ) : null}
             </div>
-            <div className="ag-tool-actions">
-              {row.builtin ? (
-                <button
-                  role="switch"
-                  aria-checked={row.active}
-                  aria-label={row.name}
-                  disabled={busy}
-                  className="ag-tool-switch"
-                  onClick={command(row.active ? 'mute' : 'unmute', row)}
-                >
-                  <span />
-                </button>
-              ) : row.native ? (
-                !skill && (
+            {!skill && (
+              <div className="ag-tool-actions">
+                {row.native ? (
                   <button disabled={unavailable || restart} onClick={() => connectors()}>
                     {tr('管理')}
                   </button>
-                )
-              ) : (
-                <React.Fragment>
-                  {!skill &&
-                    row.running &&
-                    compact('refresh', tr('重新连接'), command('restart', row), {
-                      'data-ag-action': 'restart'
-                    })}
-                  {row.active && (!row.problem || row.problem !== 'changed') ? (
-                    <button data-ag-action="disable" onClick={command('disable', row)} disabled={busy}>
-                      {tr('停用')}
-                    </button>
-                  ) : !disabled ? (
-                    <button data-ag-action="enable" onClick={command('enable', row)} disabled={busy}>
-                      {row.problem === 'changed' ? tr('重新核对') : row.linked ? tr('启用') : tr('链接')}
-                    </button>
-                  ) : null}
-                  {row.linked &&
-                    compact('unlink', tr('解除链接'), command('unlink', row), { 'data-ag-action': 'unlink' })}
-                </React.Fragment>
-              )}
-            </div>
+                ) : (
+                  <React.Fragment>
+                    {row.running &&
+                      compact('refresh', tr('重新连接'), command('restart', row), {
+                        'data-ag-action': 'restart'
+                      })}
+                    {row.active && (!row.problem || row.problem !== 'changed') ? (
+                      <button data-ag-action="disable" onClick={command('disable', row)} disabled={busy}>
+                        {tr('停用')}
+                      </button>
+                    ) : !disabled ? (
+                      <button data-ag-action="enable" onClick={command('enable', row)} disabled={busy}>
+                        {row.problem === 'changed' ? tr('重新核对') : row.linked ? tr('启用') : tr('链接')}
+                      </button>
+                    ) : null}
+                    {row.linked &&
+                      compact('unlink', tr('解除链接'), command('unlink', row), {
+                        'data-ag-action': 'unlink'
+                      })}
+                  </React.Fragment>
+                )}
+              </div>
+            )}
           </div>
           {open && (
             <div className="ag-tool-expanded">
@@ -983,12 +1037,35 @@ export function installTools(ctx, React, api, read, parts) {
               )}
               {row.problem && !skill && <p>{tr('请检查原配置，或在连接器中按支持的方式添加服务。')}</p>}
               {row.problem === 'changed' && row.endpoint && <p>{row.endpoint}</p>}
+              {skill && row.linked && (
+                <div className="ag-tool-controls">
+                  <button data-ag-action="unlink" disabled={busy} onClick={command('unlink', row)}>
+                    <Icon name="unlink" />
+                    {tr('解除链接')}
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </li>
       )
     }
     const custom = data?.roots?.filter(root => root.kind === tab) ?? []
+    const location = r => (
+      <div key={r.id} className="ag-tool-location">
+        <span>
+          {r.label} · {r.count ? tr('已发现') + ' ' + r.count : tr('未找到兼容项')}
+        </span>
+        <button
+          disabled={busy}
+          title={tr('移除目录或文件后已链接的项目仍保留。')}
+          onClick={command('removeRoot', r)}
+        >
+          {tr('停止发现')}
+        </button>
+      </div>
+    )
+    const changes = requests.reduce((n, request) => n + (request.ids?.length ?? 1), 0)
     const openConnectors = client?.enabled ? tr('管理连接器') : tr('启用并打开连接器')
     return (
       <div ref={panel} className="ag-settings ag-tools" aria-busy={busy}>
@@ -1099,20 +1176,10 @@ export function installTools(ctx, React, api, read, parts) {
                   value={filter}
                   placeholder={tab === 'skill' ? tr('搜索技能') : tr('搜索')}
                   aria-label={tr('搜索工具')}
-                  onChange={e => {
-                    setFilter(e.target.value)
-                    choose([])
-                  }}
+                  onChange={e => setFilter(e.target.value)}
                 />
               </label>
-              <select
-                value={source}
-                aria-label={tr('筛选工具')}
-                onChange={e => {
-                  from(e.target.value)
-                  choose([])
-                }}
-              >
+              <select value={source} aria-label={tr('筛选工具')} onChange={e => from(e.target.value)}>
                 <option value="all">{tr('全部')}</option>
                 <option value="on">{tr('已启用')}</option>
                 <option value="off">{tr('未启用')}</option>
@@ -1122,58 +1189,59 @@ export function installTools(ctx, React, api, read, parts) {
                   </option>
                 ))}
               </select>
-              <button disabled={busy} data-ag-add={tab} onClick={() => load('addRoot', { kind: tab })}>
-                <Icon name="add" />
-                {tab === 'skill' ? tr('链接目录') : tr('配置文件')}
-              </button>
               {tab === 'mcp' && (
-                <button
-                  className="ag-primary"
-                  disabled={unavailable || restart}
-                  data-ag-open="mcp"
-                  title={openConnectors}
-                  onClick={() => connectors(null, 'new')}
-                >
-                  <Icon name="external" />
-                  {tr('添加服务器')}
-                </button>
+                <React.Fragment>
+                  <button
+                    disabled={busy}
+                    data-ag-add="mcp"
+                    onClick={() => load([{ op: 'addRoot', kind: 'mcp' }])}
+                  >
+                    <Icon name="add" />
+                    {tr('配置文件')}
+                  </button>
+                  <button
+                    className="ag-primary"
+                    disabled={unavailable || restart}
+                    data-ag-open="mcp"
+                    title={openConnectors}
+                    onClick={() => connectors(null, 'new')}
+                  >
+                    <Icon name="external" />
+                    {tr('添加服务器')}
+                  </button>
+                </React.Fragment>
               )}
             </div>
-            {custom.map(r => (
-              <div key={r.id} className="ag-tool-location">
-                <span>
-                  {r.label} · {r.count ? tr('已发现') + ' ' + r.count : tr('未找到兼容项')}
-                </span>
-                <button
-                  disabled={busy}
-                  title={tr('移除目录或文件后已链接的项目仍保留。')}
-                  onClick={command('removeRoot', r)}
-                >
-                  {tr('停止发现')}
-                </button>
-              </div>
-            ))}
+            {tab === 'mcp' && custom.map(location)}
             {tab === 'skill' && toolsError && (
               <p role="status">{tr('会话技能暂不可用，打开会话后可刷新。')}</p>
             )}
-            {tab === 'skill' && selected.length > 0 && (
-              <div className="ag-tool-selection">
-                <span>
-                  {tr('已选')} {selected.length}
+            {tab === 'skill' && changes > 0 && (
+              <div className="ag-tool-selection" data-ag-staged-changes={changes}>
+                <span role="status">
+                  {tr('待应用的更改')} · {changes}
                 </span>
-                <button disabled={busy} onClick={() => choose([])}>
+                <button disabled={busy} data-ag-cancel onClick={() => stage(new Map())}>
                   {tr('取消')}
                 </button>
                 <button
                   className="ag-primary"
-                  data-ag-link-selected
-                  disabled={busy}
-                  onClick={() => load('enable', { ids: selected })}
+                  data-ag-apply
+                  disabled={busy || tooManyLinks(requests)}
+                  onClick={() => load(requests)}
                 >
-                  {tr('链接所选')}
+                  {tr('应用')}
                 </button>
+                {tooManyLinks(requests) ? (
+                  <p role="alert">{tr('一次最多链接 256 项。')}</p>
+                ) : (
+                  requests.some(request => request.op === 'enable') && (
+                    <p>{tr('链接或重新启用技能前，AG 会请你确认。')}</p>
+                  )
+                )}
               </div>
             )}
+            {tab === 'skill' && notice && <p role="status">{notice}</p>}
             {!data && busy ? (
               <p role="status">{tr('正在查找工具…')}</p>
             ) : !filtered.length ? (
@@ -1195,15 +1263,6 @@ export function installTools(ctx, React, api, read, parts) {
                     <h3>
                       {label} <small>{items.length}</small>
                     </h3>
-                    {key === 'sources' &&
-                      tab === 'skill' &&
-                      candidates.length > 1 &&
-                      candidates.length <= 256 &&
-                      (!short || unfolded) && (
-                        <button disabled={busy} onClick={() => choose(candidates.map(row => row.id))}>
-                          {tr('选择可链接项')}
-                        </button>
-                      )}
                   </header>
                   <ul>{(short && !unfolded ? items.slice(0, 4) : items).map(render)}</ul>
                   {short && (
@@ -1218,6 +1277,23 @@ export function installTools(ctx, React, api, read, parts) {
                 </section>
               )
             })}
+            {tab === 'skill' && (
+              <section className="ag-tool-set" data-ag-set="folders">
+                <header>
+                  <h3>{tr('技能目录')}</h3>
+                  <button
+                    disabled={busy}
+                    data-ag-add="skill"
+                    onClick={() => load([{ op: 'addRoot', kind: 'skill' }])}
+                  >
+                    <Icon name="add" />
+                    {tr('添加目录')}
+                  </button>
+                </header>
+                <p>{tr('AG 在常用位置和你添加的目录中查找技能。添加目录不会启用其中的技能。')}</p>
+                {custom.map(location)}
+              </section>
+            )}
           </React.Fragment>
         ) : (
           <section className="ag-tool-set" data-ag-set="apps">

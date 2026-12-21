@@ -2,7 +2,7 @@
 // sizes and in both themes. It only opens settings, menus and panels; it never
 // installs, submits, saves a setting other than the theme, or contacts a service.
 // A surface that cannot be reached is recorded with its reason, not substituted.
-import { writeFile } from 'node:fs/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
 export const viSizes = Object.freeze([
@@ -151,7 +151,6 @@ export async function viScreens({ app, tab, product, capture, output }) {
     if (!(await clickLabel(names))) throw Error('No settings section ' + names[0])
     await pause(520)
   }
-  let skillsMixed = false
   const toolTab = id => async () => {
     await section(['Tools', '工具'])()
     await until(() => !!document.querySelector('.ag-tools'), null, 'Tools settings')
@@ -168,20 +167,43 @@ export async function viScreens({ app, tab, product, capture, output }) {
       null,
       'Tools load'
     )
-    if (id === 'skill' && !skillsMixed) {
-      const hasEnabled = await view(() =>
-        [...document.querySelectorAll('.ag-tools .ag-tool-switch[aria-checked="true"]')].some(inView)
-      )
-      if (!hasEnabled) throw Error('No enabled skill toggle for mixed-state fixture')
-      await clickCss('.ag-tools .ag-tool-switch[aria-checked="true"]')
-      await until(
-        () => [...document.querySelectorAll('.ag-tools .ag-tool-switch[aria-checked="false"]')].some(inView),
-        null,
-        'Mixed skill toggle'
-      )
-      skillsMixed = true
-    }
+    if (id === 'skill') await stageSkill()
     await pause(520)
+  }
+
+  // A2 (settings tools): the Skills tab shows linked, quick-workflow and discovered skills with one
+  // checkbox each, and a change is only staged until Apply. Seed a few discovered skills in the
+  // disposable lab profile's home before the first Tools open, then stage (never apply) one change
+  // per capture, a discovered skill when one is on screen, so the Apply/Cancel bar is visible.
+  const home = await app.evaluate(() => process.env.USERPROFILE || process.env.HOME)
+  if (!home || !/[\\/]\.tmp-native[\\/]/.test(home))
+    throw Error('Refusing to seed skills outside the lab profile')
+  for (const [name, description] of [
+    ['release-notes', 'Draft release notes from merged changes'],
+    ['table-summary', 'Summarise one CSV table with counts and caveats'],
+    ['meeting-minutes', 'Turn a transcript into minutes and actions'],
+    ['translation-check', 'Compare a translation with its source text'],
+    ['diagram-style', 'Apply the house style to a Mermaid diagram'],
+    ['citation-check', 'Check citations against a reference list']
+  ]) {
+    const folder = join(home, '.agents', 'skills', name)
+    await mkdir(folder, { recursive: true })
+    await writeFile(
+      join(folder, 'SKILL.md'),
+      '---\nname: ' + name + '\ndescription: ' + description + '\n---\n\nLab fixture.\n'
+    )
+  }
+  async function stageSkill() {
+    const found = '.ag-tools [data-ag-set="sources"] input[type=checkbox]:enabled:not(:checked)'
+    const quick = '.ag-tools [data-ag-set="ag"] input[type=checkbox]:checked'
+    const box = (await visible(found)) ? found : quick
+    if (!(await visible(box))) throw Error('No skill checkbox to stage')
+    await clickCss(box)
+    await until(
+      () => !!document.querySelector('.ag-tools .ag-tool-selection [data-ag-apply]'),
+      null,
+      'Staged change'
+    )
   }
 
   const surfaces = [
