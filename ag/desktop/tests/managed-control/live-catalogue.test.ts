@@ -16,7 +16,7 @@ import { projectEmployeeCatalog } from '../../src/main/managed/catalogue.ts'
 import { acceptsAction } from '../../src/managed-desktop.ts'
 import { device, enrolAndSignIn, settle, world } from './sim/composed-rig.ts'
 
-const model = 'fixture-chat-alias'
+const model = 'claude-sonnet-5-5' // on the Desktop shortlist (src/model-options.ts)
 const picture = { model: 'fixture-image-alias', size: '1024x1024', prompt: 'synthetic' } as const
 const hidden = { status: 'hidden', currency: 'USD', rates: [] }
 const chat = {
@@ -56,6 +56,7 @@ async function setup(
   store?: ConstructorParameters<typeof ManagedDesktop>[0]['store']
 ) {
   const w = world()
+  w.server.chatModels = [model]
   w.clock.wall = Date.now() - 10_000 // Pairing advances the simulated wall by ten seconds.
   const d = device(w, 'desktop')
   d.controller.dispose()
@@ -842,12 +843,12 @@ for (const phase of ['challenge', 'response'] as const) {
       }
       const stream = createManagedStream(
         { controller: app.lifecycle, signal: route.signal, revalidate() {} },
-        { ...choices, binding },
+        { ...choices, chat: [{ ...choices.chat[0]!, id: model }], binding },
         selected => (selected === model && reviewed() ? reviewed : undefined)
       )
       const gate = w.net.hold(phase === 'challenge' ? 'challenge' : 'gateway', 'response')
       const sink = new Sink()
-      const pending = stream.chat(json(request), sink.response)
+      const pending = stream.chat(json({ ...request, model }), sink.response)
       await settle()
       assert.equal(w.net.log.at(-1)?.op, phase === 'challenge' ? 'challenge' : 'gateway')
       assert.equal(sent, phase === 'challenge' ? 0 : 1)
@@ -856,7 +857,7 @@ for (const phase of ['challenge', 'response'] as const) {
       gate.release()
       assert.equal((await pending).ok, phase === 'response')
       if (phase === 'response') assert.match(sink.text, /hey/)
-      assert.equal((await stream.chat(json(request), new Sink().response)).ok, false)
+      assert.equal((await stream.chat(json({ ...request, model }), new Sink().response)).ok, false)
       assert.equal(sent, phase === 'challenge' ? 0 : 1)
     }
   )

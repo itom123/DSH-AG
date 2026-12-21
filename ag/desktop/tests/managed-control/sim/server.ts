@@ -139,6 +139,8 @@ export class FakeServer {
   readonly gatewayCalls: { path: string; deviceId: string; employeeId: string }[] = []
   capabilities: unknown
   capabilitiesStatus = 200
+  /** Device catalogue chat IDs (GET /device/models). */
+  chatModels: string[] = ['fixture-chat-alias']
   accessLifetimeMs = 10 * 60_000
   refreshLifetimeMs = 30 * 24 * 60 * 60_000
   requestLifetimeMs = 5 * 60_000
@@ -812,7 +814,7 @@ export class FakeServer {
     return json(200, {
       group_id: this.groupId,
       source: 'authenticated_group_catalogue',
-      chat_models: ['fixture-chat-alias'],
+      chat_models: [...this.chatModels],
       image_models: employee.images ? ['fixture-image-alias'] : [],
       max_reasoning_effort: '',
       observed_at: iso(this.clock.now()),
