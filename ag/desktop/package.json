@@ -3,7 +3,7 @@
   "productName": "AG Desktop",
   "displayName": "AG_>",
   "private": true,
-  "version": "0.8.2",
+  "version": "0.9.0",
   "description": "AG_> for Windows x64 and Mac with Apple silicon",
   "type": "module",
   "main": "dist/main/index.mjs",

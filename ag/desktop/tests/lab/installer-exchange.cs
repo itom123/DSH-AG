@@ -46,10 +46,10 @@ class ExchangeFixture : Registration {
     string work=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"case"+(++samples));
     Check(!Directory.Exists(work));
     var catalog=new Catalog(employee);
-    var current=new Release("0.8.2") { Uninstaller=Digest("recovery") };
+    var current=new Release("0.9.0") { Uninstaller=Digest("recovery") };
     bool recoveryOnly=type=="recovery",same=type=="same" || recoveryOnly,legacy=type=="legacy";
     if(recoveryOnly)catalog.Folders.AddRange(new[]{"new",@"new\folder","resources"});
-    var old=new Release(same?"0.8.2":legacy?"0.7.1":"0.8.0"){Uninstaller=Digest(type=="same"?"recovery":"old recovery")};
+    var old=new Release(same?"0.9.0":legacy?"0.7.1":"0.8.0"){Uninstaller=Digest(type=="same"?"recovery":"old recovery")};
     catalog.Releases.Add(current);catalog.Releases.Add(old);
     var registration=new ExchangeFixture {version=type=="residue"?null:old.Version,fault=fault};
     var engine=new Exchange(catalog,work,registration);
@@ -252,7 +252,7 @@ class ExchangeFixture : Registration {
   static void Run(string[] args) {
     if(args.Length==1 && args[0]=="catalog") {
       var c=Catalog.Read(); var r=c.Releases[c.Releases.Count-1];
-      Check(c.Current.Version=="0.8.2" && r.Version=="0.8.0" && r.Files.Count==24218);
+      Check(c.Current.Version=="0.9.0" && r.Version=="0.8.0" && r.Files.Count==24218);
       Check(r.Files[Catalog.Asar]==(c.Employee?"082c5eb01bd01b162f57d7bf2cb8af998dbd27317ce0b0fa76c4326ca3cac5d5":"1a0836c9ce4b10a641fc894ab8d9537aadeaa77ae4de5839ba330c3d4a6f42b7"));
       Console.WriteLine("PASS catalog "+c.Edition+" releases "+c.Releases.Count+" predecessor "+r.Files.Count+" "+r.Uninstaller); return;
     }
