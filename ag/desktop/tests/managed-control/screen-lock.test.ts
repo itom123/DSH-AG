@@ -53,7 +53,7 @@ function desk(t: TestContext, w: World = world(), store = new MemoryStore()) {
     assert.equal(read().status.phase, 'active')
   }
   const outage = async () => {
-    w.server.forceNext('quota', 404, {})
+    w.server.forceNext(app.lifecycle.deviceKeys ? 'allowance' : 'quota', 404, {})
     await app.action(read().generation, 'refreshQuota')
     assert.equal(read().status.phase, 'unavailable')
     assert.ok(store.record?.session && !app.lifecycle.binding())
