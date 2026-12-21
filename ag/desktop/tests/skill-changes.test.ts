@@ -158,6 +158,15 @@ test('a declined review is recognised and an oversized batch is held back', () =
     false
   )
   assert.equal(declinedLinks({ op: 'disable', id: id(1) }, { rows }), false)
+  // Declining the review of a changed source leaves its earlier link on, still unreviewed.
+  assert.equal(declinedLinks({ op: 'enable', ids: [id(3)] }, { rows }), true)
+  assert.equal(
+    declinedLinks(
+      { op: 'enable', ids: [id(3)] },
+      { rows: rows.map(r => (r.id === id(3) ? { ...r, problem: undefined } : r)) }
+    ),
+    false
+  )
   const many = Array.from({ length: 257 }, (_, n) => id(100 + n))
   assert.equal(tooManyLinks([{ op: 'enable', ids: many }]), true)
   assert.equal(tooManyLinks([{ op: 'enable', ids: many.slice(1) }]), false)

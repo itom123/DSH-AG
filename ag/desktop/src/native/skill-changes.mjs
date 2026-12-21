@@ -55,6 +55,8 @@ export function skillRequests(rows, staged) {
 // More links than one review accepts. The main process refuses such a batch.
 export const tooManyLinks = requests => requests.some(r => r.op === 'enable' && r.ids.length > maxLinks)
 
-// A declined or cancelled review saves nothing, so none of the requested skills is on afterwards.
+// A declined or cancelled review saves nothing: none of the requested skills is on and reviewed
+// afterwards. A changed source keeps its earlier link switched on until it is reviewed again.
 export const declinedLinks = (request, tools) =>
-  !!request.ids && !request.ids.some(id => tools.rows.some(row => row.id === id && row.active))
+  !!request.ids &&
+  !request.ids.some(id => tools.rows.some(row => row.id === id && row.active && row.problem !== 'changed'))
