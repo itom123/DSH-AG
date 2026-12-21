@@ -91,12 +91,12 @@ def presentation_files(left, right, features):
     ]
     # Independently pin every ordered (name, stock, rendering) triple. See parity/README.md.
     rows = [(p["name"], p["sourceSHA256"], p["sha256"]) for p in left]
-    assert rows_hash(rows) == "d5e60803bfa11d3b75a82d36ccad248b575145d4c735bd97bc99555dfd5e0893", "UI receipts"
+    assert rows_hash(rows) == "1d1fb3b87527d48e3b6b1071d55799c3da4b927cedb9dd2de5ad8cc4e1e35fe3", "UI receipts"
     prefix = "runtime/node_modules/@deepseek-ai/"
     files = {
         prefix + "dsh-mcp-client/lib/index.js": "fd893a801fa12fb2db69a672aa0d8fc4cfdc0dbe5e0ba767bc222910b1cfbaa9",
         prefix + "dsh-session-auto-resume/lib/index.js": "767e93d8fd74a0ed80483187fcdfd526892bbb75a952e4d1ef27e93b9145a5a1",
-        prefix + "dsh-api-session-controller/lib/index.js": "2cf80b22d4afe4fbae778a63f642f7da4af6efa5453ba2337a45f0c0e5443330",
+        prefix + "dsh-api-session-controller/lib/index.js": "efaa81e766f181dbeeca5e1d4ecc71b442f606f34936da2e11eef1cd088e9491",
         prefix + "dsh-experimental-speech-to-text/lib/index.js": "a5a26c6a8c40298a4bfae922a54e75a6316aab6e62abf6ec463fabb56dabc7f2",
         prefix + "dsh-command-goal/lib/index.js": "54dc9af6940f64c59545b1208f9d0cb1f2b4e98d82b0642ea71c9e99c969c310",
         prefix + "dsh-client-ui-reference/lib/client.js": "f708a14cb6fb5b6d857fe6a8012e385b36d25f186ac221a92f7892565b3563b9",
@@ -206,7 +206,7 @@ def check_features(features):
     # All 88 staged package texts and 16 unchanged inputs. Presets are
     # independent profile receipts and must never displace a native key.
     packages = sorted((k, v) for k, v in features.items() if k not in native)
-    assert rows_hash(packages) == "7a1cd6986b8a4ce7158d2b1b80a58aa780dd1494afa1da739e29f1dd7e52788b", "package features"
+    assert rows_hash(packages) == "b9ec079a97a5ded9d4f8345190ad5647b687f5b61cb5bf0bfe3398726e701f93", "package features"
     for name in sorted(native):
         check("Windows/AG Desktop/resources/runtime/" + name, features[name])
 
@@ -296,7 +296,7 @@ def check_scope(common, apple_voice):
     shared = {path.removeprefix("runtime/"): sha for path, sha in common.items()}
     assert len(shared) == 84 and len(apple_voice) == 24 and shared.keys().isdisjoint(apple_voice)
     packages = sorted({**shared, **apple_voice}.items())
-    assert rows_hash(packages) == "750c6cb7f508e178a6bec3a9ef506d8d66bd5eebff96c396b5c207d03297673c", "macOS package features"
+    assert rows_hash(packages) == "22250bac6082a6a044cb37f1a79106f9179769ebd572b1ad55d794b9accfefed", "macOS package features"
 
 
 win = data("evidence/native/suite.json")

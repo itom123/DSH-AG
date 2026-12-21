@@ -131,7 +131,7 @@ const CLIENT_RECEIPTS = [
     // restore the same admission ledger, including after navigation (workbench-ui.mjs realmLedger).
     pkg: 'dsh-client-ui-commands',
     stock: '9ec3e252edff9dd2555b740c69997752576389297683b40db33739f1e00c4e95',
-    ag: 'b2ee11f0b5188af28b8b6c2fc2975fb0f83fe8ea7b02f57b65add725a60cb2cb',
+    ag: 'e90983f026a639b4ca1bb3c19f879980e17e09227aff3e3b1e3ccb35f8b66f09',
     has: [
       'const agStar=(function useFavouriteControl(react, item)',
       "'aria-keyshortcuts': 'Alt+Shift+F'", "'aria-pressed': item.starred",
@@ -329,7 +329,7 @@ const CLIENT_RECEIPTS = [
   {
     pkg: 'dsh-client-ui-model-selection',
     stock: 'c1a3808afce300a8829210d0e5fd0c29d56bee7febd2c5022bbbd36e9982668b',
-    ag: '96fbfdbc661e8cc1d3a67d282381e559571963016110a06b39c9267f05b419c0',
+    ag: '1d3c12cb21fad2d1423c62ad5f3d7d85d211c993c878f66a0f6385bd4df0869f',
     has: [
       "agQuote&&(0,react_jsx_runtime.jsx)(ModelRate,{react,children:(0,react_jsx_runtime.jsx)(\"div\",{role:\"note\",className:\"ag-model-quote\",\"aria-keyshortcuts\":\"PageUp PageDown\",title:agQuote,children:agQuote})},JSON.stringify([agActive.provider,agActive.model,agQuote]))",
       'const agStar=(function useFavouriteControl(react, item)',
@@ -369,10 +369,10 @@ const CLIENT_RECEIPTS = [
       'select(selection,agView.profile,state.current?.provider===selection.provider&&state.current.model===selection.model).then(settleSelection)',
       'const result=await selectRemembered(directory,selection,fresh?.result);',
       'if (!outcome?.ok || directory.disposed || generation !== directory.generation) return outcome',
-      'state.current?.provider !== selection.provider || state.current.model !== selection.model ||',
-      'state.current.reasoningEffort !== selection.reasoningEffort) return false',
+      'state.current?.provider !== selection.provider ||\n      state.current.model !== selection.model ||',
+      'state.current.reasoningEffort !== selection.reasoningEffort\n    )\n      return false',
       'if (!commit()) unsubscribe = directory.store.subscribe(commit)',
-      'group, model: row.id, sequence: profile.catalogSequence,',
+      'group,\n        model: row.id,\n        sequence: profile.catalogSequence,',
       'useModelDeadline(react,open?groups.map(g=>g.agGroup?.validUntil):[]);',
       'if(!row||directory.getSnapshot()!==state)return deny(modelWarning());',
       'agView.confirm(row.agGroup,selection.model,()=>directory.getSnapshot()===state?apply():deny(modelWarning()),deny)',
@@ -403,7 +403,7 @@ const CLIENT_RECEIPTS = [
     // Continue gate and 15 s receipt bound. Keep the #9 meter, panel, usage bar and Stop glyphs.
     pkg: 'dsh-client-ui-conversation',
     stock: '6bc8a50d7032c42eca5ba2b16b73777a5cf3624fb1586ee1b98f0df95b623d53',
-    ag: '6010e47a2e07ded96ad46f5bf3e041972a2dd0d4ff798c289406663f1e61a0b3',
+    ag: '0b6b2e603539ce227ec9be5f2c514f57bbf299be28a5d1896f97e3cae0e32d3b',
     // Keep the native claim path and first snapshot. Neither cancellation nor a plain
     // submit should touch a second copy of the recovered command in the writer.
     retained: [
@@ -421,9 +421,9 @@ const CLIENT_RECEIPTS = [
       'if (verify) route = await verify()',
       'route?.()\n    ownership?.agCheck?.()',
       'const reply = await (api.employee ? api.verifyModels() : api.verifyModels(group))',
-      "state?.status !== 'ready' || state.pending || !state.routable",
-      'state.current.reasoningEffort !== current.reasoningEffort) deny()',
-      'if (!scope?.linked || scope.paused || scope.stale || scope.needsVerification || !row ||',
+      "state?.status !== 'ready' ||\n      state.pending ||\n      !state.routable",
+      'state.current.reasoningEffort !== current.reasoningEffort\n    )\n      deny()',
+      'if (\n    !scope?.linked ||\n    scope.paused ||\n    scope.stale ||\n    scope.needsVerification ||\n    !row ||',
       ')(globalThis.__AG_PRODUCT__,this.ctx.get("modelDirectories")?.directoryFor(session.sessionId),signal))',
       'const owner = ledger?.promptFailures?.get(error)',
       'owner?.id === sessionId',
@@ -805,7 +805,7 @@ const CLIENT_RECEIPTS = [
     // Image retry, and aria-current for the selected approval glyph in menus.
     pkg: 'dsh-client-ui-primitives',
     stock: '61ee51dd5af12681961a3c2f7ad7d98596b721c663afb6682c0c3cb281213d2b',
-    ag: '045311720a3dac870b9877331586af7617b58bc88b0d6b89ea5cf7c77c9efa8e',
+    ag: '33e6028ac0b8275f038cf8c4c0e73500505da545c12024e602b172c99bd9eaf5',
     has: [
       'ag-image-retry', 'selected&&icon?.props?.["data-ag-approval"]?true:void 0',
       'function bindImageViewport(node, surface, width, height, changed)',
@@ -849,7 +849,7 @@ const CLIENT_RECEIPTS = [
     // native drag and pan handlers, context menu and non-image zoom behavior.
     pkg: 'dsh-client-ui-sidebar-documentpreview',
     stock: '9ff4c98aa0aa44308374e8ea2e8b300122871f105dd07c19b050b1d853673868',
-    ag: 'cc492e4fb123d19d53d96e3c0a45d9576003ce563f261159df24bd1be8ae2b61',
+    ag: 'b6c88285609930417206a98d09acfeac93d2d4b814c5f60f019e81ca22fea28d',
     retained: [
       'new File([data]', 'fileDrag,...contextMenuProps,resourceAddress', 'original:file',
       'URL.createObjectURL(file)', 'function bindImagePan(', 'fitWidthZoom(viewportWidth,props.intrinsicWidth,props.horizontalInset)'
@@ -1245,12 +1245,12 @@ export function defaultPolicy(target, { sibling = true } = {}) {
     id: 'host:dsh-api-session-controller', group: 'host', verify: 'markers',
     path: NS + 'dsh-api-session-controller/lib/index.js',
     stockSha: 'b01d403a8519fe3f1b18fd7f4a1733b345c0465582776f594d8d13b3b0310c28',
-    agSha: '2cf80b22d4afe4fbae778a63f642f7da4af6efa5453ba2337a45f0c0e5443330',
+    agSha: 'efaa81e766f181dbeeca5e1d4ecc71b442f606f34936da2e11eef1cd088e9491',
     has: [
       'import { mkdir, realpath, stat } from "node:fs/promises";',
       'async function agProjectDirectory(cwd, registered) {',
       "if (registered || error?.code !== 'ENOENT') throw error",
-      "if (!info.isDirectory()) throw Object.assign(new Error('ENOTDIR: expected a project directory')",
+      "if (!info.isDirectory())\n    throw Object.assign(new Error('ENOTDIR: expected a project directory')",
       "if (registered && (await realpath(cwd)) !== cwd) throw new Error('Registered project directory changed')",
       'created = await this.agents.createSession({\n\t\t\t\tregistered: workspace !== void 0,',
       'async claim(sessionId, request) {\n\t\tif (request.registered) await agProjectDirectory(request.cwd, true);',
@@ -2346,7 +2346,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
     policy.unmodified.push({ id: 'native-stock:' + m.id, path: m.path, sha: m.stockSha })
   policy.mods = policy.mods.filter(m => !nativeStock.has(m.id))
   const changedClient = id => policy.mods.find(m => m.id === 'client:' + id)
-  changedClient('dsh-client-ui-chat').agSha = '868705370ac2baa16e237545a46eab471e2681f78311b86dac837103bc52dc5c'
+  changedClient('dsh-client-ui-chat').agSha = '535ed28da41a695134c5db1852a52009ab7ef32dab3a670a29d7a5f4713d148c'
   Object.assign(changedClient('dsh-client-ui-plugin-manager'), {
     agSha: 'eb8112a329754d1f01385fe81b0a3b9d10b1f4abb09a4e4ece455776ab6a0482',
     has: ['openWebSearch:()=>{if(!ctx.slots.entries("plugins.item").some(item=>item.options.id==="web-search"))return false;',
@@ -2357,9 +2357,9 @@ export function defaultPolicy(target, { sibling = true } = {}) {
       'this.ctx.remote.pluginManager.waitForInstall(request.requestId)']
   })
   Object.assign(changedClient('dsh-client-ui-settings-general'), {
-    agSha: 'c088981b427fc4e0bcc7d74c4cbe9c41553f16846a640a11849acf6b41601b4b',
+    agSha: 'dd0ad5de1f69c211ba3235a7e7f0650a946f456f2570c40c4a80f90afc442cdb',
     has: ['function releaseText(', 'function AGUpdateRow(', 'globalThis.__AG_PRODUCT__?.updates',
-      'api.watch(value =>', 'api.read().then(', 'Upgrade AG_>', 'const carrier=void 0;',
+      'api.watch(value =>', 'api\n      .read()\n      .then(', 'Upgrade AG_>', 'const carrier=void 0;',
       'e.options.id===\"deepseek-chat-import\"', 'Importing creates sessions in the selected workspace.'],
     gone: ['const UNLOCK_CLICKS_REQUIRED=5;', 'const version=`0.3.0-rc.4`;',
       'const carrier=globalThis.dshDesktop;', 'from:serviceFrom,to:serviceTo', 'from:pageFrom,to:pageTo']
