@@ -2223,6 +2223,24 @@ html.dark {
 :root body .ag-glitch-text[data-phase='slice'] .ag-glitch-text-face:not(#ag) { transform: translateX(2px); text-shadow: -2px 0 var(--ag-zone-money), 2px 0 var(--ag-zone-connect) !important; }
 :root body .ag-glitch-text[data-phase='slice-back'] .ag-glitch-text-face:not(#ag) { transform: translateX(-2px); text-shadow: 2px 0 var(--ag-zone-money), -2px 0 var(--ag-zone-connect) !important; }
 :root body .ag-glitch-text[data-phase='ascii'] .ag-glitch-text-face:not(#ag) { font-family: var(--ag-font-mono); }
+@media (forced-colors: active) {
+  .ag-mark .ag-mark-ghost-a,
+  .ag-mark .ag-mark-ghost-b,
+  .ag-mark .ag-mark-sign,
+  .ag-mark .ag-mark-scan {
+    display: none;
+  }
+  .ag-mark .ag-mark-glyph[data-outline],
+  .ag-mark .ag-mark-glyph {
+    fill: currentColor;
+    stroke: none;
+    transform: none;
+  }
+  .ag-glitch-text-face {
+    transform: none !important;
+    text-shadow: none !important;
+  }
+}
 
 /* ===================================================================== Auth: terminal and paper
    components/layout/AuthLayout.vue (owner, 6 December 2026). The terminal is one fixed dark surface in both themes;
