@@ -2147,7 +2147,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         'voice-assets.mjs': '83df85b3e74c9fb3bdcd53e4c2358f5cb23b875a46369c098b21733e05decc07',
         'voice-copy.mjs': 'fb0585e179b79cca2d970974832503fd940c9c03d9ae9b3270adfa4e71462f9c',
         'media-choice.mjs': 'cd8e5ada72f9fc733de3ca7be255f87d39cf20797c11140de79eef41d52a63e7',
-        '../src/en.json': 'a855e6adf0af0ce2d5e80a0ec6f9eac15c8623d863ed04663025d279c0e57e48',
+        '../src/en.json': '448f496cec047a1448343db156c630cfe2f77d4df60179c36fa29b581f6009cd',
         // The composer budget and Host output cap use the same limit.
         '../src/capabilities.ts': 'dbbf8281ab2803c6ccf14db2d537c306cac6b83c998f4791d7f75469dd16a6a0',
         '../runtime/presets.mjs': '4b70f8f939c6b1466f707831ba9ceae23b8f8cae145097ae321c7fc581ca8dc7',
@@ -2181,7 +2181,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         '../src/native/instructions.mjs': '8cd4f5e955b44a0baa2ad09a85765f18d2fac3c9a6ca24f13528ba5c70cc1c9a',
         '../src/native/recovery.mjs': '4c13a13b499b5ce0c4d83ad4cb01de53c689619c8ebccec1c71320e20edfdd74',
         '../src/native/recovery.jsx': '694588851e086dbcf6d7234dbf71a09a2bba27da6e98ca78cb08c24383474053',
-        '../src/native/context.jsx': '14faf8e4e59365bed579b7d94ce5b52b99dfe0c46aad76eda35051f5d1d2d5cb',
+        '../src/native/context.jsx': 'cb589040949522ffd9b14cecbfdf25fe1913f4fa0d6f5803388929e6fd124528',
         '../src/native/library.jsx': '9b60b0b7861082051ce38154b80b8f640a95c1a4153f1d91a7115209fdd98756',
         '../src/main/harness.ts': 'ab2d0005d8fedc0d7c2cfdb29a9fda5104b2cfeb9529ccb5eabc0c6cf06d8aad',
         '../src/main/native-services.mjs': '744b23ee1b4b1d1a820074095d137d53b2c227491c13a91347aa41035f088972',
