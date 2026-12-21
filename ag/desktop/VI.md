@@ -17,7 +17,7 @@ The loopback origin puts the review entry in lab mode, so the driver opens the w
 From `ag/desktop`, after installing dependencies (including the Electron binary, `node node_modules/electron/install.js`, which the `ignore-scripts` install skips) and running `pnpm run build`:
 
 ```sh
-node tests/lab/vi-dev.mjs --out "E:/AG Development/design/evidence/vi-dev-after-<shortsha>"
+node tests/lab/vi-dev.mjs --out "<evidence-dir>/vi-dev-after-<shortsha>"
 ```
 
 The output directory must be new or empty. Add `--chinese` to keep the Chinese interface. The output is development evidence only: `test-native`, `test-mac`, `screen-preflight`, `qa-screens`, cross-screen comparison and customer receipt validation refuse the dev environment or dev-tier receipts (`scripts/evidence-tier.mjs`). The packaged evidence path remains pinned to `build.json`, `AG_SHIPPED`, exact staged runtime bytes and the reviewed Electron shell.
