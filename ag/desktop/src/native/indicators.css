@@ -90,6 +90,59 @@ body [data-plugin='@deepseek-ai/dsh-client-ui-session-panel'] [class$='_badge'] 
   border-radius: 0;
 }
 
+/* D03. Keep TurnNavigator's preview readable without changing DSH's component
+   structure. Prompt/response roles use the VI ink pairs; rail states use
+   geometry as well as ink so current, preview and unloaded turns do not rely
+   on colour alone. */
+body
+  [data-plugin='@deepseek-ai/dsh-client-ui-chat']
+  :is([class$='_previewPrompt'], [class$='_previewResponse']) {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+body [data-plugin='@deepseek-ai/dsh-client-ui-chat'] [class$='_preview'] {
+  color: var(--ag-vi-ink);
+  background: var(--ag-vi-paper);
+  border: var(--ag-vi-rule-width) solid var(--ag-vi-edge);
+}
+body [data-plugin='@deepseek-ai/dsh-client-ui-chat'] [class$='_previewPrompt'] {
+  font: var(--ag-vi-control-type);
+}
+body [data-plugin='@deepseek-ai/dsh-client-ui-chat'] [class$='_previewResponse'] {
+  color: var(--ag-vi-quiet);
+  font: var(--ag-vi-hint-type);
+}
+body [data-plugin='@deepseek-ai/dsh-client-ui-chat'] [data-index][class*='_mark']::before {
+  box-sizing: border-box;
+  background: var(--ag-vi-edge);
+}
+body [data-plugin='@deepseek-ai/dsh-client-ui-chat'] [data-index][class*='_markActive']::before {
+  height: var(--ag-vi-rule-width);
+  background: var(--ag-vi-ink);
+}
+body [data-plugin='@deepseek-ai/dsh-client-ui-chat'] [data-index][class*='_markPreview']::before {
+  width: var(--ag-vi-status-square);
+  height: var(--ag-vi-status-square);
+  background: var(--ag-vi-ink);
+  transform: translateY(-50%);
+}
+body [data-plugin='@deepseek-ai/dsh-client-ui-chat'] [data-index][class*='_markUnloaded']::before {
+  width: var(--ag-vi-status-square);
+  height: var(--ag-vi-status-square);
+  border: var(--ag-vi-rule-width) solid var(--ag-vi-edge);
+  background: var(--ag-vi-paper);
+  opacity: 1;
+  transform: translateY(-50%);
+}
+@media (forced-colors: active) {
+  body [data-plugin='@deepseek-ai/dsh-client-ui-chat'] [class$='_preview'] {
+    color: CanvasText;
+    background: Canvas;
+    border-color: ButtonText;
+  }
+}
+
 /* Related timeline bars and request status indicators, including the
    label attached to a hovered request. Retain their own status colours. */
 body [data-timeline-span],
