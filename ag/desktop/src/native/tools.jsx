@@ -11,6 +11,7 @@ import {
   toggleSkill,
   tooManyLinks
 } from './skill-changes.mjs'
+import { imageGroupState } from './image-groups.mjs'
 
 const connectorModule = '@deepseek-ai/dsh-client-ui-connectors'
 const offerings = () =>
@@ -55,7 +56,7 @@ const message = code =>
 
 export function installTools(ctx, React, api, read, parts) {
   const { createElement: h, useState, useEffect, useRef, useSyncExternalStore } = React
-  const { Icon, useProfile } = parts
+  const { Icon, useProfile, catalog } = parts
   let requested = 'skill'
   let manager, skills, sessions
   const status = connectorStatus([connectorModule, ...offerings().map(row => row.packageName)])
@@ -353,9 +354,40 @@ export function installTools(ctx, React, api, read, parts) {
     const profile = useProfile() ?? loaded
     const list = profile?.groups ?? []
     const active = shortcuts.filter(r => r.active).map(r => r.id)
+    // A load in progress or its failure, by group. Loading reads model lists only.
+    const [loads, setLoads] = useState({})
+    const alive = useRef(true)
+    useEffect(
+      () => () => {
+        alive.current = false
+      },
+      []
+    )
+    const settle = (id, value) =>
+      alive.current &&
+      setLoads(current => {
+        const next = { ...current }
+        if (value) next[id] = value
+        else delete next[id]
+        return next
+      })
+    async function load(group, action) {
+      const id = group.groupId
+      if (loads[id]?.busy) return
+      settle(id, { busy: true })
+      try {
+        if (action === 'connect') await read(api.connect(id))
+        else await catalog.sync(id)
+        settle(id)
+      } catch (e) {
+        settle(id, { error: e.message || tr('无法载入分组') })
+      }
+    }
+    const states = list.map(g => [g, imageGroupState(g, profile, loads[g.groupId])])
+    const ready = states.some(([, state]) => state.state === 'ready')
     return (
       <div className="ag-visual-tools">
-        <section className="ag-tool-set">
+        <section className="ag-tool-set" data-ag-set="previews">
           <header>
             <h3>{tr('聊天内预览')}</h3>
             <button onClick={() => change('skill')}>{tr('管理快捷工作流')}</button>
@@ -364,14 +396,7 @@ export function installTools(ctx, React, api, read, parts) {
             {[
               ['graph', '/diagram', tr('流程、时序与关系图'), 'Mermaid · SVG'],
               ['plot', '/chart', tr('图表、数据与导出'), 'Chart.js · PNG'],
-              [
-                'art',
-                '/image',
-                tr('请求生成图片'),
-                list.some(g => g.linked && !g.paused && g.generation?.length)
-                  ? tr('AG 可用')
-                  : tr('需要生图工具')
-              ]
+              ['art', '/image', tr('请求生成图片'), ready ? tr('AG 可用') : tr('需要可生图的分组')]
             ].map(([icon, id, task, description]) => (
               <li key={id} className="ag-tool-row">
                 <span className="ag-tool-symbol">
@@ -390,70 +415,73 @@ export function installTools(ctx, React, api, read, parts) {
         </section>
         <section className="ag-tool-set" data-ag-set="pictures">
           <header>
-            <h3>{tr('分组与图片模型')}</h3>
-            <button onClick={() => change('mcp')}>{tr('连接 MCP 工具')}</button>
+            <h3>
+              {tr('分组与图片模型')} <small>{list.length}</small>
+            </h3>
           </header>
-          <ul>
-            {list.map(g => {
-              const models = profile.catalogs[g.groupId] ?? []
-              const vision = models.filter(m => m.images).map(m => m.id)
-              const render = g.generation
-              const expired = g.stale
-              const ready = g.linked && !g.paused && !expired && !!models.length && !!render?.length
-              const status = g.paused
-                ? tr('已暂停')
-                : !g.linked
-                  ? render
-                    ? tr('已授权生图 · 未连接')
-                    : tr('未连接')
-                  : expired
-                    ? tr('分组授权已变化，请核对分组和模型。')
-                    : !models.length
-                      ? tr('目录未载入')
-                      : !render
-                        ? tr('未授权生成')
-                        : !render.length
-                          ? tr('无生图模型')
-                          : tr('生成前确认')
-              return (
-                <li key={g.groupId} className="ag-visual-group" data-image-access={ready}>
-                  <div className="ag-tool-title">
-                    <strong title={g.group}>{g.group}</strong>
-                    <small data-state={ready ? 'ready' : 'paused'}>{status}</small>
-                  </div>
-                  {g.linked && !g.paused && !expired && !!models.length && (
-                    <>
-                      <div className="ag-visual-list">
-                        <span>{tr('读图')}</span>
-                        {vision.length > 4 ? (
-                          <details>
-                            <summary>
-                              {vision.length} {tr('个模型')}
-                            </summary>
-                            {vision.join('  ·  ')}
-                          </details>
-                        ) : (
-                          <span>{vision.join('  ·  ') || tr('没有已知支持的模型')}</span>
-                        )}
-                      </div>
-                      {!!render?.length && (
-                        <div className="ag-visual-list">
-                          <span>{tr('生图')}</span>
-                          <span>{render.join('  ·  ')}</span>
-                        </div>
+          {!list.length ? (
+            <p className="ag-tool-empty">{tr('没有已授权的分组。')}</p>
+          ) : (
+            <ul>
+              {states.map(([g, state]) => {
+                const models = profile.catalogs[g.groupId] ?? []
+                const vision = models.filter(m => m.images).map(m => m.id)
+                const render = g.generation
+                const listed = g.linked && !g.paused && !g.stale && !!models.length
+                return (
+                  <li
+                    key={g.groupId}
+                    className="ag-visual-group"
+                    data-image-access={state.state === 'ready'}
+                    data-ag-image-state={state.state}
+                  >
+                    <div className="ag-tool-title">
+                      <strong title={g.group}>{g.group}</strong>
+                      <small data-state={state.tone}>{state.label}</small>
+                      {state.action && (
+                        <button
+                          type="button"
+                          data-ag-action={'image-' + state.action}
+                          disabled={!!loads[g.groupId]?.busy}
+                          onClick={() => void load(g, state.action)}
+                        >
+                          {state.actionLabel}
+                        </button>
                       )}
-                    </>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
+                    </div>
+                    {state.detail && <p>{state.detail}</p>}
+                    {state.error && <p role="alert">{state.error}</p>}
+                    {listed && (
+                      <>
+                        <div className="ag-visual-list">
+                          <span>{tr('读图')}</span>
+                          {vision.length > 4 ? (
+                            <details>
+                              <summary>
+                                {vision.length} {tr('个模型')}
+                              </summary>
+                              {vision.join('  ·  ')}
+                            </details>
+                          ) : (
+                            <span>{vision.join('  ·  ') || tr('没有已知支持的模型')}</span>
+                          )}
+                        </div>
+                        {!!render?.length && (
+                          <div className="ag-visual-list">
+                            <span>{tr('生图')}</span>
+                            <span>{render.join('  ·  ')}</span>
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          <p>{tr('读图能力以分组声明为先，缺少声明时参考引擎的同型号记录。')}</p>
         </section>
         <ImageAccess />
-        <p>{tr('读图能力以分组声明为先，缺少声明时参考引擎的同型号记录。')}</p>
-        {list.some(g => g.linked && !g.paused && g.generation?.length === 0) && (
-          <p>{tr('已授权但没有生图模型时，请联系管理员为此分组开放桌面生图模型。')}</p>
-        )}
       </div>
     )
   }

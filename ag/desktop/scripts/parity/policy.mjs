@@ -2147,7 +2147,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         'voice-assets.mjs': '83df85b3e74c9fb3bdcd53e4c2358f5cb23b875a46369c098b21733e05decc07',
         'voice-copy.mjs': 'fb0585e179b79cca2d970974832503fd940c9c03d9ae9b3270adfa4e71462f9c',
         'media-choice.mjs': 'cd8e5ada72f9fc733de3ca7be255f87d39cf20797c11140de79eef41d52a63e7',
-        '../src/en.json': '54eb83eaadcdba24775e13b7a9d81486aee0fd12f997bf65dab82d552aa63f88',
+        '../src/en.json': 'a855e6adf0af0ce2d5e80a0ec6f9eac15c8623d863ed04663025d279c0e57e48',
         // The composer budget and Host output cap use the same limit.
         '../src/capabilities.ts': '5fd3d779bccb3cd206aed9c73ce81ff13342e83787e3a53528aa4e77f4f29c15',
         '../runtime/presets.mjs': '4b70f8f939c6b1466f707831ba9ceae23b8f8cae145097ae321c7fc581ca8dc7',
@@ -2163,8 +2163,8 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         '../src/native/workbench-mounted.mjs': '422dac11051c2030fdb3fcff3c6f7cdb190a422694bff9417a8daea2238cdd6b',
         '../src/native/visuals.jsx': '992af309ff2b595b409a10aa4349dd67a3653f1c4ca28a3edceedf81c00a6e59',
         '../src/native/account.jsx': '42aa6d7b38925475ca3c0a1b37fe411609b30b9b111594282100975576e102bb',
-        '../src/native/tools.jsx': 'ec91710b1568b943a4e9e573688410dd7183c8648e951efee8c7bfb7f702e5df',
-        '../src/native/tools.css': 'f324e1179f1e961f68e1151217ded5ce0380f9746537f880ffb54e1f4e1a85d9',
+        '../src/native/tools.jsx': 'e92c74d28790dbe7b6fb07e5b31d6ad935adfd016c773b87bd1d0e3c1eb89496',
+        '../src/native/tools.css': '8f2d10011dbf69bc3dc8e32dda516f99814e9471830780112e97c9cf10413ba4',
         '../src/native/workspace.css': 'cd2a18a5cfdba7c5b3e798beb47fec811cf19dd23e39c7797469192d0a9e694a',
         '../src/native/composer.jsx': 'e4114390ad7b5b81124c988c5b45ccc2e9266addb0df148282581f617137b1dd',
         // Identity bundles these session, catalogue and image controls outside uiCopy.
