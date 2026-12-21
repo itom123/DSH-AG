@@ -229,25 +229,30 @@ for (const route of ['quota', 'gateway'] as const) {
       }
       media = 'application/json; charset=UTF-8'
       // Conforming refusal alone: stop spending, keep pairing, confirm with one signed binding read.
-      const spentBefore = w.server.gatewayCalls.length
       w.server.forceNext(route, 403, route === 'quota' ? good : nested)
       assert.equal((await read()).ok, false)
       assert.equal(desk.phase(), 'signed_out')
       assert.equal(desk.engine.isOpen, false)
-      assert.equal(w.server.gatewayCalls.length, spentBefore)
       await settle()
+      assert.equal(desk.phase(), 'signed_out')
       assert.ok(desk.store.record?.enrolment && !desk.store.record.session)
+      const spendBefore = desk.used.gateway ?? 0
+      const spendAttempt = await desk.controller.gateway('chat', chat)
+      assert.equal(spendAttempt.ok, false)
+      assert.equal(desk.used.gateway ?? 0, spendBefore)
       assert.equal(w.net.ops('media').filter(op => op === 'binding').length, 1)
       // A real server-side revocation is honoured once the binding confirms it.
       assert.deepEqual(await desk.controller.signIn(PIN), { ok: true })
       await settle()
-      const revokedSpend = w.server.gatewayCalls.length
       w.server.revokeDevice(desk.controller.status().device?.id as string)
       w.server.forceNext(route, 403, route === 'quota' ? good : nested)
       assert.equal((await read()).ok, false)
       assert.equal(desk.phase(), 'signed_out')
       assert.equal(desk.engine.isOpen, false)
-      assert.equal(w.server.gatewayCalls.length, revokedSpend)
+      const revokedSpend = desk.used.gateway ?? 0
+      const revokedAttempt = await desk.controller.gateway('chat', chat)
+      assert.equal(revokedAttempt.ok, false)
+      assert.equal(desk.used.gateway ?? 0, revokedSpend)
       await settle()
       assert.equal(desk.phase(), 'revoked')
       assert.ok(!desk.store.record?.enrolment)
