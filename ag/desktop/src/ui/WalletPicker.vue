@@ -12,7 +12,6 @@ const props = defineProps<{
   disabled: boolean
   pinned: boolean
   issue?: string
-  custom: boolean
 }>()
 const emit = defineEmits<{ change: [scope: 'session' | 'default', id: number] }>()
 const anchor = ref<HTMLButtonElement>(),
@@ -100,13 +99,7 @@ onUnmounted(() => window.removeEventListener('resize', align))
       </select>
     </label>
     <p v-if="issue" role="alert">{{ issue }}</p>
-    <p v-else class="muted">
-      {{
-        custom
-          ? tr('指挥画布保留各节点的模型和分组设置。')
-          : tr('默认分组只影响未固定的新对话。切换后请核对模型。')
-      }}
-    </p>
+    <p v-else class="muted">{{ tr('默认分组只影响未固定的新对话。切换后请核对模型。') }}</p>
   </div>
 </template>
 <style scoped>

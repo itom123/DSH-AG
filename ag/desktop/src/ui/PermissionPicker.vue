@@ -87,9 +87,7 @@ function save() {
           }}
           {{ scope === 'default' ? tr('将用于之后的新对话。') : tr('将用于此会话中的全部节点。') }}
         </small>
-        <small v-else class="muted">{{
-          tr('指挥画布所有节点使用同一权限。原生工作台的会话在各自输入框中设置。')
-        }}</small>
+        <small v-else class="muted">{{ tr('原生工作台的会话在各自输入框中设置权限。') }}</small>
         <footer class="row end">
           <button class="border" @click="close">{{ tr('取消') }}</button>
           <button class="primary" :disabled="disabled" @click="save">

@@ -1536,7 +1536,6 @@ onUnmounted(() => {
                     :pinned="!!prefs?.wallet"
                     :disabled="running || busy"
                     :issue="state.issue ? issues[state.issue] : undefined"
-                    :custom="false"
                     @change="switchWallet"
                   />
                   <div class="picker" @click.stop>

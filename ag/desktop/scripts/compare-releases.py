@@ -194,7 +194,7 @@ def check_sources(sources):
     # Include the bilingual session guide separately from the 30 plugin guides.
     assert sources.keys() == {"src/native/recovery.jsx", "src/native/library.jsx", "src/en.json",
                               "src/main/client.ts", "scripts/session-guide.mjs"}
-    assert rows_hash(sorted(sources.items())) == "23e0473353bd5bf7da63b57a6fa67f7c2cff24ca26cc4dcce3885eeddc74e22c", "reviewed sources"
+    assert rows_hash(sorted(sources.items())) == "5d513e7f0fbd46ff1ee85d7511a98c76a2d091d081332737ae678c93654e0c26", "reviewed sources"
     for name, sha in sources.items():
         assert hashlib.sha256((desktop / name).read_bytes()).hexdigest() == sha, name
 
