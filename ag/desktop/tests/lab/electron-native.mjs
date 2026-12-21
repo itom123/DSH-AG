@@ -847,7 +847,7 @@ async function observeCustomer() {
 }
 const read = async () =>
   app.evaluate(
-    async ({ BrowserWindow }, { screen, customerScreen }) => {
+    async ({ BrowserWindow }, { screen, customerScreen, dev }) => {
       const win = BrowserWindow.getAllWindows()[0]
       const view = win?.contentView.children[0]
       if (!view) return { views: 0 }
@@ -867,6 +867,7 @@ const read = async () =>
         isolated,
         model:
           body.includes('claude-contract') ||
+          (dev && body.includes('claude-haiku-5-5')) ||
           (screen === 'models' &&
             (body.includes('gpt-6.1-sol') || (customerScreen && body.includes('custom-max')))),
         alternate: body.includes('gpt-only'),
@@ -876,7 +877,7 @@ const read = async () =>
         length: body.length
       }
     },
-    { screen, customerScreen }
+    { screen, customerScreen, dev }
   )
 const capture = async name => {
   // The dev tier records only its VI matrix, each image with a receipt (devCapture).
