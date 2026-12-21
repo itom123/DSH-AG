@@ -2123,7 +2123,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         '../src/native/context.css': '89b9b27d5b7a80df6dde3b6ba7db177c542b01c419130ed216bcc2e5967815ba',
         'runtime.mjs': '1b06493d4ed7fe9830dde62897512be8410cb7f680716d561b46b9fa303a93fa',
         'project-directory.mjs': '0c817e941f801bea0e7f6cb3af502ad7cd69fc276b46954897be6db1070f5ec2',
-        'ui-copy.mjs': '8d77d62bbea2d0412b8e16d0046ca7dd0134a7d5f87485a88df3141537d873e1',
+        'ui-copy.mjs': '1f5f387d570c6e34a7944649081f289d9ceb7eba632b908786315f8d16230389',
         'approval-ui.mjs': 'cfd16ea99eb8b11c1d41751620035fc78272b9785e985217438c939214703b9e',
         // The two glyph factories and identity generator share the Strike catalogue.
         'indicator-ui.mjs': '302850ba38758b9cb5d6e8ab58824c874ad5c1ed3b6deeb732fe39c130641405',
@@ -2170,7 +2170,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         // Identity bundles these session, catalogue and image controls outside uiCopy.
         '../src/native/approval.jsx': 'aca52ca47d10eba632546b0c85fd8bc7528dcb1c56547bd3e40c51c8920c6a8b',
         '../src/native/model-summary.mjs': 'df7c8e8220944c18b5ecfbf109951ef2f9a56be678a809e7a33b81f39557270d',
-        '../src/native/models.jsx': '41da830017536fcf54b9376c5b4fb7c5004981776e18a7e004838ba1e4658245',
+        '../src/native/models.jsx': '1dae1e34fca7331457969cb45c124f2fd8bcde6ec4b75c553954036f9dd40155',
         '../src/native/pictures.jsx': 'b40ac035a93cb66c6006cf319912e6f5f238653b3c1e075298f5ef294bdbc44b',
         '../src/native/studio.mjs': 'c5c6511e9fc07257e770bce525e3e000c28d05445e8243968b6769ced721e7ec',
         '../src/native/chart-data.mjs': '9b6e9225d0ce802a5b5e8f25d0feb135508ca359f9ab13977c243a9032c321b5',
@@ -2217,7 +2217,7 @@ export function defaultPolicy(target, { sibling = true } = {}) {
         '../src/main/managed/catalogue.ts': 'f24fbd2b7675ba4409a0b02051c89d004055967e44c33384735b0bf148f4758f',
         '../src/native/viewport.mjs': 'f5521f8cda1d30ede7800ca28b3c4e453c4bd3696aab42266f777b2de223b6c6',
         '../src/native/visuals.css': '58864c30418b288690c9f78fd14b4eab4a79c9b302c3aa4f97948ee5c47dfff9',
-        '../src/native/models.css': '662193d3fee26094eeee87b41964b57a1ad64f948296e338532769d840275988',
+        '../src/native/models.css': '6452abcd0645048080354115798b6d613efa88237555be8350de75d6ddf6227a',
         '../src/main/decision.ts': '6569edab3ce17db48f5a6d2c17eb149b4edc894abccdd9343e38a12dbeea80f5',
         '../src/main/decision-preload.ts': '66f648e33e0c0aff3f6d92a1e9a792e3bdb9c7e06ac6fc22829dfc33006ab8ec',
         '../src/main/decision-window.ts': 'd45a6f2d0709765429ba07487f6b120f7460ebe32e7762d13c13aa9e82872d3e',

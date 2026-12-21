@@ -157,13 +157,7 @@ export function modelsSection(React, parts, forms) {
                       />
                       <bdi title={model.id}>{model.label}</bdi>
                       {model.priceText && <small className="ag-model-price">{model.priceText}</small>}
-                      {(model.isDefault || model.images) && (
-                        <small>
-                          {[model.isDefault && tr('新会话默认'), model.images && tr('图片输入')]
-                            .filter(Boolean)
-                            .join(' · ')}
-                        </small>
-                      )}
+                      {model.images && <small>{tr('图片输入')}</small>}
                     </span>
                     <span role="cell" data-label={headers[1]} className="ag-model-number">
                       <Window model={model} />

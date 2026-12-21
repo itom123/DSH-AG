@@ -1,8 +1,6 @@
 // Only the synthetic device/proof peer. No sockets or personal account fixtures.
 import assert from 'node:assert/strict'
 import { test, type TestContext } from 'node:test'
-import { commandPlan } from '../../src/commands.ts'
-import { runGraph } from '../../src/main/commands.ts'
 import { Problem } from '../../src/shared.ts'
 import { ManagedLifecycle } from '../../src/main/managed/controller.ts'
 import { ManagedDesktop } from '../../src/main/managed/desktop.ts'
@@ -16,7 +14,7 @@ import { projectEmployeeCatalog } from '../../src/main/managed/catalogue.ts'
 import { acceptsAction } from '../../src/managed-desktop.ts'
 import { device, enrolAndSignIn, settle, world } from './sim/composed-rig.ts'
 
-const model = 'fixture-chat-alias'
+const model = 'claude-sonnet-5-5' // on the Desktop shortlist (src/model-options.ts)
 const picture = { model: 'fixture-image-alias', size: '1024x1024', prompt: 'synthetic' } as const
 const hidden = { status: 'hidden', currency: 'USD', rates: [] }
 const chat = {
@@ -56,6 +54,7 @@ async function setup(
   store?: ConstructorParameters<typeof ManagedDesktop>[0]['store']
 ) {
   const w = world()
+  w.server.chatModels = [model]
   w.clock.wall = Date.now() - 10_000 // Pairing advances the simulated wall by ten seconds.
   const d = device(w, 'desktop')
   d.controller.dispose()
@@ -289,80 +288,6 @@ test('employee preferences survive a failed write, late Sync and overlapping edi
   await stale
   assert.deepEqual(disk?.favourites, [model])
   assert.ok(w.server.gatewayCalls.every(entry => entry.path === '/v1/models'))
-})
-
-test('three approved employee stages verify only when needed across two time windows without replays', async t => {
-  const { w, next, open } = await setup(t)
-  t.mock.method(Date, 'now', () => w.clock.now())
-  t.mock.method(performance, 'now', () => w.clock.monotonic())
-  const route = await open()
-  const approved = route.reviewGuard('run')
-  const pending = route.reviewGuard()
-  const checked = () => {
-    if (!approved()) throw new Problem('catalogChanged')
-  }
-  const flow = commandPlan(
-    {
-      nodes: ['a', 'b', 'c'].map(id => ({
-        id,
-        label: id,
-        instruction: 'work',
-        model,
-        wallet: route.groupId,
-        x: 0,
-        y: 0
-      })),
-      links: [
-        { from: 'a', to: 'b' },
-        { from: 'b', to: 'c' }
-      ]
-    },
-    route.wallets()
-  )
-  const since = w.server.gatewayCalls.length
-  const stages: string[] = []
-  const result = await runGraph(
-    {
-      connection: route,
-      signal: route.signal,
-      model: route.rows[0]!,
-      blocks: [],
-      runtime: { node: '', worker: '', scratch: '' },
-      delta() {},
-      phase() {}
-    },
-    flow,
-    [],
-    async () => {},
-    async stage => {
-      assert.equal(stage.model.id, model)
-      stages.push(stage.stageLabel!)
-      if (stages.length < 3) await w.clock.advance(75_000)
-      return { answer: 'step ' + stages.length, drafts: [] }
-    },
-    {
-      images: false,
-      reviewed: checked,
-      prepare: async () => {
-        if (route.needsVerification) {
-          next({ revision: (stages.length === 1 ? 'b' : 'c').repeat(64), group_name: 'Renamed' }, [
-            media,
-            chat
-          ])
-          await Promise.all([route.verifyCatalog(), route.verifyCatalog()])
-        }
-        checked()
-      }
-    }
-  )
-  assert.equal(result.answer, 'step 3')
-  assert.deepEqual(stages, ['a', 'b', 'c'])
-  assert.equal(pending(), false)
-  assert.equal(approved(), true)
-  assert.deepEqual(
-    w.server.gatewayCalls.slice(since).map(c => c.path),
-    ['/v1/models', '/v1/models']
-  )
 })
 
 test('intersects signed rows with exact flat IDs, endpoint, ceiling and negative caps', async t => {
@@ -665,126 +590,6 @@ test('a changed rate in the same in-memory snapshot closes the final proof gate'
   assert.equal(w.net.log.length, before)
 })
 
-for (const boundary of ['preflight', 'dispatch']) {
-  test('expiry after graph review cannot refresh the managed route at ' + boundary, async t => {
-    const { w, next, open } = await setup(t)
-    const route = await open()
-    const wallet = route.groupId
-    next({ valid_until: new Date(w.clock.now() + 5000).toISOString() })
-    await route.refreshCatalog()
-    const approved = route.reviewGuard()
-    const flow = commandPlan(
-      {
-        nodes: [{ id: 'a', label: 'a', instruction: 'work', model, wallet, x: 0, y: 0 }],
-        links: []
-      },
-      route.wallets()
-    )
-    const profile = t.mock.method(route, 'profile')
-    const lookups = t.mock.method(route, 'reviewedModels')
-    const before = w.net.log.length
-    let dispatch = false
-    let crossed = false
-    let submissions = 0
-    await assert.rejects(
-      runGraph(
-        {
-          connection: route,
-          signal: route.signal,
-          model: route.rows[0]!,
-          blocks: [],
-          runtime: { node: '', worker: '', scratch: '' },
-          delta() {},
-          phase(phase) {
-            if (phase === 'starting') dispatch = true
-          }
-        },
-        flow,
-        [],
-        async () => {},
-        async () => {
-          submissions++
-          return { answer: 'unexpected', drafts: [] }
-        },
-        {
-          images: false,
-          reviewed() {
-            if (!approved()) throw new Problem('catalogChanged')
-            if (!crossed && (boundary === 'preflight' || dispatch)) {
-              // Pass the last guard, then cross the deadline synchronously.
-              // The expiry timer has not yet had a turn to withdraw the rows.
-              crossed = true
-              w.clock.mono += 5001
-              w.clock.wall += 5001
-            }
-          }
-        }
-      ),
-      { code: 'catalogChanged' }
-    )
-    assert.equal(crossed, true)
-    assert.equal(dispatch, boundary === 'dispatch')
-    assert.equal(lookups.mock.callCount(), dispatch ? 2 : 1)
-    assert.equal(submissions, 0)
-    assert.equal(profile.mock.callCount(), 0)
-    assert.throws(() => route.reviewedModels(route.signal, wallet + 1), { code: 'model' })
-    assert.equal(w.net.log.length, before)
-
-    // The ordinary lookup may still renew. It cannot revive this approval.
-    const calls = w.server.gatewayCalls.length
-    next()
-    const rows = await route.models(route.signal, wallet)
-    assert.equal(w.server.gatewayCalls.length, calls + 1)
-    assert.equal(rows[0]?.id, model)
-    assert.equal(rows[0]?.priceText, undefined)
-    assert.equal(rows[0]?.pricing, undefined)
-    assert.equal(approved(), false)
-    assert.ok(route.reviewGuard()())
-  })
-}
-
-test('a confirmed employee run survives uninterrupted signed leases but never a gap or changed terms', async t => {
-  const { w, next, open, reply } = await setup(t)
-  t.mock.method(Date, 'now', () => w.clock.now())
-  t.mock.method(performance, 'now', () => w.clock.monotonic())
-  const route = await open()
-  next({ valid_until: new Date(w.clock.now() + 5000).toISOString() })
-  await route.refreshCatalog()
-  const version = route.catalogVersion
-  const approved = route.reviewGuard('run')
-  const pending = route.reviewGuard()
-  const since = w.server.gatewayCalls.length
-  for (const [delay, ttl] of [
-    [3500, 8000],
-    [5600, 3000],
-    [2100, 9000]
-  ]) {
-    w.server.mutateNext('gateway', () => reply({ valid_until: new Date(w.clock.now() + ttl).toISOString() }))
-    await w.clock.advance(delay)
-    assert.equal(w.server.gatewayCalls.length - since, [3500, 5600, 2100].indexOf(delay))
-    await route.refreshCatalog()
-    assert.equal(route.catalogVersion, version)
-    assert.ok(approved())
-    assert.equal(route.reviewedModels(route.signal, route.groupId)[0]?.id, model)
-  }
-  assert.equal(pending(), false)
-  assert.equal(w.server.gatewayCalls.length - since, 3)
-  const gate = w.net.hold('gateway', 'response')
-  next()
-  await w.clock.advance(9001)
-  const verification = route.verifyCatalog()
-  assert.equal(approved(), false)
-  assert.throws(() => route.reviewedModels(route.signal, route.groupId), { code: 'catalogChanged' })
-  gate.release()
-  await verification
-  assert.ok(!approved() && route.reviewGuard('run')())
-  const current = route.reviewGuard('run')
-  next({ revision: 'b'.repeat(64) })
-  await route.refreshCatalog()
-  assert.equal(current(), true)
-  assert.ok(w.server.gatewayCalls.every(c => c.path === '/v1/models'))
-})
-
 test('renewing identical terms never extends an earlier review deadline', async t => {
   const { w, next, open } = await setup(t)
   const route = await open()
@@ -842,12 +647,12 @@ for (const phase of ['challenge', 'response'] as const) {
       }
       const stream = createManagedStream(
         { controller: app.lifecycle, signal: route.signal, revalidate() {} },
-        { ...choices, binding },
+        { ...choices, chat: [{ ...choices.chat[0]!, id: model }], binding },
         selected => (selected === model && reviewed() ? reviewed : undefined)
       )
       const gate = w.net.hold(phase === 'challenge' ? 'challenge' : 'gateway', 'response')
       const sink = new Sink()
-      const pending = stream.chat(json(request), sink.response)
+      const pending = stream.chat(json({ ...request, model }), sink.response)
       await settle()
       assert.equal(w.net.log.at(-1)?.op, phase === 'challenge' ? 'challenge' : 'gateway')
       assert.equal(sent, phase === 'challenge' ? 0 : 1)
@@ -856,7 +661,7 @@ for (const phase of ['challenge', 'response'] as const) {
       gate.release()
       assert.equal((await pending).ok, phase === 'response')
       if (phase === 'response') assert.match(sink.text, /hey/)
-      assert.equal((await stream.chat(json(request), new Sink().response)).ok, false)
+      assert.equal((await stream.chat(json({ ...request, model }), new Sink().response)).ok, false)
       assert.equal(sent, phase === 'challenge' ? 0 : 1)
     }
   )

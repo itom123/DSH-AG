@@ -39,7 +39,7 @@ function releaseText(root = document.documentElement) {
 export function generalSettings(source) {
   const start = source.indexOf('const UNLOCK_CLICKS_REQUIRED=5;function CurrentVersionRow(')
   const end = source.indexOf('var DeveloperToolsRow_module_css_default=', start)
-  assert.ok(start > 0 && end > start && source.slice(start, end).includes('const version=`0.3.0-rc.4`;'))
+  assert.ok(start > 0 && end > start && source.slice(start, end).includes('const version=`0.3.0-rc.1`;'))
   source = replace(
     source,
     source.slice(start, end),
