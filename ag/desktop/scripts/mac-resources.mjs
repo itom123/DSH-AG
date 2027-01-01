@@ -31,12 +31,12 @@ export function macNode(target) {
 export function verifyMacHelper(target) {
   const helper = join(target, 'node_modules/@deepseek-ai/dsh-cua-macos')
   const manifest = join(helper, 'cua-helper.json')
-  if (sha(manifest) !== '2ba3a5b762876f64d4764a5e3b1a8462c5bcba1eed463c7905bed050a5cf0b9b')
-    throw Error('Review the updated upstream Computer Use manifest')
+  // The lockfile's integrity hash fixes the package. Apple's signature check
+  // below covers every file in the bundle the manifest names.
   const info = JSON.parse(readFileSync(manifest, 'utf8'))
   const hash = info.applications.find(x => x.architecture === 'arm64').bundle
   const app = join(helper, 'native/bin/darwin-arm64', hash, 'DSH Computer Use.app')
-  if (realpathSync(app) !== app || info.version !== '0.3.0-rc.3')
+  if (!/^[a-f0-9]{64}$/.test(hash) || info.teamId !== 'NAN929V4UM' || realpathSync(app) !== app)
     throw Error('Unexpected Computer Use bundle')
   command('/usr/bin/codesign', [
     '--verify',

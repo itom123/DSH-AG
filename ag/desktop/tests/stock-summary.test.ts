@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { group, model, open, text, tool, type Route } from './stock-loop-fixture.ts'
 
 const load = (name: string) => import(name)
-const destination: Route = { ...group, models: [{ id: model, context: 65536, maxOutput: 32768 }] }
+const destination: Route = { ...group, models: [{ id: model, context: 45000, maxOutput: 32768 }] }
 const previous = (maxOutput: number): Route => ({
   ...group,
   provider: 'ag-2',
@@ -34,16 +34,16 @@ async function answered(t: TestContext, limit: number, hot = false) {
   assert.equal(a.summaries.length, 0)
   assert.deepEqual(a.effects, [1])
   const tokens = a.ctx.tokenMeter.measure(a.agent.session).totalTokens
-  assert.ok(tokens > 32768 && tokens < 65536)
+  assert.ok(tokens > 36000 && tokens < 45000, String(tokens))
   a.measurements.length = 0
   return a
 }
 
+// The summary runs where the conversation last answered. If that group can no
+// longer do it, DSH uses the group the person has just selected, and no other.
 for (const change of ['stable', 'new group', 'lowered', 'withdrawn', 'truncated']) {
   test('stock pressure uses the new target and summary keeps the answering route: ' + change, async t => {
     const a = await answered(t, 512, change === 'new group')
-    const history = a.agent.session.surface.nodes.slice()
-    const attempts = a.events('assistant/message')
     if (change === 'lowered') {
       a.publish!(previous(256))
       assert.equal(a.profiles.get('ag-2').models[0].maxTokens, 256)
@@ -53,41 +53,23 @@ for (const change of ['stable', 'new group', 'lowered', 'withdrawn', 'truncated'
       assert.ok(!a.profiles.has('ag-2'))
     }
     a.agent.model.select({ provider: destination.provider, model })
-    a.summaryReplies.push(text('condensed', change === 'truncated' ? 'max-tokens' : 'stop'))
+    if (change === 'truncated') a.summaryReplies.push(text('half', 'max-tokens'))
+    a.summaryReplies.push(text('condensed'))
     a.replies.push(text('new reply'))
-    const result = await a.send()
+    assert.deepEqual(await a.send(), { kind: 'completed' })
     assert.equal(a.measurements[0], 'ag-1')
-    assert.deepEqual(
-      a.summaries.map(s => [s.provider, s.model, s.maxTokens]),
-      [['ag-2', model, change === 'new group' ? 4096 : 512]]
-    )
-    assert.equal(a.submitted.length, change === 'stable' || change === 'truncated' ? 1 : 0)
+    const asked = a.summaries.map(s => s.provider)
+    assert.deepEqual(asked, { stable: ['ag-2'], withdrawn: ['ag-1'] }[change] ?? ['ag-2', 'ag-1'])
+    if (asked[0] === 'ag-2') assert.equal(a.summaries[0].maxTokens, change === 'new group' ? 4096 : 512)
+    // A request AG refused before it left is not billed. A truncated one is.
+    assert.equal(a.submitted.length, change === 'truncated' ? 2 : 1)
     assert.equal(a.events('compaction/start').length, 1)
     assert.equal(a.events('compaction/end').length, 1)
-    if (change === 'stable') {
-      assert.deepEqual(result, { kind: 'completed' })
-      assert.equal(a.calls.length, 4)
-      assert.equal(a.calls[3].provider, 'ag-1')
-      assert.match(JSON.stringify(a.calls[3].messages), /condensed/)
-      assert.equal(a.events('compaction/summary').length, 1)
-      assert.equal(a.events('compaction/summary')[0].data.provider, 'ag-2')
-    } else {
-      assert.equal(result.kind, 'error')
-      assert.equal(result.error.code, 'MODEL_SWITCH_COMPACTION_FAILED')
-      assert.match(
-        result.error.message,
-        change === 'truncated'
-          ? /incomplete checkpoint/
-          : change === 'withdrawn'
-            ? /could not be verified/
-            : /summary exceeds/
-      )
-      assert.equal(a.events('compaction/summary').length, 0)
-      assert.deepEqual(a.agent.session.surface.nodes, history)
-      assert.deepEqual(a.events('assistant/message'), attempts)
-      assert.equal(a.agent.session.requestHeader().config.provider, 'ag-2')
-      assert.equal(a.calls.length, 3)
-    }
+    assert.equal(a.calls.length, 4)
+    assert.equal(a.calls[3].provider, 'ag-1')
+    assert.match(JSON.stringify(a.calls[3].messages), /condensed/)
+    assert.equal(a.events('compaction/summary').length, 1)
+    assert.equal(a.events('compaction/summary')[0].data.provider, asked.at(-1))
     assert.deepEqual(a.effects, [1])
     assert.equal(a.events('tool/result').length, 1)
   })

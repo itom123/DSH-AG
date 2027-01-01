@@ -377,8 +377,8 @@ export function gateway(route, initial, workspace, language = 'zh', toolLinks, p
         { global: true }
       )
       ctx.on(
-        'agent/request-error',
-        employee ? async () => undefined : retryGuard(id => changed(turns.get(ctx.sessions?.get?.(id)))),
+        'agent/request-finish',
+        retryGuard(id => changed(turns.get(ctx.sessions?.get?.(id))), employee),
         { global: true, prepend: true }
       )
       ctx.on(

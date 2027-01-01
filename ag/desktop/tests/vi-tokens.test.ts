@@ -138,7 +138,8 @@ test('type, spacing, focus, geometry and motion match the approved values', () =
     'focus-offset': '2px',
     'rule-width': '1px',
     icon: '16px',
-    'icon-seat': 'var(--ag-vi-space-32)',
+    // 28px everywhere by the owner's layout rules of 1 January 2027 (AGENTS.md).
+    'icon-seat': '28px',
     'icon-seat-compact': '28px',
     'control-min-height': 'max(var(--ag-vi-space-32), calc(var(--ag-vi-type-body-size) + 18px))',
     'control-padding-inline': 'var(--ag-vi-space-12)',

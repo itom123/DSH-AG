@@ -209,7 +209,7 @@ test('AG routes register the bounded policy and place the guard before native re
       }
     )
     assert.deepEqual(
-      handlers.get('agent/request-error')?.map(h => h.options),
+      handlers.get('agent/request-finish')?.map(h => h.options),
       [{ global: true, prepend: true }]
     )
   } finally {
@@ -225,7 +225,7 @@ test('the legacy SDK worker stays single-attempt', async () => {
 })
 
 // The real DSH executor behind the AG guard, as the agent loop composes the
-// `agent/request-error` waterfall. Timers are mocked; projections replay the
+// `agent/request-finish` waterfall. Timers are mocked; projections replay the
 // appended session events.
 async function waterfall(t: TestContext, budgeted = (_id?: string) => false) {
   const disposers: (() => Promise<void>)[] = []
@@ -240,7 +240,7 @@ async function waterfall(t: TestContext, budgeted = (_id?: string) => false) {
         })
     },
     on(name: string, fn: typeof listener) {
-      assert.equal(name, 'agent/request-error')
+      assert.equal(name, 'agent/request-finish')
       listener = fn
       return () => (listener = undefined)
     },
@@ -271,7 +271,15 @@ async function waterfall(t: TestContext, budgeted = (_id?: string) => false) {
     failure: Failure,
     { provider = 'ag-1', signal = new AbortController().signal } = {}
   ) => {
-    const payload = { agent: owner, turn: 1, step: 1, provider, failure, retryPolicy: policy, signal }
+    const payload = {
+      agent: owner,
+      turn: 1,
+      step: 1,
+      config: { provider },
+      reason: { kind: 'error', failure },
+      retryPolicy: policy,
+      signal
+    }
     return guard(payload, () =>
       listener!(payload, async () => {
         downstream++
@@ -378,13 +386,16 @@ test('the guard leaves other providers and failure codes to their own native pol
   const marked = { code: 'RATE_LIMIT', status: 429, providerRetryAfterMs: 2000 }
   const signal = new AbortController().signal
   const agent = { session: { id: 'graph-step' } }
-  assert.equal(await guard({ provider: 'deepseek', failure: marked, agent, signal }, next), 'native')
-  assert.equal(await guard({ provider: 'ag-01', failure: marked, agent, signal }, next), 'native')
-  assert.equal(
-    await guard({ provider: 'ag-2', failure: { code: 'CONTEXT_WINDOW_EXCEEDED' }, agent, signal }, next),
-    'native'
-  )
-  assert.equal(await guard({ provider: 'ag-2', failure: marked, agent, signal }, next), undefined)
+  const ended = (provider: string, failure: object) => ({
+    config: { provider },
+    reason: { kind: 'error', failure },
+    agent,
+    signal
+  })
+  assert.equal(await guard(ended('deepseek', marked), next), 'native')
+  assert.equal(await guard(ended('ag-01', marked), next), 'native')
+  assert.equal(await guard(ended('ag-2', { code: 'CONTEXT_WINDOW_EXCEEDED' }), next), 'native')
+  assert.equal(await guard(ended('ag-2', marked), next), undefined)
   for (const wait of [0, -1, 10001, Infinity, NaN, undefined])
     assert.equal(refusedBeforeAcceptance({ ...marked, providerRetryAfterMs: wait }), false, String(wait))
   assert.equal(refusedBeforeAcceptance({ ...marked, providerRetryAfterMs: 10000 }), true)

@@ -67,9 +67,17 @@ test('cold, edited and reloaded profiles preserve all five summary defaults and 
               maxTokens: 4096,
               headroomTokens: 0,
               thresholdRatio: 0.8,
+              // DSH refuses a summary with less room than this above the 80%
+              // threshold, so a small window asks for only what it can give.
+              minSummaryTokens: 1229,
               modelPolicies: [
-                { provider: 'ag-1', model: 'shared', maxTokens: limit },
-                { provider: 'ag-2', model: 'shared', maxTokens: 32768 - 4096 }
+                {
+                  provider: 'ag-1',
+                  model: 'shared',
+                  maxTokens: limit,
+                  minSummaryTokens: Math.min(limit, 1229)
+                },
+                { provider: 'ag-2', model: 'shared', maxTokens: 32768 - 4096, minSummaryTokens: 1229 }
               ]
             }
       )

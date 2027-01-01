@@ -4,15 +4,11 @@ import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs'
 import { join } from 'node:path'
 import { root, packageTarget } from './runtime.mjs'
 import { readJson, digest, windows as personalWindows } from './native-evidence.mjs'
-import { assets, valid, configuration, voiceDefaults } from './voice-assets.mjs'
-import { localVoiceStrings } from './voice-copy.mjs'
-import { mediaFiles, mediaChoice } from './media-choice.mjs'
-import { serviced, dependencyNotices, patchAnimatorFile } from './cua-native.mjs'
-import { routes, compactGuide, descriptions, describedLocale } from './plugin-guides.mjs'
+import { assets, valid } from './voice-assets.mjs'
+import { serviced, dependencyNotices } from './cua-native.mjs'
 
 const vendor = 'node_modules/@deepseek-ai'
 const upstream = join(root, vendor)
-const source = path => readFileSync(join(upstream, path), 'utf8')
 const binaryPath = path => {
   assert.equal(realpathSync(path), path)
   return digest(path)
@@ -59,31 +55,11 @@ export async function verifyBundles(employee = false) {
   for (const pin of pins)
     assert.ok(await valid(join(runtime, 'speech/models', pin.part, pin.name), pin), pin.name)
   assert.equal(readFileSync(join(runtime, 'speech/AGSpeech.exe')).subarray(0, 2).toString(), 'MZ')
-  for (const [kind, client] of Object.entries({
-    input: 'dsh-experimental-client-ui-voice-input',
-    output: 'dsh-client-ui-read-aloud'
-  })) {
-    const path = configuration[kind].bundle + '/cordis.patch.yml'
-    assert.equal(text(path), voiceDefaults(kind, readFileSync(join(upstream, path))))
-    const strings = client + '/lib/client.js'
-    assert.ok(text(strings) === localVoiceStrings(kind, source(strings)), client)
-  }
-  for (const path of mediaFiles) assert.ok(text(path) === mediaChoice(path, source(path)), path)
-  for (const name of Object.keys(routes))
-    for (const [index, file] of ['DETAIL.zh.md', 'DETAIL.md'].entries()) {
-      const path = 'dsh-' + name + '/docs/' + file
-      assert.equal(text(path), compactGuide(name, index, source(path)), path)
-    }
-  for (const name of Object.keys(descriptions))
-    for (const language of ['zh', 'en']) {
-      const path = 'dsh-' + name + '/locale/' + language + '.json'
-      assert.equal(text(path), describedLocale(name, language, source(path)), path)
-    }
   const manifest = readJson(join(runtime, 'ag-computer-use.json'))
   const folder = 'dsh-cua-windows/native/bin/win-x64'
   const animation = 'dsh-cua-animations/native/bin/win32-x64'
   const file = join(folder, 'cua-helper.json')
-  const original = JSON.parse(patchAnimatorFile('cua-helper.json', readFileSync(join(upstream, file))))
+  const original = readJson(join(upstream, file))
   assert.deepEqual(manifest.upstream, original)
   const helper = readJson(join(staged, file))
   assert.equal(helper.upstreamManifestSHA256, digest(join(upstream, file)))
@@ -112,7 +88,6 @@ export async function verifyBundles(employee = false) {
   return {
     localSpeechBytes: pins.reduce((sum, p) => sum + p.bytes, 0),
     speechFiles: pins.map(({ name, sha256 }) => ({ name, sha256 })),
-    guides: Object.keys(routes).length,
     windowsHelper: helper.sha256,
     windowsAnimator: built.sha256,
     serviced: manifest.serviced,

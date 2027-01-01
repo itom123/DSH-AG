@@ -18,7 +18,7 @@ import { verifyEntry, verifyFuses } from './package-core.mjs'
 import { assets, valid } from './voice-assets.mjs'
 import { verifyMacHelper } from './mac-resources.mjs'
 import { verifyMacHelpers, verifyMacNames } from './mac-helpers.mjs'
-import { verifyManagedBuild, verifyReviewBridge, verifyRuntimeInputs } from './parity/runtime-inputs.mjs'
+import { verifyManagedBuild, verifyReviewBridge, verifyRuntimeInputs } from './build-checks.mjs'
 const cmd = (exe, args) =>
   execFileSync(exe, args, {
     encoding: 'utf8',

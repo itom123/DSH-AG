@@ -18,6 +18,7 @@ import { HostFailure, hostFailure, pluginCount, type Recovery } from '../startup
 import type { Runtime } from './engine.ts'
 import type { EmployeeRoute } from './managed/route.ts'
 import { checksum, workspace } from './files.ts'
+import { dshVersion } from '../dsh-version.ts'
 import { inspectHost, type QuitWork } from './lifecycle.ts'
 
 export type GroupModels = { id: number; models: Model[] }
@@ -567,7 +568,7 @@ export async function openNative(c: HostConfig, recovery?: Recovery): Promise<Na
         DSH_HOME: directory,
         DSH_AGENTS_HOME: join(directory, 'agents'),
         DSH_TELEMETRY_MODE: 'DISABLED',
-        DSH_CLIENT_VERSION: '0.3.0-rc.4'
+        DSH_CLIENT_VERSION: dshVersion
       }
     })
     const { env } = built

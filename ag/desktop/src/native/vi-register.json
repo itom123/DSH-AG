@@ -437,7 +437,7 @@
     "--ag-vi-icon-seat": {
       "role": "icon seat",
       "section": "02",
-      "value": "var(--ag-vi-space-32)",
+      "value": "28px",
       "variants": {}
     },
     "--ag-vi-icon-seat-compact": {

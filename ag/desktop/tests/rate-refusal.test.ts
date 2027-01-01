@@ -505,7 +505,7 @@ async function attempt(b: Bridge, signal: AbortSignal, onChunk?: (chunk: Chunk) 
 
 // One step as the installed dsh-agent-loop runs it (pinned below): the user
 // input is recorded once, every attempt reuses the step's route, a failed
-// attempt is settled, and only a `retry` from `agent/request-error` sends
+// attempt is settled, and only a `retry` from `agent/request-finish` sends
 // again. The waterfall is the AG guard ahead of the real executor.
 type Outcome = {
   events: Event[]
@@ -544,7 +544,7 @@ async function step(
           })
       },
       on(name: string, fn: typeof listener) {
-        assert.equal(name, 'agent/request-error')
+        assert.equal(name, 'agent/request-finish')
         listener = fn
         return () => (listener = undefined)
       },
@@ -578,8 +578,8 @@ async function step(
         agent,
         turn: 1,
         step: 1,
-        provider: 'ag-1',
-        failure: finish.failure,
+        config: { provider: 'ag-1' },
+        reason: finish,
         retryPolicy: policy,
         signal
       }
@@ -839,11 +839,8 @@ test('cancelled waits, graph steps and a key paused meanwhile never reach the ga
     async b => ({ ...(await step(b)), calls: b.calls, usage: b.usage })
   )
   assert.equal(paused.calls.length, 1)
-  assert.deepEqual(paused.usage, [
-    [1, 429],
-    [1, 403]
-  ])
-  assert.equal(paused.failure?.code, 'AUTH')
+  assert.deepEqual(paused.usage, [[1, 429]])
+  assert.equal(paused.failure?.code, 'AG_ACCESS')
   assert.equal(paused.failure?.message, issues.keyPaused)
 })
 
@@ -1123,7 +1120,6 @@ test('the AG seam rewords exchange failures by category and keeps every other fi
     ['error', { code: 'QUOTA' }, true, 'partial'],
     ['error', { code: 'TIMEOUT' }, true, 'timeout'],
     ['error', { code: 'CONTEXT_WINDOW_EXCEEDED' }, false, 'limit'],
-    ['error', { code: 'AUTH' }, false, 'partial'],
     ['error', { code: 'SERVER', status: 500 }, false, 'partial'],
     ['error', { code: 'TRANSPORT' }, false, 'partial'],
     ['error', { code: 'STREAM_CLOSED' }, true, 'partial'],
@@ -1231,8 +1227,9 @@ test('the mirrored loop and seams match the installed DSH runtime', async () => 
     'if (firstAttempt) for (const message of decision.messages)',
     // Every attempt re-prepares the step's own model selection (AG route).
     'const { config, preparedCall } = await this.prepareRequest(turn, step, decision.selection, signal);',
-    // A failed attempt is settled before recovery; only `retry` sends again.
-    'const action = await this.dispatch.waterfall("agent/request-error", { turn, step, provider: request.provider, failure: finish.failure, retryPolicy: preparedCall?.retryPolicy, signal }, () => Promise.resolve(void 0)); signal.throwIfAborted(); if (action?.kind !== "retry") throw LlmError.fromFailure(finish.failure); continue;'
+    // A failed attempt is logged before listeners decide; only `retry` sends again.
+    'this.dispatch.waterfall("agent/request-finish", {',
+    'if (action?.kind === "retry") {'
   ])
     assert.ok(loop.includes(fragment), fragment)
   // `llm/stream` listeners wrap the adapter's chunks before the loop reads them,

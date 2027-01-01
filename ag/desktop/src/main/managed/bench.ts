@@ -1,6 +1,5 @@
 import { join } from 'node:path'
 import { Problem, type SessionPreferences, type Turn } from '../../shared.ts'
-import { admissionLink } from '../../native/admission-store.mjs'
 import { ClientState, type ClientLink } from '../client-state.ts'
 import { checksum } from '../files.ts'
 import type { Runtime } from '../engine.ts'
@@ -174,32 +173,29 @@ export class EmployeeBench {
         }
       )
     }
-    return admissionLink(
-      { managed: true },
-      {
-        seed: () => (this.#route.signal.aborted ? null : state.seed()),
-        apply: (entries, over) => {
-          if (detached || !writable()) return
-          if (state.apply(entries, over) || failed) save()
-          notify()
-        },
-        watch: fn => {
-          if (detached || this.#route.signal.aborted) return () => {}
-          watchers.add(fn)
-          return () => {
-            watchers.delete(fn)
-            if (!watchers.size) detached = true
-          }
-        },
-        flush: async () => {
+    return {
+      seed: () => (this.#route.signal.aborted ? null : state.seed()),
+      apply: (entries, over) => {
+        if (detached || !writable()) return
+        if (state.apply(entries, over) || failed) save()
+        notify()
+      },
+      watch: fn => {
+        if (detached || this.#route.signal.aborted) return () => {}
+        watchers.add(fn)
+        return () => {
+          watchers.delete(fn)
+          if (!watchers.size) detached = true
+        }
+      },
+      flush: async () => {
+        await saving
+        // Disposal detaches before flush. Retry the final snapshot only while still owned.
+        if (failed && writable()) {
+          save()
           await saving
-          // Disposal detaches before flush. Retry the final snapshot only while still owned.
-          if (failed && writable()) {
-            save()
-            await saving
-          }
         }
       }
-    )
+    }
   }
 }

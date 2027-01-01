@@ -186,13 +186,12 @@ for (const file of [
 
 // Item 7. Each build passed the approval gate above. Here the two receipts must also
 // agree with each other and with the staged clients: one viewport and device scale,
-// the same Electron, app and three patched DSH clients, the same geometry and
+// the same Electron, app and three DSH clients, the same geometry and
 // semantics. Only the native font stack, accent, focus ring and shadow may differ,
 // and none of them is read from a receipt.
-assert.ok(Array.isArray(info.presentation), 'The component inventory lists the patched clients')
 const approvals = compareApprovals(raw('native', approvalReceipt), raw('mac', approvalReceipt), {
   version,
-  clients: approvalClients(shipped, info.presentation)
+  clients: approvalClients(shipped)
 })
 
 // Only cases present in the signed-off local QA allowlist are displayed.

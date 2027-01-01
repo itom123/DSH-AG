@@ -79,30 +79,17 @@ const nativeDefault = 128000
 function outputLimit(model: Model | undefined, window: number) {
   return Math.max(1, Math.min(size(model?.maxOutput) ? model.maxOutput : nativeDefault, window - 4096))
 }
-export function contextBudget(model?: Model, group?: readonly Model[]) {
+// What DSH does with this window (runtime/presets.mjs `compaction`): it compacts
+// at a fixed share of it, and its summary keeps the latest dialogue word for
+// word up to `recent`.
+export function contextBudget(model?: Model) {
   const window = contextSize(model)
-  const output = outputLimit(model, window)
-  let adaptive = !size(model?.maxOutput)
-  if (!adaptive && output > Math.floor(window * thresholdRatio)) {
-    let shared = output
-    let smallest = model!.maxOutput!
-    for (const other of group ?? []) {
-      if (other.id === model!.id) continue
-      if (!size(other.maxOutput)) {
-        smallest = 0
-        break
-      }
-      const w = contextSize(other)
-      const n = outputLimit(other, w)
-      if (n <= Math.floor(w * thresholdRatio)) continue
-      smallest = Math.min(smallest, other.maxOutput)
-      shared = Math.max(shared, n)
-    }
-    const fallback = shared <= smallest ? shared : nativeDefault
-    adaptive = output === Math.min(fallback, window - 4096)
+  return {
+    window,
+    output: outputLimit(model, window),
+    compact: Math.floor(window * thresholdRatio),
+    recent: Math.min(32768, Math.floor(window * 0.16))
   }
-  const compact = Math.floor(Math.min(window * thresholdRatio, window - (adaptive ? 0 : output)))
-  return { window, output, compact, ...(adaptive ? { adaptive: true } : {}) }
 }
 export function pressureValue(value: unknown) {
   const v = value as { projectedTokens?: number; pressureTokens?: number; contextWindow?: number } | undefined

@@ -145,15 +145,9 @@ const refuse = res => {
   traffic.refused++
   return res.writeHead(403).end('{}')
 }
-const additions = [
-  'media',
-  'extensions',
-  'visuals',
-  'generation',
-  'renewal',
-  'permission-race',
-  'plugins'
-].find(name => process.argv.includes('--' + name))
+const additions = ['media', 'extensions', 'visuals', 'generation', 'renewal', 'permission-race'].find(name =>
+  process.argv.includes('--' + name)
+)
 const suite = additions && (await import('./studio-' + additions + '.mjs'))
 if (suite) await suite.fixture(home, folder, fixture)
 const compact = process.argv.includes('--compact')
@@ -543,7 +537,7 @@ ${
       ',screenFence.tap,require("electron"))'
     : ''
 }
-// A suite may install its own guard first, such as the egress guard of studio-plugins.mjs.
+// A suite may install its own guard first.
 ${suite?.preamble ? 'require(' + JSON.stringify(suite.preamble) + ')' : ''}
 // In the non-activating test bundle, run the exact asar entry from disk.
 // Never insert an inspector switch or a test-only preload into the artifact.
@@ -867,7 +861,7 @@ const read = async () =>
         isolated,
         model:
           body.includes('claude-contract') ||
-          (dev && body.includes('claude-haiku-5-5')) ||
+          (dev && body.includes('Claude Haiku 5.5')) ||
           (screen === 'models' &&
             (body.includes('gpt-6.1-sol') || (customerScreen && body.includes('custom-max')))),
         alternate: body.includes('gpt-only'),
@@ -1358,7 +1352,7 @@ nativeTest: try {
   await close()
   await launch()
   if (!productionEntry) await button('工作台').click()
-  // A suite may allow the relaunch as long as the first start (studio-plugins.mjs).
+  // A suite may allow the relaunch as long as the first start.
   const restored = await wait(c => (studio ? c.alternate : c.model) && c.shown, suite?.relaunchWait)
   if (suite?.restore) await suite.restore({ app, tab, capture, output, product, folder, home, english })
   if (languages) await (await import('./studio-language.mjs')).restore({ app, tab, capture, output, product })

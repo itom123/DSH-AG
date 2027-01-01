@@ -101,7 +101,7 @@ test('engine-version covers every local module the node_modules writers load', a
   const edges = graph(desktop)
   const required = writers(edges)
   // Guard against a silent recorder: direct writers and a transitive module.
-  for (const file of ['scripts/ui-copy.mjs', 'scripts/voice-assets.mjs', 'runtime/presets.mjs'])
+  for (const file of ['scripts/cua-native.mjs', 'scripts/voice-assets.mjs', 'scripts/runtime-assets.mjs'])
     assert.ok(required.has(file), file)
   await copyTree(
     root,
@@ -120,16 +120,16 @@ test('engine-version keeps the staged copy for unrelated edits', async t => {
   const required = writers(edges)
   const office = [...new Set(edges.map(([, child]) => child))].filter(file => !required.has(file))
   assert.ok(office.includes(officeOnly))
-  // shared.ts is a type-only import of approval.ts. worker.mjs is copied on
-  // every build. Neither may force a fresh node_modules copy.
-  const controls = ['src/shared.ts', 'runtime/worker.mjs']
+  // Both are copied on every build, so neither may force a fresh
+  // node_modules copy.
+  const controls = ['runtime/host.mjs', 'runtime/worker.mjs']
   await copyTree(root, [...edges.map(([, child]) => child), ...controls])
   assert.deepEqual(await changes(root, [...office, ...controls]), [])
   const base = pathToFileURL(join(root, 'scripts', 'runtime.mjs')).href
   assert.equal(engineVersion('install', base, 'win32-x64'), engineVersion('install', base, 'win32-x64'))
 })
 
-test('engine-version changes with the install and the platform the patches render for', async t => {
+test('engine-version changes with the install and the platform', async t => {
   const root = await scratch(t)
   await copyTree(
     root,
@@ -151,8 +151,8 @@ test('a new static import in a staging helper fails the coverage check', async t
     root,
     graph(desktop).map(([, child]) => child)
   )
-  // A new module and JSON asset in a helper, and a type-only import below it.
-  const helper = join(root, 'scripts', 'approval-ui.mjs')
+  // A new module and JSON asset in a helper.
+  const helper = join(root, 'scripts', 'voice-assets.mjs')
   await writeFile(
     helper,
     "import './engine-probe.mjs'\nimport probe from './engine-probe.json' with { type: 'json' }\n" +
@@ -160,11 +160,7 @@ test('a new static import in a staging helper fails the coverage check', async t
   )
   await writeFile(join(root, 'scripts', 'engine-probe.mjs'), 'export const probe = 1\n')
   await writeFile(join(root, 'scripts', 'engine-probe.json'), '{"probe":1}\n')
-  const typed = join(root, 'src', 'approval.ts')
-  await writeFile(typed, "import type { Probe } from './engine-probe.ts'\n" + (await readFile(typed, 'utf8')))
-  await writeFile(join(root, 'src', 'engine-probe.ts'), 'export type Probe = 1\n')
   const required = writers(graph(root))
-  assert.ok(!required.has('src/engine-probe.ts'))
   const changed = new Set(await changes(root, required))
   assert.deepEqual([...required].filter(file => !changed.has(file)).sort(), [
     'scripts/engine-probe.json',

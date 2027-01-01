@@ -77,14 +77,25 @@ export function refusedBeforeAcceptance(failure) {
 
 const AG = /^ag-[1-9]\d*$/
 
-// Runs ahead of dsh-llm-retry on `agent/request-error`. Only AG rate limits
-// can stop here. Other providers and failure codes, including context
-// compaction, keep their native recovery. A graph step keeps its single
-// attempt: every retry would draw on the step's request budget.
-export function retryGuard(budgeted) {
+// Runs ahead of DSH's own listeners on `agent/request-finish`, which decides
+// whether the loop sends a step's request again. On an AG route:
+// - a finished reply is billed, so it is never sent again. DSH would resend one
+//   cut at a lowered output cap. Its other listeners still see the attempt;
+// - a rate limit may run again only when it was refused before acceptance, and
+//   never in a graph step, where every retry would draw on the step's budget;
+// - other failures, including a full context, keep DSH's native recovery.
+// Employee requests are single attempts whatever happened.
+export function retryGuard(budgeted, employee = false) {
   return async (payload, next) => {
-    const { provider, failure, agent, signal } = payload
-    if (!AG.test(provider) || failure?.code !== 'RATE_LIMIT') return next()
+    const { config, reason, agent, signal } = payload
+    if (!employee && !AG.test(config?.provider)) return next()
+    if (reason.kind !== 'error' && reason.kind !== 'aborted') {
+      await next()
+      return undefined
+    }
+    if (employee) return undefined
+    const { failure } = reason
+    if (failure.code !== 'RATE_LIMIT') return next()
     if (signal?.aborted || budgeted(agent?.session?.id) || !refusedBeforeAcceptance(failure)) return undefined
     return next()
   }
@@ -204,6 +215,21 @@ function emptyReply(employee) {
     : '本次没有返回最终答复。请核对站内用量和已有的工具结果。'
 }
 
+// DSH's chat replaces every AUTH message with "API key is invalid". AG people
+// have no key to fix: the group is paused, expired or not theirs. A code DSH
+// does not know keeps our text. It stays terminal: DSH retries only the codes
+// in retryPolicy.
+export const ACCESS_DENIED = 'AG_ACCESS'
+function deniedText(employee) {
+  if (process.env.DSH_AG_UI_LANG === 'en')
+    return employee
+      ? 'Model access denied. Refresh the model list or check Device and quota.'
+      : 'Model access denied. Check your group access in AG_> Account. If the group is paused, resume it under Devices and keys.'
+  return employee
+    ? '模型请求被拒绝。请刷新模型目录，或查看「设备与额度」。'
+    : '模型请求被拒绝。请在「AG_> 账户」核对分组权限。如果分组已暂停，可在「设备与密钥」中恢复。'
+}
+
 function plainFailure({ kind, failure }, output) {
   const refusal = bridgeRefusal(failure)
   // pi-ai also calls an arbitrary HTTP 413 (including an attachment byte
@@ -233,6 +259,12 @@ function plainFailure({ kind, failure }, output) {
     refusal?.code === 'insufficient_quota'
   )
     return { ...failure, code: 'QUOTA', message: refusal.message }
+  if (kind === 'error' && failure.code === 'AUTH')
+    return {
+      ...failure,
+      code: ACCESS_DENIED,
+      message: output ? streamText('partial') : (refusal?.message ?? deniedText(false))
+    }
   const issue = streamIssue(kind, failure.code, output)
   const message = issue === 'empty' ? emptyReply(false) : (refusal?.message ?? streamText(issue))
   if (message !== undefined) return { ...failure, message }
@@ -241,7 +273,7 @@ function plainFailure({ kind, failure }, output) {
 // Managed replies never carry the provider's diagnostics, retry instructions
 // or personal billing advice into a DSH event, including unknown SDK errors.
 function employeeFailure({ kind, failure }, output) {
-  const code = exchangeCodes.includes(failure.code) ? failure.code : 'PI_AI_ERROR'
+  let code = exchangeCodes.includes(failure.code) ? failure.code : 'PI_AI_ERROR'
   const status = failure.status
   const issue = streamIssue(kind, code, output)
   const english = process.env.DSH_AG_UI_LANG === 'en'
@@ -256,6 +288,10 @@ function employeeFailure({ kind, failure }, output) {
       ? 'A usage or request limit was reached. Check Device and quota.'
       : '已达用量或请求上限。请查看「设备与额度」。'
   else if (issue === 'limit' || issue === 'timeout') message = streamText(issue)
+  else if (kind === 'error' && code === 'AUTH') {
+    if (!output) message = deniedText(true)
+    code = ACCESS_DENIED
+  }
   return { code, message, ...(Number.isInteger(status) && status >= 400 && status < 600 ? { status } : {}) }
 }
 

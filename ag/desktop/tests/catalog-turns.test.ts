@@ -132,7 +132,7 @@ function fixture(t: TestContext, nativeTools = false) {
             'agent/inbox/discarded',
             'agent/inbox/claimed',
             'agent/request',
-            'agent/request-error',
+            'agent/request-finish',
             'llm/stream'
           ].includes(name)
         )

@@ -328,19 +328,13 @@ export function compareApprovals(left, right, context = {}) {
   }
 }
 
-// The probe hashes these three patched DSH clients, in this order, from AG_SHIPPED.
-// With the component inventory's `presentation` it also checks every file against
-// the digest the release declared.
+// The probe hashes these three DSH clients, in this order, from AG_SHIPPED.
 const clientNames = ['permission-presets', 'commands', 'primitives']
-export function approvalClients(runtime, presentation) {
+export function approvalClients(runtime) {
   const hash = createHash('sha256')
   for (const name of clientNames) {
     const dir = 'dsh-client-ui-' + name
     const bytes = readFileSync(join(runtime, 'node_modules', '@deepseek-ai', dir, 'lib', 'client.js'))
-    if (presentation) {
-      const declared = presentation.find(entry => entry.name === dir)
-      assert.equal(createHash('sha256').update(bytes).digest('hex'), declared?.sha256, dir)
-    }
     hash.update(bytes)
   }
   return hash.digest('hex')

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { WindowFrame } from './glyphs.ts'
 import { uiLanguage } from './reactive-language.ts'
 
 type Mode = 'ask' | 'background' | 'quit'
@@ -41,10 +42,7 @@ onMounted(() => update())
 <template>
   <label class="close-setting" :class="{ small: compact }">
     <span v-if="!compact">{{ label }}</span>
-    <svg v-else viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7">
-      <rect x="3" y="4" width="18" height="16" rx="3" />
-      <path d="M3 9h18m-7-3h3M9 16h6" />
-    </svg>
+    <WindowFrame v-else />
     <select
       :value="value ?? ''"
       :disabled="busy || !value"

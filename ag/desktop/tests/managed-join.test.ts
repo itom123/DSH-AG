@@ -14,7 +14,6 @@ import { Product } from '../src/main/product.ts'
 import { employeeCatalog, nativeGroups, type HostConfig, type NativeConfig } from '../src/main/native.ts'
 import { acceptsAction, acceptsInput, type DeviceAction, type EmployeeView } from '../src/managed-desktop.ts'
 import { desktopIdentity } from '../src/branding.ts'
-import { admissionLink, admissionKey, admissionText } from '../src/native/admission-store.mjs'
 import { deviceView, type Entry } from '../src/ui/managed/view.ts'
 
 const privateValues = Object.values(fixture.synthetic_private_source_only)
@@ -279,28 +278,8 @@ test('managed workspace uses signed catalogue, isolated F2, withheld F9 and no p
   assert.notEqual(employeeNamespace(binding), employeeNamespace({ ...binding, deviceId: 'b'.repeat(32) }))
   const record = await bench.clientState()
   const draft = 'dsh.conversation.abc'
-  const ledger = admissionText([
-    [
-      'abc',
-      [
-        {
-          requestId: '11111111-1111-1111-1111-111111111111',
-          mode: 'queue',
-          digest: undefined,
-          draft: undefined,
-          deduped: false,
-          released: false,
-          checked: false,
-          at: 2,
-          floor: -1
-        }
-      ]
-    ]
-  ])
-  record.apply({ [draft]: '{"draft":"synthetic"}', [admissionKey]: ledger })
+  record.apply({ [draft]: '{"draft":"synthetic"}' })
   await record.flush()
-  assert.equal(await record.save!(ledger), 'withheld')
-  assert.ok(!JSON.stringify(r.saved()).includes(admissionKey))
   assert.deepEqual((await bench.clientState()).seed(), { [draft]: '{"draft":"synthetic"}' })
   const generation = r.read().generation
   await r.act('lock')
@@ -315,7 +294,7 @@ test('managed workspace uses signed catalogue, isolated F2, withheld F9 and no p
   assert.deepEqual(r.calls, ['show', 'hide', 'close'])
 })
 
-test('personal identity, group eligibility and admission link remain intact, managed entry rejects cross-mode inputs', () => {
+test('personal identity and group eligibility remain intact, managed entry rejects cross-mode inputs', () => {
   assert.deepEqual(desktopIdentity(false), {
     internal: 'AG Desktop',
     display: 'AG_>',
@@ -324,14 +303,6 @@ test('personal identity, group eligibility and admission link remain intact, man
   assert.notEqual(desktopIdentity(false, true).id, desktopIdentity(false).id)
   assert.notEqual(desktopIdentity(false, true).internal, desktopIdentity(false).internal)
   assert.throws(() => desktopIdentity(true, true))
-  const original = {
-    seed: () => ({ [admissionKey]: 'opaque' }),
-    apply() {},
-    flush: async () => {},
-    watch: () => () => {}
-  }
-  assert.equal(admissionLink({ owner: 'personal' }, original), original)
-  assert.deepEqual(admissionLink({ managed: true }, original).seed(), {})
   const allowed = [
     { groupId: 1, group: 'a', keyId: 11 },
     { groupId: 2, group: 'b', keyId: 12 }

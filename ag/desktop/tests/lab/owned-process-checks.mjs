@@ -1083,11 +1083,9 @@ export function ownershipChecks(test) {
     const probe = sourceText('host-environment-probe.mjs')
     assert.match(probe, /optIn: new Set\(\)/)
     assert.match(probe, /shell: \(\) => undefined/)
-    assert.match(sourceText('parity-actions-kit.mjs'), /environment: \[\]/)
     for (const file of [
       'managed-ui',
       'managed-web',
-      'search-choice',
       'search-choice-web',
       'paused-links',
       'reader-migration',

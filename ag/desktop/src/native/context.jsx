@@ -10,7 +10,6 @@ import {
 } from '../capabilities.ts'
 import { applied, projected, sessionRoute } from './session-route.ts'
 import { effortName } from '../thinking.ts'
-import { realmAdmissions } from './admission.mjs'
 
 const exact = n => (n === undefined ? '—' : n.toLocaleString('en-US'))
 export function contextEstimate(tokens, total, format = tokenNumber) {
@@ -32,12 +31,6 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
       [error, fail] = useState('')
     const [confirm, ask] = useState(false),
       [compacting, setCompacting] = useState(false)
-    // /compact here goes straight to commands.execute. While a prompt of this
-    // session may still be admitted (scripts/workbench-ui.mjs admitOnce), also
-    // one restored from an earlier page or launch, the confirmation must say so
-    // first; confirming then accepts it explicitly.
-    const ledger = realmAdmissions()
-    const [warned, warn] = useState(false)
     const submitting = useRef(false)
     const dialog = useRef(null)
     useEffect(() => {
@@ -49,15 +42,14 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
     const presets = contextPresets(model)
     const capacity = cap ? Number(cap) : full
     const valid = cap === '' || (Number.isSafeInteger(capacity) && capacity >= 8192 && capacity <= full)
-    const peers = profile?.catalogs[group]
-    const active = contextBudget(model, peers)
+    const active = contextBudget(model)
     const lastInput = pressure?.pressureTokens
     const {
       compact,
       output,
-      adaptive,
+      recent,
       window: proposed
-    } = valid ? contextBudget({ ...model, cap: capacity }, peers) : active
+    } = valid ? contextBudget({ ...model, cap: capacity }) : active
     const percentage = Math.round((compact / proposed) * 100)
     const invalidChild = !!child && !model.efforts?.includes(child)
     const unsupported = (!!effort && !model.efforts?.includes(effort)) || invalidChild
@@ -80,18 +72,8 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
     async function compactNow() {
       if (locked || busy || submitting.current) return
       if (changed()) return fail(tr('分组、模型或费率已更新。请刷新并核对后再试。'))
-      if (ledger.unreadable || ledger.pending(id)) return fail(tr('会话未就绪或正在执行。请稍后重试。'))
-      // Even a retry under the same request ID can be a new interruption.
-      const records = ledger.snapshot(id).records
-      const earlier = records.some(record => !record.released) && records
       if (!confirm) {
         ask(true)
-        warn(earlier)
-        return
-      }
-      // The warning must have been on screen for this confirmation.
-      if (earlier !== warned) {
-        warn(earlier)
         return
       }
       const state = session?.getSnapshot()
@@ -114,7 +96,6 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
       working(true)
       setCompacting(true)
       fail('')
-      if (earlier) ledger.release(id, false)
       try {
         // DSH owns eligibility, summary generation and the recorded result.
         // "matched" acknowledges dispatch only. Never report it as success.
@@ -126,7 +107,6 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
       } finally {
         submitting.current = false
         ask(false)
-        warn(false)
         working(false)
         setCompacting(false)
       }
@@ -375,12 +355,10 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
               >
                 <summary>{tr('何时自动压缩？会保留什么？')}</summary>
                 <p>
-                  {tr(
-                    '每个模型步骤前检查估算用量。切换模型时，按目标窗口检查。阈值取窗口的 80% 与扣除预留输出后容量的较小值，向下取整。'
-                  )}
+                  {tr('每个模型步骤前检查估算用量。切换模型时，按目标窗口检查。阈值是窗口的 80%，向下取整。')}
                 </p>
                 <p>
-                  {tr(adaptive ? '输出随输入调整，最多' : '预留输出最多')} {exact(output)} tokens
+                  {tr('输出随输入调整，最多')} {exact(output)} tokens
                   {tr('。达到阈值时，先尝试清理旧工具结果。仍超线时，会用摘要替代较早的对话和工具记录。')}
                 </p>
                 <p>
@@ -389,15 +367,10 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
                   )}
                 </p>
                 <p>
-                  {tr('通常保留最近约 16% 的消息预算，约')}{' '}
-                  {exact(Math.floor((proposed - (adaptive ? 0 : output)) * 0.16))} tokens
+                  {tr('最近的对话会原样保留，最多约')} {exact(recent)} tokens
                   {tr('。如服务报告窗口溢出，可能跳过常规阈值并保留更少内容。')}
                 </p>
-                <p>
-                  {tr(
-                    '每次摘要最多生成 4,096 tokens，可能多次请求并计费。摘要会遗漏细节，也可能失败。请另存重要资料。'
-                  )}
-                </p>
+                <p>{tr('生成摘要可能需要多次请求并计费。摘要会遗漏细节，也可能失败。请另存重要资料。')}</p>
               </details>
               {valid && tokens >= compact && (
                 <p className="ag-route-note">{tr('当前用量已达到新阈值。下一次请求可能先压缩对话。')}</p>
@@ -419,9 +392,6 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
                 '即使你已为下一条消息另作选择，压缩仍可能沿用上次回复的模型和分组。压缩会用摘要替代较早的上下文，并可能产生模型费用。未保存的设置不会使用。'
               )}
             </p>
-          )}
-          {confirm && warned && (
-            <p role="alert">{tr('上一条消息仍可能送达。确认后会另外发起压缩请求，可能多一次计费。')}</p>
           )}
           <footer>
             {confirm ? (
@@ -522,6 +492,8 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
       !grant.stale &&
       !route.issue &&
       directory.status !== 'error'
+    // Prices disappear when a quote runs out, so the way to get them back shows.
+    const lapsed = grant?.linked && grant.validUntil != null && grant.validUntil <= Date.now()
     const retry = (
       <button
         type="button"
@@ -597,7 +569,7 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
       )
     if (!model || directory.routable === false) return <div className="ag-context">{retry}</div>
     const tokens = pressureValue(pressure),
-      { window: total, compact } = contextBudget(model, p.catalogs[route.group])
+      { window: total, compact } = contextBudget(model)
     const effort = directory.current?.reasoningEffort
     const label = effort || model.defaultEffort ? effortName(effort ?? model.defaultEffort) : tr('默认')
     const percent =
@@ -661,21 +633,7 @@ export function contextControls(React, api, read, parts, scope, Tooltip, useRun)
             </button>
           </Tooltip>
         )}
-        <button
-          type="button"
-          className="ag-effort"
-          onClick={() => show(true)}
-          title={help}
-          aria-label={tr('推理强度 · ') + label}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-        >
-          <Icon name="effort" size={15} />
-          <span className="ag-context-title">{tr('推理')}</span>
-          <span>{label}</span>
-          <Icon name="down" size={12} />
-        </button>
-        {retry}
+        {(checkQuote || lapsed || syncing || syncResult?.ok === false) && retry}
         {open && (
           <Form
             key={JSON.stringify([id, route.group, model.id])}

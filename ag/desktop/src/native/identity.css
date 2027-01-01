@@ -2,103 +2,14 @@
 html:root {
   --dsh-font-family-text-default: var(--ag-font);
   --dsh-font-family-code-default: var(--ag-font);
-  --dsw-radius-xs: 0px;
-  --dsw-radius-sm: 0px;
-  --dsw-radius-md: 0px;
-  --dsw-radius-lg: 0px;
-  --dsw-radius-xl: 0px;
-  --dsw-radius-panel: 0px;
 }
-/* DSH resolves aliases and composite font shorthands on body. Match its
-   dark selectors as well as light so the result is independent of sheet order.
-   Leave document previews, syntax highlighting and provider art to the host. */
-html:root body,
-html:root body[data-ds-dark-theme] {
-  --dsw-alias-label-primary: var(--ag-vi-ink);
-  --dsw-alias-label-primary-foreground: var(--ag-vi-on-action);
-  --dsw-alias-label-secondary: var(--ag-vi-quiet);
-  --dsw-alias-label-tertiary: var(--ag-vi-quiet);
-  --dsw-alias-label-caption: var(--ag-vi-quiet);
-  --dsw-alias-label-dimmed: var(--ag-vi-disabled);
-  --dsw-alias-bg-base: var(--ag-vi-paper);
-  --dsw-alias-bg-layer-1: var(--ag-vi-paper);
-  --dsw-alias-bg-layer-2: var(--ag-vi-plane);
-  --dsw-alias-bg-layer-3: var(--ag-vi-paper);
-  --dsw-alias-bg-module-platform: var(--ag-vi-paper);
-  --dsw-alias-bg-multi-select: var(--ag-vi-chosen);
-  --dsw-specific-sidebar-fill: var(--ag-vi-paper);
-  --dsw-specific-sidebar-nav-item-active: var(--ag-vi-chosen);
-  --dsw-specific-sidebar-nav-item-active-accent: var(--ag-vi-chosen);
-  --dsw-specific-input-major: var(--ag-vi-paper);
-  --dsw-specific-selector: var(--ag-vi-plane);
-  --dsw-specific-bubble: var(--ag-vi-plane);
-  --dsw-specific-bubble-highlight: var(--ag-vi-chosen);
-  --dsw-alias-border-l1: var(--ag-vi-rule);
-  --dsw-alias-border-l2: var(--ag-vi-rule);
-  --dsw-alias-border-l3: var(--ag-vi-edge);
-  --dsw-alias-border-l4: var(--ag-vi-edge);
-  --dsw-alias-border-selected: var(--ag-vi-ink);
-  --dsw-alias-brand-primary: var(--ag-vi-action);
-  --dsw-alias-brand-text: var(--ag-vi-ink);
-  --dsw-alias-button-primary-fill: var(--ag-vi-action);
-  --dsw-alias-button-primary-hover: var(--ag-vi-action-over);
-  --dsw-alias-button-primary-dimmed: var(--ag-vi-plane);
-  --dsw-alias-button-elevated-fill: var(--ag-vi-paper);
-  --dsw-alias-button-floating-fill: var(--ag-vi-paper);
-  --dsw-alias-button-floating-hover: var(--ag-vi-over);
-  --dsw-alias-button-info-fill: var(--ag-vi-action);
-  --dsw-alias-button-info-hover: var(--ag-vi-action-over);
-  --dsw-alias-button-ghost-active-border: var(--ag-vi-ink);
-  --dsw-alias-button-ghost-active-fill: var(--ag-vi-chosen);
-  --dsw-alias-button-ghost-active-hover: var(--ag-vi-over);
-  --dsw-alias-interactive-bg-hover: var(--ag-vi-over);
-  --dsw-alias-interactive-bg-hover-solid: var(--ag-vi-over);
-  --dsw-alias-interactive-bg-active: var(--ag-vi-press);
-  --dsw-alias-interactive-bg-hover-danger: var(--ag-vi-bad-paper);
-  --dsw-alias-switch-thumb: var(--ag-vi-paper);
-  --dsw-alias-link: var(--ag-vi-link);
-  --dsw-alias-state-business-primary: var(--ag-vi-ink);
-  --dsw-alias-state-business-tertiary: var(--ag-vi-chosen);
-  --dsw-alias-state-error-primary: var(--ag-vi-fail);
-  --dsw-alias-state-error-secondary: var(--ag-vi-fail);
-  --dsw-alias-state-success-primary: var(--ag-vi-ok);
-  --dsw-alias-state-success-secondary: var(--ag-vi-ok);
-  --dsw-alias-state-success-tertiary: var(--ag-vi-good-paper);
-  --dsw-alias-state-warn-label: var(--ag-vi-warn);
-  --dsw-alias-state-warn-primary: var(--ag-vi-warn);
-  --dsw-alias-state-warn-secondary: var(--ag-vi-warn);
-  --dsw-alias-state-warn-tertiary: var(--ag-vi-warn-paper);
-  --dsw-alias-chart-system: var(--ag-vi-system);
-  --dsw-alias-chart-tools: var(--ag-vi-tools);
-  --dsw-alias-chart-messages: var(--ag-vi-messages);
-  --dsw-menu-surface-fill: var(--ag-vi-paper);
-  --dsw-alias-menu-group-header-fill: var(--ag-vi-paper);
-  --dsw-alias-menu-icon: var(--ag-vi-ink);
-  --dsw-specific-menu: var(--ag-vi-paper);
-  --dsw-alias-tooltip-bg: var(--ag-vi-action);
-  --dsw-alias-tooltip-label: var(--ag-vi-on-action);
-  --dsw-alias-tooltip-key-bg: var(--ag-vi-action-over);
-  --dsw-alias-toast-bg: var(--ag-vi-paper);
-  --dsw-alias-toast-label: var(--ag-vi-ink);
-  --dsw-alias-toast-action: var(--ag-vi-link);
-  --dsw-focus-ring-width: var(--ag-vi-focus-width);
-  --dsw-focus-ring-color: var(--ag-vi-focus);
-  --dsw-font-markdown-base: var(--ag-vi-body-type);
-  --dsw-font-markdown-base-line-height: var(--ag-vi-body-line);
-  --dsw-font-markdown-base-strong: 600 var(--ag-vi-body-size)/var(--ag-vi-body-line) var(--ag-vi-font);
-  --dsw-font-markdown-base-strong-line-height: var(--ag-vi-body-line);
-  --dsw-font-markdown-base-italic: italic var(--ag-vi-body-type);
-  --dsw-font-markdown-base-italic-line-height: var(--ag-vi-body-line);
-  --dsw-font-markdown-base-strong-italic: italic var(--dsw-font-markdown-base-strong);
-  --dsw-font-markdown-base-strong-italic-line-height: var(--ag-vi-body-line);
+html:root body {
   font-variant-numeric: tabular-nums;
 }
-/* Other DSH colour badges have their own fills. Keep this foreground local. */
-body [data-ag-composer-action] {
+/* DSH's send and stop buttons take on-colour ink, white in both palettes. AG's
+   action fill is white in the dark one. Other on-colour badges keep theirs. */
+body [data-composer-card] button[class$='_primary'] {
   --dsw-alias-label-on-color: var(--ag-vi-on-action);
-}
-body [data-ag-composer-action]:enabled:active {
-  transition: none;
 }
 body
   :is([data-composer-card], [data-search-field], [data-plugin-config], .ag-settings, .ag-group-popover)
@@ -118,19 +29,6 @@ body :is(.ag-settings, .ag-group-popover, [data-detail-document]) a[href] {
 }
 body :is(.ag-settings, .ag-group-popover, [data-detail-document]) a[href]:visited {
   color: var(--ag-vi-visited);
-}
-/* Match the higher-specificity platform sheet. Keep system window buttons,
-   drag regions, sidebar sizing and native menu positioning unchanged. */
-html:root[data-platform='darwin'] body,
-html:root[data-platform='darwin'] body[data-ds-dark-theme] {
-  --dsw-specific-menu: var(--ag-vi-paper);
-  --dsw-specific-sidebar-glass-fill: var(--ag-vi-paper);
-  --dsw-specific-sidebar-glass-hover: var(--ag-vi-over);
-  --dsw-specific-sidebar-glass-collapsed-fill: var(--ag-vi-paper);
-  --dsw-specific-sidebar-glass-collapsed-hover: var(--ag-vi-over);
-  --dsw-specific-sidebar-tint: var(--ag-vi-paper);
-  --dsw-specific-sidebar-wash-top: transparent;
-  --dsw-specific-sidebar-wash-bottom: transparent;
 }
 html body:not([data-ds-dark-theme]) {
   color-scheme: light;
@@ -226,12 +124,12 @@ body [data-plugin] div:has(> div > div > [contenteditable='true'][role='textbox'
 }
 
 /* Product-owned surfaces. Keep the native preference and focus modality. */
-:where(.ag-launcher, .ag-settings, .ag-composer, .ag-progress, .ag-group-popover) {
+:where(.ag-launcher, .ag-settings, .ag-composer, .ag-group-popover) {
   font: var(--ag-vi-body-type);
   color: var(--ag-vi-ink);
   font-variant-numeric: tabular-nums;
 }
-:is(.ag-launcher, .ag-settings, .ag-composer, .ag-progress, .ag-group-popover) button {
+:is(.ag-launcher, .ag-settings, .ag-composer, .ag-group-popover) button {
   appearance: none;
   cursor: pointer;
   color: inherit;
@@ -247,19 +145,19 @@ body [data-plugin] div:has(> div > div > [contenteditable='true'][role='textbox'
   padding: 3px 7px;
   white-space: nowrap;
 }
-:is(.ag-launcher, .ag-settings, .ag-composer, .ag-progress, .ag-group-popover)
+:is(.ag-launcher, .ag-settings, .ag-composer, .ag-group-popover)
   button:where(:enabled:not([aria-disabled='true'])):hover {
   background: var(--ag-vi-over);
   color: var(--ag-vi-ink);
   transition: background-color var(--ag-vi-hover);
 }
-:is(.ag-launcher, .ag-settings, .ag-composer, .ag-progress, .ag-group-popover)
+:is(.ag-launcher, .ag-settings, .ag-composer, .ag-group-popover)
   button:where(:enabled:not([aria-disabled='true'])):active {
   background: var(--ag-vi-press);
   border-color: var(--ag-vi-ink);
   transition: none;
 }
-:is(.ag-launcher, .ag-settings, .ag-composer, .ag-progress, .ag-group-popover)
+:is(.ag-launcher, .ag-settings, .ag-composer, .ag-group-popover)
   :is(button, input, select, textarea):focus-visible {
   outline: var(--ag-vi-focus-width) solid var(--dsw-focus-ring-color, var(--ag-vi-focus));
   outline-offset: var(--ag-vi-focus-offset);
@@ -267,12 +165,12 @@ body [data-plugin] div:has(> div > div > [contenteditable='true'][role='textbox'
 }
 /* The Environment switch stays keyboard-focusable while aria-disabled.
    Keep the existing dimmed switch artwork. Text uses the opaque label role. */
-:is(.ag-launcher, .ag-settings, .ag-composer, .ag-progress, .ag-group-popover)
+:is(.ag-launcher, .ag-settings, .ag-composer, .ag-group-popover)
   button:is(:disabled, [aria-disabled='true']) {
   opacity: 0.56;
   cursor: default;
 }
-:is(.ag-launcher, .ag-settings, .ag-composer, .ag-progress, .ag-group-popover)
+:is(.ag-launcher, .ag-settings, .ag-composer, .ag-group-popover)
   :is(button:not([role='switch']), input:not([type='checkbox']), select, textarea):is(
     :disabled,
     [aria-disabled='true']
@@ -541,8 +439,7 @@ body [data-plugin] div:has(> div > div > [contenteditable='true'][role='textbox'
   margin: 0;
   overflow-wrap: anywhere;
 }
-.ag-window progress,
-.ag-progress progress {
+.ag-window progress {
   accent-color: var(--ag-vi-run);
   height: 6px;
   width: 100%;
@@ -582,8 +479,7 @@ body [data-plugin] div:has(> div > div > [contenteditable='true'][role='textbox'
   color: var(--ag-secondary);
   white-space: nowrap;
 }
-.ag-composer > button,
-.ag-progress > button {
+.ag-composer > button {
   font: var(--ag-vi-control-type);
   min-width: var(--ag-vi-compact-hit);
   min-height: var(--ag-vi-compact-hit);
@@ -605,71 +501,6 @@ body [data-plugin] div:has(> div > div > [contenteditable='true'][role='textbox'
 }
 .ag-group-popover p.ag-route-note {
   padding: 8px 12px;
-  white-space: normal;
-}
-.ag-composer .ag-live {
-  color: var(--ag-vi-ongoing);
-}
-.ag-progress {
-  container: ag-run / inline-size;
-  white-space: nowrap;
-  box-sizing: border-box;
-  width: min(var(--dsh-composer-card-max-width, 880px), calc(100% - 32px));
-  margin: 4px auto 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font: var(--ag-vi-control-type);
-  font-variant-numeric: tabular-nums;
-  padding: 5px 8px;
-  border-top: 1px solid var(--ag-line);
-  border-bottom: 1px solid var(--ag-line);
-}
-.ag-progress progress {
-  flex: 1;
-  min-width: 40px;
-}
-@container ag-run (max-width:445px) {
-  .ag-progress .ag-delegates {
-    display: none;
-  }
-}
-@container ag-run (max-width:340px) {
-  .ag-progress > span {
-    display: none;
-  }
-}
-@container ag-run (max-width:250px) {
-  .ag-progress > progress {
-    display: none;
-  }
-  .ag-progress button:last-child {
-    margin-left: auto;
-  }
-}
-@container ag-run (max-width:195px) {
-  .ag-progress button:first-child span {
-    display: none;
-  }
-}
-.ag-progress.ag-warning {
-  border-left: 2px solid var(--ag-vi-warn);
-  flex-wrap: wrap;
-}
-.ag-progress > small {
-  order: 1;
-  flex-basis: 100%;
-  white-space: normal;
-  overflow-wrap: anywhere;
-  font-size: var(--ag-vi-hint-size);
-  line-height: var(--ag-vi-hint-line);
-  color: var(--ag-vi-ink);
-}
-.ag-island {
-  position: absolute;
-  inset: 0 auto auto 0;
-  width: 0;
-  height: 0;
   white-space: normal;
 }
 @container (width<470px) {
@@ -873,7 +704,7 @@ body [data-plugin] div:has(> div > div > [contenteditable='true'][role='textbox'
     text-decoration: underline 2px;
     text-underline-offset: 3px;
   }
-  :is(.ag-launcher, .ag-settings, .ag-composer, .ag-progress, .ag-group-popover)
+  :is(.ag-launcher, .ag-settings, .ag-composer, .ag-group-popover)
     button[role='switch']:is(:disabled, [aria-disabled='true']) {
     opacity: 1;
     color: GrayText;

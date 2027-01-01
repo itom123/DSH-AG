@@ -442,11 +442,11 @@ test('Host accepts only its signed replacements and withdrawals, with no automat
   const obsolete = lazy()
   Object.defineProperty(f.route, 'routeRevision', { get: () => String(f.route.catalogVersion) })
   assert.equal(
-    await hooks.get('agent/request-error')!(
+    await hooks.get('agent/request-finish')!(
       {
-        provider: 'ag-31',
+        config: { provider: 'ag-31' },
         agent: { session },
-        failure: { code: 'RATE_LIMIT', status: 429, providerRetryAfterMs: 5 }
+        reason: { kind: 'error', failure: { code: 'RATE_LIMIT', status: 429, providerRetryAfterMs: 5 } }
       },
       next
     ),

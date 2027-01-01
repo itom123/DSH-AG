@@ -42,8 +42,6 @@ const { createUserMessage } = await load('@deepseek-ai/dsh-llm')
 const { guardInstructions, instructionBarrier, heldNotice } = await load('../runtime/ag-ui/instructions.mjs')
 const { repeatWait } = await load('../runtime/ag-ui/held-input.mjs')
 const { heldDraftControls, heldDrafts, editHeld } = await load('../src/native/held-drafts.mjs')
-const { deliveredIds } = await load('../src/native/admission.mjs')
-const { checkSession } = await load('../src/native/recovery.mjs')
 const hold = { slots: [{ slot: 'dsh', destination: '$DSH_HOME/AGENTS.md', reason: 'damaged' }] }
 const text = (value: string) => [{ type: 'text', text: value }]
 const message = (kind: string, value: string) => createUserMessage({ source: { kind }, content: text(value) })
@@ -164,41 +162,6 @@ for (const english of [true, false]) {
       assert.equal(a.agent.inbox.hasPending, false)
       assert.equal(await echo(a.events(), 'held'), 0)
       assert.deepEqual(m.retired, ['held'])
-      assert.ok(deliveredIds(a.entries(), a.inbox().queues).has('held'))
-      const generation = {}
-      const binding = {
-        sessionId: 'a',
-        eventSource: { getSnapshot: () => ({ entries: a.entries() }) },
-        session: { getSnapshot: () => ({ openState: 'open', pendingSubmissions: [] }) }
-      }
-      assert.equal(
-        await checkSession(
-          {
-            get: () => ({
-              generation: { getSnapshot: () => generation },
-              state: { getSnapshot: () => 'connected' }
-            }),
-            remote: {
-              session: {
-                list: async () => ({ ok: true, value: { items: [{ sessionId: 'a' }] } }),
-                projections: async () => ({
-                  ok: true,
-                  value: {
-                    kind: 'sequenced',
-                    values: { inbox: a.inbox().queues },
-                    asOfSeq: a.events().at(-1).seq
-                  }
-                })
-              }
-            },
-            sessions: { binding: () => binding },
-            uiSession: { pendingInteractions: { getSnapshot: () => new Map() } }
-          },
-          binding,
-          new AbortController().signal
-        ),
-        'idle'
-      )
       const [draft] = a.drafts()
       assert.equal(draft.text, 'original')
       assert.deepEqual(heldDrafts([...a.entries(), { type: 'gap' }], a.inbox().queues), [draft])

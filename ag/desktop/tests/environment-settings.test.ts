@@ -869,8 +869,9 @@ test('a confirmed choice is kept per account in the encrypted profile and surviv
   await second.setEnvironmentChoices([], second.harness(dir, () => {}).connection)
   assert.equal((await store.profile('100')).environment, undefined)
   // An older consent version reads as off.
-  await store.saveProfile('100', { environment: { version: CONSENT_VERSION - 1, enabled: ['proxy'] } })
   await second.action({ type: 'logout' })
+  const reopened = new LocalStore(join(dir, '..', 'private'), host.origin, codec)
+  await reopened.saveProfile('100', { environment: { version: CONSENT_VERSION - 1, enabled: ['proxy'] } })
   await second.action({ type: 'login' })
   assert.deepEqual(second.environmentChoices().saved, [])
 })

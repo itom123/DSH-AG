@@ -660,26 +660,13 @@ test('an unavailable OS vault reports a storage issue and writes no plaintext', 
   assert.ok(await exists(await record('100')))
 })
 
-test('a transient client read preserves the encrypted file and a retry seeds the original ID', async t => {
+test('a transient client read preserves the encrypted file and a retry seeds it again', async t => {
   const { bench, store, vault, dir, record } = await create(t)
   await bench.init()
   await bench.action({ type: 'login' })
   const connection = bench.harness(dir, () => {}).connection
-  const key = 'ag.admissions.v1'
-  const row = {
-    id: '00000000-0000-4000-8000-000000000001',
-    digest: 'a'.repeat(64),
-    mode: 'queue',
-    deduped: true,
-    released: false,
-    checked: false,
-    at: 1,
-    floor: 2,
-    draft: 'b'.repeat(64)
-  }
-  const pending = JSON.stringify({ v: 1, sessions: [['A', [row]]] })
   const state = new ClientState()
-  state.apply({ [key]: pending, 'ag.held-input.A': '[12,0]' })
+  state.apply({ 'dsh.conversation.A': '{"draft":"kept"}', 'ag.held-input.A': '[12,0]' })
   await store.saveClientState('100', state.record())
   const path = await record('100')
   const before = await readFile(path)
@@ -688,9 +675,8 @@ test('a transient client read preserves the encrypted file and a retry seeds the
   assert.deepEqual(await readFile(path), before)
   vault.now = true
   const link = await bench.clientState(connection)
-  assert.equal(link.seed()?.[key], pending)
+  assert.equal(link.seed()?.['dsh.conversation.A'], '{"draft":"kept"}')
   assert.equal(link.seed()?.['ag.held-input.A'], '[12,0]')
-  assert.equal(await link.save?.(pending), 'saved')
   assert.deepEqual(await readFile(path), before)
 })
 
@@ -708,13 +694,7 @@ test('damaged records and missing OS keys are not first use, and failed mounting
       throw Object.assign(Error('key unavailable'), { code: 'ENOENT' })
     }
   })
-  for (const data of [
-    undefined,
-    null,
-    {},
-    { seq: 1, entries: [] },
-    { seq: 1, entries: { 'ag.admissions.v1': { v: '{}', at: 1 } } }
-  ]) {
+  for (const data of [undefined, null, {}, { seq: 1, entries: [] }]) {
     const bytes = await codec().encryptStringAsync(JSON.stringify({ key, data }))
     await writeFile(path, bytes)
     await assert.rejects(missingKey.clientState('100'), rejects('storage'))

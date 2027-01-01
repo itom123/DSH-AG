@@ -8,6 +8,7 @@ import { renderToString } from 'vue/server-renderer'
 import { expectedApprovalArt } from './strike-a4-synthetic.ts'
 import { approvalIcon, approvalMiter, approvalModes, approvalOrder, approvalWeight } from '../src/approval.ts'
 import { offered, vendorSections } from '../src/model-policy.ts'
+import { modelOptions } from '../src/model-options.ts'
 import { suggested } from '../src/native/session-route.ts'
 import { usageLabel, usageStatus } from '../src/shared.ts'
 
@@ -65,6 +66,8 @@ function picker() {
       h: (type: unknown, props: unknown, ...children: unknown[]) => ({ type, props, children }),
       Icon: 'icon',
       tr: (key: string) => key,
+      language: () => 'zh',
+      modelOptions,
       offered,
       vendorSections,
       Favourite: 'Favourite',
@@ -103,20 +106,21 @@ function picker() {
 }
 
 const group = { groupId: 1, linked: true, group: 'Studio' }
-const row = { id: 'alpha', label: 'Shared', priceText: 'USD 0.000000018 / image · 1024 × 1024' }
-const second = { id: 'beta', label: 'Shared', priceText: 'USD 0 / request' }
+// Two listed models that one group sells under the same name.
+const row = { id: 'gpt-6-luna', label: 'Shared', priceText: 'USD 0.000000018 / image · 1024 × 1024' }
+const second = { id: 'gpt-5.6-luna', label: 'Shared', priceText: 'USD 0 / request' }
 const initial = {
   groups: [group],
   catalogs: { 1: [row, second] },
   defaultGroup: 1,
-  preferred: { 1: 'alpha' }
+  preferred: { 1: row.id }
 }
 
 test('VI-00110: identical labels keep distinct IDs and exact rate units, with no implicit dispatch', () => {
   const render = picker()
   const first = render(initial)
   assert.equal(first.model.value, row.id)
-  assert.ok(first.text.includes('Shared · alpha') && first.text.includes('Shared · beta'))
+  assert.ok(first.text.includes('Shared · GPT-6 Luna') && first.text.includes('Shared · GPT-5.6 Luna'))
   assert.ok(first.text.includes(row.priceText) && !first.text.includes(second.priceText))
   first.model.onChange({ target: { value: second.id } })
   const changed = render(initial)
@@ -157,7 +161,7 @@ test('paused, stale and removed routes clear the price and cannot adopt another 
   const removed = picker()({ ...initial, catalogs: { 1: [second] } })
   assert.ok(removed.save.disabled)
   const expired = picker()({ ...initial, groups: [{ ...group, stale: true }], catalogs: {} })
-  assert.equal(expired.model.title, row.id)
+  assert.equal(expired.model.title, 'GPT-6 Luna')
   assert.equal(expired.model.value, '')
   assert.ok(expired.model.disabled && expired.save.disabled && !expired.text.includes('USD'))
 })
@@ -237,19 +241,10 @@ test('preview disclosure stays in its session and the DSH pending request owns b
   assert.deepEqual(answers, ['rejected', 'allowed-once'])
 })
 
-test('VI-00541–545: the native factory and Vue approval template use the same full Strike artwork', async () => {
-  const { approvalUI } = await import(new URL('../scripts/approval-ui.mjs', import.meta.url).href)
-  const { preset } = await import(new URL('../runtime/presets.mjs', import.meta.url).href)
-  // Project the factory injection alone. Upstream patch counts stay covered by parity.
-  const factory = approvalUI('factory:require=>{return agModeGlyph}', (s: string, a: string, b: string) =>
-    s.replace(a, () => b)
-  )
-  const jsx = (type: string, props: object) => ({ type, props })
-  const glyph = runInNewContext('({' + factory + '}).factory()', { react_jsx_runtime: { jsx, jsxs: jsx } })
+test('VI-00541–545: the Vue approval template uses the full Strike artwork', async () => {
   const template = source('ui/ApprovalIcon.vue').split('<template>')[1].split('</template>')[0]
   const render = compile(template)
   const expected = expectedApprovalArt()
-  assert.equal(glyph('unrecognised'), undefined)
   assert.equal(approvalOrder.length, 5)
   assert.deepEqual(approvalOrder, [...expected.keys()])
   for (const mode of approvalOrder) {
@@ -257,26 +252,12 @@ test('VI-00541–545: the native factory and Vue approval template use the same 
     assert.ok(art)
     assert.equal(approvalModes[mode].zh, art.zh)
     assert.equal(approvalModes[mode].en, art.en)
-    const native = glyph(preset[mode]).props
-    const paths = [native.children].flat()
-    assert.equal(native['data-ag-approval'], mode)
-    assert.equal(native['data-ag-vi'], art.id)
-    assert.equal(native.viewBox, '0 0 16 16')
-    assert.equal(native.strokeWidth, 1.8)
-    assert.equal(native.strokeMiterlimit, 2.5)
-    assert.equal(paths[0].props.d, art.d)
-    assert.equal(paths.length, art.f ? 2 : 1)
-    if (art.f) {
-      assert.equal(paths[1].props.d, art.f)
-      assert.equal(paths[1].props.fill, 'currentColor')
-      assert.equal(paths[1].props.stroke, 'none')
-    }
     const setup = () => ({ approvalIcon, approvalModes, approvalWeight, approvalMiter, mode })
     const svg = await renderToString(h({ setup, render }))
     assert.ok(svg.includes('data-ag-vi="' + art.id + '"'))
     assert.ok(svg.includes('data-ag-approval="' + mode + '"'))
     assert.ok(svg.includes('<path d="' + art.d + '"'))
-    assert.equal((svg.match(/<path /g) ?? []).length, paths.length)
+    assert.equal((svg.match(/<path /g) ?? []).length, art.f ? 2 : 1)
     if (art.f) assert.ok(svg.includes('<path d="' + art.f + '" fill="currentColor" stroke="none"'))
   }
 })

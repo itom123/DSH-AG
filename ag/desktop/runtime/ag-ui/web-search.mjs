@@ -1,6 +1,6 @@
 // Native web_search through a search connector the person already linked.
 //
-// DSH 0.3.0-rc.1 composes only DeepSeek search providers. They need a DeepSeek
+// DSH composes only DeepSeek search providers. They need a DeepSeek
 // account or key, which AG routes never carry, so dsh-tool-web withholds
 // web_search from every AG session (parity audit F6). This plugin adapts the
 // search tool of an MCP server that the person linked in /mcp, or added on the

@@ -77,7 +77,7 @@ async function admission(
             'agent/inbox/discarded',
             'agent/inbox/claimed',
             'agent/request',
-            'agent/request-error',
+            'agent/request-finish',
             'llm/stream'
           ].includes(name)
         )
@@ -126,7 +126,7 @@ export async function open(t: TestContext, guarded = false, startup?: Route[]) {
   // resolved model defaults and compaction. There is no HTTP adapter.
   let adapter: any
   if (startup) {
-    const { default: llm, LlmAdapter } = await load('@deepseek-ai/dsh-llm')
+    const { default: llm, LlmAdapter, resolveRetryPolicy } = await load('@deepseek-ai/dsh-llm')
     await ctx.plugin(llm).await()
     adapter = new (class extends LlmAdapter {
       async resolveModel(id: string, name: string) {
@@ -140,6 +140,10 @@ export async function open(t: TestContext, guarded = false, startup?: Route[]) {
           context: { contextWindow: row.contextWindow },
           defaultMaxTokens: row.maxTokens
         }
+      }
+      // As the pi-ai adapter does, from the registered provider profile.
+      providerRetryPolicy(id: string) {
+        return resolveRetryPolicy(profiles.get(id)?.retryPolicy, id)
       }
       stream(options: any) {
         return synthetic(options)

@@ -189,18 +189,13 @@ test('the combined client digest is recomputed from the three staged files in th
   const runtime = mkdtempSync(join(tmpdir(), 'ag-approval-clients-'))
   try {
     const names = ['permission-presets', 'commands', 'primitives']
-    const declared = names.map(name => {
+    for (const name of names) {
       const dir = join(runtime, 'node_modules', '@deepseek-ai', 'dsh-client-ui-' + name, 'lib')
       mkdirSync(dir, { recursive: true })
-      writeFileSync(join(dir, 'client.js'), 'patched ' + name)
-      return { name: 'dsh-client-ui-' + name, sha256: digest('patched ' + name) }
-    })
-    const expected = digest(names.map(name => 'patched ' + name).join(''))
+      writeFileSync(join(dir, 'client.js'), 'client ' + name)
+    }
+    const expected = digest(names.map(name => 'client ' + name).join(''))
     assert.equal(approvalClients(runtime), expected)
-    assert.equal(approvalClients(runtime, declared), expected)
-    const wrong = [{ ...declared[1], sha256: '0'.repeat(64) }, declared[0], declared[2]]
-    assert.throws(() => approvalClients(runtime, wrong), /dsh-client-ui-commands/)
-    assert.throws(() => approvalClients(runtime, declared.slice(0, 2)), /dsh-client-ui-primitives/)
     assert.throws(() => approvalClients(join(runtime, 'missing')), { code: 'ENOENT' })
   } finally {
     rmSync(runtime, { recursive: true, force: true })

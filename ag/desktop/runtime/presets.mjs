@@ -8,26 +8,36 @@ export const preset = {
   full: 'danger-full-access',
   auto: 'auto'
 }
-// The locked compaction-basic derives its summary limit from the default
-// headroom (65,536). Changing pressure headroom also removes that default.
-// Restore the independent request bound only for an identified model with
-// both limits. The shared preset must also admit later, smaller windows.
+// AG compacts at 80% of the window, and asks for a long summary only where the
+// model states both limits. DSH will not compact unless the space above that
+// point can hold `minSummaryTokens`. Its default, 16384, is more than a small
+// window has, so the minimum follows the window: a quarter of it, the smallest
+// context the card offers, because a limit can shrink without a new session.
 const stockSummary = 65536
 const fallbackSummary = 4096
+const thresholdRatio = 0.8
+const summaryMinimum = 16384
+const smallestWindow = 8192
+function summaryRoom(window) {
+  const smallest = Math.max(smallestWindow, Math.floor(window / 4))
+  const room = smallest - Math.floor(smallest * thresholdRatio)
+  return Math.floor(room * 0.75)
+}
 export function compaction(outputLimit = fallbackSummary, model) {
   const declared = knownOutput(model?.context) && knownOutput(model?.maxOutput)
+  const maxTokens = Math.min(declared ? stockSummary : fallbackSummary, outputLimit)
   return {
     id: 'compaction-basic',
     config: {
-      thresholdRatio: 0.8,
+      thresholdRatio,
       headroomTokens: 0,
-      maxTokens: Math.min(declared ? stockSummary : fallbackSummary, outputLimit)
+      maxTokens,
+      minSummaryTokens: Math.min(summaryMinimum, maxTokens, summaryRoom(model?.context ?? 0))
     }
   }
 }
-// AG routes are declared providers. On the locked llm-pi-ai adapter an
-// omitted limit leaves pressure unreserved and uses the native 128000
-// default at request time. This constant is only for the displayed bound
+// AG routes are declared providers. Without a limit of its own, a row takes
+// the pi-ai adapter's 128000. This constant is only for the displayed bound
 // and the summary check. Do not set an entry cap on an undeclared row.
 const nativeDefault = 128000
 const knownOutput = n => Number.isSafeInteger(n) && n > 0 && n <= 100_000_000
@@ -47,52 +57,34 @@ export function modelLimits(model, ceiling = Infinity) {
   }
 }
 
-// A configured entry also reserves its output on switch. Omit that
-// reservation only when the native fit produces exactly the same ceiling.
-// Never let another row select a different default for an unknown model.
+// Each row states the output limit its catalog declares. DSH lowers a request's
+// limit to the room its input leaves, and takes no reservation off the point
+// where it compacts.
 export function providerModels(rows) {
-  const budgets = rows.map(row => modelLimits(row))
-  const crowded = budgets.filter(b => b.maxTokens > Math.floor(b.contextWindow * 0.8))
-  const shared = crowded.reduce((n, b) => Math.max(n, b.maxTokens), 0)
-  const custom =
-    shared > 0 &&
-    shared !== nativeDefault &&
-    rows.every(
-      (row, i) =>
-        knownOutput(row.maxOutput) &&
-        (budgets[i].maxTokens <= Math.floor(budgets[i].contextWindow * 0.8) || shared <= row.maxOutput)
-    )
-  const fallback = custom ? shared : nativeDefault
-  const models = rows.map((row, i) => {
-    const { maxTokens, ...limits } = budgets[i]
-    // The original pi-ai simple path always subtracts at least 4096
-    // from W. Incompatible entries keep their own exact request cap.
-    const adaptive =
-      !knownOutput(row.maxOutput) ||
-      (maxTokens > Math.floor(limits.contextWindow * 0.8) &&
-        maxTokens === Math.min(fallback, limits.contextWindow - 4096))
-    return {
-      id: row.id,
-      ...(row.label ? { name: row.label } : {}),
-      input: row.images ? ['text', 'image'] : ['text'],
-      ...limits,
-      ...(adaptive ? {} : { maxTokens })
-    }
-  })
-  return custom ? { models, defaultMaxTokens: shared } : { models }
+  return {
+    models: rows.map(row => {
+      const { maxTokens, ...limits } = modelLimits(row)
+      return {
+        id: row.id,
+        ...(row.label ? { name: row.label } : {}),
+        input: row.images ? ['text', 'image'] : ['text'],
+        ...limits,
+        ...(knownOutput(row.maxOutput) ? { maxTokens } : {})
+      }
+    })
+  }
 }
 
 // A model switch prices pressure on the new target, but DSH takes its
 // summary policy from the last *answer*. Key the two independently.
-// A model's local cap can shrink to 8192 without remounting the preset.
-// Never carry a large-window headroom override across that change.
 export function summaryConfig(providers) {
   const defaults = compaction().config
   const modelPolicies = []
   for (const { provider, models } of providers) {
     for (const row of models) {
-      const limit = compaction(modelLimits(row).maxTokens, row).config.maxTokens
-      if (limit !== defaults.maxTokens) modelPolicies.push({ provider, model: row.id, maxTokens: limit })
+      const { maxTokens, minSummaryTokens } = compaction(modelLimits(row).maxTokens, row).config
+      if (maxTokens !== defaults.maxTokens || minSummaryTokens !== defaults.minSummaryTokens)
+        modelPolicies.push({ provider, model: row.id, maxTokens, minSummaryTokens })
     }
   }
   return { ...defaults, modelPolicies }

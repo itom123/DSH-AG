@@ -7,7 +7,7 @@ import { modelPolicy, offered } from '../src/model-policy.ts'
 import { sessionRoute, suggested } from '../src/native/session-route.ts'
 import { diagramRoutes } from '../src/graph-models.ts'
 import { newCommand } from '../src/commands.ts'
-import { allowedEffort } from '../src/capabilities.ts'
+import { allowedEffort, contextBudget, contextPresets } from '../src/capabilities.ts'
 
 const aliases = [
   'gpt-5.6-sol-xhigh',
@@ -107,36 +107,8 @@ test('historical preferences resolve separately, and an absent group or alias re
   )
 })
 
-test('native sections preserve opaque route pairs, unknown choices, groups and keyboard order', async () => {
-  const { modelSections } = await import(new URL('../scripts/workbench-ui.mjs', import.meta.url).href)
-  const input = [
-    { id: 'ag-2', models: [{ id: 'kimi-k3' }, { id: 'gpt-6-max' }, { id: 'gpt-6-astra' }] },
-    { id: 'ag-7', models: [{ id: 'gpt-6-astra' }, { id: 'claude-opus-5' }, { id: 'special' }] },
-    { id: 'local', models: [{ id: 'local-max' }] }
-  ]
-  const source = JSON.stringify(input)
-  const result = modelSections(input, modelPolicy)
-  assert.deepEqual(
-    result.map((r: { id: string; family?: string; models: { id: string }[] }) => [
-      r.id,
-      r.family,
-      r.models[0].id
-    ]),
-    [
-      ['ag-7', 'Anthropic', 'claude-opus-5'],
-      ['ag-2', 'OpenAI', 'gpt-6-astra'],
-      ['ag-7', 'OpenAI', 'gpt-6-astra'],
-      ['ag-2', 'Moonshot', 'kimi-k3'],
-      ['ag-7', '', 'special'],
-      ['local', undefined, 'local-max']
-    ]
-  )
-  assert.equal(JSON.stringify(input), source)
-  assert.equal(new Set(result.map((r: { id: string; key?: string }) => r.key ?? r.id)).size, result.length)
-})
-
-test('native pressure copy follows installed DSH per-step thresholds and message retention', async () => {
-  const { compaction, modelLimits } = await import(new URL('../runtime/presets.mjs', import.meta.url).href)
+test('the context card shows the point where the installed DSH compacts and what it keeps', async () => {
+  const { summaryConfig, modelLimits } = await import(new URL('../runtime/presets.mjs', import.meta.url).href)
   const root = new URL('../node_modules/@deepseek-ai/dsh-compaction-basic/src/config.ts', import.meta.url)
   // Node intentionally skips TS erasure inside node_modules. Bundle the
   // installed implementation in memory so the test exercises its formulas.
@@ -150,19 +122,21 @@ test('native pressure copy follows installed DSH per-step thresholds and message
     })
   ).outputFiles
   const config = await import('data:text/javascript;base64,' + Buffer.from(entry.contents).toString('base64'))
-  const settings = compaction().config
-  assert.equal(settings.maxTokens, 4096)
-  const resolved = config.resolveConfig(settings)
-  // At 11,000, flooring the JS product and taking exactly 70% differ by one token.
-  for (const context of [8192, 11000, 32000, 32768, 128000, 272000, 1000000]) {
-    const model = { id: 'fixture', images: false, context }
-    const { contextWindow, maxTokens } = modelLimits(model)
-    const spec = config.resolveCompactSpec(
-      config.resolveTargetPolicy(resolved, { provider: 'ag-1', model: model.id }),
-      contextWindow,
-      maxTokens
-    )
-    assert.equal(spec.thresholdTokens, Math.floor(Math.min(contextWindow * 0.8, contextWindow - maxTokens)))
-    assert.equal(spec.retainTokens, Math.floor((contextWindow - maxTokens) * 0.16))
-  }
+  // At 11,000, flooring the JS product and taking exactly 80% differ by one token.
+  for (const context of [8192, 11000, 32000, 32768, 65536, 128000, 272000, 1000000])
+    for (const maxOutput of [undefined, 128, 8192, 131072]) {
+      const model = { id: 'fixture', images: false, context, maxOutput }
+      const { contextWindow, maxTokens } = modelLimits(model)
+      const target = { provider: 'ag-1', model: model.id }
+      const settings = summaryConfig([{ provider: target.provider, models: [model] }])
+      const policy = config.resolveTargetPolicy(config.resolveConfig(settings), target)
+      // The smallest context the card offers, applied without a new session.
+      for (const window of [contextWindow, ...contextPresets(model)]) {
+        const spec = config.resolveCompactSpec(policy, window, maxTokens)
+        const shown = contextBudget({ ...model, cap: window })
+        assert.equal(spec.thresholdTokens, shown.compact)
+        assert.equal(spec.quoteTokens, shown.recent)
+      }
+      assert.ok(policy.maxTokens <= (maxOutput ?? 4096))
+    }
 })

@@ -72,7 +72,6 @@ function fixture(mode: 'seeded' | 'inactive' | 'missing' | 'silent' | 'throws' =
     onPrepare() {},
     onRead() {},
     onWrite(): void | Promise<void> {},
-    onAdmit() {},
     onReceipt(): void | Promise<void> {},
     onReply(): void | Promise<void> {},
     onOpen() {},
@@ -82,7 +81,6 @@ function fixture(mode: 'seeded' | 'inactive' | 'missing' | 'silent' | 'throws' =
     active: mode === 'seeded',
     holds() {},
     settle() {},
-    save: async () => assert.fail('No forced save'),
     status(listener) {
       f.subscriptions++
       if (mode === 'throws') throw Error('status unavailable')
@@ -124,11 +122,28 @@ function fixture(mode: 'seeded' | 'inactive' | 'missing' | 'silent' | 'throws' =
     },
     persistDraft: () => f.writes.push('persist')
   }
-  const session = { sessionId: 'T', getSnapshot: () => ({ openState: 'open' }) }
+  const session = {
+    sessionId: 'T',
+    getSnapshot: () => ({ openState: 'open' }),
+    // DSH's own echo and prompt. The prompt carries the echo's request id.
+    beginSubmission({ mode, text }: { mode: string; text: string }) {
+      assert.equal(mode, 'queue')
+      f.sends.push(text)
+      return { requestId: 'request-' + f.sends.length }
+    },
+    async prompt(content: { text: string }[], mode: string, _: undefined, requestId: string) {
+      assert.deepEqual([mode, content[0].text], ['queue', f.sends.at(-1)])
+      assert.equal(requestId, 'request-' + f.sends.length)
+      await f.onReceipt()
+      if (!f.accepted) return { ok: false }
+      f.admitted++
+      f.onAccepted()
+      return { ok: true }
+    }
+  }
   const binding = { session, ctx: {} }
   const ref: { current: { binding: typeof binding } | null } = { current: { binding } }
   const info = { selection: { provider: 'ag-1', model: 'M' } }
-  const records = [{}]
   const deps = {
     tr,
     mainThread,
@@ -180,26 +195,6 @@ function fixture(mode: 'seeded' | 'inactive' | 'missing' | 'silent' | 'throws' =
         f.replies.push(args)
         return Promise.resolve(f.onReply())
       }
-    },
-    realmAdmissions: () => ({ snapshot: () => ({ records }) }),
-    async handoffOnce(
-      target: unknown,
-      text: string,
-      _: unknown,
-      confirmed: boolean,
-      guard: { active: () => boolean; prior: unknown }
-    ) {
-      assert.equal(target, session)
-      assert.equal(confirmed, false)
-      assert.equal(guard.prior, records)
-      f.onAdmit()
-      if (!guard.active()) return { error: { code: 'ag/admission-cancelled' } }
-      f.sends.push(text)
-      await f.onReceipt()
-      if (!f.accepted) return { ok: false }
-      f.admitted++
-      f.onAccepted()
-      return { ok: true }
     }
   }
   const panel = new Function(...Object.keys(deps), actions)(...Object.values(deps))
@@ -264,7 +259,7 @@ test('an explicitly chosen source can be different from the main view', async ()
   assert.deepEqual(f.replies, [['T', 'P']])
 })
 
-for (const when of ['before', 'onPrepare', 'onRead', 'onAdmit'] as const) {
+for (const when of ['before', 'onPrepare', 'onRead'] as const) {
   test('reject a change of main view at ' + when, async () => {
     const f = fixture()
     if (when === 'before') f.switchView()

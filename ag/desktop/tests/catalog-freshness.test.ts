@@ -1363,11 +1363,11 @@ test('DSH updates its existing provider and refuses a retry under replacement te
   const next = () => 'admitted'
   const stream = () => hooks.get('llm/stream')![0](options, next)
   const retry = () =>
-    hooks.get('agent/request-error')![0](
+    hooks.get('agent/request-finish')![0](
       {
-        provider: options.provider,
+        config: { provider: options.provider },
         agent: { session },
-        failure: { code: 'RATE_LIMIT', status: 429, providerRetryAfterMs: 1000 }
+        reason: { kind: 'error', failure: { code: 'RATE_LIMIT', status: 429, providerRetryAfterMs: 1000 } }
       },
       next
     )

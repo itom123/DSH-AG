@@ -45,6 +45,7 @@ const build = runInNewContext(
     offered,
     vendorSections,
     Favourite: 'Favourite',
+    iconFor: () => 'Icon',
     queueMicrotask,
     useRun: () => null,
     inputFor: () => null,

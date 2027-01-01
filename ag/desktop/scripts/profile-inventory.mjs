@@ -6,9 +6,7 @@ import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { join, relative, sep, resolve as absolute } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parse } from 'yaml'
-import { presetDefaults } from './preset-defaults.mjs'
-import { uiCopy } from './ui-copy.mjs'
-import { verifyRuntimeInputs } from './parity/runtime-inputs.mjs'
+import { verifyRuntimeInputs } from './build-checks.mjs'
 import { root, output, packageInfo, sha } from './runtime.mjs'
 import pin from './dsh-sources.json' with { type: 'json' }
 const text = file => readFileSync(file, 'utf8')
@@ -18,7 +16,7 @@ export function profileInventory(runtime, mac = false) {
   const version = packageInfo.version
   const upstream = packageInfo.dependencies['@deepseek-ai/dsh']
   assert.equal(realpathSync(runtime), runtime)
-  verifyRuntimeInputs(runtime, root)
+  const officialFiles = verifyRuntimeInputs(runtime, root)
   assert.equal(pin.release, 'dsh-v' + upstream)
   for (const [name, expected] of Object.entries(pin.files))
     assert.equal(digest(join(root, '.tmp-upstream', name)), expected, name)
@@ -110,12 +108,21 @@ export function profileInventory(runtime, mac = false) {
         return [name, packageInfo.dependencies[name]]
       })
   )
+  // The stock Agent presets AG adds its summary limits to (runtime/presets.mjs).
+  const web = readJson(join(modules, '@deepseek-ai/dsh-web-app/package.json'))
+  const presets = web.dsh.bundle.patch
+    .filter(path => path.startsWith('./presets/'))
+    .map(path => ({
+      name: path.slice('./presets/'.length, -'.patch.yml'.length),
+      sha256: digest(join(modules, '@deepseek-ai/dsh-web-app', path))
+    }))
   const summary = {
     application: version,
     release: pin.release,
     commit: pin.ref,
     archive: pin.sha256,
     pinnedFiles: Object.keys(pin.files).length,
+    officialFiles,
     profileRows: list.length,
     packages: new Set(list.map(r => r.name.split('/').slice(0, 2).join('/'))).size,
     disabledByProfile: list.filter(i => i.profile === 'disabled by profile').length,
@@ -128,8 +135,7 @@ export function profileInventory(runtime, mac = false) {
     hostModules,
     office,
     list,
-    presets: presetDefaults(root, runtime),
-    presentation: uiCopy(root, runtime)
+    presets
   }
 }
 

@@ -109,7 +109,6 @@ test('Windows components require a managed target and cannot write personal acce
     'value: sha(header)',
     'record.OriginalFilename',
     'dist/managed/main',
-    'featurePaths(policy)',
     'profileInventory(engine)',
     'verifyBundles(true)',
     'metadata.sha256'

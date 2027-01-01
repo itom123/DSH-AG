@@ -1,19 +1,19 @@
 import { ipcRenderer } from 'electron'
 import { decisionURL, type DecisionView } from './decision.ts'
-import { strikeGrid, strikeIcon, strikeMiter, strikeStroke } from '../../assets/strike.ts'
+import { icon as suiteIcon, iconGrid, iconMiter } from '../../assets/icons.ts'
 import mono from '../../../frontend/public/fonts/jetbrains-mono-latin.woff2'
 
 // Isolated world only. No page bridge, imports of product state or HTML injection.
 function icon(name: string) {
   const ns = 'http://www.w3.org/2000/svg'
-  const glyph = strikeIcon(name)
+  const glyph = suiteIcon(name)
   const svg = document.createElementNS(ns, 'svg')
-  svg.setAttribute('viewBox', '0 0 ' + strikeGrid + ' ' + strikeGrid)
+  svg.setAttribute('viewBox', '0 0 ' + iconGrid + ' ' + iconGrid)
   svg.setAttribute('aria-hidden', 'true')
-  svg.setAttribute('data-ag-vi', glyph.id)
-  svg.setAttribute('stroke-width', String(strikeStroke))
+  svg.setAttribute('data-ag-glyph', name)
+  svg.setAttribute('stroke-width', String(glyph.stroke))
   svg.setAttribute('stroke-linecap', 'square')
-  svg.setAttribute('stroke-miterlimit', String(strikeMiter))
+  svg.setAttribute('stroke-miterlimit', String(iconMiter))
   for (const [commands, solid] of [
     [glyph.d, false],
     [glyph.f, true]

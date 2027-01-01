@@ -3,12 +3,17 @@ import { installLanguage } from './language.mjs'
 import { account } from './account.jsx'
 import { workbenchMounted } from './workbench-mounted.mjs'
 import { installVisuals } from './visuals.jsx'
+import { installUpdates } from './updates.jsx'
 import { installTools } from './tools.jsx'
 import { installInstructions } from './instructions.mjs'
 import { composer } from './composer.jsx'
+import { modelLabel } from './model-label.jsx'
 import { modelsSection } from './models.jsx'
+import { installPluginNotes } from './plugin-notes.jsx'
 import { installStrikeMotion } from './strike-motion.mjs'
+import { installTheme } from './theme.mjs'
 import { windowRow } from './window-row.mjs'
+import { installClosePreference } from './close-preference.jsx'
 
 const read = async request => {
   const reply = await request
@@ -46,8 +51,10 @@ window.__ModuleLoader__.load({
     return {
       inject: ['slots', 'theme'],
       apply(ctx) {
+        installTheme(ctx)
         ctx.effect(() => installStrikeMotion(document))
         windowRow(ctx, React, window.__AG_PRODUCT__)
+        installClosePreference(ctx, React, window.__AG_PRODUCT__, primitives)
         const Credit = () => h('small', { className: 'ag-dsh-credit' }, tr('powered by DSH'))
         ctx.slots.inject('conversation.composer.dock', () =>
           ctx.slots.register({ name: 'conversation.composer.dock', id: 'ag-dsh-credit' }, () =>
@@ -82,6 +89,11 @@ window.__ModuleLoader__.load({
           installInstructions(ctx, React, api, read, parts)
         }
         ctx.effect(() => parts.connect(ctx))
+        ctx.slots.inject('conversation.input.model.label', () =>
+          ctx.slots.register({ name: 'conversation.input.model.label' }, modelLabel(React, parts))
+        )
+        installPluginNotes(ctx, React, primitives)
+        installUpdates(ctx, React, api, primitives)
         let forms
         if (api.employee !== true) {
           ctx.slots.inject('settings.launcher', () =>

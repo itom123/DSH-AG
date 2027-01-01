@@ -4,7 +4,6 @@
   [data-chat-running] {
   visibility: hidden;
 }
-.ag-progress,
 :is(.ag-recovery, .ag-held-draft) {
   background: var(--ag-paper);
 }
@@ -39,15 +38,6 @@
 /* One primary step while delivery is unconfirmed. A choice that may add a
    second reply and charge uses the critical ink, with weight as well as
    colour, and never looks like Cancel. */
-:is(.ag-recovery, .ag-held-draft) button[data-ag-tone='primary'] {
-  border-color: var(--ag-ink);
-  font-weight: 600;
-}
-:is(.ag-recovery, .ag-held-draft) button[data-ag-tone='danger'] {
-  border-color: var(--ag-crit-ink);
-  color: var(--ag-crit-ink);
-  font-weight: 600;
-}
 :is(.ag-recovery, .ag-held-draft) :is(button, summary):hover {
   background: var(--ag-surface);
 }
@@ -108,6 +98,7 @@ body [data-slot='sidebar'] nav button[class*='_panelRow'],
 body [data-sidebar-list-area] [role='treeitem'] :is([class$='_title'], [class$='_searchResultTitle']),
 body [data-shortcut-modal='settings'] > nav > div > button,
 body [data-sidebar-right-guide] [class$='_entryTitle'],
+body [data-sidebar-right-guide-entry] [class$='_title'],
 body [data-dockkit-tab],
 body [data-files-entry] > div > :first-child,
 body [data-shortcut-modal='shortcuts'] [class$='_commandLabel'] {
@@ -229,47 +220,6 @@ body [data-state='ongoing'][aria-hidden='true'] [class*='_spinnerTrack'] {
 }
 /* SessionStatusDots still decides which state is primary. The shared AG
    presence square has no spinner, glyph or activity timer of its own. */
-body .ag-session-state {
-  width: var(--ag-marker-size);
-  height: var(--ag-marker-size);
-  aspect-ratio: 1;
-  border-radius: 0;
-  /* Keep the presence mark's cadence but stay inside the 16px row slot. */
-  animation-name: none;
-  outline: none;
-  background: var(--ag-vi-ongoing);
-}
-body .ag-session-state[data-state='done'] {
-  background: var(--ag-vi-complete);
-}
-body .ag-session-state[data-state='error'] {
-  background: var(--ag-vi-failure);
-}
-@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
-  /* Let the centre blink without ever losing the green perimeter. */
-  body .ag-session-state[data-state='ongoing']::after {
-    content: '';
-    position: absolute;
-    inset: 1px;
-    background: var(--ag-vi-plane);
-    opacity: 0.8;
-    animation: ag-caret ease-in-out infinite;
-    animation-duration: inherit;
-  }
-}
-@media (forced-colors: active) {
-  body .ag-session-state {
-    background: CanvasText;
-  }
-  body .ag-session-state[data-state='done'] {
-    background: Canvas;
-    border: 1px solid CanvasText;
-  }
-  body .ag-session-state[data-state='error'] {
-    border: 3px double Canvas;
-    outline: 1px solid CanvasText;
-  }
-}
 /* The composition changes when a file, terminal or another pane opens.
    Key off the real input width, never the application's full viewport. */
 [data-slot='conversation.composer.bar'] > div,
@@ -429,7 +379,7 @@ body :is([role='dialog'], [role='menu'], [role='tooltip'], [role='listbox'], [ro
 /* VI-00134 / 141. DSH portals, inline command lists and submenus share
    MenuSurface. Keep its native anchors, backing, transition phases, scroll
    viewport and keyboard targets. Model and approval surfaces own their rows. */
-body [data-menu-material]:not([data-model-menu], .ag-approval-menu, [role='dialog']),
+body [data-menu-material]:not([data-model-menu], [role='dialog']),
 body [data-menu-material][data-subagent-panel] {
   --dsw-menu-surface-fill: var(--ag-vi-paper);
   --dsw-menu-backdrop-filter: none;
@@ -568,7 +518,8 @@ body .ag-model-favourite > button {
   box-sizing: border-box;
   min-width: var(--ag-vi-icon-seat);
   min-height: var(--ag-vi-icon-seat);
-  padding: var(--ag-vi-space-8);
+  padding: calc((var(--ag-vi-icon-seat) - var(--ag-vi-icon)) / 2);
+  border: 0;
   justify-content: center;
 }
 body :is(.ag-settings, .ag-composer, .ag-group-popover, .ag-tools) button:has(> svg:only-child) > svg,
@@ -847,41 +798,6 @@ body [data-menu-material]:not([data-model-menu]) > input[class$='_search'] {
   line-height: var(--ag-vi-control-line);
   caret-color: var(--ag-vi-cursor);
 }
-/* Show every settings section at our 670px minimum. The seven English
-   names need about 880px, so the strip wraps to a second row instead of
-   hiding sections past the edge, and cells keep their own width like the
-   Tools tabs. Native keyboard navigation stays. */
-@media (max-width: 767px) {
-  html:not([data-windows-titlebar]):not([data-platform='darwin'])
-    [data-shortcut-modal='settings']
-    > nav
-    > div {
-    flex-wrap: wrap;
-    gap: 2px;
-    padding: 6px 14px 10px;
-    scroll-padding-inline: 14px;
-  }
-  html:not([data-windows-titlebar]):not([data-platform='darwin'])
-    [data-shortcut-modal='settings']
-    > nav
-    > div
-    > button {
-    flex: none;
-    min-width: 36px;
-    /* Keep AG_> Account and General (permission defaults) fully visible. */
-    padding-inline: clamp(4px, 10vw - 63px, 7px);
-    column-gap: 6px;
-    font-size: var(--ag-vi-control-size);
-    min-height: 36px;
-  }
-  html:not([data-windows-titlebar]):not([data-platform='darwin'])
-    [data-shortcut-modal='settings']
-    > nav
-    > div
-    > button[aria-current] {
-    box-shadow: inset 0 -2px var(--ag-vi-ink);
-  }
-}
 /* Keep every English section name whole in the rail. Global instructions
    needs 160px of 14px mono beside its icon; the native 212px rail leaves
    136px. The panel grows by the same 28px, so sections keep their width. */
@@ -928,20 +844,6 @@ svg[data-ag-approval] {
   flex: none;
   stroke-linejoin: miter;
   stroke-linecap: butt;
-}
-.ag-approval-menu[role='menu'] {
-  /* Reserve the trailing check even when a shorter label is selected. */
-  min-width: 192px;
-}
-.ag-approval-menu [role='menuitem'] {
-  min-height: 34px;
-  padding: 6px 8px;
-  gap: 6px;
-}
-.ag-approval-menu [role='menuitem'] > span:has(> svg[data-ag-approval]) {
-  width: 16px;
-  height: 16px;
-  color: inherit;
 }
 [role='option'] > span:has(> svg[data-ag-approval]) {
   display: inline-flex;

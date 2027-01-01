@@ -1,48 +1,18 @@
 /* VI-00037/38, VI-00134. The top title stays outside the scrolling vendor
    groups. Preserve native grouping, row focus, check and search box. */
-[data-ag-model-group] {
-  flex: none;
-  min-width: 0;
-  margin: 0;
-  padding: 4px 8px;
-  overflow-wrap: anywhere;
-  white-space: normal;
-  color: var(--ag-vi-ink);
-  font: var(--ag-vi-section-weight) var(--ag-vi-section-size) / var(--ag-vi-section-line) var(--ag-vi-font);
-}
-:is([data-model-menu], [data-ag-model-popup]) [data-menu-group-heading] {
+[data-model-menu] [data-menu-group-heading] {
   position: static;
   inset: auto;
   padding: 4px 8px 2px;
   color: var(--ag-vi-quiet);
   font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size) / var(--ag-vi-hint-line) var(--ag-vi-font);
 }
-[data-menu-group-heading] [data-ag-family] {
-  display: block;
-  overflow-wrap: anywhere;
-  white-space: normal;
-  color: var(--ag-vi-quiet);
-}
-[data-menu-group-heading] [data-ag-family]::before {
-  display: inline-block;
-  vertical-align: -2px;
-  width: 14px;
-  height: 14px;
-  margin-inline-end: 6px;
-  background: currentColor;
-}
-[data-model-menu] [role='menuitemradio'] [data-model-id],
-[data-ag-model-popup] [role='option'] {
+[data-model-menu] [role='menuitemradio'] [data-model-id] {
   font: var(--ag-vi-control-weight) var(--ag-vi-control-size) / var(--ag-vi-control-line) var(--ag-vi-font);
-}
-[data-ag-model-popup] [role='option'] {
-  box-sizing: border-box;
-  min-height: var(--ag-vi-menu-row);
 }
 /* Keep the search and metadata in flow. Only the list accepts wheel
    scrolling. The same constraints apply to /model, never other commands. */
-[data-model-menu]:has(> [role='menu'][id$='-models']),
-[data-ag-model-popup] {
+[data-model-menu]:has(> [role='menu'][id$='-models']) {
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
@@ -50,14 +20,12 @@
   box-sizing: border-box;
   overflow: hidden;
 }
-[data-model-menu]:has(> [role='menu'][id$='-models']) > :not([role='menu']),
-[data-ag-model-popup] > :not([role='listbox']) {
+[data-model-menu]:has(> [role='menu'][id$='-models']) > :not([role='menu']) {
   flex: none;
   min-inline-size: 0;
   overflow-wrap: anywhere;
 }
-[data-model-menu] > [role='menu'][id$='-models']:not([hidden]),
-[data-ag-model-popup] > [role='listbox'] {
+[data-model-menu] > [role='menu'][id$='-models']:not([hidden]) {
   min-block-size: 0;
   min-inline-size: 0;
   flex: 0 1 auto;
@@ -67,65 +35,15 @@
   scroll-padding-block: 0;
   scrollbar-gutter: stable;
 }
-[data-model-menu] [role='menuitemradio'] :is([class$='_modelName'], [class$='_badgedName'], [data-model-id]),
-[data-ag-model-popup] [role='option'] [class$='_label'] {
+[data-model-menu] [role='menuitemradio'] :is([class$='_modelName'], [class$='_badgedName'], [data-model-id]) {
   white-space: normal;
   overflow-wrap: anywhere;
   text-overflow: clip;
 }
-[data-model-menu] [role='menuitemradio'][data-highlighted],
-[data-ag-model-popup] [role='option'][data-model-id] {
+[data-model-menu] [role='menuitemradio'][data-highlighted] {
   height: auto;
 }
-.ag-model-notice,
-.ag-model-quote {
-  padding: 4px 8px;
-  color: var(--ag-vi-warn);
-  font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size) / var(--ag-vi-hint-line) var(--ag-vi-font);
-  overflow-wrap: anywhere;
-}
-.ag-rate-row {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-}
-.ag-model-quote {
-  flex: 1 1 auto;
-  box-sizing: border-box;
-  min-width: 0;
-  padding: 0;
-  max-height: calc(3 * var(--ag-vi-hint-line));
-  color: var(--ag-vi-quiet);
-  font-variant-numeric: tabular-nums;
-  white-space: pre-wrap;
-  overflow: hidden;
-}
-.ag-rate-row [data-rate-page] {
-  display: none;
-  flex: none;
-  min-inline-size: var(--ag-vi-compact-hit, 28px);
-  min-block-size: var(--ag-vi-compact-hit, 28px);
-  padding: 2px 4px;
-  border: 1px solid var(--ag-vi-edge);
-  color: var(--ag-vi-ink);
-  background: transparent;
-  cursor: pointer;
-  font: inherit;
-}
-.ag-rate-row:has([data-paged]) [data-rate-page] {
-  display: block;
-}
-.ag-rate-row [data-rate-page]:hover {
-  background: var(--ag-vi-over);
-}
-@media (max-height: 560px) {
-  .ag-model-quote {
-    max-height: calc(2 * var(--ag-vi-hint-line));
-  }
-}
-[data-model-menu] [role='menuitemradio'][aria-disabled='true'],
-[data-ag-model-popup] [role='option'][aria-disabled='true'] {
+[data-model-menu] [role='menuitemradio'][aria-disabled='true'] {
   color: var(--ag-vi-quiet);
   cursor: not-allowed;
 }
@@ -146,8 +64,11 @@
   background: transparent;
   justify-content: center;
   border: 1px solid transparent;
-  color: var(--ag-vi-ink);
+  color: var(--ag-vi-quiet);
   font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size) / var(--ag-vi-hint-line) var(--ag-vi-font);
+}
+.ag-model-favourite > button[aria-pressed='true'] {
+  color: var(--ag-vi-ink);
 }
 .ag-model-favourite > button:hover {
   background: var(--ag-vi-over);
@@ -160,18 +81,11 @@
   outline: var(--ag-vi-focus-width, 2px) solid var(--ag-vi-focus);
   outline-offset: var(--ag-vi-focus-offset, 2px);
 }
-.ag-model-favourite > button > span {
-  font-size: var(--ag-vi-icon);
-  line-height: 1;
-}
 .ag-model-favourite kbd {
   font-family: var(--ag-vi-mono);
   font-size: var(--ag-vi-hint-size);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0;
-}
-.ag-model-favourite [aria-pressed='true'] > span {
-  color: var(--ag-vi-ink);
 }
 .ag-model-favourite > button > bdi {
   white-space: nowrap;
@@ -228,10 +142,8 @@
 }
 .ag-model-table [role='row'] {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 0.65fr) minmax(0, 1.3fr) minmax(
-      0,
-      0.75fr
-    );
+  /* The figures take their headings' width; names and effort levels share the rest. */
+  grid-template-columns: minmax(0, 1fr) 6ch 9ch minmax(0, 1fr) 7ch;
   gap: 12px;
   align-items: baseline;
   padding: 8px 0;
@@ -240,6 +152,7 @@
 .ag-model-table [role='columnheader'] {
   font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size) / var(--ag-vi-hint-line) var(--ag-vi-font);
   color: var(--ag-vi-quiet);
+  white-space: nowrap;
 }
 .ag-model-table .ag-model-columns [role='row'] {
   padding: 6px 0;
@@ -249,10 +162,28 @@
   overflow-wrap: anywhere;
 }
 .ag-model-table [role='rowheader'] {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
   font-weight: 500;
 }
-.ag-model-table [role='row'] > :last-child {
-  padding-left: 8px;
+/* The star is taller than the text beside it. Keep names level with the figures. */
+.ag-model-table [role='rowheader'] > .ag-model-favourite {
+  flex: none;
+  align-self: start;
+  margin-block: -3px;
+  margin-left: -7px;
+}
+/* One row of DSH's model menu: the name, then its price. */
+.ag-model-option {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ag-model-option > small {
+  color: var(--ag-vi-quiet);
+  font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size) / var(--ag-vi-hint-line) var(--ag-vi-font);
+  white-space: normal;
 }
 .ag-model-table
   :is(.ag-model-number, [role='columnheader']:nth-child(2), [role='columnheader']:nth-child(3)) {
@@ -301,9 +232,6 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 4px;
   }
-  .ag-model-table [role='row'] > :last-child {
-    padding-left: 0;
-  }
   .ag-model-table [role='cell'] {
     display: flex;
     gap: 8px;
@@ -320,4 +248,9 @@
   .ag-model-table [role='cell'] small {
     text-align: right;
   }
+}
+
+/* DSH sets the model and its effort in one tone, which runs them together. */
+.ag-model-current {
+  color: var(--ag-vi-ink);
 }

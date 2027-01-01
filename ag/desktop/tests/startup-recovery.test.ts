@@ -555,7 +555,6 @@ test('the paused configuration module ships, is verified and is compared in both
   assert.match(await text('../scripts/verify.mjs'), /'startup-recovery\.mjs',\s*'paused-config\.mjs',/)
   const { compiled } = await import(new URL('../scripts/native-evidence.mjs', import.meta.url).href)
   assert.ok(compiled.includes('paused-config.mjs'))
-  assert.match(await text('../scripts/compare-releases.py'), /"runtime\/paused-config\.mjs"/)
   assert.deepEqual(runtime.safeRows.at(-1), {
     insert: [{ id: 'ag-paused-config', name: new URL('../runtime/paused-config.mjs', import.meta.url).href }]
   })

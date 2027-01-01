@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path'
 import { requireNativeOperation, requireNativeAction, requireNativeImage } from '../src/native-core.ts'
 const load = (path: string) => import(path)
 const { includeRuntimeAsset, retireRuntimeAssets } = await load('../scripts/runtime-assets.mjs')
-const { verifyGraphRetirement, verifyGraphRuntime } = await load('../scripts/parity/runtime-inputs.mjs')
+const { verifyGraphRetirement, verifyGraphRuntime } = await load('../scripts/build-checks.mjs')
 const { loadGateway, context, group } = await load('./fixtures/native-core.mjs')
 const emitMessage = (message: Record<string, unknown>) =>
   Reflect.apply(process.emit, process, ['message', message])
@@ -195,10 +195,6 @@ test('production source omits retired registration and bridges, retaining discov
   assert.match(read('src/main/harness.ts'), /localSources/)
   assert.match(read('src/main/harness.ts'), /localImport/)
   assert.match(read('runtime/ag-ui/tools.mjs'), /includeDefaultRoots: false/)
-  assert.match(
-    read('scripts/preset-defaults.mjs'),
-    /assert\.equal\(sha256, pin, 'Staged preset differs from the pinned original '/
-  )
 })
 
 test('route verification preserves the native request object and sends no context or prompt', async () => {
@@ -282,16 +278,6 @@ test('native summary limit failure is a local refusal before any adapter call', 
   } finally {
     f.dispose()
   }
-})
-
-test('native plugin and connector management transforms are no longer installed', () => {
-  assert.doesNotMatch(read('scripts/ui-copy.mjs'), /pluginInstallHost|connectorAccount\(source/)
-  assert.doesNotMatch(
-    read('scripts/workbench-ui.mjs'),
-    /pluginState\(source|recommendationState\(source|connectorTab\(source/
-  )
-  assert.match(read('scripts/workbench-ui.mjs'), /openConnectors:page/)
-  assert.match(read('src/native/tools.jsx'), /scope.remote.pluginManager/)
 })
 
 test('package retirement verifier rejects Graph dispatch and UI while retaining DSH subagents', () => {

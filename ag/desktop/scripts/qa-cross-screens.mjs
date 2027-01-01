@@ -562,20 +562,15 @@ function checkProvenance(sides, { version, packages, add }) {
   return record
 }
 
-// Item 7 pins the three patched DSH clients to the staged Windows runtime, as the
-// gallery does, when the release folder holds that runtime and its inventory.
+// Item 7 pins three DSH clients to the staged Windows runtime, as the gallery
+// does, when the release folder holds that runtime.
 function stagedClients(packages, add) {
   const runtime = join(packages, 'Windows', 'AG Desktop', 'resources', 'runtime')
-  const inventory = join(packages, 'evidence', 'native-components.json')
-  if (!existsSync(runtime) || !existsSync(inventory)) return undefined
+  if (!existsSync(runtime)) return undefined
   try {
-    return approvalClients(runtime, JSON.parse(readFileSync(inventory, 'utf8')).presentation)
+    return approvalClients(runtime)
   } catch (error) {
-    add(
-      'stale',
-      'provenance',
-      'The staged Windows clients differ from native-components.json: ' + reason(error)
-    )
+    add('stale', 'provenance', 'The staged Windows clients cannot be read: ' + reason(error))
   }
 }
 

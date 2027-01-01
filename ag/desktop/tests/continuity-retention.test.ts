@@ -10,12 +10,13 @@ import { checksum } from '../src/main/files.ts'
 import { grant } from './fixture.ts'
 import { parseSession } from '../src/main/client.ts'
 
-// All bytes and account identities below are synthetic. Caller must provide
-// a dedicated fixture root; no OS home, key store, listener or network is used.
-const base = process.env.AG_CONTINUITY_FIXTURES
-const within = base && relative(resolve(import.meta.dirname, '..', '..', '..'), resolve(base))
-if (!base || !within || isAbsolute(within) || within === '..' || within.startsWith('..' + sep))
-  throw Error('Provide AG_CONTINUITY_FIXTURES inside the continuity delivery root')
+// All bytes and account identities below are synthetic. Each case gets a folder
+// inside the checkout; no OS home, key store, listener or network is used.
+const base =
+  process.env.AG_CONTINUITY_FIXTURES ?? resolve(import.meta.dirname, '..', '.tmp-native', 'continuity')
+const within = relative(resolve(import.meta.dirname, '..', '..', '..'), resolve(base))
+if (!within || isAbsolute(within) || within === '..' || within.startsWith('..' + sep))
+  throw Error('AG_CONTINUITY_FIXTURES must be inside the checkout')
 const codec: CryptoStore = {
   isAsyncEncryptionAvailable: async () => true,
   encryptStringAsync: async text => Buffer.from(text).reverse(),
@@ -31,8 +32,8 @@ const prefs = {
   unknownP91: ['retain']
 }
 async function fixture() {
-  await mkdir(base!, { recursive: true })
-  return mkdtemp(join(base!, 'case-'))
+  await mkdir(base, { recursive: true })
+  return mkdtemp(join(base, 'case-'))
 }
 const gate = () => {
   let release!: () => void

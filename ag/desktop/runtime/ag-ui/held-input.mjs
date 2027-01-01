@@ -1,10 +1,11 @@
-// DSH 0.3.0-rc.1 claims before assembly, returns unopened claims at the
+// DSH claims before assembly, returns unopened claims at the
 // head on error, then publishes turn/end. Only the synchronous inserted
 // notification is early enough to withdraw a returned ID before another wake.
 // Keep this module browser-safe. Only instructions.mjs owns the record writer.
 const agents = new WeakMap()
 const refusal = 'plugin:ag/held-input-v1'
 const delivery = 'plugin:ag/schedule-v1'
+const repeated = 'plugin:ag/repeat-v1'
 export const repeatWait = 30000
 
 const personal = m => m.source?.kind === 'user' || m.source?.kind === 'retry'
@@ -20,6 +21,41 @@ function remove(agent, message, state) {
     agent.ctx.get('fileUploads')?.retirePrompt(agent, message.source.rpcId)
 }
 
+// Send once, pay once. DSH's client gives every Send a new request ID, also
+// when the reply to the previous one was lost, so the Host cannot recognise a
+// second copy of a message it already accepted. While the first copy is still
+// queued or being answered, an identical message leaves the queue before any
+// model request and comes back as an editable draft. Sending it once more is
+// the confirmation. A repeat after the answer, such as a second "continue",
+// is an ordinary message.
+const prompt = m => m.source?.kind === 'user' && m.content.length > 0
+const copyOf = m => JSON.stringify(m.content)
+
+function withhold(agent, state, message) {
+  if (!prompt(message) || state.seen.has(message.id)) return false
+  state.seen.add(message.id)
+  const copy = copyOf(message)
+  if (state.confirm === copy) {
+    state.confirm = undefined
+    return false
+  }
+  const first = [...queued(agent), ...claimed(agent), ...state.working.messages].find(
+    m => m.id !== message.id && prompt(m) && copyOf(m) === copy
+  )
+  if (!first) return false
+  // Without the record nobody could see why the message disappeared. Leave it.
+  try {
+    state.record(repeated, { id: message.id, of: first.id })
+  } catch {
+    agent.ctx.logger.warn('AG_> Could not record a repeated message')
+    return false
+  }
+  state.confirm = copy
+  state.retire.add(message.id)
+  remove(agent, message, state)
+  return true
+}
+
 function watch(agent, append) {
   let state = agents.get(agent)
   if (state) return state
@@ -30,12 +66,16 @@ function watch(agent, append) {
     wakes: new Set(),
     admissions: new Map(),
     orphans: new Set(),
-    cleared: new Set()
+    cleared: new Set(),
+    seen: new Set(),
+    working: { turn: undefined, messages: [] },
+    confirm: undefined
   }
   agents.set(agent, state)
   agent.ctx.on('agent/inbox/inserted', ({ agent: owner, message }) => {
     if (owner !== agent) return
     if (state.retire.has(message.id)) return remove(agent, message, state)
+    if (withhold(agent, state, message)) return
     // Only the insertion immediately followed by the idle -> running
     // transition woke the driver. Edits and plain appends do not wake it.
     if (agent.status === 'idle') state.wakes.clear()
@@ -69,6 +109,9 @@ function watch(agent, append) {
   })
   agent.ctx.on('agent/status', ({ agent: owner, status }) => {
     if (owner === agent && status === 'idle') {
+      state.seen = new Set(queued(agent).map(m => m.id))
+      state.working = { turn: undefined, messages: [] }
+      state.confirm = undefined
       state.wakes.clear()
       state.recovery = undefined
     }
@@ -239,7 +282,16 @@ function scheduleView(ctx, agent, state) {
 export function installInput(ctx, append) {
   const options = { global: true, prepend: true }
   ctx.on('agent/created', ({ agent }) => withdrawPrevious(ctx, agent, watch(agent, append)), options)
-  ctx.on('agent/inbox/claimed', ({ agent, turn }) => observeClaim(agent, turn, watch(agent, append)), options)
+  ctx.on(
+    'agent/inbox/claimed',
+    ({ agent, message, turn }) => {
+      const state = watch(agent, append)
+      if (state.working.turn !== turn) state.working = { turn, messages: [] }
+      state.working.messages.push(message)
+      observeClaim(agent, turn, state)
+    },
+    options
+  )
   ctx.on(
     'schedule/resolve-agent',
     async (id, next) => {
@@ -367,6 +419,14 @@ export function inputHistory(sessionId) {
       if (type === delivery) {
         if (data.phase === 'pending') offers.add(data.id)
         if (data.phase === 'accepted') offers.delete(data.id)
+      }
+      if (type === repeated) {
+        const message = [...queues['next-turn'], ...queues['next-step']].find(
+          item => item.id === data.id && prompt(item)
+        )
+        if (message)
+          retired.set(message.id, { message, seq, turn, index: 0, action: 'repeat', canceled: false })
+        return
       }
       if (
         type !== refusal ||

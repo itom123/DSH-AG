@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 
 const { verifyReviewBridge, verifyManagedBuild } = await import(
-  new URL('../scripts/parity/runtime-inputs.mjs', import.meta.url).href
+  new URL('../scripts/build-checks.mjs', import.meta.url).href
 )
 
 // Compile the actual local entries in memory, with the production syntax

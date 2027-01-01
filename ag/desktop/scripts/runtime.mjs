@@ -1,13 +1,8 @@
 import { includeRuntimeAsset, retireRuntimeAssets } from './runtime-assets.mjs'
 import { prepareOffice, primary } from './primary.mjs'
-import { stageVoice } from './voice-assets.mjs'
-import { stageMediaChoice } from './media-choice.mjs'
-import { presetDefaults } from './preset-defaults.mjs'
-import { uiCopy, verifyClients } from './ui-copy.mjs'
-import { stageProjectDirectory } from './project-directory.mjs'
+import { prepareSpeech } from './voice-assets.mjs'
 import { macNode, macComputerUse } from './mac-resources.mjs'
 import { stageComputerUse } from './cua-native.mjs'
-import { stageDescriptions, stageGuides } from './plugin-guides.mjs'
 import { createHash } from 'node:crypto'
 import { installRuntime, windowsOffline } from './build-pnpm.mjs'
 import {
@@ -173,12 +168,10 @@ export async function stageRuntime(target, employee = false) {
 }
 
 // engine-version decides when node_modules is copied again from the install.
-// It hashes the install fingerprint, then every local module or data file
-// that the helpers writing into node_modules load, newline-joined in this
-// order, then the platform their pinned patches render for. The parity
-// auditor reads this literal list. Type-only imports never load, and
-// primary.mjs only feeds primary-runtime. tests/engine-version.test.ts loads
-// the helpers and fails on any module missing here.
+// It hashes the install fingerprint, then every local module that writes into
+// node_modules, newline-joined in this order, then the platform.
+// tests/engine-version.test.ts loads the helpers and fails on any module
+// missing here.
 export function engineVersion(
   install,
   base = import.meta.url,
@@ -193,35 +186,7 @@ export function engineVersion(
         'mac-resources.mjs',
         'cua-native.mjs',
         'cua-offline.mjs',
-        'voice-assets.mjs',
-        'preset-defaults.mjs',
-        'ui-copy.mjs',
-        'update-ui.mjs',
-        'workbench-ui.mjs',
-        'indicator-ui.mjs',
-        '../src/turn-activity.ts',
-        '../src/native/admission.mjs',
-        '../src/native/admission-store.mjs',
-        '../src/native/receipts.mjs',
-        '../src/native/held-drafts.mjs',
-        '../runtime/ag-ui/held-input.mjs',
-        'plugin-state.mjs',
-        'recovery.mjs',
-        '../runtime/presets.mjs',
-        'voice-copy.mjs',
-        'media-choice.mjs',
-        'plugin-guides.mjs',
-        'approval-ui.mjs',
-        '../src/approval.ts',
-        '../assets/strike.ts',
-        '../assets/strike-icons.json',
-        '../src/i18n.ts',
-        '../src/en.json',
-        '../src/model-policy.ts',
-        'market-display.mjs',
-        'project-directory.mjs',
-        '../src/native/viewport.mjs',
-        '../src/model-options.ts'
+        'voice-assets.mjs'
       ]
         .map(file => readFileSync(new URL(file, base), 'utf8'))
         .join('\n') +
@@ -230,6 +195,8 @@ export function engineVersion(
   )
 }
 
+// DSH's packages are copied, never edited. AG's plugin, theme and settings use
+// DSH's own extension points, and stock.mjs checks the packaged result.
 async function stageEngine(target, stamp, fingerprint) {
   if (!existsSync(stamp) || readFileSync(stamp, 'utf8') !== fingerprint) {
     const modules = join(target, 'node_modules')
@@ -247,14 +214,7 @@ async function stageEngine(target, stamp, fingerprint) {
     copy(join(source, 'node_modules'), join(target, 'node_modules'), selected)
     writeFileSync(stamp, fingerprint)
   }
-  presetDefaults(source, target)
-  stageProjectDirectory(source, target)
-  uiCopy(source, target, true)
-  await stageVoice(target)
-  const vendor = 'node_modules/@deepseek-ai'
-  await stageMediaChoice(join(source, vendor), join(target, vendor))
-  await stageGuides(source, target)
-  await stageDescriptions(source, target)
+  await prepareSpeech(join(target, 'speech'))
   if (process.platform === 'darwin') macComputerUse(target)
   else await stageComputerUse(target)
   const paths = []
@@ -267,8 +227,6 @@ async function stageEngine(target, stamp, fingerprint) {
     }
   }
   visit(target)
-  // Re-read final bytes after all transforms, on both packaging paths.
-  verifyClients(target, paths)
   console.log(
     'Runtime',
     paths.length,

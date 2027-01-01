@@ -1,6 +1,6 @@
 // Read only. No app login, network connection, npm plugin import or evaluation of YAML expressions.
 import { profileInventory } from './profile-inventory.mjs'
-import { policy, verifyManagedBuild, verifyReviewBridge } from './parity/runtime-inputs.mjs'
+import { verifyManagedBuild, verifyReviewBridge } from './build-checks.mjs'
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
@@ -15,7 +15,7 @@ import {
   compiled,
   digest,
   evidence,
-  featurePaths,
+  features as staged,
   fingerprint,
   frameScales,
   native,
@@ -77,9 +77,9 @@ async function verifyManagedWindows() {
   for (const file of ['ag.ico', 'ag-dark.ico'])
     assert.equal(digest(join(files, file)), digest(join(root, 'dist/managed/main', file)), file)
   assert.ok(!existsSync(join(engine, 'permissions.mjs')))
-  // Keep the pinned feature inventory without loading the personal suite
-  // fingerprint, which includes the separate review executable.
-  for (const file of featurePaths(policy)) assert.equal(realpathSync(join(engine, file)), join(engine, file))
+  // Read the built resources without loading the personal suite fingerprint,
+  // which includes the separate review executable.
+  for (const file of staged) assert.equal(realpathSync(join(engine, file)), join(engine, file))
   for (const file of compiled)
     assert.equal(digest(join(engine, file)), digest(join(root, 'runtime', file)), file)
   assert.equal(digest(join(engine, 'node.exe')), digest(join(root, 'node_modules/node-win-x64/bin/node.exe')))
@@ -91,11 +91,10 @@ async function verifyManagedWindows() {
     assert.equal(digest(join(mount, name + '.node')), metadata.sha256)
     assert.equal(metadata.sha256, digest(join(root, 'lib/native/win32-x64', name + '.node')))
   }
-  // profileInventory also enforces verifyRuntimeInputs, including all stock and reviewed pins.
+  // profileInventory also runs verifyRuntimeInputs, including the official package check.
   const { summary } = profileInventory(engine)
   const features = await verifyBundles(true)
   assert.equal(features.localSpeechBytes, 241357257)
-  assert.equal(features.guides, 14)
   console.log(
     'Managed Windows package components only. No review, installer, activation, receipt or native acceptance.',
     summary
@@ -156,10 +155,9 @@ if (args.includes('--managed')) {
       digest(join(mount, name + '.node'))
     ])
   )
-  const { summary, bundles, hostModules, office, list, presets, presentation } = profileInventory(runtime)
+  const { summary, bundles, hostModules, office, list, presets } = profileInventory(runtime)
   const features = await verifyBundles()
   assert.equal(features.localSpeechBytes, 241357257)
-  assert.equal(features.guides, 14)
   record('native-components', {
     features,
     ...summary,
@@ -167,7 +165,6 @@ if (args.includes('--managed')) {
       'Static resolution of all official base + web declarations in the Windows runtime. Conditional features and agent presets are evaluated only by Harness. See native/suite.json for exercised features.',
     bundles,
     presets,
-    presentation,
     hostModules,
     addons,
     office,

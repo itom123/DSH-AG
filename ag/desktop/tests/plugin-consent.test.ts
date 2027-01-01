@@ -11,7 +11,6 @@ import { join } from 'node:path'
 const consent = await import(new URL('../runtime/plugin-consent.mjs', import.meta.url).href)
 const { permissions, preset } = await import(new URL('../runtime/presets.mjs', import.meta.url).href)
 const { compiled } = await import(new URL('../scripts/native-evidence.mjs', import.meta.url).href)
-const { disclosures } = await import(new URL('../scripts/plugin-state.mjs', import.meta.url).href)
 const { Context } = (await import('@deepseek-ai/cordis')) as any
 const { default: ToolsService } = (await import('@deepseek-ai/dsh-tools')) as any
 const native = (await import('@deepseek-ai/dsh-tool-registry-native')) as any
@@ -140,8 +139,6 @@ test('the SDK worker mounts native consent while the Desktop Host leaves plugin 
   assert.ok(compiled.includes('plugin-consent.mjs'))
   for (const script of ['../scripts/runtime.mjs', '../scripts/verify.mjs'])
     assert.match(await source(script), /'ask\.mjs',\s*'plugin-consent\.mjs',/, script)
-  // Both release formats must carry it: the cross-release check requires it by name.
-  assert.match(await source('../scripts/compare-releases.py'), /"runtime\/plugin-consent\.mjs"/)
   const { resumePolicy } = await import(new URL('../runtime/ag-ui/quit-inspection.mjs', import.meta.url).href)
   assert.deepEqual(resumePolicy, { policy: 'ask', unsettledPolicy: 'ask' })
 })
@@ -151,7 +148,7 @@ test('the guarded bundles, modules and titles are the pinned optional bundles an
   try {
     const listed = await h.ctx.pluginManager.listBundles()
     const modules = Object.values(consent.consentBundles).flatMap((entry: any) => entry.modules)
-    assert.deepEqual(Object.keys(consent.consentBundles), Object.keys(disclosures))
+    assert.deepEqual(Object.keys(consent.consentBundles), [RESUME, TRANSLATION])
     for (const bundle of listed) {
       const entry = consent.consentBundles[bundle.name]
       const declared = bundle.rows.map((row: any) => row.moduleName)

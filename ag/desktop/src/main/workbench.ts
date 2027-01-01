@@ -53,7 +53,6 @@ import { sessionRef } from '../activity.ts'
 import { LocalStore, type Device, type Profile } from './storage.ts'
 import { ClientState, type ClientLink } from './client-state.ts'
 import { CONSENT_VERSION, effectiveOptIn, savedChoices, type Choice } from './environment-settings.ts'
-import { admissionKey, admissionLink } from '../native/admission-store.mjs'
 import { checkedBook, contextFor } from '../memory.ts'
 
 export interface Host {
@@ -92,7 +91,6 @@ const renewalAttempt = (stop: AbortController): Renewal => ({ stop, attempt: ran
 const quitting = Symbol('quitting')
 const loginCancelled = (signal: AbortSignal) => signal.aborted && signal.reason !== quitting
 
-// `stored`: the admission value of the account's last completed write.
 type ClientSlot = {
   owner: string
   state: ClientState
@@ -101,7 +99,6 @@ type ClientSlot = {
   // The last write of the record failed, so no draft in it is current.
   failed?: boolean
   watchers: Set<(unsaved: string[]) => void>
-  stored: string | null
 }
 
 function prompt(
@@ -2100,16 +2097,14 @@ export class Workbench {
           owner,
           state,
           dirty: false,
-          watchers: new Set(),
-          stored: state.record().entries[admissionKey]?.v ?? null
+          watchers: new Set()
         }
       }
     }
     const client = this.#client!
     // A closing window still saves its last copy. Sign-out does not.
     const current = () => epoch === this.#clientEpoch && this.#client === client
-    // Unconfirmed sends stay with a personal identity (admission-store.mjs).
-    return admissionLink(connection.session, {
+    return {
       seed: () => (current() ? client.state.seed() : null),
       apply: (entries, over) => {
         if (!current()) return
@@ -2117,10 +2112,8 @@ export class Workbench {
           client.dirty = true
           clearTimeout(client.timer)
           client.timer = undefined
-          // DSH emptied a saved draft after the Host accepted it, or AG wrote
-          // ahead a send that may still be admitted. Save now, so a crash
-          // cannot restore text that was already sent, nor lose the record
-          // that keeps its resend under one request ID.
+          // DSH emptied a saved draft after the Host accepted it. Save now, so a
+          // crash cannot restore text that was already sent.
           if (client.state.urgent) void this.#saveClient(client)
           else client.timer = setTimeout(() => void this.#saveClient(client), 350)
         }
@@ -2130,17 +2123,8 @@ export class Workbench {
       watch: listener => {
         client.watchers.add(listener)
         return () => void client.watchers.delete(listener)
-      },
-      // The write-ahead handshake of a send: save now, then confirm that this
-      // account's record, while still signed in, holds exactly this value.
-      save: async admission => {
-        const live = () =>
-          current() && signedIn() && !connection.signal.aborted && connection.session.owner === owner
-        if (!live()) return 'failed'
-        await this.#saveClient(client)
-        return live() && !client.failed && client.stored === admission ? 'saved' : 'failed'
       }
-    })
+    }
   }
   #clientStatus(client: ClientSlot) {
     if (this.#client !== client) return
@@ -2154,11 +2138,9 @@ export class Workbench {
       client.dirty = false
       const known = client.state.known()
       const record = client.state.record()
-      const admission = record.entries[admissionKey]?.v ?? null
       // The store serializes its writes: they complete in this order.
       this.#clientWrite = this.#host.store.saveClientState(client.owner, record, this.#device).then(
         () => {
-          client.stored = admission
           if (this.#client !== client) return
           if (client.failed) {
             client.failed = false
