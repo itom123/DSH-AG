@@ -18,6 +18,7 @@ import {
   Spline,
   X
 } from './glyphs.ts'
+import { stageIcons } from './stage-icons.ts'
 import type { CommandGraph, CommandNode, Wallet } from '../shared.ts'
 import {
   cardWidth as W,
@@ -59,14 +60,6 @@ const props = defineProps<{
 function stateLabel(id: string) {
   const status = props.statuses?.get(id)
   return status ? stageStates[status] : ''
-}
-// Steady, distinct silhouettes survive a monochrome palette.
-const statePaths = {
-  waiting: 'M2 2H14V14H2ZM8 4V8H11',
-  done: 'M2 8L6 12L14 4',
-  failed: 'M5 2H11L14 5V11L11 14H5L2 11V5ZM8 4V9M8 11V12',
-  stopped: 'M3 3H13V13H3Z',
-  skipped: 'M2 3L8 8L2 13M12 2V14'
 }
 const emit = defineEmits<{
   select: [ids: string[], inspect?: boolean]
@@ -832,14 +825,7 @@ defineExpose({ handle, fit, fitAfterRestore, focus, show, visible, cancel, find 
                     <path d="M0 11H7V13H0Z" fill="currentColor" />
                     <path :d="routePoint" transform="translate(19 8)" fill="currentColor" />
                   </svg>
-                  <svg v-else viewBox="0 0 16 16" aria-hidden="true">
-                    <path
-                      :d="statePaths[state]"
-                      :fill="state === 'stopped' ? 'currentColor' : 'none'"
-                      stroke="currentColor"
-                      stroke-width="1.7"
-                    />
-                  </svg>
+                  <component v-else :is="stageIcons[state]" />
                   <span>
                     {{ stateLabel(n.id) }}
                     <template v-if="requests !== undefined">

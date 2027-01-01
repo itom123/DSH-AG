@@ -160,11 +160,11 @@ test('the Host answers inspections, and a restart can never resume paid Turns wi
     { id: 'session-auto-resume', config: { policy: 'ask', unsettledPolicy: 'ask' } }
   ])
   const source = await readFile(join(import.meta.dirname, '../runtime/host.mjs'), 'utf8')
-  assert.match(source, /\.\.\.permissions\('workspace', language\),\s*\.\.\.resumeRowsFor\(resume\)\s*\]/)
+  assert.match(source, /\.\.\.resumeRowsFor\(resume\)\s*\]/)
   // The person's limits come from the layers DSH applies below the overlay.
   assert.match(
     source,
-    /resumeSettings\(composeEntries, \[\s*\.\.\.profile\.layers\.map\(layer => layer\.patches\),\s*profile\.patches,\s*homePatches\s*\]\)/
+    /const layers = \[\.\.\.profile\.layers\.map\(layer => layer\.patches\), profile\.patches, homePatches\]\s*const resume = resumeSettings\(composeEntries, layers\)/
   )
   assert.match(source, /loadOptionalPatches\('dsh', join\(home, 'cordis\.patch\.yml'\)\)/)
   assert.match(source, /message\?\.type === 'quit-inspection'\)\s*void answerQuitInspection\(/)

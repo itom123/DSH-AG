@@ -168,6 +168,7 @@ function fixture(employee = true) {
     .factory((name: string) => (name === 'react' ? React : { Tooltip: 'tooltip' }))
     .apply({
       ...scope,
+      theme: { overrideTokens: () => () => {} },
       on: () => () => {},
       provide() {},
       effect: (fn: () => void) => disposers.push(fn()),

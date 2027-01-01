@@ -36,30 +36,6 @@ const presence = [/^\.ag-live-dot \{[^}]+\}/m, /^@keyframes ag-caret \{[^}]+\}\s
 const live = Array.from(colours.matchAll(/--ag-live:\s*(#[0-9a-f]{6});/gi), m => m[1])
 if (live.length !== 2) throw Error('Review day and night AG presence colors')
 const woff = await readFile(resolve(root, '../frontend/public/fonts/jetbrains-mono-latin.woff2'))
-// Use the same single-colour paths as the AG account UI. Text remains
-// the accessible heading even when the mask/colour is unavailable.
-const platform = await read('../frontend/src/components/common/PlatformIcon.vue')
-const providerMarks = Object.entries({
-  Anthropic: 'anthropic',
-  OpenAI: 'openai',
-  DeepSeek: 'deepseek',
-  Moonshot: 'kimi',
-  Google: 'gemini',
-  MiniMax: 'minimax'
-}).map(([family, slug]) => {
-  const fragment = platform.split("platform === '" + slug + "'")[1]?.split('</svg>')[0]
-  const viewBox = fragment?.match(/viewBox="([\d ]+)"/)?.[1]
-  const d = fragment?.match(/\bd="([a-zA-Z\d., -]+)"/)?.[1]
-  if (!viewBox || !d || fragment.split('<path').length !== 2) throw Error('Review AG provider mark ' + slug)
-  const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + viewBox + '"><path d="' + d + '"/></svg>'
-  return (
-    '[data-menu-group-heading] [data-ag-family="' +
-    family +
-    '"]::before{content:"";mask:url(data:image/svg+xml;base64,' +
-    Buffer.from(svg).toString('base64') +
-    ') center/contain no-repeat}'
-  )
-})
 const sheet = [
   "@font-face{font-family:'JetBrains Mono';src:url(data:font/woff2;base64," +
     woff.toString('base64') +
@@ -70,7 +46,6 @@ const sheet = [
   await read('src/strike.css'),
   await read('src/native/identity.css'),
   ...presence,
-  ...providerMarks,
   await read('src/native/workspace.css'),
   await read('src/native/indicators.css'),
   await read('src/native/turn-activity.css'),
@@ -83,6 +58,7 @@ const sheet = [
   await read('src/native/window-row.css'),
   await read('src/ui/strike-loader.css'),
   await read('src/ui/checks.css'),
+  await read('src/native/layout.css'),
   iconSheet()
 ].join('\n')
 // Reuse AG's Vue work surfaces inside official React extension points.

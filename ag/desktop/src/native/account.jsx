@@ -5,7 +5,7 @@ import { vendorSections } from '../model-policy.ts'
 import { modelOptions } from '../model-options.ts'
 import { suggested } from './session-route.ts'
 
-import { connectors as connectorIcons } from '../../scripts/extension-artwork.mjs'
+import { iconFor } from './icon.jsx'
 
 // One DSH workspace belongs to one assignment. The preload selects the
 // edition before the first profile arrives. Never fall back to the personal
@@ -124,40 +124,6 @@ function employeeCatalog(api, read, publish, subscribe, current) {
   return { connect, subscribe, current, notice, refresh: () => refresh?.() }
 }
 
-const paths = {
-  ...connectorIcons,
-  art: 'M3 4H21V20H3ZM4 17L10 11L16 17M13 14L16 11L21 16M15 7H17V9H15Z',
-  compare: 'M3 4H9V20H3ZM15 4H21V20H15ZM12 3V21',
-  tools: 'M3 3H10V10H3ZM14 14H21V21H14ZM3 14H10V21H3ZM14 6.5H21M17.5 3V10',
-  terminal: 'M3 5H21V19H3ZM7 9L10 12L7 15M13 15H17',
-  key: 'M3 8H10V16H3ZM10 12H21M17 12V16M20 12V15',
-  link: 'M9 6L12 3H21V12L18 15M6 9L3 12V21H12L15 18M8 16L16 8',
-  search: 'M4 4H15V15H4ZM15 15L21 21',
-  unlink: 'M5 10L3 12V21H12L14 19M10 5L12 3H21V12L19 14M4 4L20 20',
-  check: 'M4 12L10 18L20 6',
-  plot: 'M3 3V21H21M7 16V11H10V16ZM15 16V5H18V16Z',
-  expand: 'M3 9V3H9M15 3H21V9M21 15V21H15M9 21H3V15',
-  sessions: 'M3 3H17V13H9L5 17V13H3ZM10 17H16L20 21V17H22V8H20',
-  pin: 'M7 3H17L15 7V11L19 15H5L9 11V7L7 3ZM12 15V22',
-  unpin: 'M5 3L21 19M4 15H16M8 11L4 15M12 15V22M11 3H18L16 8V10',
-  fork: 'M5 20V4M5 12H13L20 5M13 5H20V12',
-  send: 'M4 4L21 12L4 20V15L12 12L4 9Z',
-  inbox: 'M3 13V20H21V13M12 3V14M7 9L12 14L17 9',
-  context: 'M8 4H3V20H8M16 4H21V20H16M7 12H17M12 9V15',
-  effort: 'M3 17H8V12H14V7H21M3 7H7M17 17H21',
-  user: 'M8 3H16V11H8ZM4 21V18L7 15H17L20 18V21',
-  group: 'm12 3 10 5-10 5L2 8 12 3Zm-10 9 10 5 10-5M2 16l10 5 10-5',
-  graph: 'M3 3H9V9H3ZM3 15H9V21H3ZM15 9H21V15H15ZM9 6H12V18H9M12 12H15',
-  memory: 'M12 6L8 4H2V19H8L12 21L16 19H22V4H16L12 6V21',
-  settings: 'M3 7H7M7 4H12V10H7ZM12 7H21M3 17H13M13 14H18V20H13ZM18 17H21',
-  close: 'M5 5l14 14M19 5 5 19',
-  refresh: 'M20 9L15 4H7L3 9V11M20 3V9H14M4 15L9 20H17L21 15V13M4 21V15H10',
-  external: 'M13 4H20V11M20 4L9 15M10 6H4V20H18V14',
-  down: 'm6 9 6 6 6-6',
-  back: 'm14 6-6 6 6 6',
-  stop: 'M5 5h14v14H5z',
-  add: 'M12 4v16M4 12h16'
-}
 export const money = (value, precise = false) =>
   !Number.isFinite(value)
     ? '—'
@@ -199,22 +165,7 @@ export function sidebarUsage(p) {
 }
 export function account(React, api, read, onProfile) {
   const { createElement: h, useEffect, useState, useRef, useSyncExternalStore } = React
-  const Icon = ({ name, size = 16 }) => (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-      strokeWidth="1.65"
-      strokeLinejoin="miter"
-      strokeLinecap="square"
-      fill="none"
-      data-ag-icon={name}
-      aria-hidden="true"
-    >
-      <path d={paths[name]} />
-    </svg>
-  )
+  const Icon = iconFor(React)
   let latest = null,
     version = 0
   const subscribers = new Set()
@@ -359,6 +310,7 @@ export function account(React, api, read, onProfile) {
         </button>
         <button
           type="button"
+          className="ag-launcher-settings"
           title={tr('设置')}
           aria-label={tr('设置')}
           aria-haspopup="dialog"
@@ -366,7 +318,7 @@ export function account(React, api, read, onProfile) {
           aria-keyshortcuts={settingsShortcut?.aria}
           onClick={() => openSettings()}
         >
-          <Icon name="settings" size={18} />
+          <Icon name="settings" />
         </button>
       </section>
     )

@@ -167,7 +167,13 @@ test('a sanitized refusal reaches native recovery once only after real surface p
   let writes = 0
   BasicCompactionEngine.prototype._registerAutomaticCompaction.call({
     ctx: { on: (name: string, fn: (...args: any[]) => any) => handlers.set(name, fn) },
-    config: { auto: true, modelPolicies: [], maxOverflowRetries: 1, maxTokens: 4096 },
+    config: {
+      auto: true,
+      modelPolicies: [],
+      maxOverflowRetries: 1,
+      maxTokens: 4096,
+      summaryToolResultLimits: { thresholdChars: 2048, headChars: 1536, tailChars: 448 }
+    },
     overflowAgents: new WeakMap(),
     overflowRetries: new WeakMap(),
     async compactIfNeeded(owner: unknown, trigger: string) {
@@ -178,8 +184,13 @@ test('a sanitized refusal reaches native recovery once only after real surface p
     }
   })
   const check = (failure: unknown) => {
-    const event = { agent, provider: 'ag-1', failure, signal: controller.signal }
-    return retryGuard(() => false)(event, () => handlers.get('agent/request-error')!(event, () => undefined))
+    const event = {
+      agent,
+      config: { provider: 'ag-1' },
+      reason: { kind: 'error', failure },
+      signal: controller.signal
+    }
+    return retryGuard(() => false)(event, () => handlers.get('agent/request-finish')!(event, () => undefined))
   }
   assert.equal(
     await check((await exchange(413, { error: { code: 'request_too_large' } })).result.failure),

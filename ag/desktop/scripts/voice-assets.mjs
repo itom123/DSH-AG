@@ -1,7 +1,5 @@
-// Build-time defaults and assets for the two optional official voice bundles.
-// See media-choice.mjs for staged dispatch checks. The person's preferences
-// and the installed npm sources stay untouched.
-import { adaptVoiceCopy } from './voice-copy.mjs'
+// Offline recognition models and the system speech helper, staged beside the
+// runtime. host.mjs points DSH's recognizer at them with a settings row.
 import { windowsOffline } from './build-pnpm.mjs'
 import { createHash, randomUUID } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
@@ -16,34 +14,6 @@ const desktop = resolve(import.meta.dirname, '..')
 const cache = join(desktop, '.tmp-build', 'voice-local')
 const upstream = 'node_modules/@deepseek-ai'
 const digest = bytes => createHash('sha256').update(bytes).digest('hex')
-export const configuration = {
-  input: {
-    bundle: 'dsh-experimental-voice-input-bundle',
-    pin: '92477c3645409eb6ae68639ad5320b2fbcacaf8b404b0528448490ba484f89c9'
-  },
-  output: {
-    bundle: 'dsh-read-aloud-bundle',
-    pin: '6c6618571fc3a7ac13feb504a5718a87afaefdec3c6059f47f3bdafd55b7eb86'
-  }
-}
-export function voiceDefaults(key, content) {
-  if (digest(content) !== configuration[key].pin) throw Error('Review upstream voice bundle changes: ' + key)
-  const original = content.toString('utf8')
-  if (key === 'output')
-    return original.replace(
-      'defaultProvider: deepseek-tts',
-      process.platform === 'darwin' ? 'defaultProvider: ag-mac-speech' : 'defaultProvider: ag-windows-speech'
-    )
-  // Auto is deliberately local-only. A user must explicitly select a
-  // cloud provider and configure its own service before speech goes out.
-  return original
-    .replace('defaultProvider: auto', 'defaultProvider: sensevoice-local')
-    .replace('[deepseek-asr, sensevoice-local]', '[sensevoice-local]')
-    .replace(
-      "dataRoot: !!js dshHomePath('speech-to-text', 'sensevoice')",
-      "dataRoot: !!js process.env.DSH_AG_SPEECH_ROOT ?? dshHomePath('speech-to-text', 'sensevoice')"
-    )
-}
 export async function assets(root = desktop) {
   const bytes = await readFile(
     join(root, upstream, 'dsh-experimental-speech-to-text-sensevoice/runtime/assets.json')
@@ -167,21 +137,6 @@ export async function prepareSpeech(target) {
     'Verified offline recognition and compiled system speech helper',
     entries.map(p => p.name).join(', ')
   )
-}
-export async function stageVoice(target) {
-  await prepareSpeech(join(target, 'speech'))
-  for (const [key, bundle] of Object.entries(configuration)) {
-    await adaptVoiceCopy(join(desktop, upstream), join(target, upstream), key, bundle.bundle)
-    const relative = join(upstream, bundle.bundle, 'cordis.patch.yml')
-    const original = await readFile(join(desktop, relative))
-    const updated = voiceDefaults(key, original)
-    const file = join(target, relative)
-    const existing = await readFile(file)
-    if (existing.toString('utf8') === updated) continue
-    if (!existing.equals(original) || (await realpath(file)) !== file)
-      throw Error('Unexpected staged voice bundle')
-    await writeFile(file, updated)
-  }
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url))
   await prepareSpeech(join(desktop, '.tmp-build', 'speech'))

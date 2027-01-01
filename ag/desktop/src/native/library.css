@@ -421,7 +421,6 @@
 /* VI-00029, VI-00089–95. Only the native frame is ours. Let the document,
    terminal emulator, browser page and diff renderer own their contents. */
 body [data-files-page],
-body [data-conversation-composer-overlay] > [class*='_ledger'],
 body [data-sidebar-right-tab='@deepseek-ai/dsh-client-ui-sidebar-browser'] form[class*='_toolbar'] {
   background: var(--ag-vi-paper);
   color: var(--ag-vi-ink);

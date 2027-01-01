@@ -2,7 +2,7 @@
 // AG groups, which `ag-gateway` registers on `piAiProviders`, and AG bills
 // them. These overlay rows withdraw the stock surfaces that would add another
 // route, or offer a sign-in that this Host cannot complete. Offline probes on
-// the pinned 0.3.0-rc.1 runtime established each row:
+// DSH 0.3.0-rc.1 established each row:
 //
 // - A DeepSeek API key typed on Settings → Models made `deepseek-official`
 //   routable beside the AG groups, persisted it across restarts, and made

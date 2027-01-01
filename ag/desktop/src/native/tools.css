@@ -90,7 +90,7 @@
   margin-bottom: 10px;
 }
 .ag-tools .ag-tool-tabs {
-  gap: clamp(14px, 4.6cqi, 26px);
+  gap: clamp(8px, 8cqi - 22px, 24px);
   flex-wrap: wrap;
 }
 .ag-tools .ag-tool-tabs button {
@@ -186,7 +186,7 @@
   width: var(--ag-vi-field-height);
   padding: 4px;
 }
-.ag-tools .ag-tool-head .ag-icon-tool {
+.ag-tools .ag-settings-title .ag-icon-tool {
   border-color: transparent;
 }
 .ag-tools :is(.ag-tool-location, .ag-tool-selection) {
@@ -273,7 +273,7 @@
   min-height: max(var(--ag-tool-height), var(--ag-vi-choice-minimum));
   box-sizing: border-box;
   gap: var(--ag-vi-space-8);
-  padding: var(--ag-vi-space-8) var(--ag-vi-space-12);
+  padding: var(--ag-vi-space-8) 0;
 }
 .ag-tool-symbol,
 .ag-tool-row input[type='checkbox'] {
@@ -311,9 +311,6 @@
 }
 .ag-tool-title span {
   max-width: 34%;
-}
-.ag-tool-title small {
-  margin-inline-start: auto;
 }
 .ag-tools .ag-tool-set small:is([data-state='ready'], [data-state='connected']) {
   color: var(--ag-vi-ok);
@@ -435,7 +432,7 @@ body .ag-tools button.ag-tool-switch[aria-checked] {
 }
 .ag-tool-switch span {
   position: relative;
-  width: calc(var(--ag-vi-icon-seat) + var(--ag-vi-space-4));
+  width: calc(var(--ag-vi-space-32) + var(--ag-vi-space-4));
   height: calc(var(--ag-vi-icon) + var(--ag-vi-space-4));
   box-sizing: border-box;
   border: var(--ag-vi-rule-width) solid var(--ag-vi-edge);
@@ -557,15 +554,16 @@ body .ag-tools button.ag-tool-switch[aria-checked] {
   }
 }
 /* Global instructions reuse the tools grid; the order list stays plain text. */
-.ag-instructions .ag-tool-head {
-  align-items: flex-start;
+.ag-instructions .ag-settings-title + p {
+  margin-block-end: 16px;
 }
-.ag-instructions .ag-tool-head p {
-  margin: 0;
+.ag-instructions .ag-tool-empty {
+  border: 0;
+  padding: 0;
 }
 .ag-instructions .ag-instruction-order {
   margin: 0;
-  padding: 6px 0 0 1.5em;
+  padding: 8px 0 0 24px;
   font-size: var(--ag-vi-hint-size);
 }
 .ag-tool-set .ag-instruction-order li {
@@ -735,15 +733,12 @@ body [data-plugin-panel] :is([data-market-entry], [data-plugin-package], [data-p
   border-radius: 0;
   border-color: var(--ag-vi-rule);
 }
-body [data-plugin-panel] :is([data-plugin-source], [data-plugin-scope], [data-plugin-status]),
-body [data-connector-page] p,
+body [data-plugin-panel] :is([data-plugin-source], [data-plugin-status]),
 body [data-custom-server-page] label {
   font: var(--ag-vi-hint-weight) var(--ag-vi-hint-size)/var(--ag-vi-hint-line) var(--ag-vi-font);
   overflow-wrap: anywhere;
 }
-body
-  :is([data-connector-page], [data-custom-server-page])
-  :is(input:not([type='checkbox'], [type='radio']), select) {
+body :is([data-custom-server-page]) :is(input:not([type='checkbox'], [type='radio']), select) {
   min-height: var(--ag-vi-field-height);
   border-color: var(--ag-vi-edge);
   border-radius: 0;
@@ -752,9 +747,7 @@ body
 }
 body .ag-tools p[role='alert'],
 body .ag-visual-tools .ag-image-access p[role='alert'],
-body
-  :is([data-client-sync-failure], [data-plugin-panel], [data-connector-page], [data-custom-server-page])
-  [role='alert'],
+body :is([data-client-sync-failure], [data-plugin-panel], [data-custom-server-page]) [role='alert'],
 body [data-plugin-runtime-error] {
   color: var(--ag-vi-fail);
   background: var(--ag-vi-bad-paper);
@@ -764,13 +757,7 @@ body [data-plugin-runtime-error] {
   white-space: pre-wrap;
 }
 body
-  :is(
-    .ag-tools,
-    [data-connector-page],
-    [data-custom-server-page],
-    [data-install-approval],
-    [data-client-sync-failure]
-  )
+  :is(.ag-tools, [data-custom-server-page], [data-install-approval], [data-client-sync-failure])
   :is(button, summary, select):focus-visible {
   outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
   outline-offset: var(--ag-vi-focus-offset);
@@ -813,4 +800,19 @@ body
   body .ag-tools .ag-tool-tabs [aria-pressed='true'] {
     border-color: Highlight;
   }
+}
+
+.ag-tools .ag-server-address {
+  font: var(--ag-vi-code-type, inherit);
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+body [data-plugin-panel] .ag-plugin-note {
+  margin: 0;
+  padding: 8px 12px;
+  color: var(--ag-vi-ink);
+  background: var(--ag-vi-warn-paper);
+  border-inline-start: 2px solid var(--ag-vi-warn);
+  font: var(--ag-vi-hint-type);
 }

@@ -3,7 +3,7 @@ import { scopeTarget } from '@deepseek-ai/dsh-scope'
 import { checkInput } from './ag-ui/held-input.mjs'
 import { permissions, preset } from './presets.mjs'
 
-// DSH 0.3.0-rc.1 unloads a live reviewer by setting Auto sessions to Full.
+// DSH unloads a live reviewer by setting Auto sessions to Full.
 // Preserve the interruption independently of the effective knobs. Only the
 // user's successful /permission command (also the picker) ends the hold.
 const paused = 'ag-auto-paused'

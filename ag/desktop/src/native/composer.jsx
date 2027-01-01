@@ -5,6 +5,7 @@ import { sessionLibrary } from './library.jsx'
 import { allowedEffort } from '../capabilities.ts'
 import { contextControls } from './context.jsx'
 import { recoveryControls } from './recovery.jsx'
+import { reviewUsage } from './review-usage.jsx'
 import { heldDraftControls } from './held-drafts.mjs'
 import { installApproval } from './approval.jsx'
 import {
@@ -345,6 +346,18 @@ export function composer(React, api, read, parts, scope, Tooltip) {
         inject: id => ({ agSession: id, models: scope.modelDirectories.directoryFor(id) })
       },
       Context
+    )
+  )
+  const ReviewUsage = reviewUsage(React, api, scope, Tooltip)
+  scope.slots.inject('conversation.composer.dock', () =>
+    scope.slots.register(
+      {
+        name: 'conversation.composer.dock',
+        id: 'ag-review-usage',
+        order: 2,
+        inject: id => ({ agSession: id })
+      },
+      ReviewUsage
     )
   )
   scope.slots.inject('conversation.input.left', () =>

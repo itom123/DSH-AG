@@ -34,11 +34,16 @@ async function harness(t: TestContext, guarded = true) {
   ctx.provide('workingDirectory', { ensure: async () => '/fixture' })
   ctx.provide('agents', { list: () => [] })
   ctx.provide('llm', {
-    async *stream(request: any) {
-      counts.reviews++
-      assert.equal(request.purpose, 'auto-review')
-      yield { type: 'text-delta', index: 0, text: await plan.review() }
-      yield { type: 'finish', reason: { kind: 'stop' } }
+    async prepareCall(config: any) {
+      return {
+        config,
+        async *stream(request: any) {
+          counts.reviews++
+          assert.equal(request.purpose, 'auto-review')
+          yield { type: 'text-delta', index: 0, text: await plan.review() }
+          yield { type: 'finish', reason: { kind: 'stop' } }
+        }
+      }
     }
   })
   for (const name of [

@@ -5,21 +5,14 @@
 // not help because the origin includes the port. Restore only the entries
 // listed here, exactly as DSH wrote them, before DSH reads them, and keep them in
 // the encrypted device store of this site and account. Every other key, cookie,
-// credential, cache and browser database stays with the in-memory page. AG's
-// own admission key (unconfirmed sends, ../native/admission-store.mjs) rides
-// along: IDs, digests and positions only, never evicted for space.
-
-import { admissionKey, admissionRows, admissionState } from '../native/admission-store.mjs'
+// credential, cache and browser database stays with the in-memory page.
 
 export const clientStateChannel = 'ag:client-state'
 export const clientLimits = { entry: 256 * 1024, total: 2 * 1024 * 1024, count: 512 }
 
-export type ClientKind = 'draft' | 'held' | 'layout' | 'schedule' | 'admission'
+export type ClientKind = 'draft' | 'held' | 'layout' | 'schedule'
 export type ClientEntry = { v: string; at: number }
 export type ClientRecord = { seq: number; entries: Record<string, ClientEntry> }
-// The write-ahead handshake of unconfirmed sends (admission-store.mjs): what
-// the account's encrypted record holds for the admission key once saved.
-export type ClientSaved = 'saved' | 'withheld' | 'failed'
 export type ClientLink = {
   seed: () => Record<string, string> | null
   // entries: the page's allowlisted set. over: draft keys too large to keep.
@@ -27,9 +20,6 @@ export type ClientLink = {
   flush: () => Promise<void>
   // Sessions whose current draft is not in the saved record, after every change.
   watch: (listener: (unsaved: string[]) => void) => () => void
-  // Save now: 'saved' once this account's record holds exactly `admission`
-  // (null: no admission key); 'withheld' for an identity that keeps none.
-  save?: (admission: string | null) => Promise<ClientSaved>
 }
 // What the composer is told: whether this page's entries are kept for the
 // account, and which Sessions' drafts would be lost when the window closes.
@@ -51,8 +41,7 @@ const fixed = new Map<string, ClientKind>([
   ['dsh.sessionPanel.pinned', 'layout'],
   ['dsh.sessionPanel.sectionOrder', 'layout'],
   ['dsh.conversation.contentWidth', 'layout'],
-  ['dsh.schedule.recent-time-zones.v1', 'schedule'],
-  [admissionKey, 'admission']
+  ['dsh.schedule.recent-time-zones.v1', 'schedule']
 ])
 const scoped: [string, ClientKind][] = [
   ['ag.held-input.', 'layout'],
@@ -140,10 +129,6 @@ function inspect(key: string, value: unknown): { v: string; content: boolean } |
   const kind = clientKey(key)
   if (!kind || typeof value !== 'string' || !fits(value)) return
   if (kind === 'held') return value === '1' ? { v: value, content: false } : undefined
-  if (kind === 'admission') {
-    const kept = admissionState(value)
-    return kept === undefined ? undefined : { v: kept, content: false }
-  }
   if (key === 'dsh.conversation.contentWidth') {
     const pixels = Number(value)
     return value.trim() && Number.isFinite(pixels) && pixels > 0 && pixels < 1e5
@@ -210,7 +195,7 @@ function entry(key: string, value: unknown, at: number) {
 
 // Session layouts and task tabs go first, then drafts, then the marks behind
 // DSH's "attachments unavailable" notice, oldest change first. The six
-// window-wide preferences and AG's admission key are always kept.
+// window-wide preferences are always kept.
 function rank(key: string) {
   if (fixed.has(key)) return 0
   const kind = clientKey(key)
@@ -242,30 +227,21 @@ function cap(entries: Map<string, ClientEntry>) {
   return kept
 }
 const draftSession = (key: string) => key.slice(draftPrefix.length)
-// Unconfirmed sends in an admission entry, as session and request ID.
-function unconfirmed(entry: ClientEntry | undefined) {
-  const ids = new Set<string>()
-  for (const [session, rows] of (entry && admissionRows(entry.v)) || [])
-    for (const row of rows) if (!row.released) ids.add(session + '\n' + row.requestId)
-  return ids
-}
-
 // An encrypted record has a stronger contract than untrusted page input.
-// Validate before key rotation or seeding. Older layout keys may be ignored,
-// but silently dropping a malformed admission value can duplicate a send.
+// Validate before key rotation or seeding. Keys this version no longer keeps
+// are ignored.
 export function validClientRecord(data: unknown): data is ClientRecord {
   if (!isRecord(data) || !isRecord(data.entries)) return false
   const seq = data.seq
   if (typeof seq !== 'number' || !Number.isSafeInteger(seq) || seq < 0) return false
   return Object.entries(data.entries).every(
-    ([key, item]) =>
+    ([, item]) =>
       isRecord(item) &&
       typeof item.at === 'number' &&
       Number.isSafeInteger(item.at) &&
       item.at >= 0 &&
       item.at <= seq &&
-      typeof item.v === 'string' &&
-      (key !== admissionKey || clientValue(key, item.v) !== undefined)
+      typeof item.v === 'string'
   )
 }
 
@@ -325,17 +301,6 @@ export class ClientState {
       const now = next.get(key)
       return composed.has(old) ? !now || !composed.has(now) : clientKey(key) === 'held' && !now
     })
-    // The opposite case for AG's admission key: a send that may still be
-    // admitted, written ahead before its prompt left. Until the saved copy
-    // holds it, a crash would restore the draft without it, and sending that
-    // draft again would mint a new request ID. Only a new unconfirmed request
-    // ID is urgent; a settled or released one may wait for the debounce.
-    const before = this.#kept.get(admissionKey)
-    const after = next.get(admissionKey)
-    if (!this.#urgent && after && after !== before) {
-      const saved = unconfirmed(before)
-      this.#urgent = [...unconfirmed(after)].some(id => !saved.has(id))
-    }
     this.#live = next
     const kept = cap(next)
     const changed =
@@ -344,8 +309,7 @@ export class ClientState {
     this.#learn()
     return changed
   }
-  // Whether the last report cleared a saved draft or attachment mark, or
-  // added an unconfirmed send to AG's admission key.
+  // Whether the last report cleared a saved draft or attachment mark.
   get urgent() {
     return this.#urgent
   }
@@ -385,7 +349,6 @@ export type DraftMirror = {
   holds(ids: unknown): void
   // Read DSH's entries again once a send has settled, without waiting.
   settle(): void
-  save(timeout?: number): Promise<ClientSave>
   // Calls listener now and whenever the status changes. Returns the remover.
   status(listener: unknown): () => void
 }
@@ -393,7 +356,6 @@ const inactive: DraftMirror = {
   active: false,
   holds() {},
   settle() {},
-  save: async () => ({ state: 'failed', value: null }),
   status(listener) {
     if (typeof listener === 'function') listener({ active: false, unsaved: [] })
     return () => {}
@@ -403,15 +365,12 @@ const unchanged = (a: Record<string, string>, b: Record<string, string>) => {
   const keys = Object.keys(a)
   return keys.length === Object.keys(b).length && keys.every(key => a[key] === b[key])
 }
-export type ClientSave = { state: ClientSaved; value: string | null }
 
 // Preload side. It runs before the page's scripts: restore missing entries,
 // then report the current allowlisted set whenever it changes or the main
 // process asks for a last copy. Sessions whose drafts hold attachments are
 // reported as DSH's own unload mark. DSH writes that mark only on pagehide,
 // which a closed WebContents does not fire, and shows its notice on restore.
-// save() is the page's write-ahead handshake: report now and learn whether the
-// account's record holds the admission key exactly as the page holds it.
 export function mirrorClientState(io: {
   storage: StorageArea
   seed: () => unknown
@@ -474,14 +433,9 @@ export function mirrorClientState(io: {
       // A composer that went away cannot stop the others from hearing.
     }
   }
-  const saves = new Map<number, (state: unknown) => void>()
-  // A reload can still receive an answer destined for the previous document.
-  let serial = crypto.getRandomValues(new Uint32Array(1))[0]
   io.listen(message => {
     if (!isRecord(message)) return
     if (message.type === 'collect' && Number.isSafeInteger(message.id)) capture(message.id as number)
-    else if (message.type === 'saved' && Number.isSafeInteger(message.id))
-      saves.get(message.id as number)?.(message.state)
     else if (message.type === 'status' && strings(message.unsaved, 8192, 160)) {
       const next = (message.unsaved as string[]).filter(id => sessionId.test(id))
       if (next.join('\n') === unsaved.join('\n')) return
@@ -492,30 +446,8 @@ export function mirrorClientState(io: {
   io.watch(() => capture())
   capture()
   const defer = io.defer ?? (run => void setTimeout(run, 0))
-  function save(timeout = 4000) {
-    return new Promise<ClientSave>(resolve => {
-      const now = read()
-      const value = now?.entries[admissionKey] ?? null
-      const id = ++serial
-      const done = (state?: unknown) => {
-        clearTimeout(timer)
-        saves.delete(id)
-        resolve({ state: state === 'saved' || state === 'withheld' ? state : 'failed', value })
-      }
-      const timer = setTimeout(done, timeout)
-      if (!now) return done()
-      saves.set(id, done)
-      last = now
-      try {
-        io.send({ type: 'state', ...now, save: id })
-      } catch {
-        done()
-      }
-    })
-  }
   return {
     active: true,
-    save,
     holds(ids) {
       holds = Array.isArray(ids)
         ? ids.filter((id): id is string => typeof id === 'string' && sessionId.test(id)).slice(0, 512)
@@ -606,38 +538,9 @@ export class ClientMirror<E extends SyncEvent = SyncEvent> {
       event.returnValue = reply
       return
     }
-    const save =
-      isRecord(message) && message.type === 'state' && Number.isSafeInteger(message.save)
-        ? (message.save as number)
-        : undefined
-    if (!allowed || !this.#seeded || !isRecord(message) || message.type !== 'state') {
-      if (save !== undefined) this.#saved(save, 'failed')
-      return
-    }
+    if (!allowed || !this.#seeded || !isRecord(message) || message.type !== 'state') return
     if ('entries' in message) this.#link.apply(message.entries, message.over)
     if (typeof message.ack === 'number') this.#waiting.get(message.ack)?.()
-    if (save === undefined) return
-    // The write-ahead handshake: answer once the account's record holds the
-    // admission value this very report carried. Anything else fails closed.
-    const entries = message.entries
-    const value = isRecord(entries) ? entries[admissionKey] : undefined
-    if (!isRecord(entries) || (value !== undefined && typeof value !== 'string') || !this.#link.save)
-      return this.#saved(save, 'failed')
-    this.#link.save(value ?? null).then(
-      state => {
-        // The originating frame can disappear while the store is writing.
-        try {
-          if (!this.#closed && this.#accept(event)) return this.#saved(save, state)
-        } catch {}
-        this.#saved(save, 'failed')
-      },
-      () => this.#saved(save, 'failed')
-    )
-  }
-  #saved(id: number, state: ClientSaved) {
-    try {
-      if (!this.#contents.isDestroyed()) this.#contents.send(clientStateChannel, { type: 'saved', id, state })
-    } catch {}
   }
   // Ask the page for its latest entries before it closes. Then stop listening.
   async collect(timeout = 1000) {

@@ -11,7 +11,7 @@ const { default: llm } = await load('@deepseek-ai/dsh-llm')
 const adapter = await load('@deepseek-ai/dsh-llm-pi-ai')
 const { BasicCompactionEngine } = await load('@deepseek-ai/dsh-compaction-basic')
 const { buildBaseOptions } = await load('../node_modules/@earendil-works/pi-ai/dist/api/simple-options.js')
-const { modelLimits, providerModels, compaction, summaryConfig, withSummaryDefaults } =
+const { providerModels, compaction, summaryConfig, withSummaryDefaults } =
   await load('../runtime/presets.mjs')
 const { gateway } = await load('../runtime/ag-ui/gateway.mjs')
 const model = 'claude-haiku-5-5'
@@ -31,10 +31,11 @@ const policy = (maxTokens = 4096) => ({
   summarizationProvider: '',
   summarizationModel: '',
   maxOverflowRetries: 1,
-  compactionRetries: 1
+  compactionRetries: 1,
+  summaryToolResultLimits: { thresholdChars: 2048, headChars: 1536, tailChars: 448 }
 })
 
-test('the installed adapter fits each step without reserving an empty small window for output', async t => {
+test('the installed adapter fits each step inside its window and the declared limit', async t => {
   const ctx = new Context()
   t.after(() => ctx.dispose?.())
   const rows = [
@@ -49,7 +50,7 @@ test('the installed adapter fits each step without reserving an empty small wind
   assert.equal(profile.defaultMaxTokens, undefined)
   assert.deepEqual(
     profile.models.map((m: any) => m.maxTokens),
-    [512, undefined, 131072, 65536, undefined, undefined]
+    [512, undefined, 131072, 65536, 61440, 28672]
   )
   await ctx.plugin(llm)
   await ctx.plugin(adapter, {
@@ -64,10 +65,7 @@ test('the installed adapter fits each step without reserving an empty small wind
     const info = await ctx.llm.resolveModelInfo(config.provider, config.model)
     assert.equal(info.context.contextWindow, ui.window)
     assert.equal(info.defaultMaxTokens, entry.maxTokens)
-    assert.equal(
-      ui.compact,
-      Math.floor(Math.min(ui.window * policy().thresholdRatio, ui.window - (entry.maxTokens ?? 0)))
-    )
+    assert.equal(ui.compact, Math.floor(ui.window * policy().thresholdRatio))
     for (const explicit of [undefined, 128, 1]) {
       for (const input of [100, 5000, 25000]) {
         const prepared = await ctx.llm.prepareCall({ ...config, maxTokens: explicit })
@@ -127,26 +125,16 @@ test('native switch pressure counts the destination and preserves explicit limit
       signal,
       true
     )
-  await assert.rejects(check(86211, 8192, 1, 65536), /retainTokens/)
-  assert.equal(await check(86212, 8192, 1, 65536), null)
-  await assert.rejects(check(131072, 65536, 1, 65536), /headroom/)
-  assert.equal(await check(131072, 65536, 5000, 0), null)
-  for (const [w, maxOutput] of [
-    [32768, 131072],
-    [65536, 131072],
-    [65536, 61439],
-    [65536, 61440],
-    [136000, 131072]
-  ]) {
-    const row = group('ag-2', maxOutput, w).models[0]
-    const entry = providerModels([row]).models[0]
-    await assert.rejects(check(w, modelLimits(row).maxTokens, 5000, 0), /no safe compaction range/)
-    assert.equal(await check(w, entry.maxTokens, 5000, 0), null)
-    assert.equal(await check(w, 131072, 5000, 0, 128), null)
+  // Output is never taken off the trigger point. Only headroom is.
+  for (const reserve of [8192, 65536]) {
+    assert.equal(await check(131072, reserve, 65535, 65536), null)
+    await assert.rejects(check(131072, reserve, 65536, 65536), /no safe compaction range/)
+    assert.equal(await check(131072, reserve, 104856, 0), null)
+    await assert.rejects(check(131072, reserve, 104857, 0), /no safe compaction range/)
   }
+  assert.equal(await check(131072, 65536, 5000, 0, 128), null)
   const minimal = group('ag-2', 4096, 8192).models[0]
   const entry = providerModels([minimal]).models[0]
-  await assert.rejects(check(8192, entry.maxTokens, 5000, 0), /no safe compaction range/)
   assert.equal(
     buildBaseOptions(
       entry,
@@ -158,44 +146,20 @@ test('native switch pressure counts the destination and preserves explicit limit
   )
 })
 
-test('conflicting provider defaults preserve independent ceilings and do not depend on catalog order', () => {
-  const x = { id: 'x', context: 65536, maxOutput: 61440, images: false }
-  const y = { id: 'y', context: 131072, maxOutput: 120000, images: false }
-  const z = { id: 'z', context: 1000000, maxOutput: 131072, images: false }
-  const other = { id: 'other', context: 1000000, maxOutput: undefined, images: false }
-  const low = { id: 'low', context: 65536, maxOutput: 61439, images: false }
-  const small = { id: 'limited', context: 131072, maxOutput: 128, images: false }
-  for (const rows of [
-    [x],
-    [y],
-    [z],
-    [other],
-    [x, y],
-    [y, x],
-    [x, y, z, other],
-    [other, z, y, x],
-    [low, small, other],
-    [other, small, low]
-  ]) {
-    const profile = providerModels(rows)
-    if (rows.includes(other)) assert.equal(profile.defaultMaxTokens, undefined)
-    for (const [i, row] of rows.entries()) {
-      const entry = profile.models[i]
-      const ui = contextBudget(row, rows)
-      assert.equal(entry.id, row.id)
-      if (!row.maxOutput) assert.equal(Object.hasOwn(entry, 'maxTokens'), false)
-      assert.equal(ui.output, Math.min(row.maxOutput ?? 128000, ui.window - 4096))
-      assert.equal(ui.compact, Math.floor(Math.min(ui.window * 0.8, ui.window - (entry.maxTokens ?? 0))))
-      for (const tokens of [5000, 40000]) {
-        const input = { messages: [{ role: 'user', content: 'a'.repeat(tokens * 3.5), timestamp: 0 }] }
-        const original = { contextWindow: row.context, maxTokens: row.maxOutput ?? 128000 }
-        const current = { ...entry, maxTokens: entry.maxTokens ?? profile.defaultMaxTokens ?? 128000 }
-        for (const options of [{}, { maxTokens: 1 }]) {
-          const actual = buildBaseOptions(current, input, options, 'fixture').maxTokens
-          assert.equal(actual, buildBaseOptions(original, input, options, 'fixture').maxTokens)
-          assert.ok(actual <= (row.maxOutput ?? 128000))
-        }
-      }
+test('each row states its own output limit, whatever else the group offers', () => {
+  const rows = [
+    { id: 'x', context: 65536, maxOutput: 61440 },
+    { id: 'y', context: 131072, maxOutput: 120000 },
+    { id: 'other', context: 1000000, maxOutput: undefined },
+    { id: 'limited', context: 131072, maxOutput: 128 }
+  ]
+  for (const list of [rows, rows.toReversed(), ...rows.map(row => [row])]) {
+    const profile = providerModels(list)
+    assert.deepEqual(Object.keys(profile), ['models'])
+    for (const [i, row] of list.entries()) {
+      const limit = profile.models[i].maxTokens
+      assert.equal(limit, row.maxOutput && Math.min(row.maxOutput, row.context - 4096))
+      if (limit) assert.equal(contextBudget({ ...row, images: false }).output, limit)
     }
   }
 })
@@ -226,10 +190,16 @@ test('startup uses five unmodified upstream declarations before user patches wit
     assert.equal(entries.length, 5)
     for (const entry of entries) {
       const config = basic(entry).config
-      assert.deepEqual(config.modelPolicies, [
-        { ...target, maxTokens: 32768 },
-        ...(limit === 4096 ? [] : [{ ...previous, maxTokens: limit }])
-      ])
+      assert.deepEqual(
+        config.modelPolicies.map(({ minSummaryTokens, ...row }: any) => {
+          assert.ok(minSummaryTokens > 0 && minSummaryTokens <= row.maxTokens)
+          return row
+        }),
+        [
+          { ...target, maxTokens: 32768 },
+          { ...previous, maxTokens: limit }
+        ]
+      )
       assert.equal(config.maxTokens, 4096)
       assert.equal(config.headroomTokens, 0)
       assert.equal(config.thresholdRatio, 0.8)
@@ -263,7 +233,7 @@ function hooks(t: TestContext, employee: boolean) {
         t.after(setup())
       },
       on(name: string, listener: (...args: any[]) => any, flags: any) {
-        return ['llm/stream', 'agent/request-error'].includes(name) ? ctx.on(name, listener, flags) : noop
+        return ['llm/stream', 'agent/request-finish'].includes(name) ? ctx.on(name, listener, flags) : noop
       },
       piAiProviders: { register: () => Object.assign(noop, { replace: noop }) }
     },
@@ -309,12 +279,12 @@ for (const employee of [false, true])
     })
     const attempt = (code = 'CONTEXT_WINDOW_EXCEEDED', status = 400) =>
       ctx.waterfall(
-        'agent/request-error',
+        'agent/request-finish',
         {
           agent,
-          provider: previous.provider,
+          config: { provider: previous.provider },
           signal: stop.signal,
-          failure: { code, status }
+          reason: { kind: 'error', failure: { code, status } }
         },
         async () => undefined
       )
@@ -352,9 +322,10 @@ for (const employee of [false, true])
       BasicCompactionEngine.prototype.summarize.call(
         {
           config: maxTokens === undefined ? settings : policy(maxTokens),
-          answeredRoute: { stateOf: () => answered },
+          answeredRoute: Promise.resolve({ stateOf: () => answered }),
           ctx: {
             llm: {
+              resolveModelInfo: async () => ({ context: { contextWindow: 200000 } }),
               stream: (options: any) =>
                 ctx.waterfall('llm/stream', Object.freeze(options), async function* () {
                   seen.push([options.provider, options.model, options.maxTokens])
@@ -366,13 +337,15 @@ for (const employee of [false, true])
             }
           }
         },
-        { messages: [] },
+        { messages: [], inputTokens: 100 },
         {
           session: {
             id: 'session',
             toolHistory: () => [],
             requestHeader: () => ({ config: employee ? previous : target })
-          }
+          },
+          // The next request uses the same model, so a failed summary ends here.
+          model: { current: () => answered ?? target }
         },
         signal
       )

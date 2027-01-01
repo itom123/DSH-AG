@@ -102,7 +102,14 @@ test('materialize rejects an offline cache with no archive', async t => {
 // unpackaged runtime must look for the same directory.
 test('the development Office runtime path follows the release pin', async () => {
   const release = JSON.parse(await readFile(new URL('../scripts/dsh-sources.json', import.meta.url), 'utf8'))
-  const paths = await readFile(new URL('../runtime/paths.mjs', import.meta.url), 'utf8')
-  const layouts = [...paths.matchAll(/'primary-([a-f0-9]+)'/g)].map(match => match[1])
-  assert.deepEqual(layouts, [release.ref.slice(0, 12)])
+  const root = new URL('../', import.meta.url)
+  const [paths, primary] = await Promise.all(
+    ['runtime/paths.mjs', 'scripts/primary.mjs'].map(name => readFile(new URL(name, root), 'utf8'))
+  )
+  assert.match(release.ref, /^[a-f0-9]{40}$/)
+  // Both read the folder name from the pin, so an upgrade changes one file.
+  for (const text of [paths, primary]) {
+    assert.match(text, /'primary-' \+ [^\n]*ref\.slice\(0, 12\)/)
+    assert.doesNotMatch(text, /'primary-[a-f0-9]{7,}'/)
+  }
 })

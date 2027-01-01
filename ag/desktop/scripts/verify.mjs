@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { verifyNetworks } from './verify-networks.mjs'
-import { verifyReviewBridge, verifyRuntimeInputs } from './parity/runtime-inputs.mjs'
+import { verifyReviewBridge, verifyRuntimeInputs } from './build-checks.mjs'
 import { join, relative, resolve, sep } from 'node:path'
 import { existsSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs'
 import { getCurrentFuseWire, FuseV1Options as F, FuseState } from '@electron/fuses'

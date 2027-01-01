@@ -6,7 +6,6 @@ import { ClientMirror, clientStateChannel, type ClientRecord } from '../../src/m
 import { EmployeeBench } from '../../src/main/managed/bench.ts'
 import { ManagedLifecycle } from '../../src/main/managed/controller.ts'
 import { ManagedDesktop } from '../../src/main/managed/desktop.ts'
-import { admissionKey } from '../../src/native/admission-store.mjs'
 import { PIN, assertNoLeaks, device, enrolAndSignIn, settle, world } from './sim/composed-rig.ts'
 
 const key = 'dsh.conversation.abc'
@@ -115,7 +114,7 @@ for (const op of ['signOut', 'lock'] as const) {
       unmounted.apply(draft('not the mirror'))
       assert.equal(io.writes, 1)
       const last: Record<string, string> = op === 'lock' ? {} : draft('final')
-      report({ ...last, [admissionKey]: 'withhold' })
+      report(last)
       await retiring
       await settle()
       assert.equal(ipc.listenerCount(clientStateChannel), 0)
@@ -129,7 +128,6 @@ for (const op of ['signOut', 'lock'] as const) {
       release()
       const fresh = await mounting
       assert.deepEqual(fresh.seed(), last)
-      assert.equal(await fresh.save!(null), 'withheld')
       fresh.apply(draft('new'))
       await fresh.flush()
       old.apply(draft('stale'))

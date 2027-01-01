@@ -7,6 +7,7 @@ const roles = await read('src/strike.css')
 const native = await read('src/native/identity.css')
 const controls = await read('src/native/controls.css')
 const ui = await read('src/ui/style.css')
+const { themeTokens } = await import(new URL('../src/native/theme.mjs', import.meta.url).href)
 
 // Strike A.1, in light / dark / Windows forced-colour order. Keep error
 // copy, session failure, progress and presence distinct even on one surface.
@@ -86,10 +87,9 @@ test('VI-00135 · the client, instructions fixture and both Vue entries share on
   const studio = await read('src/native/studio.mjs')
   assert.match(studio, /import '\.\.\/ui\/style\.css'/)
   assert.match(studio, /classList\.toggle\('dark', document\.body\.hasAttribute\('data-ds-dark-theme'\)\)/)
-  assert.match(
-    native,
-    /html:root\[data-platform='darwin'\] body\[data-ds-dark-theme\]\s*\{\s*--dsw-specific-menu: var\(--ag-vi-paper\)/
-  )
+  // DSH's own theme service applies the colours above every platform sheet.
+  assert.equal(themeTokens['--dsw-specific-menu'].dark, 'var(--ag-vi-paper)')
+  assert.match(await read('src/native/identity.mjs'), /^\s*installTheme\(ctx\)$/m)
   const defined = new Set([...roles.matchAll(/(--ag-vi-[\w-]+):/g)].map(m => m[1]))
   for (const sheet of [roles, native, controls, ui]) {
     for (const [, name] of sheet.matchAll(/var\((--ag-vi-[\w-]+)/g)) assert.ok(defined.has(name), name)
@@ -115,7 +115,7 @@ test('VI-00114 · text and code preferences lead the licensed defaults, with sep
   assert.match(roles, /--ag-vi-body-line: calc\(var\(--ag-vi-body-size\) \+ var\(--ag-vi-leading, 9px\)\)/)
   assert.match(roles, /--ag-vi-field-height: max\(32px, calc\(var\(--ag-vi-body-size\) \+ 18px\)\)/)
   assert.doesNotMatch(native + roles, /--dsh-(?:content|code|terminal)-font-(?:size|delta):/)
-  assert.match(native, /--dsw-font-markdown-base: var\(--ag-vi-body-type\)/)
+  assert.equal(themeTokens['--dsw-font-markdown-base'].light, 'var(--ag-vi-body-type)')
   assert.match(
     native,
     /\.ag-usage \.ag-line strong\s*\{\s*font: var\(--ag-vi-amount-type\);\s*font-variant-numeric: tabular-nums;/

@@ -118,7 +118,7 @@ function sameHeader(actual, expected) {
 const ask = 'always-ask'
 const full = 'danger-full-access'
 
-// DSH 0.3.0-rc.1 pins the initial knobs after the seed boundary. setPreset
+// DSH pins the initial knobs after the seed boundary. setPreset
 // then appends only changes. Stop at the first completed bundle. Later
 // events (including user changes to the preset) belong to the conversation.
 function setup(events, start) {

@@ -12,7 +12,6 @@ import { Product } from '../src/main/product.ts'
 import { checkReplacement, renewalIssue, renewalTiming, retirable } from '../src/main/renewal.ts'
 import { LocalStore, type CryptoStore } from '../src/main/storage.ts'
 import { Workbench, type Host } from '../src/main/workbench.ts'
-import { admissionKey, admissionText } from '../src/native/admission-store.mjs'
 import { issues, Problem, type Issue, type Task } from '../src/shared.ts'
 import { rejects, scratch, site } from './fixture.ts'
 
@@ -484,21 +483,9 @@ for (const signed of [true, false]) {
       if (signed) ag.caps = { ...receipts, device_keys: true }
     })
     const link = await bench.clientState(connection)
-    const row = {
-      requestId: '10000000-0000-4000-8000-000000000001',
-      digest: 'a'.repeat(64),
-      mode: 'queue' as const,
-      deduped: true,
-      released: false,
-      checked: false,
-      at: 1,
-      floor: 0,
-      draft: undefined
-    }
-    const admission = admissionText([['session-1', [row]]])!
-    const entries = { [draftKey]: draft, [admissionKey]: admission }
+    const entries = { [draftKey]: draft }
     link.apply(entries)
-    assert.equal(await link.save?.(admission), 'saved')
+    await link.flush()
     const stored = await store.clientState('100')
     assert.ok(stored)
     const other = { seq: 1, entries: { [draftKey]: { v: '{"draft":"another owner"}', at: 1 } } }

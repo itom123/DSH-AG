@@ -6,7 +6,6 @@ import { sessionRoute } from './session-route.ts'
 import { effortName } from '../thinking.ts'
 import { contextSize, pressureValue } from '../capabilities.ts'
 import { contextEstimate } from './context.jsx'
-import { handoffOnce, realmAdmissions } from './admission.mjs'
 import { bounded } from './recovery.mjs'
 
 // Session.command only acknowledges a match. Require exactly one new invocation
@@ -215,16 +214,6 @@ export function sessionLibrary(React, api, read, parts, ctx, Tooltip, useRun) {
       [busy, wait] = useState(false),
       [error, fail] = useState('')
     const [info, set] = useState()
-    // The target may still admit an earlier prompt, or too many sessions are
-    // unconfirmed to track this one: a separate or untracked handoff needs the
-    // user's explicit choice in this panel, as does a failed save. Each
-    // choice answers only the refusal it was shown for.
-    const [held, showReview] = useState()
-    const warning = useRef()
-    const review = choice => {
-      warning.current = choice
-      showReview(choice)
-    }
     const lock = useRef(false)
     const ref = useRef(null)
     const progress = useRun(item.id)
@@ -309,16 +298,14 @@ export function sessionLibrary(React, api, read, parts, ctx, Tooltip, useRun) {
       note.length + quote.length > 24000 ||
       item.running ||
       (progress && !progress.done)
-    async function deliver(draft, choice) {
-      if (invalid || lock.current || (choice && warning.current !== choice)) return
+    async function deliver(draft) {
+      if (invalid || lock.current) return
       const owner = request
       const r = ref.current
       const ownsPreview = () => request === owner && ref.current === r
-      const confirmed = choice?.reason ?? false
       lock.current = true
       wait(true)
       fail('')
-      review(undefined)
       try {
         const text = handoffText(note, quote)
         // Only the fallback store limits the final plain copy, including localized quote framing.
@@ -338,7 +325,6 @@ export function sessionLibrary(React, api, read, parts, ctx, Tooltip, useRun) {
             throw Error(tr('会话已切换。请返回会话列表，核对来源和目标后再转交。'))
         }
         check()
-        const prior = draft ? undefined : (choice?.records ?? realmAdmissions().snapshot(item.id).records)
         const latest = await prepare(binding)
         check()
         if (
@@ -383,53 +369,9 @@ export function sessionLibrary(React, api, read, parts, ctx, Tooltip, useRun) {
             throw Error(tr('目标正在执行或等待确认，请稍后重试。'))
           // Plain prompt, never a slash command. Native policy, route, billing,
           // audit and delegated-session handling remain in the target Session.
-          // The target's admission ledger applies as in its composer, also for
-          // records restored from an earlier page or launch: an unchanged retry
-          // keeps its request ID, anything else behind an unconfirmed prompt
-          // waits for the explicit choice below, and nothing is resent
-          // automatically (admission.mjs handoffOnce).
-          const result = await handoffOnce(session, text, realmAdmissions(), confirmed, {
-            input,
-            conversation: ctx.conversation,
-            active: () =>
-              ref.current === r &&
-              request === owner &&
-              sameSessions() &&
-              !session.getSnapshot().removed &&
-              !session.getSnapshot().running &&
-              input.state.getSnapshot().phase === 'plain',
-            prior,
-            separate: choice?.separate
-          })
+          const echo = session.beginSubmission({ mode: 'queue', text, attachments: [] })
+          const result = await session.prompt([{ type: 'text', text }], 'queue', undefined, echo.requestId)
           if (!result?.ok && !ownsPreview()) return
-          if (result?.error?.code === 'ag/admission-unsaved') {
-            review({ reason: 'storage', records: prior, separate: confirmed === 'unconfirmed' })
-            throw Error(
-              tr(
-                '这条消息还没有发出：本机加密存储没能保存它的发送记录。可以稍后重试；也可以不保存记录直接发送这一条，若应用随后意外退出，重开后不会提醒它可能已送达，再发可能多一次回复和计费。'
-              )
-            )
-          }
-          if (result?.error?.code === 'ag/admission-cancelled') check()
-          if (
-            result?.error?.code === 'ag/admission-pending' ||
-            result?.error?.code === 'ag/admission-cancelled'
-          )
-            throw Error(tr('目标正在执行或等待确认，请稍后重试。'))
-          if (result?.error?.code === 'ag/admission-unconfirmed') {
-            review({ reason: 'unconfirmed', records: realmAdmissions().snapshot(item.id).records })
-            throw Error(
-              tr('目标会话的上一条消息仍可能送达。确认后，这次转交会成为另一条消息，可能多一次回复和计费。')
-            )
-          }
-          if (result?.error?.code === 'ag/admission-full') {
-            review({ reason: 'full', records: prior })
-            throw Error(
-              tr(
-                '太多会话的消息仍未确认送达，暂时无法再追踪新的发送。请先到这些会话核对；也可以不追踪直接发送这一条，若它的回执也丢失，再发可能多一次回复和计费。'
-              )
-            )
-          }
           if (!result?.ok) throw Error(tr('目标未确认收到。请检查原会话后再试。'))
           // A dismissed preview still owns its accepted reply edge, never a later dialog.
           if (generation() === sourceGeneration) {
@@ -476,10 +418,7 @@ export function sessionLibrary(React, api, read, parts, ctx, Tooltip, useRun) {
             value={note}
             readOnly={placed}
             disabled={busy}
-            onChange={e => {
-              review(undefined)
-              write(e.target.value)
-            }}
+            onChange={e => write(e.target.value)}
             maxLength={24000}
             placeholder={tr('写下要交给目标会话的任务，或请它复核一段回答。')}
           />
@@ -492,10 +431,7 @@ export function sessionLibrary(React, api, read, parts, ctx, Tooltip, useRun) {
               value={quote}
               readOnly={placed}
               disabled={busy}
-              onChange={e => {
-                review(undefined)
-                edit(e.target.value)
-              }}
+              onChange={e => edit(e.target.value)}
               maxLength={24000}
             />
           </label>
@@ -504,10 +440,7 @@ export function sessionLibrary(React, api, read, parts, ctx, Tooltip, useRun) {
             type="button"
             className="ag-add-quote"
             disabled={busy || placed}
-            onClick={() => {
-              review(undefined)
-              edit(suggested)
-            }}
+            onClick={() => edit(suggested)}
           >
             {tr('引用上一条回答')}
           </button>
@@ -525,15 +458,6 @@ export function sessionLibrary(React, api, read, parts, ctx, Tooltip, useRun) {
           <button type="button" className="ag-apply" disabled={!!invalid} onClick={() => deliver(false)}>
             {tr('确认发送')}
           </button>
-          {held && (
-            <button type="button" disabled={!!invalid} onClick={() => deliver(false, held)}>
-              {held.reason === 'storage'
-                ? tr('不保存记录，直接发送')
-                : held.reason === 'full'
-                  ? tr('不追踪，直接发送')
-                  : tr('仍然转交')}
-            </button>
-          )}
         </footer>
       </section>
     )
@@ -875,7 +799,7 @@ export function sessionLibrary(React, api, read, parts, ctx, Tooltip, useRun) {
                 ))}
               </div>
               <button type="button" className="ag-local-open" onClick={() => switchTo('local')}>
-                <Icon name="inbox" />
+                <Icon name="history" />
                 {tr('本机记录')}
               </button>
               <button
@@ -1095,7 +1019,7 @@ export function sessionLibrary(React, api, read, parts, ctx, Tooltip, useRun) {
                 aria-label={names.hint(row)}
                 onClick={() => view(row.id, row.parentId, review => present(active(), '', { review }))}
               >
-                <Icon name="pin" size={14} />
+                <Icon name="pin" />
                 <span>{names.label(row)}</span>
               </button>
             ))}
@@ -1107,7 +1031,7 @@ export function sessionLibrary(React, api, read, parts, ctx, Tooltip, useRun) {
           title={tr('会话与子任务')}
           onClick={() => present()}
         >
-          <Icon name="sessions" size={18} />
+          <Icon name="sessions" />
           {wide && <span>{tr('会话与子任务')}</span>}
         </button>
         {cmd && <Menu initial={cmd} close={close} />}

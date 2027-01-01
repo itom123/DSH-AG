@@ -2,8 +2,9 @@
 import { tr, dateLocale, joinNames } from '../i18n.ts'
 
 import { computed } from 'vue'
-import { ArrowUpRight, Check, Clock, ErrorOctagon, Network, ListTree, Minus, Square } from './glyphs.ts'
+import { ArrowUpRight, Check, Clock, ErrorOctagon, Network, ListTree, Square } from './glyphs.ts'
 import { routePoint } from './network.ts'
+import { stageIcons } from './stage-icons.ts'
 import type { Turn } from '../shared.ts'
 import WorkflowWindow from './WorkflowWindow.vue'
 import MarkdownText from './MarkdownText.ts'
@@ -13,13 +14,6 @@ import { phases, stageStates } from './progress.ts'
 const props = defineProps<{ turns: Turn[]; focus?: string }>()
 defineEmits<{ jump: [id: string]; inspect: [id: string] }>()
 const runs = computed(() => props.turns.map((turn, index) => ({ turn, index })).reverse())
-const icons = {
-  waiting: Clock,
-  done: Check,
-  stopped: Square,
-  failed: ErrorOctagon,
-  skipped: Minus
-}
 </script>
 <template>
   <div class="run-log">
@@ -68,7 +62,7 @@ const icons = {
               <path d="M0 11H7V13H0Z" fill="currentColor" />
               <path :d="routePoint" transform="translate(19 8)" fill="currentColor" />
             </svg>
-            <component v-else :is="icons[stage.state]" />
+            <component v-else :is="stageIcons[stage.state]" />
             <div class="row spread">
               <strong>
                 <span

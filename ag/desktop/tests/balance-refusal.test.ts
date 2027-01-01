@@ -89,7 +89,7 @@ for (const lang of ['zh', 'en'] as const) {
         message: issues.modelForbidden
       })
       const saved = await project(failure)
-      assert.deepEqual(saved, { ...failure, message: issues.modelForbidden })
+      assert.deepEqual(saved, { ...failure, code: 'AG_ACCESS', message: issues.modelForbidden })
       assert.equal(refusedBeforeAcceptance(saved), false)
     }
   })
@@ -149,7 +149,8 @@ test('only the exact uncoded completion billing envelope identifies a 403 subscr
   assert.equal(errorFor(503, { error }, 'completion'), 'service')
 })
 
-test('ordinary 403, paused or denied groups, and 401 keep the AUTH category and local text', async () => {
+// DSH's chat shows "API key is invalid" for AUTH, so AG uses a code of its own.
+test('ordinary 403, paused or denied groups, and 401 show the AG reason, never the API key label', async () => {
   for (const [code, expected] of [
     ['UNKNOWN', issues.modelForbidden],
     ['DESKTOP_KEY_LOCKED', issues.keyPaused],
@@ -158,10 +159,15 @@ test('ordinary 403, paused or denied groups, and 401 keep the AUTH category and 
     ['API_KEY_EXPIRED', issues.expired]
   ] as const) {
     const failure = await refusal({ code, message: 'private diagnostic' })
-    assert.deepEqual(await project(failure), { ...failure, message: expected })
+    assert.deepEqual(await project(failure), { ...failure, code: 'AG_ACCESS', message: expected })
   }
   const expired = await refusal({ code: 'INSUFFICIENT_BALANCE' }, 401)
-  assert.deepEqual(await project(expired), { ...expired, message: issues.expired })
+  assert.deepEqual(await project(expired), { ...expired, code: 'AG_ACCESS', message: issues.expired })
+  // A refusal the bridge did not word is replaced, not shown.
+  const foreign = await project({ ...expired, message: 'sk-private diagnostic' })
+  assert.equal(foreign.code, 'AG_ACCESS')
+  assert.match(foreign.message, /AG_>/)
+  assert.doesNotMatch(foreign.message, /sk-private|API key|API 密钥/)
 })
 
 test('only the exact bridge quota code on a matching AG refusal can override AUTH', async () => {
@@ -179,20 +185,24 @@ test('only the exact bridge quota code on a matching AG refusal can override AUT
     failure.message.slice(0, -1)
   ]) {
     const saved = await project({ ...failure, message })
-    assert.equal(saved.code, 'AUTH')
+    assert.equal(saved.code, 'AG_ACCESS')
     assert.doesNotMatch(saved.message, /private diagnostic/)
   }
   for (const status of [undefined, 200, 401, 402, 429])
-    assert.equal((await project({ ...failure, status })).code, 'AUTH')
+    assert.equal((await project({ ...failure, status })).code, 'AG_ACCESS')
   const unauthorized = { ...failure, status: 401, message: failure.message.replace(/^403:/, '401:') }
-  assert.equal((await project(unauthorized)).code, 'AUTH')
+  assert.equal((await project(unauthorized)).code, 'AG_ACCESS')
   assert.deepEqual(await project(failure, 'other'), failure)
   assert.equal((await project({ ...failure, code: 'SERVER' })).code, 'SERVER')
   assert.equal((await project(failure, 'ag-9', [], 'aborted')).code, 'AUTH')
   for (const type of ['text-delta', 'reasoning-delta', 'tool-call-delta']) {
-    assert.equal((await project(failure, 'ag-9', [{ type }])).code, 'AUTH')
+    assert.equal((await project(failure, 'ag-9', [{ type }])).code, 'AG_ACCESS')
     // A lookalike in an accepted stream has no matching HTTP failure.
     const inBand = { ...failure, status: undefined }
-    assert.deepEqual(await project(inBand, 'ag-9', [{ type }]), { ...inBand, message: issues.partial })
+    assert.deepEqual(await project(inBand, 'ag-9', [{ type }]), {
+      ...inBand,
+      code: 'AG_ACCESS',
+      message: issues.partial
+    })
   }
 })

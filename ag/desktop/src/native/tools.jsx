@@ -14,6 +14,12 @@ import {
 import { imageGroupState } from './image-groups.mjs'
 
 const connectorModule = '@deepseek-ai/dsh-client-ui-connectors'
+// DSH's Connectors section on the Plugins page, and its ids for an official
+// connector and for a server someone added.
+const connectorSection = 'connectors'
+const officialEntry = name => 'official:' + name
+const serverEntry = name => 'server:mcp-server-' + name
+const remoteServers = { notion: 'https://mcp.notion.com/mcp', plaud: 'https://mcp.plaud.ai/mcp' }
 const offerings = () =>
   [
     ['feishu', tr('飞书')],
@@ -62,16 +68,27 @@ export function installTools(ctx, React, api, read, parts) {
   const status = connectorStatus([connectorModule, ...offerings().map(row => row.packageName)])
   // Only a user action opens a form. Name alone never identifies an account.
   let names = []
-  status.reserved = () => names
-  status.openMcp = name => {
-    if (!['notion', 'plaud'].includes(name)) return
+  const connectorsReady = () =>
+    !!ctx.get('pluginNavigation') &&
+    ctx.slots.entries('plugins.section.detail').some(e => e.options.key === connectorSection)
+  function openConnector(name) {
     const navigation = ctx.get('pluginNavigation')
-    if (
-      navigation?.openConnectors &&
-      ctx.slots.entries('plugins.tab').some(t => t.options.id === 'connectors')
-    )
-      navigation.openConnectors('ag:' + name)
-    else open('connectors')
+    if (!name) navigation.openList()
+    else
+      navigation.openSection(connectorSection, names.includes(name) ? serverEntry(name) : officialEntry(name))
+  }
+  function openWebSearch() {
+    if (!ctx.slots.entries('plugins.item').some(e => e.options.id === 'web-search')) return false
+    const navigation = ctx.get('pluginNavigation')
+    navigation?.openItem('web-search')
+    return !!navigation
+  }
+  status.openMcp = name => {
+    if (!Object.hasOwn(remoteServers, name)) return
+    // Plaud has no official connector. Until someone adds it, the tools panel
+    // shows the address to add.
+    if (!connectorsReady() || (name === 'plaud' && !names.includes(name))) return open('connectors')
+    openConnector(name)
   }
   let reading
   status.inspect = () => {
@@ -116,7 +133,7 @@ export function installTools(ctx, React, api, read, parts) {
   function open(name) {
     const item = toolsMenu().find(x => x[0] === name)
     if (!item) return
-    if (name === 'websearch' && ctx.get('pluginNavigation')?.openWebSearch?.()) return { text: '' }
+    if (name === 'websearch' && openWebSearch()) return { text: '' }
     if (name === 'notion' || name === 'plaud') {
       status.openMcp(name)
       return { text: '' }
@@ -788,7 +805,7 @@ export function installTools(ctx, React, api, read, parts) {
       report('')
       try {
         const navigation = ctx.get('pluginNavigation')
-        if (!manager || !navigation?.openConnectors) throw Error()
+        if (!manager || !navigation) throw Error()
         if (pkg) {
           close()
           navigation.openBundle(pkg)
@@ -820,9 +837,9 @@ export function installTools(ctx, React, api, read, parts) {
           if (!result?.ok || result.value.application !== 'applied') throw Error()
         }
         for (let n = 0; n < 100 && currentHost(); n++) {
-          if (ctx.slots.entries('plugins.tab').some(t => t.options.id === 'connectors')) {
+          if (connectorsReady()) {
             close()
-            navigation.openConnectors(page)
+            openConnector(page)
             return
           }
           await new Promise(resolve => setTimeout(resolve, 90))
@@ -1069,6 +1086,15 @@ export function installTools(ctx, React, api, read, parts) {
     const openConnectors = client?.enabled ? tr('管理连接器') : tr('启用并打开连接器')
     return (
       <div ref={panel} className="ag-settings ag-tools" aria-busy={busy}>
+        <header className="ag-settings-title">
+          <h2>{tr('工具')}</h2>
+          {compact(
+            'refresh',
+            tr('刷新工具'),
+            () => (tab === 'environment' ? reloadEnvironment(n => n + 1) : load()),
+            { 'data-ag-refresh': true }
+          )}
+        </header>
         <div className="ag-tool-head">
           <div className="ag-tool-tabs" role="group" aria-label={tr('工具类别')}>
             {Object.entries({
@@ -1083,17 +1109,11 @@ export function installTools(ctx, React, api, read, parts) {
               </button>
             ))}
           </div>
-          {compact(
-            'refresh',
-            tr('刷新工具'),
-            () => (tab === 'environment' ? reloadEnvironment(n => n + 1) : load()),
-            { 'data-ag-refresh': true }
-          )}
         </div>
         <div className="ag-tool-intro">
           <p>
             {tab === 'skill'
-              ? tr('输入 $ 选技能，输入 / 看命令。链接保留源目录，编辑后直接生效。')
+              ? tr('输入 / 选择技能和命令。链接保留源目录，编辑后直接生效。')
               : tab === 'mcp'
                 ? tr('从原配置连接。发现时不会启动服务，配置变更后需要重新核对。')
                 : tab === 'visual'
@@ -1113,13 +1133,23 @@ export function installTools(ctx, React, api, read, parts) {
                 )}
               </p>
               <div>
-                <button disabled={unavailable || restart} onClick={() => connectors(null, 'ag:notion')}>
+                <button disabled={unavailable || restart} onClick={() => connectors(null, 'notion')}>
                   {client?.enabled ? tr('查看 Notion MCP') : tr('启用连接器并查看 Notion MCP')}
                 </button>
-                <button disabled={unavailable || restart} onClick={() => connectors(null, 'ag:plaud')}>
-                  {client?.enabled ? tr('查看 Plaud MCP（只读）') : tr('启用连接器并查看 Plaud MCP（只读）')}
-                </button>
+                {names.includes('plaud') && (
+                  <button disabled={unavailable || restart} onClick={() => connectors(null, 'plaud')}>
+                    {client?.enabled
+                      ? tr('查看 Plaud MCP（只读）')
+                      : tr('启用连接器并查看 Plaud MCP（只读）')}
+                  </button>
+                )}
               </div>
+              {!names.includes('plaud') && (
+                <p>
+                  {tr('要添加 Plaud（只读），请在插件页的连接器中添加服务器，地址为：')}{' '}
+                  <code className="ag-server-address">{remoteServers.plaud}</code>
+                </p>
+              )}
               {['notion', 'plaud'].some(name =>
                 data?.rows.some(r => r.kind === 'mcp' && r.name === name && r.running)
               ) && <p role="status">{tr('已有同名链接。请在 MCP 服务器页检查对应来源，无需再次添加。')}</p>}
@@ -1134,7 +1164,7 @@ export function installTools(ctx, React, api, read, parts) {
               <button
                 disabled={!!data?.paused}
                 onClick={() => {
-                  if (ctx.get('pluginNavigation')?.openWebSearch?.()) close()
+                  if (openWebSearch()) close()
                   else report(tr('当前无法打开网页搜索设置。请先检查网页搜索与获取插件是否已启用。'))
                 }}
               >

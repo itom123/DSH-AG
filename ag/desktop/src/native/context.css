@@ -38,10 +38,6 @@
   outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
   outline-offset: var(--ag-vi-focus-offset);
 }
-.ag-context .ag-effort span:nth-child(3) {
-  color: var(--ag-vi-ink);
-  font-weight: 500;
-}
 .ag-context .ag-threshold {
   padding-left: 11px;
   margin-left: 4px;
@@ -212,10 +208,16 @@
   }
 }
 @container ag-context (max-width:265px) {
-  .ag-context .ag-pressure span:nth-child(4),
-  .ag-context .ag-effort svg:last-child {
+  .ag-context .ag-pressure span:nth-child(4) {
     display: none;
   }
+}
+.ag-review-usage {
+  padding: 1px 8px;
+  color: var(--dsw-alias-label-tertiary);
+  font-size: var(--ag-vi-hint-size);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 @media (max-width: 435px) {
   .ag-group-popover.ag-tuning {
@@ -414,42 +416,6 @@ dialog.ag-group-popover .ag-fields > label {
 body svg[data-ag-approval] {
   stroke-linecap: square;
 }
-body .ag-approval-menu[role='menu'] {
-  min-inline-size: min(calc(100vw - 24px), max(192px, 15em));
-  max-inline-size: calc(100vw - 24px);
-  color: var(--ag-vi-ink);
-  background: var(--ag-vi-paper);
-}
-body .ag-approval-menu [role='menuitem'],
-body [data-ag-permission-trigger] {
-  font: var(--ag-vi-control-weight) var(--ag-vi-control-size)/var(--ag-vi-control-line) var(--ag-vi-font);
-  min-height: var(--ag-vi-compact-hit);
-  color: var(--ag-vi-ink);
-}
-body [data-ag-permission-trigger][aria-expanded='true'] {
-  background: var(--ag-vi-over);
-  box-shadow: inset 0 -2px var(--ag-vi-ink);
-}
-body [data-ag-permission-trigger='settings'] {
-  min-height: var(--ag-vi-field-height);
-  white-space: normal;
-}
-body .ag-approval-menu [role='menuitem'] {
-  min-height: var(--ag-vi-menu-row);
-  gap: 6px;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-body .ag-approval-menu [role='menuitem'][aria-current] {
-  background: var(--ag-vi-chosen);
-}
-body .ag-approval-menu [role='menuitem']:enabled:hover {
-  box-shadow: inset 0 0 0 1px var(--ag-vi-edge);
-}
-body .ag-approval-menu [role='menuitem']:focus-visible {
-  outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
-  outline-offset: -3px;
-}
 body .ag-decision .ag-native-request .ag-request-format {
   /* Flow before the card so the action never covers the waiting status. */
   position: static;
@@ -567,9 +533,4 @@ body :is(.ag-recovery, .ag-held-draft) :is(button, summary) {
   min-height: var(--ag-vi-common-hit);
   max-width: 100%;
   white-space: normal;
-}
-body :is(.ag-recovery, .ag-held-draft) button[data-ag-tone='danger'] {
-  background: var(--ag-vi-bad-paper);
-  color: var(--ag-vi-fail);
-  border-color: var(--ag-vi-fail);
 }

@@ -2,6 +2,7 @@
 // deepseek-ai/deepseek-harness apps/desktop-host (MIT). The AG bearer never
 // enters this process. The only model credential is a loopback capability.
 import { createRequire } from 'node:module'
+import { existsSync } from 'node:fs'
 import { writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises'
 import { join, dirname, delimiter } from 'node:path'
 import { randomUUID } from 'node:crypto'
@@ -79,6 +80,12 @@ process.on('message', message => {
     void answerQuitInspection(message, stopping ? undefined : inspectQuit, send)
 })
 
+// The recognizer's offline models ship beside this file. DSH still checks each
+// one against its own manifest. The row applies once Voice input is enabled.
+function speechRows(dataRoot = join(import.meta.dirname, 'speech')) {
+  return existsSync(dataRoot) ? [{ id: 'speech-to-text-sensevoice', config: { dataRoot } }] : []
+}
+
 function patch(primary, model, port, language, resume, paused) {
   return [
     { id: 'authentication-token', disabled: true },
@@ -100,6 +107,7 @@ function patch(primary, model, port, language, resume, paused) {
     { id: 'ui-settings-account', disabled: true },
     { id: 'ui-account-notifications', disabled: true },
     ...managedRows,
+    ...speechRows(),
     {
       insert: [
         {
@@ -151,9 +159,6 @@ async function launch(message) {
   // Automatic web search resolves to AG's "No web search" entry (managed.mjs).
   Object.assign(process.env, managedEnv)
   process.env.DSH_AG_ROUTE_TOKEN = proof
-  // Only our staged SenseVoice bundle uses this path. DSH still checks each
-  // file against its own manifest before accepting an offline model.
-  process.env.DSH_AG_SPEECH_ROOT = join(import.meta.dirname, 'speech')
   const installAnchor = require.resolve('@deepseek-ai/dsh/package.json')
   const projectDir = join(home, 'profiles', 'desktop')
   stage = 'profile'

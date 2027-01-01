@@ -1,5 +1,4 @@
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import test, { afterEach, beforeEach, describe } from 'node:test'
 import { runInNewContext } from 'node:vm'
@@ -8,7 +7,6 @@ import { language, setLanguage, tr } from '../src/i18n.ts'
 import { offered, vendorSections } from '../src/model-policy.ts'
 import { modelOptions } from '../src/model-options.ts'
 import { suggested } from '../src/native/session-route.ts'
-import { issues } from '../src/shared.ts'
 
 function section(source: string, start: string, end: string) {
   const i = source.indexOf(start)
@@ -16,37 +14,6 @@ function section(source: string, start: string, end: string) {
   assert.ok(i >= 0 && j > i, start)
   return source.slice(i, j)
 }
-
-const path = '../scripts/ui-copy.mjs'
-const { chatClient } = await import(path)
-const stock = readFileSync(
-  process.env.AG_USAGE_CHAT ??
-    new URL('../node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js', import.meta.url),
-  'utf8'
-)
-assert.equal(
-  createHash('sha256').update(stock).digest('hex'),
-  'e5d7810390247698b94119560f46708b095d2c3901925c7118b583634f322e7a'
-)
-
-// Use the staged dictionaries as well as the actual turn projection and renderer.
-function chat(source: string, employee = false) {
-  return runInNewContext(
-    [
-      section(source, 'const zh={', 'const ja={'),
-      section(source, 'function displayFailure(', 'function isTokenDelta('),
-      section(source, 'function endFailure(', 'function fallbackState$1('),
-      section(source, 'function failureMessage(', 'function retryIcon('),
-      '({zh,en,failureFrom,failureMessage})'
-    ].join('\n'),
-    employee ? { __AG_PRODUCT__: { employee: true } } : {},
-    { timeout: 1000 }
-  )
-}
-const upstream = chat(stock)
-const translated = chatClient(stock)
-const staged = chat(translated)
-const managed = chat(translated, true)
 
 const seven = { groupId: 7, group: 'Seven', linked: true }
 const nine = { groupId: 9, group: 'Nine', linked: true }
@@ -165,54 +132,6 @@ for (const lang of ['en', 'zh'] as const)
     const previous = language()
     beforeEach(() => setLanguage(lang))
     afterEach(() => setLanguage(previous))
-    test('employee AUTH keeps the redacted projection and names only available actions', () => {
-      const translate = (key: string) => managed[lang][key]
-      const label = translate('message.failure.auth')
-      assert.equal(
-        label,
-        lang === 'en'
-          ? 'Model access denied. Refresh the model list or check Device and quota.'
-          : '模型请求被拒绝。请刷新模型目录，或查看「设备与额度」。'
-      )
-      assert.doesNotMatch(label, /AG_> Account|Devices and keys|AG_> 账户|设备与密钥|API key|API 密钥/)
-      for (const message of [issues.keyPaused, issues.expired, issues.noGroup, 'private diagnostic']) {
-        const error = { code: 'AUTH', message }
-        const event = { type: 'turn/end', seq: 3, time: 5, data: { reason: { kind: 'error', error } } }
-        const projected = managed.failureFrom({ event })
-        assert.deepEqual({ ...projected }, { seq: 3, time: 5, code: 'AUTH', message: '' })
-        assert.equal(managed.failureMessage(projected.message, projected.code, translate), label)
-        assert.equal(managed.failureMessage(message, 'AUTH', translate), label)
-      }
-    })
-    test('AUTH stays redacted for a pause, expiry, denial and arbitrary diagnostics', () => {
-      const translate = (key: string) => staged[lang][key]
-      const label = translate('message.failure.auth')
-      assert.ok(label.includes(tr('AG_> 账户')) && label.includes(tr('设备与密钥')))
-      assert.match(label, lang === 'en' ? /If the group is paused/ : /如果分组已暂停/)
-      assert.doesNotMatch(label, /API key|API 密钥|DeepSeek|diagnostic/i)
-      for (const message of [issues.keyPaused, issues.expired, issues.noGroup, 'diagnostic']) {
-        const error = { code: 'AUTH', message }
-        const event = { type: 'turn/end', seq: 3, time: 5, data: { reason: { kind: 'error', error } } }
-        const projected = staged.failureFrom({ event })
-        assert.deepEqual({ ...projected }, { seq: 3, time: 5, code: 'AUTH', message: '' })
-        assert.equal(staged.failureMessage(projected.message, projected.code, translate), label)
-        assert.equal(staged.failureMessage(message, 'AUTH', translate), label)
-      }
-      for (const code of [
-        'QUOTA',
-        'ACCOUNT_QUOTA',
-        'ACCOUNT_SIGNED_OUT',
-        'ACCOUNT_SIGN_IN_REQUIRED',
-        'INTERRUPTED',
-        'SERVER'
-      ]) {
-        assert.equal(
-          staged.failureMessage('fallback', code, translate),
-          upstream.failureMessage('fallback', code, (key: string) => upstream[lang][key])
-        )
-      }
-    })
-
     test('loss of a mounted selection clears both fields and requires explicit reselection', async () => {
       const s = selector()
       assert.deepEqual(s.render().values, [7, 'deepseek-v4-pro'])

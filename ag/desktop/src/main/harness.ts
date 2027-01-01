@@ -143,7 +143,6 @@ if (process.isMainFrame && location.protocol === 'http:' && location.hostname ==
     draftHolds: (ids: unknown) => drafts.holds(ids),
     draftStatus: (listener: unknown) => drafts.status(listener),
     draftSettled: () => drafts.settle(),
-    admissionSaved: () => drafts.save(),
     onProfile: (fn: (value: unknown) => void) =>
       listen('ag:profile', data => {
         if (!acceptProfile(data)) return

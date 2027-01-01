@@ -19,9 +19,10 @@ const [{ managedRows }, { resumeRowsFor }, { mcpRows }, { safeRows, savedProfile
 const makePatch = Function(
   'managedRows',
   'resumeRowsFor',
+  'speechRows',
   'base',
   `return (${patchSource.replaceAll('import.meta.url', 'base')})`
-)(managedRows, resumeRowsFor, new URL('host.mjs', runtime).href) as (
+)(managedRows, resumeRowsFor, () => [], new URL('host.mjs', runtime).href) as (
   primary: string,
   model: string,
   port: number,

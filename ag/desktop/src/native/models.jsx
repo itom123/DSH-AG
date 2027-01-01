@@ -3,9 +3,13 @@ import { tr, language } from '../i18n.ts'
 import { tokenNumber } from '../capabilities.ts'
 import { effortName } from '../thinking.ts'
 import { groupModels, unloadedProviders } from './model-summary.mjs'
+import { iconFor } from './icon.jsx'
+
+let Icon
 
 export function Favourite({ React, api, profile, group, model }) {
   const { createElement: h } = React
+  Icon ??= iconFor(React)
   const [failed, setFailed] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
   const pending = React.useRef(false)
@@ -35,7 +39,7 @@ export function Favourite({ React, api, profile, group, model }) {
         aria-disabled={busy}
         onClick={toggle}
       >
-        <span aria-hidden="true">{item.starred ? '★' : '☆'}</span>
+        <Icon name={item.starred ? 'star-fill' : 'star'} />
       </button>
       {failed && <small role="status">{zh ? '未保存，请重试' : 'Not saved. Try again.'}</small>}
     </span>
@@ -155,9 +159,11 @@ export function modelsSection(React, parts, forms) {
                         group={group.id}
                         model={model.id}
                       />
-                      <bdi title={model.id}>{model.label}</bdi>
-                      {model.priceText && <small className="ag-model-price">{model.priceText}</small>}
-                      {model.images && <small>{tr('图片输入')}</small>}
+                      <span>
+                        <bdi title={model.id}>{model.label}</bdi>
+                        {model.priceText && <small className="ag-model-price">{model.priceText}</small>}
+                        {model.images && <small>{tr('图片输入')}</small>}
+                      </span>
                     </span>
                     <span role="cell" data-label={headers[1]} className="ag-model-number">
                       <Window model={model} />
@@ -169,7 +175,7 @@ export function modelsSection(React, parts, forms) {
                       <Levels model={model} />
                     </span>
                     <span role="cell" data-label={headers[4]}>
-                      {model.isDefault ? tr('新会话默认') : '—'}
+                      {model.isDefault ? <span title={tr('新会话默认')}>{tr('默认')}</span> : '—'}
                     </span>
                   </div>
                 ))}

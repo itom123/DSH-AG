@@ -32,57 +32,6 @@ export function bounded(operation, signal, ms = 15000) {
   })
 }
 
-// A failed prompt acknowledgement doesn't tell us whether the Host accepted
-// the message. Re-read both the Host and the local fold. This call has no
-// prompt, approval, answer or tool-replay capability.
-export async function checkSession(scope, binding, signal) {
-  const { session, sessionId } = binding
-  const connection = scope.get('connection')
-  const generation = connection.generation.getSnapshot()
-  if (!generation || connection.state.getSnapshot() !== 'connected') {
-    return 'offline'
-  }
-  const remote = scope.remote.session
-  const [catalog, live] = await Promise.all([
-    remote.list({}, signal),
-    remote.projections({ sessionId }, signal)
-  ])
-  signal.throwIfAborted()
-  const snap = session.getSnapshot()
-  if (
-    !catalog.ok ||
-    !live.ok ||
-    connection.state.getSnapshot() !== 'connected' ||
-    generation !== connection.generation.getSnapshot() ||
-    binding !== scope.sessions.binding(sessionId) ||
-    snap.removed ||
-    snap.openState !== 'open'
-  )
-    return 'offline'
-  const row = catalog.value.items.find(item => item.sessionId === sessionId)
-  if (!row && !snap.subagent) return 'offline'
-  const values = live.value?.values
-  if (live.value?.kind !== 'sequenced' || !values) return 'offline'
-  const pending = scope.uiSession.pendingInteractions.getSnapshot().get(sessionId)
-  if ((pending && !pending.review) || values.userQuestions?.active?.some(row => row.state !== 'continued'))
-    return 'waiting'
-  if (
-    row?.running ||
-    snap.running ||
-    snap.awaitingFirstTurn ||
-    snap.pendingSubmissions.length ||
-    values.inbox?.['next-turn']?.length ||
-    values.inbox?.['next-step']?.length
-  )
-    return 'running'
-  // A successful Host read can lead the client after transport loss. Do
-  // not unlock while history still lacks any of its durable events.
-  const latest =
-    binding.eventSource.getSnapshot().entries.findLast(row => row.type === 'event')?.event.seq ?? -1
-  if (!Number.isSafeInteger(live.value.asOfSeq) || latest < live.value.asOfSeq) return 'offline'
-  return 'idle'
-}
-
 // Only these fields may cross into the local diagnostic ring. Never include
 // text, tool arguments, paths, errors, original request keys or account IDs.
 const options = {
@@ -105,25 +54,9 @@ const options = {
     'command/run',
     'command/done'
   ],
-  state: [
-    'idle',
-    'running',
-    'checking',
-    'waiting',
-    'failed',
-    'offline',
-    'stopping',
-    'uncertain',
-    'review',
-    'delivered',
-    'late',
-    'withdrawn',
-    'unverified'
-  ],
+  state: ['idle', 'running', 'waiting', 'failed'],
   focus: ['answer', 'action', 'editor', 'elsewhere'],
-  graph: ['active', 'done', 'failed', 'none'],
-  // Unconfirmed sends in the admission ledger (src/native/admission.mjs).
-  admission: ['none', 'held', 'checked', 'review', 'released']
+  graph: ['active', 'done', 'failed', 'none']
 }
 const number = n => (Number.isSafeInteger(n) && n >= 0 ? n : undefined)
 export function diagnostic(input) {
@@ -137,10 +70,8 @@ export function diagnostic(input) {
     'revision',
     'request',
     'command',
-    'delivery',
     'questions',
     'index',
-    'unconfirmed',
     'lastEventMs'
   ])
     if (number(input?.[key]) !== undefined) out[key] = input[key]

@@ -667,12 +667,11 @@ export function orchestra(route, initial, workspace, language = 'zh', toolLinks,
       // only when it was refused before acceptance, never inside a graph step
       // or its closing turn.
       ctx.on(
-        'agent/request-error',
-        employee
-          ? async () => undefined
-          : retryGuard(
-              id => children.has(id) || closingTurns.has(id) || changed(turns.get(ctx.sessions?.get?.(id)))
-            ),
+        'agent/request-finish',
+        retryGuard(
+          id => children.has(id) || closingTurns.has(id) || changed(turns.get(ctx.sessions?.get?.(id))),
+          employee
+        ),
         { global: true, prepend: true }
       )
       ctx.on(

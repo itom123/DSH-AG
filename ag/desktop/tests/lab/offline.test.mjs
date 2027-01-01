@@ -52,7 +52,6 @@ const browsers = {
   'preflight.mjs': { sealed: 1, launched: 1, edge: 1 },
   'release-groups.mjs': { sealed: 1, launched: 1 },
   'review.mjs': { sealed: 1 },
-  'search-choice.mjs': { sealed: 1 },
   'session-guide-page.mjs': { sealed: 1 },
   'visual-check.mjs': { sealed: 1 },
   'window.mjs': { sealed: 1 }

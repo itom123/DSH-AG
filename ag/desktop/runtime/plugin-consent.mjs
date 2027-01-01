@@ -1,8 +1,8 @@
 // Two optional DSH bundles act beyond the conversation once switched on.
 // Session auto-resume lists the conversations a quit interrupted, and each
 // one the person continues is a new paid turn; reasoning translation sends
-// expanded reasoning to Bing or Google. The Plugins page and recommendation
-// cards switch them on only after the notice in scripts/plugin-state.mjs.
+// expanded reasoning to Bing or Google. When the person switches one on, the
+// Plugins page says so (src/native/plugin-notes.jsx).
 // The pinned plugin_manager tool makes the same profile change for every
 // agent, subagent, diagram step and program, and full access approves
 // nothing per call. Refuse those opt-ins with DSH's own policy seams: in

@@ -37,7 +37,7 @@ test('display copy is escaped once in markup and literal in Windows setup', asyn
     guard.split('Function AGWriteString')[1].split('FunctionEnd')[0],
     /^  System::Call 'advapi32::RegSetValueExW\(p \$AGKey, w r1, i 0, i 1, w r0, i r5\)i\.r2'$/m
   )
-  for (const required of ['Name "AG_>"', '"ProductName" "AG_>"', '"Install AG_>"', '"安装 AG_>"'])
+  for (const required of ['Name "AG_>"', '"ProductName" "AG_>"', '!define AGDISPLAY "AG_>"'])
     assert.ok(setup.includes(required), required)
   assert.ok(setup.includes('InstallDir "$LOCALAPPDATA\\Programs\\AG Desktop"'))
   assert.ok(setup.includes('\\Uninstall\\AGDesktop"'))

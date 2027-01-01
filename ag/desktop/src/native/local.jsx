@@ -116,7 +116,7 @@ export function localRecords(React, api, read, Icon, sessions, open) {
                   disabled={busy || !sources.available.includes(key)}
                   onClick={() => choose(key)}
                 >
-                  <Icon name="inbox" />
+                  <Icon name="history" />
                   <span>{name}</span>
                   <small>{sources.available.includes(key) ? tr('查看记录') : tr('未发现')}</small>
                 </button>

@@ -19,6 +19,7 @@ async function builder(path: string) {
   const scope = {
     base: url.href,
     managedRows,
+    speechRows: () => [],
     resumeRowsFor,
     compaction,
     modelLimits,
@@ -123,7 +124,7 @@ test('native and SDK routes keep the installed pi-ai read interval, without exte
   cancelled[Symbol.dispose]()
 })
 
-function bundles(profile: string, extra: string[] = []) {
+function bundles(profile: keyof typeof PROFILE_TEMPLATES, extra: string[] = []) {
   return [...PROFILE_TEMPLATES[profile].bundles, ...extra].map(name =>
     loadOverlayPatches('dsh', fileURLToPath(import.meta.resolve(name + '/cordis.patch.yml')))
   )
@@ -200,7 +201,7 @@ test('stock contributions and subagent headers never attach in AG, including sav
     disabled: false,
     config: { enabled: true }
   }))
-  for (const profile of ['web', 'sdk', 'sdk-minimal']) {
+  for (const profile of ['web', 'sdk', 'sdk-minimal'] as const) {
     const overlay = profile === 'web' ? host('ag-7', 'local', 51000, 'en', {}, false) : sdk(profile === 'sdk')
     const rows = composeEntries([...bundles(profile), saved, overlay])
     assert.deepEqual(await captures(rows), { requests: 8, logs: 0, packages: 0, headers: 0 })
@@ -227,7 +228,7 @@ test('stock contributions and subagent headers never attach in AG, including sav
   assert.equal(snapshots, before)
 })
 
-for (const profile of ['web', 'sdk']) {
+for (const profile of ['web', 'sdk'] as const) {
   test(profile + ' withdraws stock sign-in and keeps feedback local above saved settings', () => {
     const saved = [
       { id: 'deepseek-account', disabled: false },

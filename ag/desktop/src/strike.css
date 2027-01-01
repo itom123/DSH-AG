@@ -266,7 +266,7 @@ body {
   --ag-vi-control-min-height: max(var(--ag-vi-space-32), calc(var(--ag-vi-type-body-size) + 18px));
   --ag-vi-control-padding-inline: var(--ag-vi-space-12);
   --ag-vi-control-icon-gap: var(--ag-vi-space-8);
-  --ag-vi-icon-seat: var(--ag-vi-space-32);
+  --ag-vi-icon-seat: 28px;
   --ag-vi-icon-seat-compact: 28px;
   --ag-vi-motion-immediate: 0ms;
   --ag-vi-motion-hover: 100ms;

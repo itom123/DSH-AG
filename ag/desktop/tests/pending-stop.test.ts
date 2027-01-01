@@ -11,8 +11,7 @@ const source = new URL('../src/native/recovery.jsx', import.meta.url)
 const recovery = '../src/native/recovery.mjs'
 const imports: Record<string, unknown> = {
   '../i18n.ts': { tr },
-  './recovery.mjs': await import(recovery),
-  './admission.mjs': { realmAdmissions: () => ({}) }
+  './recovery.mjs': await import(recovery)
 }
 const code = ts.transpileModule(readFileSync(source, 'utf8'), {
   fileName: 'recovery.jsx',

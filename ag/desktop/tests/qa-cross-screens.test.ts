@@ -656,9 +656,14 @@ test('the command line exits with the verdict and names what is missing', () => 
           .screenFrames(screens.screenChecks.find((row: any) => row.name === 'approvals'))
           .map((name: string) => [name + '.png', png(1250, 769, key + name)])
       )
-    const mac = structuredClone(fixture)
+    // The command line checks the version in package.json unless told otherwise.
+    const win = structuredClone(fixture)
+    win.result.env.version = JSON.parse(
+      readFileSync(new URL('../package.json', import.meta.url), 'utf8')
+    ).version
+    const mac = structuredClone(win)
     Object.assign(mac, { platform: 'darwin', arch: 'arm64' })
-    write(join(dir, 'win'), { 'screen-approvals-100.json': JSON.stringify(fixture), ...frames('win') })
+    write(join(dir, 'win'), { 'screen-approvals-100.json': JSON.stringify(win), ...frames('win') })
     write(join(dir, 'mac'), { 'screen-approvals-100.json': JSON.stringify(mac), ...frames('mac') })
     for (const key of ['win', 'mac']) writeFileSync(join(dir, key + '.json'), JSON.stringify(attest()))
     const out = join(dir, 'report.json')

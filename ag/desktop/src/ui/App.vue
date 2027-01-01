@@ -85,6 +85,7 @@ import WalletPicker from './WalletPicker.vue'
 import WorkflowProgress from './WorkflowProgress.vue'
 import Sheets from './Sheets.vue'
 import MarkdownText from './MarkdownText.ts'
+import { dshVersion } from '../dsh-version.ts'
 import { startupAdvice, type HarnessResult, type Recovery } from '../startup-recovery.ts'
 import StartupStatus from './StartupStatus.vue'
 
@@ -1288,7 +1289,7 @@ onUnmounted(() => {
               </div>
               <div>
                 <dt>{{ tr('本地引擎') }}</dt>
-                <dd>DeepSeek Harness · 0.3.0-rc.4</dd>
+                <dd>DeepSeek Harness · {{ dshVersion }}</dd>
               </div>
             </dl>
             <p class="muted">

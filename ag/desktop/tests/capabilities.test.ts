@@ -69,7 +69,7 @@ test('only exact known model IDs receive reference capabilities and unknown defa
     assert.equal(unknown.context, undefined)
     assert.equal(unknown.efforts, undefined)
     assert.equal(unknown.contextSource, undefined)
-    assert.deepEqual(contextBudget(unknown), { window: 32768, output: 28672, compact: 26214, adaptive: true })
+    assert.deepEqual(contextBudget(unknown), { window: 32768, output: 28672, compact: 26214, recent: 5242 })
   }
   assert.deepEqual(model('gpt-6-astra').efforts, ['low', 'medium', 'high', 'xhigh', 'max'])
   assert.deepEqual(model('claude-haiku-5-5').efforts, ['low', 'medium', 'high', 'xhigh', 'max'])
@@ -89,6 +89,7 @@ test('context presets are fixed fractions of the validated model capacity', () =
 test('the UI cap and auto-compaction point match the native DSH preset on every pinned route', async () => {
   const { modelLimits, compaction } = await import(new URL('../runtime/presets.mjs', import.meta.url).href)
   const { thresholdRatio, headroomTokens } = compaction().config
+  assert.equal(headroomTokens, 0)
   assert.equal(Object.keys(index).length, 96)
   for (const id of Object.keys(index)) {
     const row = model(id)
@@ -98,8 +99,8 @@ test('the UI cap and auto-compaction point match the native DSH preset on every 
       assert.deepEqual(contextBudget(item), {
         window: contextWindow,
         output: maxTokens,
-        compact: Math.floor(Math.min(contextWindow * thresholdRatio, contextWindow - headroomTokens)),
-        adaptive: true
+        compact: Math.floor(contextWindow * thresholdRatio),
+        recent: Math.min(32768, Math.floor(contextWindow * 0.16))
       })
       const selected = item.efforts ?? []
       assert.deepEqual(Object.keys(reasoningEfforts ?? {}), selected)

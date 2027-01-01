@@ -231,15 +231,9 @@ export function installInstructions(ctx, React, api, read, parts) {
       'div',
       { className: 'ag-settings ag-tools ag-instructions', 'aria-busy': busy },
       h(
-        'div',
-        { className: 'ag-tool-head' },
-        h(
-          'p',
-          null,
-          tr(
-            '链接本机其他智能体使用的全局 AGENTS.md。AG 只把你核对过的版本复制到此账户，在项目指令之前按 DSH 原生顺序读取。'
-          )
-        ),
+        'header',
+        { className: 'ag-settings-title' },
+        h('h2', null, tr('全局指令')),
         h(
           'button',
           {
@@ -252,6 +246,13 @@ export function installInstructions(ctx, React, api, read, parts) {
             onClick: () => void load()
           },
           h(Icon, { name: 'refresh' })
+        )
+      ),
+      h(
+        'p',
+        null,
+        tr(
+          '链接本机其他智能体使用的全局 AGENTS.md。AG 只把你核对过的版本复制到此账户，在项目指令之前按 DSH 原生顺序读取。'
         )
       ),
       error && h('p', { role: 'alert' }, error),

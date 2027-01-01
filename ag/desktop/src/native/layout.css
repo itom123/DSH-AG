@@ -1,0 +1,316 @@
+/* Layout rules (AGENTS.md). Last in the sheet, so bars, icon buttons and lists
+   share one geometry whichever package drew them. tests/lab/layout-audit.mjs
+   measures the result. */
+
+/* Icon buttons: a 28px seat, a 16px glyph, secondary ink at rest. */
+body
+  :is(
+    [data-conversation-header-corner],
+    [data-dockkit-strip-chrome],
+    [data-dockkit-split-control],
+    [data-sidebar-workspace-header],
+    [data-slot='sidebar'] > div > [data-window-drag]
+  )
+  button
+  > svg,
+body [data-composer-card] button:is([class$='_add'], [class$='_primary']) > svg,
+body [data-plugin-bar] [class$='_icon'] > svg,
+body [data-slot='sidebar'] > [class*='_collapsed'] button svg {
+  width: var(--ag-vi-icon);
+  height: var(--ag-vi-icon);
+}
+body [data-composer-card] button:is([class$='_add'], [class$='_primary']) {
+  width: var(--ag-vi-icon-seat);
+  height: var(--ag-vi-icon-seat);
+}
+body [data-composer-card] button[class$='_add'] {
+  color: var(--ag-secondary);
+  background: transparent;
+}
+body [data-composer-card] button[class$='_add']:enabled:hover {
+  color: var(--ag-vi-ink);
+  background: var(--ag-vi-over);
+}
+body
+  :is(
+    .ag-launcher-settings,
+    .ag-settings-title .ag-icon-tool,
+    [data-shortcut-modal='settings'] [class$='_close']
+  ) {
+  color: var(--ag-secondary);
+}
+
+/* The window row: every control on it is centred at 25px. A tooltip adds a
+   second child to the rail's row, so ask for what is missing, not for one child. */
+html:not([data-platform='darwin']):not([data-windows-titlebar])
+  [data-slot='sidebar']
+  > div
+  > [data-window-drag]:has(> [data-sidebar-toggle]):not(:has(.ag-section-title)) {
+  margin-block: -11px 7px;
+}
+body [data-slot='rightbar'] [data-dockkit-strip] {
+  padding-block-start: 11px;
+  margin-block-end: -1px;
+}
+/* Beside the system buttons a narrow side pane has room for a lone tab's glyph,
+   not its name. The name stays for assistive technology. */
+body [data-slot='rightbar'] [data-dockkit-strip] {
+  container: ag-strip / inline-size;
+}
+@container ag-strip (width < 340px) {
+  html[data-ag-os='win32'] [data-dockkit-tab-quiet] [data-dockkit-tab-title] {
+    gap: 0;
+    font-size: 0;
+  }
+}
+body [data-plugin-panel] > [data-plugin-body][class] {
+  --plugin-header-compact-height: var(--ag-window-row);
+}
+body [data-plugin-bar] > [data-window-drag] {
+  padding-block: 7px;
+}
+
+/* Composer: the three rows start at the text of the input below them. */
+body [class$='_heroWorkspaceRow'] {
+  padding-inline-start: 22px;
+}
+body [class$='_heroWorkspaceRow'] button,
+body [data-composer-card] [class$='_trigger'],
+body .ag-context > button {
+  column-gap: 8px;
+}
+body .ag-context {
+  padding-inline-start: 8px;
+  box-sizing: border-box;
+}
+body .ag-context > button > svg {
+  width: var(--ag-vi-icon);
+  height: var(--ag-vi-icon);
+}
+
+/* Sidebar: one glyph edge, one text edge and one trailing edge. */
+body [data-slot='sidebar'] > div {
+  --dsh-sidebar-label-gap: 8px;
+}
+body .ag-shelf > button {
+  gap: 8px;
+}
+body .ag-launcher-settings {
+  box-sizing: border-box;
+  flex: none;
+  width: var(--ag-vi-icon-seat);
+  min-height: var(--ag-vi-icon-seat);
+  padding: 0;
+}
+body
+  [data-slot='sidebar']
+  > div
+  [data-sidebar-workspace-header][class]:not(:has([class$='_searchExpanded'])) {
+  padding-right: 4px;
+}
+body .ag-launcher:not(.rail) {
+  padding-inline-end: 4px;
+}
+
+/* Settings: a title, then content at its left edge. */
+body [data-shortcut-modal='settings'] .ag-settings {
+  padding: 8px 0 0;
+}
+body [data-shortcut-modal='settings'] .ag-settings > :is(h2, .ag-settings-title) {
+  margin: 0 0 24px;
+}
+body [data-shortcut-modal='settings'] .ag-settings-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+body [data-shortcut-modal='settings'] .ag-settings-title > h2 {
+  margin: 0;
+}
+body [data-shortcut-modal='settings'] :is(.ag-settings, .ag-settings-title) > h2 {
+  font-size: var(--ag-vi-page-size);
+  line-height: 28px;
+  font-weight: 500;
+}
+body .ag-settings p {
+  max-inline-size: 60ch;
+}
+/* DSH's own preference rows, for the ones AG adds to its cards. */
+.ag-setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  color: var(--ag-vi-ink);
+  font-size: var(--ag-vi-body-size);
+  line-height: 22px;
+}
+.ag-setting-row button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  color: inherit;
+  background: var(--dsw-alias-bg-module-platform);
+  font: inherit;
+  cursor: pointer;
+}
+.ag-setting-row button:hover {
+  background: var(--ag-vi-over);
+}
+.ag-setting-row button:focus-visible {
+  outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
+  outline-offset: var(--ag-vi-focus-offset);
+}
+
+/* Global pages share the window row: title beside the sidebar buttons, actions
+   before the system ones. DSH adds an empty row above them in a narrow window. */
+[data-ag-workbench-chrome]:not([data-platform='darwin']) body [data-sidebar-drawer] [data-global-panel] {
+  padding-top: 0;
+}
+[data-ag-workbench-chrome]:not([data-platform='darwin'])
+  body
+  [data-sidebar-drawer][data-sidebar-collapsed]
+  [data-plugin-bar] {
+  padding-inline-start: var(--dsh-frame-leading-clearance, 84px);
+}
+
+/* Automation tasks: the list and the open task each put their title and actions
+   in the window row, as Plugins does. */
+body [data-testid='task-manager-page'] {
+  --ag-row-start: 16px;
+  --ag-row-end: calc(var(--ag-window-buttons) + var(--ag-window-tools) + var(--ag-window-trailing));
+}
+body [data-sidebar-collapsed] [data-testid='task-manager-page'] {
+  --ag-row-start: max(16px, var(--dsh-frame-leading-clearance, 0px));
+}
+body [data-testid='task-manager-page'] [class$='_pageScroll'] {
+  container: ag-tasks / inline-size;
+}
+body [data-testid='task-manager-page'] [class$='_pageHeading'] {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  box-sizing: border-box;
+  flex-wrap: nowrap;
+  width: 100cqw;
+  height: var(--ag-window-row);
+  margin: 0 calc((100% - 100cqw) / 2) 16px;
+  padding: 0 calc(var(--ag-row-end) - 9px) 0 var(--ag-row-start);
+  border-bottom: 1px solid var(--ag-vi-rule);
+  background: var(--ag-vi-paper);
+  -webkit-app-region: drag;
+}
+body [data-testid='task-manager-page']:has(> aside) [class$='_pageHeading'] {
+  padding-inline-end: 7px;
+}
+body [data-testid='task-manager-page'] > aside > [class*='_detailTabsBar'] {
+  box-sizing: border-box;
+  align-items: center;
+  height: var(--ag-window-row);
+  gap: 8px;
+  padding-block: 0;
+  padding-inline-end: var(--ag-row-end);
+  border-bottom: 1px solid var(--ag-vi-rule);
+  -webkit-app-region: drag;
+}
+body [data-testid='task-manager-page'] :is([class$='_pageHeading'], [class*='_detailTabsBar']) button {
+  -webkit-app-region: no-drag;
+}
+body [data-testid='task-manager-page'] > aside [class*='_detailActions'] {
+  margin: 0;
+}
+body [data-testid='task-manager-page'] [class$='_pageHeading'] > h1,
+body [data-testid='task-manager-page'] > aside > [class*='_detailTabsBar'] > h2 {
+  overflow: hidden;
+  font-size: var(--ag-vi-section-size);
+  line-height: 24px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Too narrow for the title and the system buttons in one row: take the next one. */
+body [data-testid='task-manager-page'] > aside {
+  container: ag-task / inline-size;
+}
+@container ag-task (width < 380px) {
+  body [data-testid='task-manager-page'] > aside > [class*='_detailTabsBar'] {
+    height: auto;
+    padding-block: var(--ag-window-row) 8px;
+    padding-inline-end: 16px;
+  }
+}
+/* DSH shows the open task alone below this width. */
+@media (max-width: 760px) {
+  body [data-testid='task-manager-page'] > aside > [class*='_detailTabsBar'] {
+    padding-inline-start: var(--ag-row-start);
+  }
+}
+
+/* Settings keeps its list beside its page at every width. DSH does this in its
+   own desktop window; below 768px it otherwise shows the phone layout, whose
+   close button sits under the system buttons. */
+@media (max-width: 767px) {
+  html:not([data-windows-titlebar]):not([data-platform='darwin']) body {
+    & :has(> [data-shortcut-modal='settings']) {
+      position: fixed;
+      height: auto;
+      background: transparent;
+    }
+    & [data-shortcut-modal='settings'] {
+      grid-template: auto minmax(0, 1fr) / 216px minmax(0, 1fr);
+      width: calc(100vw - 32px);
+      height: calc(100vh - var(--ag-window-row) - 32px);
+      margin-block-start: calc(var(--ag-window-row) - 16px);
+    }
+    & [data-shortcut-modal='settings'] > [class$='_navTitle'] {
+      grid-area: 1 / 1;
+      padding: 22px 8px 8px 16px;
+    }
+    & [data-shortcut-modal='settings'] > [class$='_options'] {
+      grid-area: 2 / 2;
+    }
+    & [data-shortcut-modal='settings'] > [class$='_header'] {
+      grid-area: 1 / 2;
+      height: 54px;
+      padding: 20px 14px 8px 10px;
+    }
+    & [data-shortcut-modal='settings'] > nav {
+      grid-area: 2 / 1;
+      padding: 10px 8px 0;
+    }
+    & [data-shortcut-modal='settings'] > nav > div {
+      flex-flow: column;
+      gap: 4px;
+      padding: 0;
+      overflow: hidden auto;
+    }
+    & [data-shortcut-modal='settings'] > nav > div > button {
+      flex: none;
+      justify-content: flex-start;
+      min-width: 0;
+      padding: 9px 8px;
+    }
+    & [data-shortcut-modal='settings'] > nav > div > button > [class$='_navLabel'] {
+      flex: 1;
+    }
+  }
+}
+
+/* Sessions and subtasks: rows end where the search field does, and an action
+   that is not available only fades. */
+.ag-library .ag-library-rows {
+  margin-inline-end: calc(-1 * var(--dsh-scrollbar-width, 5px));
+}
+body .ag-library .ag-thread-actions button:disabled {
+  background: transparent;
+}
+
+/* AG's dialogs open below the window row, so a tall one in a short window
+   keeps its close button clear of the system buttons. */
+[data-ag-workbench-chrome] body dialog:is(.ag-group-popover, .ag-visual-zoom) {
+  inset-block: var(--ag-window-row) 16px;
+  max-height: calc(100dvh - var(--ag-window-row) - 16px);
+}

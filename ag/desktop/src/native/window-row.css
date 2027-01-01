@@ -3,21 +3,24 @@
   --ag-window-row: 50px;
   --ag-window-buttons: 0px;
   --ag-window-leading: 12px;
-  --ag-window-tools: 40px;
+  /* window-row.mjs measures the real width, its own 8px gap included. */
+  --ag-window-tools: 0px;
+  /* The air between the last control and the system buttons, or the edge. */
+  --ag-window-trailing: 12px;
 }
 :root[data-ag-os='win32'] {
   --ag-window-buttons: 145px;
+  --ag-window-trailing: 8px;
 }
 :root[data-ag-os='darwin'] {
   --ag-window-leading: 80px;
 }
-:root:has(.ag-window-tools button) {
-  --ag-window-tools: 236px;
-}
 [data-ag-workbench-chrome] body header[data-window-drag] {
   min-height: var(--ag-window-row);
   box-sizing: border-box;
-  padding-inline-end: calc(var(--ag-window-buttons) + var(--ag-window-tools) + 12px);
+  padding-inline-end: calc(var(--ag-window-buttons) + var(--ag-window-tools) + var(--ag-window-trailing));
+  /* The row is taller than DSH's. Keep its controls on the window's centre line. */
+  align-content: start;
 }
 [data-ag-workbench-chrome] [data-window-drag] {
   -webkit-app-region: drag;
@@ -59,114 +62,38 @@ html[data-ag-workbench-chrome][data-platform='darwin'] [data-shell-leading] {
 }
 .ag-window-tools {
   position: fixed;
-  top: max(0px, calc((var(--ag-window-row) - 32px) / 2));
-  right: calc(var(--ag-window-buttons) + 8px);
+  top: calc((var(--ag-window-row) - var(--ag-vi-icon-seat)) / 2);
+  right: calc(var(--ag-window-buttons) + var(--ag-window-trailing));
   z-index: 16;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 8px;
   max-width: calc(100vw - var(--ag-window-buttons) - var(--ag-window-leading) - 80px);
+  color: var(--ag-secondary);
   font: var(--ag-vi-control-type, 13px/20px monospace);
   pointer-events: auto;
   -webkit-app-region: no-drag;
 }
-.ag-window-tools button,
-.ag-window-preference {
-  min-height: 32px;
-  color: var(--ag-vi-ink);
-  background: var(--ag-vi-paper);
-}
-.ag-window-preference {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  flex: none;
-  display: grid;
-  place-items: center;
-}
-.ag-window-preference-trigger {
-  box-sizing: border-box;
-  width: var(--ag-vi-icon-seat);
-  height: var(--ag-vi-icon-seat);
+.ag-window-tools button {
   min-height: var(--ag-vi-icon-seat);
-  padding: var(--ag-vi-space-8);
-  border: 0;
-  display: grid;
-  place-items: center;
-  color: var(--ag-vi-ink);
-  background: transparent;
-  cursor: pointer;
-}
-.ag-window-preference-trigger > svg {
-  width: var(--ag-vi-icon);
-  height: var(--ag-vi-icon);
-}
-.ag-window-preference-trigger:hover:not(:disabled),
-.ag-window-preference-trigger[aria-expanded='true'] {
-  background: var(--ag-vi-state-hover-surface);
-}
-.ag-window-preference-trigger:focus-visible {
-  outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
-  outline-offset: var(--ag-vi-focus-offset);
-  box-shadow: 0 0 0 var(--ag-vi-focus-offset) var(--ag-vi-focus-isolation);
-}
-.ag-window-preference-trigger:disabled {
-  color: var(--ag-vi-disabled);
-  cursor: default;
-}
-.ag-window-preference-menu {
-  position: fixed;
-  z-index: 30;
-  top: calc(var(--ag-window-row) + 4px);
-  right: calc(var(--ag-window-buttons) + 8px);
-  min-width: 220px;
-  padding: var(--ag-vi-space-8);
-  border: var(--ag-vi-rule-width) solid var(--ag-vi-edge);
-  background: var(--ag-vi-paper);
-  color: var(--ag-vi-ink);
-  font: var(--ag-vi-control-type);
-}
-.ag-window-preference-menu [role='menuitem'] {
-  box-sizing: border-box;
-  width: 100%;
-  min-height: var(--ag-vi-menu-row);
-  padding: var(--ag-vi-space-8) var(--ag-vi-space-12);
-  display: flex;
-  align-items: center;
-  gap: var(--ag-vi-control-icon-gap);
+  padding: 0 8px;
   border: 0;
   color: inherit;
   background: transparent;
   font: inherit;
-  text-align: start;
   cursor: pointer;
 }
-.ag-window-preference-menu [role='menuitem']:hover,
-.ag-window-preference-menu [role='menuitem']:focus-visible {
-  background: var(--ag-vi-state-hover-surface);
+.ag-window-tools button:enabled:hover {
+  color: var(--ag-vi-ink);
+  background: var(--ag-vi-over);
 }
-.ag-window-preference-menu [role='menuitem']:focus-visible {
+.ag-window-tools button:focus-visible {
   outline: var(--ag-vi-focus-width) solid var(--ag-vi-focus);
   outline-offset: calc(-1 * var(--ag-vi-focus-width));
 }
-.ag-window-preference-menu [role='menuitem'][aria-current='true'] {
-  font-weight: var(--ag-vi-control-weight);
-}
-.ag-window-preference-check {
-  width: var(--ag-vi-icon);
-  flex: none;
-  color: var(--ag-vi-ink);
-  font: var(--ag-vi-control-type);
-}
-.ag-window-tools :is(button, label):hover {
-  background: var(--ag-vi-over);
-}
-.ag-window-tools :is(button, label):focus-within {
-  outline: 2px solid currentColor;
-  outline-offset: 2px;
-}
 .ag-window-tools button:disabled {
-  opacity: 0.55;
+  color: var(--ag-vi-disabled);
+  cursor: default;
 }
 .ag-dsh-credit-row {
   width: min(100%, var(--dsh-composer-card-max-width, 880px));
@@ -186,12 +113,17 @@ html[data-ag-workbench-chrome][data-platform='darwin'] [data-shell-leading] {
   right: var(--ag-vi-space-12);
   bottom: var(--ag-vi-space-8);
   z-index: 10;
+  display: none;
   pointer-events: none;
   color: var(--ag-vi-quiet);
   font: var(--ag-vi-hint-type);
 }
-body:has(.ag-dsh-credit-row) .ag-dsh-credit-fallback {
-  display: none;
+/* Only the empty conversation has this corner free. */
+body:has(.ag-hero):not(
+    :has([data-global-panel], .ag-dsh-credit-row, [data-slot='rightbar'] [data-dockkit-strip])
+  )
+  .ag-dsh-credit-fallback {
+  display: block;
 }
 
 html[data-ag-workbench-chrome][data-platform='darwin'] [data-sidebar-collapsed] {
@@ -203,7 +135,11 @@ html[data-ag-workbench-chrome][data-platform='darwin'] {
 }
 /* Right panel headers must clear the same native buttons as the chat header. */
 html[data-ag-workbench-chrome] [data-slot='rightbar'] [data-window-drag] {
-  padding-inline-end: calc(var(--ag-window-buttons) + var(--ag-window-tools) + 12px);
+  padding-inline-end: calc(var(--ag-window-buttons) + var(--ag-window-tools) + var(--ag-window-trailing));
+}
+/* DSH's corner seat reaches 16px into the header's own end padding. */
+html[data-ag-workbench-chrome] [data-conversation-header-corner] {
+  margin-right: 0;
 }
 
 html[data-ag-workbench-chrome] {

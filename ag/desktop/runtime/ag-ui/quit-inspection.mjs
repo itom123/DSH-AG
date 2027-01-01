@@ -89,7 +89,7 @@ export const resumeRows = [{ id: RESUME_ROW, config: { ...resumePolicy } }]
 
 // A loader row that sets `config` replaces the whole config, so the person's
 // own limits would silently fall back to the defaults. Carry the settings of
-// the pinned schema (dsh-session-auto-resume 0.3.0-rc.1 Config) that decide
+// the pinned schema (the dsh-session-auto-resume Config) that decide
 // no continuation, each only as the safe integer that schema accepts:
 // restorations at once (at least 1), sessions the card lists one by one
 // (above it the card asks once for all of them) and the settle interval.

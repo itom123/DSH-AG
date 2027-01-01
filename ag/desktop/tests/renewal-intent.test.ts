@@ -155,14 +155,16 @@ test('Cancel keeps its rendered attempt across a later profile and has a distinc
   }
   const preload = section(
     'main/harness.ts',
-    'const request = (operation:',
+    'let seen = 0',
     "contextBridge.exposeInMainWorld('__DSH_DIRECTORY_PICKER__'"
   )
   const calls: unknown[][] = []
   let api: unknown
-  new Function('contextBridge', 'ipcRenderer', preload)(
+  new Function('contextBridge', 'ipcRenderer', '__AG_EMPLOYEE__', 'addEventListener', preload)(
     { exposeInMainWorld: (_: string, value: unknown) => (api = value) },
-    { invoke: async (...args: unknown[]) => calls.push(args) }
+    { once() {}, invoke: async (...args: unknown[]) => calls.push(args) },
+    false,
+    () => {}
   )
   const jsx = section('native/tools.jsx', 'function ImageAccess()', 'function VisualTools(')
   type Button = { key: string; onClick: () => void }

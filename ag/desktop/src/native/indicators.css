@@ -24,32 +24,6 @@ body
 /* ContextMeter owns the data and the chart palette. Its portal lives
    outside the composer. Keep the native 14px canvas, 22px button, 4px
    track, 1px gaps and 2px minimum for very small, nonzero segments. */
-body [data-ag-meter] > svg,
-body [data-ag-composer-action] > svg {
-  flex: none;
-  aspect-ratio: 1;
-}
-body [data-ag-meter] > svg {
-  fill: var(--dsw-alias-label-tertiary);
-  shape-rendering: crispEdges;
-}
-body [data-ag-composition] dt {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-body [data-ag-composition] dt > span[aria-hidden] {
-  flex: none;
-  width: var(--ag-marker-size);
-  height: var(--ag-marker-size);
-  aspect-ratio: 1;
-  margin: 0;
-  border-radius: 0;
-}
-body [data-ag-usage],
-body [data-ag-usage] > div {
-  border-radius: 0;
-}
 
 /* DSH's Tag, Pill, ShortcutKeys and activity badges have literal radii
    independent of the theme tokens. Match only the shared shells, including
