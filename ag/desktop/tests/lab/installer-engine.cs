@@ -267,6 +267,46 @@ static class EngineFixture {
       Installed(m,"0.10.0");
       Clean(m);
     });
+    Case("running program",m=>{
+      string program=Path.Combine(m.Programs,"running.exe");
+      File.Copy(Process.GetCurrentProcess().MainModule.FileName,program);
+      foreach(var attributes in new[]{FileAttributes.Normal,FileAttributes.ReadOnly}) {
+        File.SetAttributes(program,attributes);
+        using(var run=Process.Start(new ProcessStartInfo(program,"wait") { UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true })) {
+          Check(run.StandardOutput.ReadLine()=="ready","the program runs");
+          try { Throws<Busy>(()=>Disk.Probe(program)); }
+          finally { run.Kill(); run.WaitForExit(); }
+        }
+        Disk.Probe(program);
+        Check(File.GetAttributes(program).HasFlag(FileAttributes.ReadOnly)==(attributes==FileAttributes.ReadOnly),"the attribute is kept");
+      }
+    });
+    Case("read only program",m=>{
+      Install(m,"0.9.0");
+      File.SetAttributes(m.At(m.Catalog.App),FileAttributes.ReadOnly);
+      using(File.Open(m.At(m.Catalog.App),FileMode.Open,FileAccess.Read,FileShare.Read))
+        Check(Refused(m,()=>Install(m,"0.10.0")) is Busy,"read-only program open");
+      Install(m,"0.10.0");
+      Installed(m,"0.10.0");
+      File.SetAttributes(m.At(m.Catalog.App),FileAttributes.ReadOnly);
+      Remove(m,"0.10.0");
+      Check(!Directory.Exists(m.Root),"removed");
+      Clean(m);
+    });
+    Case("personal file with a long path",m=>{
+      Install(m,"0.9.0");
+      string folder="mine";
+      Disk.Folder(m.At(folder));
+      for(int i=0;i<6;i++) { folder+="\\"+new String((char)('a'+i),60); Disk.Folder(m.Root+"\\"+folder); }
+      string name=folder+"\\note.txt";
+      Disk.Create(m.Root+"\\"+name).Dispose();
+      Install(m,"0.10.0");
+      Installed(m,"0.10.0");
+      Check(Disk.Scan(m.Root).Files.ContainsKey(name),"kept by the upgrade");
+      Remove(m,"0.10.0");
+      Check(Disk.Scan(m.Root).Files.Keys.SequenceEqual(new[]{name}),"only the personal file remains");
+      Clean(m);
+    });
     Case("linked personal folder",m=>{
       Install(m,"0.9.0");
       string outside=Path.Combine(Home,m.Name+"-outside");
@@ -322,6 +362,36 @@ static class EngineFixture {
       Install(m,"0.10.0");
       Remove(m,"0.10.0");
       Check(File.ReadAllBytes(m.Link).SequenceEqual(edited),"a shortcut to another program is never changed");
+    });
+    Case("shortcut in an odd state",m=>{
+      Install(m,"0.9.0");
+      byte[] link=File.ReadAllBytes(m.Link);
+      File.SetAttributes(m.Link,FileAttributes.ReadOnly);
+      Install(m,"0.10.0");
+      Check(File.ReadAllBytes(m.Link).SequenceEqual(link) && File.GetAttributes(m.Link).HasFlag(FileAttributes.ReadOnly),"a read-only shortcut stays as it is");
+      Check(Refused(m,()=>Remove(m,"0.10.0",At("published"))) is Stop,"stopped after the shortcut was removed");
+      Check(File.GetAttributes(m.Link).HasFlag(FileAttributes.ReadOnly),"it comes back read-only");
+      Remove(m,"0.10.0");
+      Check(!File.Exists(m.Link),"a read-only shortcut is removed");
+
+      Install(m,"0.9.0");
+      File.WriteAllBytes(m.Link,new byte[0]);
+      Check(Refused(m,()=>Install(m,"0.10.0",At("published"))) is Stop,"stopped after an empty shortcut was replaced");
+      Install(m,"0.10.0");
+      Registered(m,"0.10.0");
+      File.WriteAllBytes(m.Link,new byte[0]);
+      Remove(m,"0.10.0");
+      Check(!File.Exists(m.Link),"an empty shortcut is removed");
+
+      Install(m,"0.9.0");
+      using(File.Open(m.Link,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete)) {
+        Check(Refused(m,()=>Install(m,"0.10.0")) is Busy,"shortcut open");
+        Check(Refused(m,()=>Remove(m,"0.9.0")) is Busy,"shortcut open, remove");
+      }
+      // A short read only delays the change.
+      var held=File.Open(m.Link,FileMode.Open,FileAccess.Read,FileShare.ReadWrite|FileShare.Delete);
+      using(new Timer(_=>held.Dispose(),null,700,Timeout.Infinite)) Install(m,"0.10.0");
+      Registered(m,"0.10.0");
     });
     Case("editions side by side",m=>{
       var peer=m.Peer();
@@ -588,6 +658,7 @@ static class EngineFixture {
         return 9;
       }
       if (args.Length>0 && args[0]=="run") { Measure(args); return 0; }
+      if (args.Length>0 && args[0]=="wait") { Console.WriteLine("ready"); Thread.Sleep(60000); return 0; }
       // link <root> <program> <file>: the shortcut that setup would publish.
       if (args.Length>0 && args[0]=="link") { File.WriteAllBytes(args[3],WindowsShell.Shortcut(args[1],args[2])); return 0; }
       // <personal|employee> <kernel|steps>

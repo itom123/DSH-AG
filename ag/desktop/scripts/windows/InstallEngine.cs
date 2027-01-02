@@ -92,8 +92,17 @@ namespace AgSetup {
       using(var sha=new SHA256CryptoServiceProvider()) return InstallFile.Hex(sha.ComputeHash(file));
     }
     // A running program keeps its image mapped, which refuses write access.
-    // Allow a moment for one that is just closing.
+    // Nothing else shows it: Windows renames the folder of a running program.
+    // A read-only file always refuses write access, so lift that for the test.
     internal static void Probe(string path) {
+      var attributes=File.GetAttributes(path);
+      bool locked=(attributes&FileAttributes.ReadOnly)!=0;
+      if (locked) File.SetAttributes(path,attributes&~FileAttributes.ReadOnly);
+      try { Writable(path); }
+      finally { if (locked) File.SetAttributes(path,attributes); }
+    }
+    // Allow a moment for a program that is just closing.
+    static void Writable(string path) {
       for(int waited=0;;waited+=100) {
         try { Open(path,0x80000002,0,3,OpenLink).Dispose(); return; }
         catch(Win32Exception e) { if (!InUse(e)) throw; }
@@ -204,10 +213,13 @@ namespace AgSetup {
       InstallFile.Require(!String.IsNullOrEmpty(parent) && Path.GetFullPath(root)==root);
     }
     static void Require(bool valid) { InstallFile.Require(valid); }
+    // The folder part of a name below the program folder, or "". The .NET
+    // method refuses long paths, and a person's own file may have one.
+    static string Above(string name) { return name.Substring(0,Math.Max(0,name.LastIndexOf('\\'))); }
     static HashSet<string> Parents(IEnumerable<string> names) {
       var all=new HashSet<string>(StringComparer.OrdinalIgnoreCase);
       foreach(string name in names)
-        for(string folder=Path.GetDirectoryName(name);!String.IsNullOrEmpty(folder) && all.Add(folder);) folder=Path.GetDirectoryName(folder);
+        for(string folder=Above(name);folder!="" && all.Add(folder);) folder=Above(folder);
       return all;
     }
     string Beside(string name) { return parent+"\\"+name; }
@@ -249,7 +261,7 @@ namespace AgSetup {
       var filled=Parents(tree.Files.Keys.Concat(links));
       filled.UnionWith(links);
       foreach(var folder in tree.Folders.OrderBy(pair=>pair.Key.Length)) {
-        string above=Path.GetDirectoryName(folder.Key);
+        string above=Above(folder.Key);
         if (whole.Contains(above)) { whole.Add(folder.Key); continue; }
         if (known.Contains(folder.Key) || folders.Contains(folder.Key)) { Require(!folder.Value.Link); continue; }
         if (!filled.Contains(folder.Key)) continue;
@@ -258,7 +270,7 @@ namespace AgSetup {
         extras.Add(folder.Key);
       }
       foreach(string name in tree.Files.Keys) {
-        if (whole.Contains(Path.GetDirectoryName(name))) continue;
+        if (whole.Contains(Above(name))) continue;
         if (prior!=null && (prior.Files.ContainsKey(name) || String.Equals(name,Catalog.Recovery,StringComparison.OrdinalIgnoreCase))) continue;
         Require(!files.Contains(name) && !folders.Contains(name) && !String.Equals(name,Catalog.Recovery,StringComparison.OrdinalIgnoreCase));
         extras.Add(name);

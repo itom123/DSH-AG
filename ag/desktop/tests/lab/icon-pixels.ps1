@@ -1,4 +1,4 @@
-# Shared by shell-icons.ps1 and installer-preview.ps1. Compare an HICON that
+# Used by shell-icons.ps1. Compare an HICON that
 # Windows returns with the matching layer of a shipped AG .ico: colour on the
 # opaque plate and ink, alpha everywhere and the 1-bit AND mask wherever the
 # layer is fully clear or fully opaque. Sample points match window-art.ps1.

@@ -32,6 +32,9 @@ async function waitUntil(check, timeout = 50000) {
   }
   throw Error('Timeout waiting for setup, startup or removal')
 }
+// The uninstaller moves the program folder aside first and deletes it after
+// that. Until it has finished, another setup reports that files are in use.
+const removing = () => readdirSync(temp).some(name => /^P[0-9A-F]{8}~$/.test(name))
 async function installer(bin, args, expected = 0) {
   // NSIS writes its plug-in folder and the uninstaller's running copy
   // (~nsuN.tmp\Un.exe) to TEMP. Keep both inside this fixture so the final
@@ -265,7 +268,7 @@ try {
   assert.ok(existsSync(join(helper, 'dsh-cua-windows.exe')))
   await writeFile(join(helper, 'dsh-cua-windows.log'), 'isolated test diagnostic', { flag: 'wx' })
   await installer(join(directory, 'Uninstall.exe'), ['/S'])
-  await waitUntil(() => !existsSync(directory), 180000)
+  await waitUntil(() => !existsSync(directory) && !removing(), 180000)
   receipt.diagnosticsRemoved = true
   await installer(setup, ['/S', '/D=' + directory])
   assert.equal(await realpath(directory), directory)
@@ -303,6 +306,7 @@ try {
     () =>
       !existsSync(join(directory, 'Uninstall.exe')) &&
       existsSync(directory) &&
+      !removing() &&
       readdirSync(directory).length === 2 &&
       readdirSync(join(directory, 'resources')).length === 1,
     180000

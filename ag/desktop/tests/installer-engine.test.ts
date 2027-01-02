@@ -41,7 +41,7 @@ test(
           )
           // Windows has no registry transactions inside an app container.
           if (stdout.startsWith('SKIP') && args[1] === 'kernel') return t.skip(stdout.trim())
-          assert.match(stdout, /^PASS 22$/m)
+          assert.match(stdout, /^PASS 26$/m)
         })
       )
     )

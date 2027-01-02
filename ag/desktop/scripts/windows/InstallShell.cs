@@ -96,6 +96,7 @@ namespace AgSetup {
     static extern int RegDeleteKeyTransactedW(IntPtr key,string subkey,uint access,uint reserved,SafeFileHandle tx,IntPtr extra);
     readonly string menu,hive;
     string version,link;
+    bool empty;
     byte[] replacement;
     InstallFile oldLink;
     // hive is a key prefix. Only the tests set one.
@@ -164,7 +165,7 @@ namespace AgSetup {
     }
     static byte[] Bytes(InstallFile h) {
       using (var stream=h.Read()) {
-        Require(stream.Length>0 && stream.Length<=262144);
+        Require(stream.Length<=262144);
         byte[] b=new BinaryReader(stream).ReadBytes((int)stream.Length);
         Require(b.Length==stream.Length);
         return b;
@@ -212,14 +213,26 @@ namespace AgSetup {
         Marshal.FinalReleaseComObject(obj);
       }
     }
+    // The Start menu and the search index read a shortcut now and then.
+    static InstallFile Hold(Pins pins,string path) {
+      for(int waited=0;;waited+=100) {
+        try { return pins.File(path); }
+        catch(Win32Exception e) { if (e.NativeErrorCode==5 || !Disk.InUse(e)) throw; }
+        if (waited>=3000) throw new Busy();
+        Thread.Sleep(100);
+      }
+    }
     // The link is ours if it opens this program. A person may have given it an
-    // icon or a shortcut key, and another program may own the name.
+    // icon or a shortcut key, and another program may own the name. An empty
+    // file opens nothing, so nobody loses anything when it is replaced.
     bool Ours(Pins pins,Catalog c,string root) {
       pins.Folder(menu);
       link=Path.Combine(menu,c.Edition+".lnk");
       if (!pins.Exists(link)) return false;
-      oldLink=pins.File(link);
-      return String.Equals(Target(Bytes(oldLink)),Path.Combine(root,c.App),StringComparison.OrdinalIgnoreCase);
+      oldLink=Hold(pins,link);
+      byte[] bytes=Bytes(oldLink);
+      empty=bytes.Length==0;
+      return empty || String.Equals(Target(bytes),Path.Combine(root,c.App),StringComparison.OrdinalIgnoreCase);
     }
     public string Inspect(Pins pins,Catalog c,string root) {
       string peer=Location(pins,c.PeerKey);
@@ -231,7 +244,7 @@ namespace AgSetup {
         }
       }
       bool ours=Ours(pins,c,root);
-      if (oldLink==null || (ours && version=="0.7.1")) replacement=Shortcut(root,c.App);
+      if (oldLink==null || (ours && (empty || version=="0.7.1"))) replacement=Shortcut(root,c.App);
       return version;
     }
     public void Publish(Pins pins,Catalog c,string root,string oldVersion) {
@@ -269,9 +282,13 @@ namespace AgSetup {
     void Retire(Pins pins) {
       byte[] bytes=Bytes(oldLink);
       string path=link;
+      bool locked=oldLink.ReadOnly;
       oldLink.Retire();
       oldLink.Dispose();
-      pins.Undo(()=>{ using(var file=new FileStream(path,FileMode.CreateNew)) file.Write(bytes,0,bytes.Length); });
+      pins.Undo(()=>{
+        using(var file=new FileStream(path,FileMode.CreateNew)) file.Write(bytes,0,bytes.Length);
+        if (locked) File.SetAttributes(path,FileAttributes.ReadOnly);
+      });
     }
 
     // install <folder> <uninstaller>   the registered edition

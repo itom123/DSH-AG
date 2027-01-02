@@ -42,6 +42,7 @@ namespace AgSetup {
 
     readonly SafeFileHandle handle;
     readonly bool directory;
+    internal bool ReadOnly { get; private set; }
     internal readonly string Id;
     internal string Name { get; private set; }
 
@@ -70,6 +71,8 @@ namespace AgSetup {
       directory = folder;
       uint access = folder ? 0x80U : 0x80000000U;
       if (prune || (!folder && !sharedRead)) access |= 0x10000;
+      // Retire has to clear a read-only attribute first.
+      if (!folder && !sharedRead) access |= 0x100;
       uint share=folder?3U:sharedRead?1U:0U;
       uint flags=folder?0x02200000U:0x00200000U;
       // A mapped executable can outlive its last file handle. Requesting
@@ -88,7 +91,8 @@ namespace AgSetup {
       Info info;
       Win(GetFileInformationByHandle(handle, out info));
       Require(directory ? (info.attributes & 0x410) == 0x10 :
-        (info.attributes & 0x411) == 0 && info.links == 1);
+        (info.attributes & 0x410) == 0 && info.links == 1);
+      ReadOnly = !directory && (info.attributes & 1) != 0;
       var path = new StringBuilder(1024);
       uint count = GetFinalPathNameByHandleW(handle, path, 1024, 0);
       Require(count > 0 && count < 1024 && String.Equals(path.ToString(), Full(Name), StringComparison.OrdinalIgnoreCase));
@@ -120,6 +124,12 @@ namespace AgSetup {
     }
     internal void Retire() {
       Check();
+      if (ReadOnly) {
+        // FILE_BASIC_INFO. Zero leaves a time as it is, 0x80 is a normal file.
+        var basic=new byte[40];
+        basic[32]=0x80;
+        Win(SetFileInformationByHandle(handle,0,basic,basic.Length));
+      }
       Win(SetFileInformationByHandle(handle,4,new byte[]{1},1));
     }
     public void Dispose() { handle.Dispose(); }
