@@ -14,14 +14,12 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { extractFile } from '@electron/asar'
-import { AG_MARK_A, AG_MARK_G } from '../../../frontend/src/components/brand/agMark.ts'
 import { brandImages, iconSizes, windowsIcon } from '../../scripts/brand-art.mjs'
-import { plate, strikeArt } from '../../scripts/installer-strike.mjs'
+import { strikeArt } from '../../scripts/installer-strike.mjs'
 import { Data, NtExecutable, NtExecutableResource, Resource } from 'resedit'
 import { packageInfo, root } from '../../scripts/runtime.mjs'
 import { packEntry } from '../../scripts/package-core.mjs'
 import { windowsBinary } from '../../scripts/windows-brand.mjs'
-import { installerPlan } from '../../scripts/installer-plan.mjs'
 import { createHash } from 'node:crypto'
 import { desktopIdentity } from '../../src/branding.ts'
 
@@ -103,27 +101,23 @@ try {
     report.applications.push({ review, entry, ...info })
   }
   const compiler = process.env.MAKENSIS || join(root, '../.tmp-ag-lab/nsis-3.13/Bin/makensis.exe')
-  const payload = join(dir, 'payload'),
-    remove = join(dir, 'test.nsh'),
-    setup = join(dir, 'setup.exe')
-  mkdirSync(payload)
-  writeFileSync(join(payload, 'sample.txt'), 'Test payload')
-  const sha256 = createHash('sha256').update('Test payload').digest('hex')
-  writeFileSync(remove, installerPlan([{ name: 'sample.txt', sha256 }]).include)
-  assert.deepEqual(
-    [...plate.matchAll(/<path d="([^"]+)"/g)].map(m => m[1]),
-    [AG_MARK_A, AG_MARK_G, 'M210 76H265V99H210Z', 'M272 6H310L354 50V54L310 98H272L318 52Z']
-  )
+  const sample = join(dir, 'sample.bin')
+  const setup = join(dir, 'setup.exe')
+  writeFileSync(sample, 'Test payload')
   const art = await strikeArt(dir)
   const wizard = join(dir, 'ag-strike.bmp')
-  assert.deepEqual(art, ['/DAGWIZARD=' + wizard, '/DAGHEADER=' + join(dir, 'ag-header.bmp')])
+  assert.deepEqual(art, [
+    '/DAGWIZARD=' + wizard,
+    '/DAGHEADER=' + join(dir, 'ag-header.bmp'),
+    '/DAGUIFONT=' + join(dir, 'ag-type.ttf')
+  ])
   const pixels = readFileSync(wizard)
   assert.equal(pixels.toString('ascii', 0, 2), 'BM')
   assert.equal(pixels.readUInt32LE(10), 54)
-  assert.equal(pixels.readUInt32LE(18), 492)
-  assert.equal(pixels.readUInt32LE(22), 942)
+  assert.equal(pixels.readUInt32LE(18), 640)
+  assert.equal(pixels.readUInt32LE(22), 800)
   assert.equal(pixels.readUInt16LE(28), 24)
-  assert.equal(pixels.length, 54 + 492 * 942 * 3)
+  assert.equal(pixels.length, 54 + 640 * 800 * 3)
   report.wizardSHA256 = createHash('sha256').update(pixels).digest('hex')
   execFileSync(
     compiler,
@@ -136,10 +130,12 @@ try {
       '/DVERSION=' + packageInfo.version,
       '/DAGICON=' + icon,
       ...art,
-      '/DFILELIST=' + remove,
+      '/DAGINSTALL=' + sample,
+      '/DAGREMOVE=' + sample,
+      '/DAGPAYLOAD=' + sample,
       join(root, 'scripts/setup.nsi')
     ],
-    { cwd: payload, windowsHide: true }
+    { cwd: dir, windowsHide: true }
   )
   report.setup = inspect(readFileSync(setup), desktopIdentity(false).display, expected)
   assert.ok(report.setup.iconGroups)

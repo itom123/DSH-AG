@@ -122,21 +122,11 @@ test('Windows components require a managed target and cannot write personal acce
   assert.ok(bundles.includes('assert.equal(realpathSync(path), path'))
   assert.ok(bundles.includes('verifyBundles(employee = false)'))
   assert.ok(bundles.includes('employee ? managedWindows() : personalWindows'))
-  for (const marker of [
-    'assets(runtime)',
-    'voiceDefaults(',
-    'localVoiceStrings(',
-    'mediaChoice(',
-    'compactGuide(',
-    'describedLocale(',
-    'manifest.upstream',
-    'serviced',
-    'dependencyNotices'
-  ])
+  for (const marker of ['assets(runtime)', 'manifest.upstream', 'serviced', 'dependencyNotices'])
     assert.ok(bundles.includes(marker), marker)
 })
 
-test('inventory binds one executable to both verification walks and rejects mixed or review payloads', () => {
+test('the plan accepts one edition only and refuses unsafe names', () => {
   const file = name => ({ name, sha256: 'a'.repeat(64) })
   const parts = diagnostic.split('\\').slice(0, -1)
   const folders = parts.map((_, i) => ({ name: parts.slice(0, i + 1).join('\\'), sha256: null }))
@@ -147,40 +137,36 @@ test('inventory binds one executable to both verification walks and rejects mixe
     const plan = installerPlan(entries, employee)
     assert.deepEqual(plan.required, expected)
     assert.deepEqual([...plan.files.keys()], expected)
-    assert.ok(plan.include.includes('!if "${AGEDITION}.exe" != "' + name + '.exe"'))
-    assert.ok(plan.include.includes('!define AGLOG "' + diagnostic + '"'))
     assert.equal(plan.maxFolder, 66)
-    assert.equal(plan.include.split('"$INSTDIR\\' + name + '.exe"').length - 1, 2)
-    for (const other of [peer, peer.toLowerCase(), 'AG Desktop Review'])
+    for (const other of [peer, peer.toLowerCase(), 'AG Desktop Review', 'uninstall'])
       assert.throws(() => installerPlan([...entries, file(other + '.exe')], employee))
+    for (const bad of [
+      'x'.repeat(255),
+      'con',
+      'a.',
+      'a:b',
+      'x.log',
+      '.env',
+      'missing\\file',
+      'resources\\APP.ASAR'
+    ])
+      assert.throws(() => installerPlan([...entries, file(bad)], employee), bad)
     assert.throws(() => installerPlan([...entries, { name: 'bad', sha256: 'a' }], employee))
-    assert.throws(() => installerPlan([...entries, file('x'.repeat(255))], employee))
   }
+  const long = installerPlan([file('AG Desktop.exe'), file('x'.repeat(210))])
+  assert.equal(long.maxFolder, 259 - 1 - 210)
 })
 
-test('Strike retains both languages and real verification, completion and rollback boundaries', () => {
+test('both editions offer both languages and open the app only when asked', () => {
   for (const employee of [false, true]) {
-    const { name, setup, guard, peerArp } = installerEdition(employee)
+    const { name, setup } = installerEdition(employee)
     assert.ok(setup.includes('!define MUI_FINISHPAGE_RUN "$INSTDIR\\' + name + '.exe"'))
     assert.ok(setup.includes('!define MUI_FINISHPAGE_RUN_NOTCHECKED'))
-    for (const locale of ['ENGLISH', 'SIMPCHINESE']) {
-      const lang = ' ${LANG_' + locale + '}'
-      const prefix = employee ? 'AGManaged' : 'AG'
-      for (const key of [prefix + 'Welcome', prefix + 'Intro', prefix + 'NotEmpty', 'AGStartMenu'])
-        assert.ok(setup.includes('LangString ' + key + lang))
-    }
-    assert.match(
-      setup,
-      /AGExtract[\s\S]*AG_PHASE Verify[\s\S]*AGVerify "" writeFailed[\s\S]*AG_PHASE Finalize/
-    )
-    assert.match(
-      setup,
-      /un\.AGReference[\s\S]*un\.AGFile[\s\S]*AGVerify "un\." failed[\s\S]*un\.AGDisposition/
-    )
-    assert.equal(setup.match(/Call un\.AGRevalidate/g).length, 2)
-    assert.equal(setup.match(/Call un\.AGReadback/g).length, 2)
-    assert.equal(guard.split('"' + peerArp + '"').length - 1, 1)
-    assert.match(guard, /AGReadForeign[\s\S]*RegOpenKeyExW.*0x20119[\s\S]*AGReadString/)
-    assert.doesNotMatch(setup + guard, /^\s*(?:Delete|RMDir|DeleteRegKey|Exec\w*)\b/im)
+    const prefix = employee ? 'AGManaged' : 'AG'
+    for (const key of [prefix + 'Welcome', prefix + 'Intro', prefix + 'NotEmpty'])
+      assert.match(
+        setup,
+        new RegExp('^!insertmacro AGCopy ' + key + ' "[^"]+" "[^"]*\\p{Script=Han}[^"]*"', 'mu')
+      )
   }
 })

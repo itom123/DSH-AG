@@ -1,4 +1,4 @@
-; One page-owned signature, one accessible status and one optional ETA.
+; One page-owned signature, one accessible status and one short hint.
 ; MUI still owns the navigation row, cancel confirmation and launch checkbox.
 !define /ifndef STM_SETIMAGE 0x172
 Var AGPage
@@ -31,33 +31,9 @@ Var AGStrong
 Var AGHeading
 Var AGHint
 Var AGCaption
-Var AGStage
-Var AGTarget
-Var AGTotal
-Var AGCount
-Var AGWorkerStep
-Var AGPairTotal
-Var AGApplyTotal
-Var AGWorkDone
-Var AGWorkTotal
-Var AGSampleTick
-Var AGSampleCount
-Var AGPriorRate
-Var AGRate
-Var AGSampleDone
-Var AGSampleTotal
-Var AGInterval
-Var AGDelta
-Var AGBound
-Var AGPending
-Var AGNextSize
 Var AGPercent
 Var AGLastPercent
-Var AGStartTick
 Var AGNow
-Var AGRemain
-Var AGEstimate
-Var AGLastHint
 Var AGPose
 Var AGLastPose
 Var AGVisible
@@ -73,13 +49,8 @@ Var AGLastCaption
 !else
 !insertmacro AGCopy AGEditionTitle "Personal    v${VERSION}" "个人版    v${VERSION}"
 !endif
-!insertmacro AGCopy AGEstimating "Estimating time for this step…" "正在估算本阶段时间…"
-!insertmacro AGCopy AGSoon "This step · under a minute left" "本阶段预计还需不到 1 分钟"
-!insertmacro AGCopy AGPair "Checking both copies" "正在核对新旧文件"
-!insertmacro AGCopy AGApplying "Applying changes" "正在应用更改"
 !insertmacro AGCopy AGSaving "Saving changes" "正在保存更改"
 !insertmacro AGCopy AGCleaning "Releasing temporary files" "正在释放临时文件"
-!insertmacro AGCopy AGLarge "Verifying a large file" "正在验证大文件"
 
 !macro AGPageBegin
   StrCpy $AGPageError 0
@@ -384,8 +355,6 @@ Function AGSetLanguage
   !insertmacro AGBind AGInstalling
   !insertmacro AGBind AGInstallHint
   !insertmacro AGBind AGPreparing
-  !insertmacro AGBind AGVerifying
-  !insertmacro AGBind AGFinalizing
   !insertmacro AGBind AGStopped
   !insertmacro AGBind AGStopHint
   !insertmacro AGBind AGInstalled
@@ -394,7 +363,6 @@ Function AGSetLanguage
   !insertmacro AGBind AGTooLong
   !insertmacro AGBind AGBusy
   !insertmacro AGBind AGWriteFailed
-  !insertmacro AGBind AGShellFailed
   !insertmacro AGBind AGIncomplete
   !insertmacro AGBind AGSwitch
   !insertmacro AGBind AGGo
@@ -402,13 +370,9 @@ Function AGSetLanguage
   !insertmacro AGBind AGCloseButton
   !insertmacro AGBind AGDone
   !insertmacro AGBind AGEditionTitle
-  !insertmacro AGBind AGEstimating
-  !insertmacro AGBind AGSoon
-  !insertmacro AGBind AGPair
-  !insertmacro AGBind AGApplying
   !insertmacro AGBind AGSaving
   !insertmacro AGBind AGCleaning
-  !insertmacro AGBind AGLarge
+  StrCpy $AGCancelText "$AGUI_AGDismiss"
 FunctionEnd
 
 Function AGWelcomeText
@@ -567,7 +531,9 @@ Function AGWorkingCue
   Call muiPageLoadFullWindow
   StrCpy $AGMode work
   Call AGCanvas
+  ; NSIS shows both again by itself, Back after every stop. Keep them outside.
   !insertmacro AGPlace $mui.Button.Next 1030 815 188 112
+  !insertmacro AGPlace $mui.Button.Back 1030 815 188 112
   !insertmacro AGButton $mui.Button.Cancel AGCancelArt "$AGUI_AGDismiss" 862 881 92 55 0
   StrCpy $AGPercent 0
   Call AGDraw
@@ -579,142 +545,35 @@ Function AGWorkingCue
   !insertmacro AGPlace $AGHeading 50 540 900 66
   System::Call 'user32::SetParent(p $AGHint, p $HWNDPARENT)'
   !insertmacro AGPlace $AGHint 46 873 755 72
+  SendMessage $AGHint ${WM_SETTEXT} 0 "STR:$AGUI_AGInstallHint"
   done:
   !insertmacro AGPageEnd
 FunctionEnd
 
-; A percentage counts finished operations only. The two inventory walks
-; have equal cardinality and there are three checked publication boundaries.
-!macro AGCheckpoint COUNT MIB
-  IfSilent +4
-  StrCpy $AGCount ${COUNT}
-  StrCpy $AGNextSize ${MIB}
-  Call AGReport
-!macroend
-
-Function AGResetEstimate
-  System::Call 'kernel32::GetTickCount()i.s'
-  Pop $AGStartTick
-  StrCpy $AGSampleTick 0
-  StrCpy $AGSampleCount 0
-  StrCpy $AGPriorRate 0
-  StrCpy $AGRate 0
-FunctionEnd
-
-Function AGPhaseStart
-  StrCpy $AGCount 0
-  StrCpy $AGNextSize 0
-  Call AGResetEstimate
-  ClearErrors
-  Call AGReport
-FunctionEnd
-
-; Only the named step is estimated. Require two independent, recent
-; intervals with comparable throughput. A stall or known large item
-; discards the old estimate, without advancing the measured percent.
-Function AGStepEstimate
-  StrCpy $AGEstimate "$AGUI_AGEstimating"
-  StrCpy $AGSampleDone $AGCount
-  StrCpy $AGSampleTotal $AGTarget
-  StrCmp $AGStage 3 0 measure
-  ; Use the upper bound of this phase, never a rate from its predecessor.
-  ; A commit is indivisible, so it has no extrapolated time.
-  StrCmp $AGWorkerStep 0 done
-  StrCmp $AGWorkerStep 3 done
-  StrCpy $AGSampleDone $AGWorkDone
-  StrCpy $AGSampleTotal $AGPairTotal
-  StrCmp $AGWorkerStep 1 measure
-  StrCpy $AGSampleTotal $AGApplyTotal
-  StrCmp $AGWorkerStep 2 measure
-  StrCpy $AGSampleTotal $AGWorkTotal
-  measure:
-  IntOp $AGPending $AGSampleTotal - $AGSampleDone
-  IntCmp $AGPending 0 done done
-  StrCmp $AGNextSize 0 0 reset
-  IntOp $AGInterval $AGNow - $AGSampleTick
-  IntCmp $AGInterval 9000 reset 0 reset
-  IntOp $AGDelta $AGSampleDone - $AGSampleCount
-  IntCmp $AGInterval 3000 sample estimate sample
-  sample:
-  IntCmp $AGDelta 32 rate reset rate
-  rate:
-  StrCpy $AGSampleTick $AGNow
-  StrCpy $AGSampleCount $AGSampleDone
-  StrCpy $AGPriorRate $AGRate
-  System::Call 'kernel32::MulDiv(i $AGInterval, i 1000, i $AGDelta)i.s'
-  Pop $AGRate
-  estimate:
-  IntCmp $AGPriorRate 0 done done
-  IntCmp $AGRate 0 done done
-  IntOp $AGBound $AGPriorRate * 3
-  IntOp $AGBound $AGBound / 2
-  IntCmp $AGRate $AGBound lower lower done
-  lower:
-  IntOp $AGBound $AGRate * 3
-  IntOp $AGBound $AGBound / 2
-  IntCmp $AGPriorRate $AGBound remaining remaining done
-  remaining:
-  System::Call 'kernel32::MulDiv(i $AGRate, i $AGPending, i 1000)i.s'
-  Pop $AGRemain
-  IntCmp $AGRemain 0 done done
-  IntCmp $AGRemain 3600000 done minutes done
-  minutes:
-  IntCmp $AGRemain 45000 minuteText soon minuteText
-  soon:
-  StrCpy $AGEstimate "$AGUI_AGSoon"
-  Return
-  minuteText:
-  IntOp $AGRemain $AGRemain + 59999
-  IntOp $AGRemain $AGRemain / 60000
-  StrCpy $AGEstimate "This step · about $AGRemain min left"
-  StrCmp $LANGUAGE ${LANG_SIMPCHINESE} 0 +2
-  StrCpy $AGEstimate "本阶段预计还需 $AGRemain 分钟"
-  Return
-  reset:
-  StrCpy $AGSampleTick $AGNow
-  StrCpy $AGSampleCount $AGSampleDone
-  StrCpy $AGPriorRate 0
-  StrCpy $AGRate 0
-  done:
-FunctionEnd
-
+; Show the helper's last reported step. Nothing here moves on a timer, except
+; that the strike blinks for a moment while work goes on.
 Function AGReport
-  IfErrors preserve
+  IfSilent done
   StrCmp $AGWidth 0 done
-  StrCpy $AGVisible $AGCaption
-  System::Call 'kernel32::GetTickCount()i.s'
-  Pop $AGNow
-  IntOp $AGNow $AGNow - $AGStartTick
-  StrCmp $AGStage 2 0 estimate
-  StrCmp $AGNextSize 0 +2
-  StrCpy $AGVisible "$AGUI_AGLarge"
-  estimate:
-  Call AGStepEstimate
-  IntOp $AGPercent $AGStage - 1
-  IntOp $AGPercent $AGPercent * $AGTarget
-  IntOp $AGPercent $AGPercent + $AGCount
-  IntOp $AGPercent $AGPercent + $AGWorkDone
-  IntOp $AGPercent $AGPercent * 100
-  IntOp $AGPercent $AGPercent / $AGTotal
-  StrCmp $AGPercent 100 0 +2
-  StrCpy $AGEstimate ""
-  StrCpy $AGVisible "$AGVisible     $AGPercent%"
-  StrCmp $AGLastCaption $AGVisible hint
+  StrCpy $AGCaption "$AGUI_AGPreparing"
+  StrCmp $AGStep 2 0 +2
+  StrCpy $AGCaption "$AGUI_AGInstalling"
+  StrCmp $AGStep 3 0 +2
+  StrCpy $AGCaption "$AGUI_AGSaving"
+  StrCmp $AGStep 4 0 +2
+  StrCpy $AGCaption "$AGUI_AGCleaning"
+  IntOp $AGPercent $AGPart / 10
+  StrCpy $AGVisible "$AGCaption     $AGPercent%"
+  StrCmp $AGLastCaption $AGVisible pose
   SendMessage $AGHeading ${WM_SETTEXT} 0 "STR:$AGVisible"
   StrCpy $AGLastCaption $AGVisible
-  hint:
-  StrCmp $AGLastHint $AGEstimate pose
-  SendMessage $AGHint ${WM_SETTEXT} 0 "STR:$AGEstimate"
-  StrCpy $AGLastHint $AGEstimate
   pose:
-  ; The worker never schedules a callback or changes position on a timer.
-  ; A short burst follows measured checkpoints, with a solid final pose.
   StrCpy $AGPose 0
   StrCmp $AGMotion 0 paint
-  StrCmp $AGNextSize 0 0 paint
-  StrCmp $AGStage 3 paint
-  IntCmp $AGNow 0 paint paint
-  IntOp $AGPose $AGNow % 4800
+  System::Call 'kernel32::GetTickCount()i.s'
+  Pop $AGNow
+  IntOp $AGPose $AGNow & 0x7fffffff
+  IntOp $AGPose $AGPose % 4800
   IntOp $AGPose $AGPose / 120
   IntCmp $AGPose 4 paint paint
   StrCpy $AGPose 0
@@ -726,10 +585,13 @@ Function AGReport
   StrCpy $AGLastPercent $AGPercent
   StrCpy $AGLastPose $AGPose
   done:
-  ClearErrors
-  Return
-  preserve:
-  SetErrors
+FunctionEnd
+
+Function un.AGReport
+  IfSilent done
+  IntOp $0 $AGPart * 30
+  SendMessage $mui.InstFilesPage.ProgressBar ${PBM_SETPOS} $0 0
+  done:
 FunctionEnd
 
 Function AGStoppedCue
@@ -738,6 +600,7 @@ Function AGStoppedCue
   stopped:
   ; After Abort, NSIS enables IDCANCEL. IDOK remains disabled.
   ShowWindow $mui.Button.Next ${SW_HIDE}
+  StrCpy $AGCancelText "$AGUI_AGCloseButton"
   !insertmacro AGButton $mui.Button.Cancel AGCancelArt "$AGUI_AGCloseButton" 862 881 92 55 1
   StrCpy $AGPose 0
   Call AGDraw

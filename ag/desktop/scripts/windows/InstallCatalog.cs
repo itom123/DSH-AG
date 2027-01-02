@@ -22,9 +22,11 @@ namespace AgSetup {
   internal sealed class Catalog {
     internal const string Recovery = "Uninstall.exe";
     internal const string Asar = @"resources\app.asar";
+    internal const string Host = @"resources\runtime\node.exe";
+    // The Computer use helper writes this log next to itself.
+    internal const string Diagnostic = @"resources\runtime\node_modules\@deepseek-ai\dsh-cua-windows\native\bin\win-x64\dsh-cua-windows.log";
     internal readonly bool Employee;
     internal readonly string Edition, App, Other, Key, PeerKey, Display;
-    internal readonly List<string> Folders = new List<string>();
     internal readonly List<Release> Releases = new List<Release>();
     internal Release Current { get { return Releases[0]; } }
     const string Arp = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\AGDesktop";
@@ -53,13 +55,6 @@ namespace AgSetup {
               header[1]=="current" : Regex.IsMatch(header[1],"^[a-f0-9]{64}$")));
             release=new Release(header[0]) { Uninstaller=header[1] };
             catalog.Releases.Add(release);
-            continue;
-          }
-          if (line.StartsWith("+",StringComparison.Ordinal)) {
-            InstallFile.Require(release!=null && release==catalog.Current && release.Files.Count==0);
-            string directory=line.Substring(1);
-            ValidateName(directory);
-            catalog.Folders.Add(directory);
             continue;
           }
           InstallFile.Require(release!=null && line.Length>65 && line[64]=='\t');

@@ -152,11 +152,7 @@ function source(bytes, weight) {
 export async function installerType(dir) {
   const files = ['setup.nsi', 'setup-layout.nsh']
   const text = (await Promise.all(files.map(f => readFile(new URL(f, import.meta.url), 'utf8'))))
-    .flatMap(s =>
-      s
-        .split(/\r?\n/)
-        .filter(l => l.startsWith('!insertmacro AGCopy ') || l.startsWith('  StrCpy $AGEstimate '))
-    )
+    .flatMap(s => s.split(/\r?\n/).filter(l => l.startsWith('!insertmacro AGCopy ')))
     .join('')
   const codes = [...new Set([...text, ' ', ...'0123456789%.-/()v'].map(c => c.charCodeAt(0)))].sort(
     (a, b) => a - b
