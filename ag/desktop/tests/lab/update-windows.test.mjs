@@ -6,7 +6,7 @@ import { DesktopUpdate } from '../../src/main/updates/update.mjs'
 import { verifyWindowsPackage } from '../../src/main/updates/windows-update.mjs'
 import { deliver, lastCheck, response, sample, start, vectors } from './update-fixture.mjs'
 
-// Isolated in-memory model of InstallExchange.cs boundaries. It models
+// Isolated in-memory model of InstallEngine.cs boundaries. It models
 // publication as one commit. It cannot prove Windows/KTM or disk behaviour.
 function model(f, interrupt) {
   const before = {

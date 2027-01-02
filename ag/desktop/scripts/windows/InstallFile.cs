@@ -1,6 +1,6 @@
-// Inbox .NET Framework, x64. No ordinary path delete, shell operations,
-// recursion through unknown trees, or overwrite-by-name. A handle inspected
-// here is the only handle that can later move or retire that object.
+// Inbox .NET Framework, x64. Single files and folders held by handle: the
+// shortcut, the folders above an installation and the setup's own inputs.
+// Work on the program folder itself is in InstallEngine.cs.
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -25,6 +25,8 @@ namespace AgSetup {
       uint create,uint flags,IntPtr template,SafeFileHandle tx,IntPtr mini,IntPtr ext);
     [DllImport("kernel32", CharSet=CharSet.Unicode, SetLastError=true)]
     static extern bool CreateDirectoryTransactedW(string template,string name,IntPtr security,SafeFileHandle tx);
+    [DllImport("kernel32", CharSet=CharSet.Unicode, SetLastError=true)]
+    static extern bool CreateDirectoryW(string name,IntPtr security);
     [DllImport("kernel32", CharSet=CharSet.Unicode, SetLastError=true)]
     static extern uint GetFileAttributesW(string name);
     [DllImport("kernel32", CharSet=CharSet.Unicode, SetLastError=true)]
@@ -62,7 +64,7 @@ namespace AgSetup {
       throw new Win32Exception(e);
     }
     internal static void NewDirectory(string path,SafeFileHandle tx) {
-      Win(CreateDirectoryTransactedW(null,Full(path),IntPtr.Zero,tx));
+      Win(tx==null ? CreateDirectoryW(Full(path),IntPtr.Zero) : CreateDirectoryTransactedW(null,Full(path),IntPtr.Zero,tx));
     }
     internal InstallFile(string path, bool folder=false, bool sharedRead=false, bool prune=false, SafeFileHandle tx=null, bool create=false, bool probeWrite=false) {
       directory = folder;
@@ -73,8 +75,8 @@ namespace AgSetup {
       // A mapped executable can outlive its last file handle. Requesting
       // write access detects an active image section without a process list.
       if (probeWrite) access|=2U;
-      if (create) { Require(tx!=null && !folder && !sharedRead); access|=0x40000000; }
-      handle=tx==null ? CreateFileW(Full(path),access,share,IntPtr.Zero,3,flags,IntPtr.Zero) :
+      if (create) { Require(!folder && !sharedRead); access|=0x40000000; }
+      handle=tx==null ? CreateFileW(Full(path),access,share,IntPtr.Zero,create?1U:3U,flags,IntPtr.Zero) :
         CreateFileTransactedW(Full(path),access,share,IntPtr.Zero,create?1U:3U,flags,IntPtr.Zero,tx,IntPtr.Zero,IntPtr.Zero);
       if (handle.IsInvalid) throw new Win32Exception(Marshal.GetLastWin32Error());
       try {
@@ -116,18 +118,6 @@ namespace AgSetup {
         stream.Flush(true);
       }
     }
-    internal void Move(string to) {
-      Require(!directory && IntPtr.Size == 8);
-      Check();
-      // FILE_RENAME_INFO, ReplaceIfExists=FALSE, RootDirectory=NULL.
-      byte[] name = Encoding.Unicode.GetBytes(Full(to));
-      var data = new byte[24 + name.Length];
-      Buffer.BlockCopy(BitConverter.GetBytes(name.Length),0,data,16,4);
-      Buffer.BlockCopy(name,0,data,20,name.Length);
-      Win(SetFileInformationByHandle(handle,3,data,data.Length));
-      Name = to;
-      Check();
-    }
     internal void Retire() {
       Check();
       Win(SetFileInformationByHandle(handle,4,new byte[]{1},1));
@@ -135,45 +125,12 @@ namespace AgSetup {
     public void Dispose() { handle.Dispose(); }
   }
 
-  // Only previously pinned stage objects, never a second path traversal.
-  // These ordinary handles outlive the publication transaction. Before
-  // commit even the duplicate staged bytes must remain intact on rollback.
-  internal sealed class StageCleanup : IDisposable {
-    internal readonly List<InstallFile> Items = new List<InstallFile>();
-    internal void Collect(Action<string> boundary) {
-      for(int i=Items.Count-1; i>=0; --i) {
-        // A newly occupied directory must stay, along with its contents.
-        // A cleanup refusal cannot turn a committed install into a failure.
-        try { Items[i].Retire(); }
-        catch (Win32Exception) {}
-        catch (InvalidDataException) {}
-        catch (IOException) {}
-        finally { Items[i].Dispose(); }
-        boundary("collected");
-      }
-    }
-    public void Dispose() {
-      for(int i=Items.Count-1;i>=0;--i) Items[i].Dispose();
-    }
-  }
-
+  // The files one change holds open. Tx is null where Windows cannot run a
+  // transaction. The change then records how to reverse each of its steps.
   internal sealed class Pins : IDisposable {
+    readonly Stack<Action> steps = new Stack<Action>();
     readonly Dictionary<string,InstallFile> dirs = new Dictionary<string,InstallFile>(StringComparer.OrdinalIgnoreCase);
     readonly List<InstallFile> handles = new List<InstallFile>();
-    string stage;
-    StageCleanup cleanup;
-    internal void Stage(string root,StageCleanup pending) {
-      stage=root;
-      cleanup=pending;
-      Folder(root);
-    }
-    internal InstallFile Duplicate(string path) {
-      InstallFile.Require(stage!=null && path.StartsWith(stage+"\\",StringComparison.Ordinal));
-      Folder(Path.GetDirectoryName(path));
-      var file = new InstallFile(path);
-      cleanup.Items.Add(file);
-      return file;
-    }
     internal readonly SafeFileHandle Tx;
     internal Pins(SafeFileHandle tx) { Tx=tx; }
     public bool Exists(string path) {
@@ -200,16 +157,20 @@ namespace AgSetup {
         Folder(parent, create);
       }
       if (create && !InstallFile.Present(path,Tx)) InstallFile.NewDirectory(path,Tx);
-      bool staged=stage!=null && (path==stage || path.StartsWith(stage+"\\",StringComparison.Ordinal));
-      var dir = new InstallFile(path,true,false,staged,staged?null:Tx);
-      if (staged) cleanup.Items.Add(dir);
-      else handles.Add(dir);
+      var dir = new InstallFile(path,true,false,false,Tx);
+      handles.Add(dir);
       dirs[path] = dir;
       return dir;
+    }
+    internal void Undo(Action step) { if (Tx==null) steps.Push(step); }
+    internal void Revert() {
+      Dispose();
+      while (steps.Count>0) steps.Pop()();
     }
     public void Dispose() {
       for (int i=handles.Count-1;i>=0;--i) handles[i].Dispose();
       handles.Clear();
+      dirs.Clear();
     }
   }
 }

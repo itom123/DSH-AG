@@ -3,7 +3,7 @@ import { spawn, execFileSync } from 'node:child_process'
 import { once } from 'node:events'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, relative } from 'node:path'
-import { existsSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
 import { setTimeout as delay } from 'node:timers/promises'
 import { chromium } from 'playwright'
@@ -11,6 +11,7 @@ import { extractFile } from '@electron/asar'
 import { getCurrentFuseWire, FuseV1Options as F, FuseState } from '@electron/fuses'
 import { output, packageInfo, root, sha } from './runtime.mjs'
 import { installFolderLimit } from './installer-plan.mjs'
+import { compile, engine } from './installer-helper.mjs'
 
 const siteCheck = process.argv.slice(2).includes('--site-check')
 if (process.argv.slice(2).some(arg => arg !== '--site-check')) throw Error('Unknown smoke test option')
@@ -45,8 +46,7 @@ async function installer(bin, args, expected = 0) {
   const [status] = await once(p, 'exit')
   assert.equal(status, expected)
 }
-// The smoke directory has a longer prefix than the compiler's staging
-// junction. Measure names only, before invoking the installer.
+// Check the path lengths by name before invoking the installer.
 function smokeLimit(dir) {
   let limit = installFolderLimit('Uninstall.exe'.length, 0)
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
@@ -73,47 +73,21 @@ function compare(p) {
     }
   }
 }
-// NSIS /S deliberately omits HKCU and the user's Start menu. Test the same
-// shortcut instruction against the installed client inside our temporary
-// directory. Windows resolves the new .lnk, uninstaller and both app icons.
+// A silent setup leaves the user's Start menu alone. Write the shortcut that an
+// ordinary one publishes into our temporary directory instead. Windows resolves
+// the new .lnk, uninstaller and both app icons.
 function isolatedShortcut() {
-  const file = join(root, 'scripts/setup.nsi')
-  const template = readFileSync(file, 'utf8')
-  const editions = template.match(/^!define AGEDITION .+$/gm)
-  assert.deepEqual(editions, ['!define AGEDITION "AG Desktop Managed"', '!define AGEDITION "AG Desktop"'])
-  assert.match(template, /^!else\r?\n!define AGEDITION "AG Desktop"$/m)
-  const statements = template
-    .split(/\r?\n/)
-    .map(line => line.trim())
-    .filter(line => line.startsWith('CreateShortCut '))
-  const line =
-    'CreateShortCut "$PLUGINSDIR\\AG Desktop.lnk" "$INSTDIR\\AG Desktop.exe" "" "$INSTDIR\\AG Desktop.exe" 0 SW_SHOWNORMAL "" "AG_>"'
-  assert.deepEqual(
-    statements,
-    [line.replaceAll('AG Desktop', '${AGEDITION}')],
-    'Review the installer shortcut before reuse'
+  const tool = join(temp, 'shortcut.exe')
+  compile(
+    tool,
+    [...engine, 'InstallShell.cs', 'PackPayload.cs', join(root, 'tests/lab/installer-engine.cs')],
+    ['/main:EngineFixture', '/reference:Microsoft.CSharp.dll']
   )
-  const source = join(temp, 'shortcut.nsi')
-  const compile = process.env.MAKENSIS || join(root, '../.tmp-ag-lab/nsis-3.13/Bin/makensis.exe')
-  writeFileSync(
-    source,
-    [
-      'Unicode true',
-      'RequestExecutionLevel user',
-      'SilentInstall silent',
-      'OutFile "shortcut.exe"',
-      'Section',
-      'StrCpy $INSTDIR "$EXEDIR\\payload"',
-      'SetOutPath "$INSTDIR"',
-      line.replace('$PLUGINSDIR', '$EXEDIR'),
-      'IfErrors 0 +2',
-      'SetErrorLevel 1',
-      'SectionEnd'
-    ].join('\r\n') + '\r\n',
-    { flag: 'wx' }
-  )
-  execFileSync(compile, ['/NOCD', '/INPUTCHARSET', 'UTF8', '/V2', source], { cwd: temp, windowsHide: true })
-  execFileSync(join(temp, 'shortcut.exe'), [], { cwd: temp, windowsHide: true, timeout: 15000 })
+  execFileSync(tool, ['link', directory, 'AG Desktop.exe', join(temp, 'AG Desktop.lnk')], {
+    cwd: temp,
+    windowsHide: true,
+    timeout: 15000
+  })
 }
 function installedIcons(pid) {
   const info = JSON.parse(
@@ -324,10 +298,11 @@ try {
     ['resources', [['user-data', [['notes.txt', sha(Buffer.from('nested personal document'))]]]]],
     ['reviewer-document.txt', sha(Buffer.from('leave this document alone'))]
   ]
-  // The uninstaller's launcher may exit before its worker has pruned empty folders.
+  // The uninstaller's launcher exits before its worker has finished.
   await waitUntil(
     () =>
       !existsSync(join(directory, 'Uninstall.exe')) &&
+      existsSync(directory) &&
       readdirSync(directory).length === 2 &&
       readdirSync(join(directory, 'resources')).length === 1,
     180000

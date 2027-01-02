@@ -66,6 +66,37 @@ Run from `ag/desktop` with `PNPM_CJS` set.
   `package:managed:mac`, `installer:win` and `installer:managed:win` build packages and installers.
   Packaging, installers and signing are release work and are not part of a source edit.
 
+## Windows setup
+
+`scripts/installer.mjs` turns a packaged app folder into one setup program. It packs all files into
+blocks that Windows can unpack in parallel (`scripts/windows/PackPayload.cs`), compiles the install
+helper, and compiles `scripts/setup.nsi` around both. The NSIS part draws the window, unpacks the
+helper and the payload to its temporary folder, and follows the helper. The helper does the rest:
+
+- `InstallPayload.cs` unpacks files in parallel and checks each one against the digest compiled into
+  the helper while it writes it.
+- `InstallEngine.cs` prepares the new version in a private folder beside the installation, then
+  swaps whole folders in one Windows transaction. Stopping setup by force or losing power leaves either
+  the old version or the new one. Where Windows cannot run transactions it does the same steps one
+  by one, reverses them if one fails, and repairs a cut-off run the next time setup runs. Personal
+  files in the folder move to the new version. Old files are deleted only if they are unchanged;
+  edited ones are kept in a folder named `<Edition> (kept files <version>)`.
+- `InstallShell.cs` keeps the Start menu shortcut and the Windows uninstall record, and lists the
+  helper's commands and exit codes.
+
+A silent setup (`/S /D=<new folder>`) is a trial without a shortcut or a record. It never replaces
+anything.
+
+Setup only replaces versions it knows. Every build writes `installer-<version>.json`, the table of
+its files, beside the setup, and its history entry to `.tmp-build/installer.json`. When a build is
+released, copy the table to the `AG_INSTALLER_HISTORY` folder and add the entry to
+`scripts/installer-helper.mjs`. Give every build that people install its own version number: setup
+refuses to replace a different build with the same number, because the uninstaller differs.
+
+`tests/installer-engine.test.ts` covers the helper with invented releases, including a stop and a
+killed process at every step. `node tests/lab/installer-preview.mjs --out <new-dir>` photographs every
+setup page in both languages without installing anything.
+
 ## Test tiers and evidence tiers
 
 Test tiers:

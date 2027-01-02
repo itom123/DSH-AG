@@ -1,23 +1,16 @@
-// Select only the closed edition branches. Keep the existing NSIS section
-// and guard interpreters responsible for their own instructions and macros.
+// The setup script of one edition, with its !ifdef branches resolved.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 
 const read = name => readFileSync(new URL('../../scripts/' + name, import.meta.url), 'utf8')
-const uninstall = 'Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\'
 
 export function installerEdition(employee) {
   const name = employee ? 'AG Desktop Managed' : 'AG Desktop'
   const display = employee ? 'AG_> (Managed)' : 'AG_>'
   const peer = employee ? 'AG Desktop' : 'AG Desktop Managed'
-  const arp = uninstall + (employee ? 'AGDesktopManaged' : 'AGDesktop')
-  const peerArp = uninstall + (employee ? 'AGDesktop' : 'AGDesktopManaged')
   const expected = {
     AGEDITION: name,
     AGDISPLAY: display,
-    AGPEEREDITION: peer,
-    ARP: arp,
-    AGPEERARP: peerArp,
     AG_OCCUPIED: employee ? '$AGUI_AGManagedNotEmpty' : '$AGUI_AGNotEmpty'
   }
   function select(text) {
@@ -46,8 +39,7 @@ export function installerEdition(employee) {
     return selected.join('\n')
   }
   const template = select(read('setup.nsi'))
-  const checks = select(read('setup-guard.nsh'))
-  const lines = (template + '\n' + checks).split('\n').map(line => line.trim())
+  const lines = template.split('\n').map(line => line.trim())
   for (const [key, value] of Object.entries(expected)) {
     const definitions = lines.filter(line => line.startsWith('!define ' + key + ' '))
     assert.deepEqual(definitions, ['!define ' + key + ' "' + value + '"'])
@@ -56,5 +48,5 @@ export function installerEdition(employee) {
     for (const [key, value] of Object.entries(expected)) text = text.replaceAll('${' + key + '}', () => value)
     return text
   }
-  return { name, display, peer, arp, peerArp, setup: expand(template), guard: expand(checks) }
+  return { name, display, peer, setup: expand(template) }
 }

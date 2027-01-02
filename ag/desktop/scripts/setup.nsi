@@ -2,7 +2,8 @@ Unicode true
 RequestExecutionLevel user
 ManifestDPIAware true
 ManifestLongPathAware true
-SetCompressor /SOLID lzma
+; The payload is packed already. Solid mode would pack it a second time.
+SetCompressor lzma
 SetCompressorDictSize 32
 SetDatablockOptimize on
 ShowInstDetails nevershow
@@ -12,18 +13,12 @@ VIProductVersion "${VERSION}.0"
 !ifdef AG_EMPLOYEE
 !define AGEDITION "AG Desktop Managed"
 !define AGDISPLAY "AG_> (Managed)"
-!define ARP "Software\Microsoft\Windows\CurrentVersion\Uninstall\AGDesktopManaged"
-!define AGPEERARP "Software\Microsoft\Windows\CurrentVersion\Uninstall\AGDesktop"
-!define AGPEEREDITION "AG Desktop"
 Name "${AGDISPLAY}"
 InstallDir "$LOCALAPPDATA\Programs\AG Desktop Managed"
 VIAddVersionKey "ProductName" "${AGDISPLAY}"
 !else
 !define AGEDITION "AG Desktop"
 !define AGDISPLAY "AG_>"
-!define ARP "Software\Microsoft\Windows\CurrentVersion\Uninstall\AGDesktop"
-!define AGPEERARP "Software\Microsoft\Windows\CurrentVersion\Uninstall\AGDesktopManaged"
-!define AGPEEREDITION "AG Desktop Managed"
 Name "AG_>"
 InstallDir "$LOCALAPPDATA\Programs\AG Desktop"
 VIAddVersionKey "ProductName" "AG_>"
@@ -83,6 +78,14 @@ VIAddVersionKey "LegalCopyright" "AG"
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "SimpChinese"
 
+; NSIS writes this label again after each page change, over any other text. It
+; is what a screen reader says, so it follows the language and the stopped page.
+Var AGCancelText
+LangString ^CancelBtn ${LANG_ENGLISH} "$AGCancelText"
+LangString ^CancelBtn ${LANG_SIMPCHINESE} "$AGCancelText"
+LangString un.AGCancel ${LANG_ENGLISH} "&Cancel"
+LangString un.AGCancel ${LANG_SIMPCHINESE} "取消(&C)"
+
 ; Keep NSIS's own abort/retry/ignore choices and omit the raw target name.
 LangString ^FileError ${LANG_ENGLISH} "Setup cannot write a file. Close the app and choose Retry. Abort stops setup. Skipping a required file will fail verification."
 LangString ^FileError ${LANG_SIMPCHINESE} "无法写入文件。请关闭应用后选择“重试”。选择“中止”可停止安装。跳过必要文件将导致验证失败。"
@@ -115,8 +118,6 @@ LangString ^FileError_NoIgnore ${LANG_SIMPCHINESE} "无法写入文件。请关�
 !insertmacro AGCopy AGInstalling "Installing" "正在安装"
 !insertmacro AGCopy AGInstallHint "Keep this window open." "请保持此窗口打开。"
 !insertmacro AGCopy AGPreparing "Preparing" "正在准备"
-!insertmacro AGCopy AGVerifying "Verifying" "正在验证"
-!insertmacro AGCopy AGFinalizing "Finishing installation" "正在完成安装"
 !insertmacro AGCopy AGStopped "Installation stopped" "安装已停止"
 !insertmacro AGCopy AGStopHint "Follow the warning before retrying." "请按警告提示处理后再重试。"
 !insertmacro AGCopy AGInstalled "AG Desktop is ready" "AG Desktop 已安装"
@@ -129,7 +130,6 @@ LangString un.AGIncomplete ${LANG_SIMPCHINESE} "无法确认卸载是否完成�
 !insertmacro AGCopy AGTooLong "The installation location is too long. Nothing was installed." "安装位置过长。未安装任何文件。"
 !insertmacro AGCopy AGBusy "Quit AG Desktop and close any open application files, then retry." "请退出 AG Desktop 并关闭占用的程序文件，然后重试。"
 !insertmacro AGCopy AGWriteFailed "Setup could not verify the installation. Check permissions and free space before retrying." "无法验证安装结果。请检查权限和可用空间后重试。"
-!insertmacro AGCopy AGShellFailed "Setup could not register the app. Keep your files and contact support." "应用注册失败。请保留文件并联系支持。"
 !insertmacro AGCopy AGIncomplete "Setup could not confirm recovery. Keep all files and shortcuts and contact support." "无法确认恢复结果。请保留所有文件和快捷方式并联系支持。"
 !ifndef AGMAXINSTDIR
 !define AGMAXINSTDIR 66
@@ -150,245 +150,94 @@ Function .onInit
   Call AGSetLanguage
 FunctionEnd
 
+Function un.onInit
+  StrCpy $AGCancelText "$(un.AGCancel)"
+FunctionEnd
+
 Function .onGUIEnd
   System::Call 'gdi32::RemoveFontResourceExW(w "$PLUGINSDIR\ag-type.ttf", i 0x30, p 0)'
 FunctionEnd
 
+!include "${__FILEDIR__}\setup-helper.nsh"
 !include "${__FILEDIR__}\setup-layout.nsh"
 
-Var AGFiles
-Var AGDirs
-Var AGProvider
-Var AGBuffer
-Var AGInfo
-Var AGRegistered
-Var AGOtherRoot
-Var AGOtherId
-Var AGOtherPath
-Var AGForeignRoot
-Var AGForeignId
-Var AGForeignPath
-Var AGIncomplete
-Var AGWritten
-Var AGKey
-Var AGStamp
-Var AGKept
-Var AGNext
-Var AGPrivateRoot
-Var AGChanges
-Var AGLink
-Var AGLinkId
-Var AGProbe
-Var AGMenuDir
-Var AGMenuId
-Var AGPeerRoot
-Var AGPeerLink
-Var AGPeerExe
-Var AGPeerHandle
+!insertmacro AGRunner ""
+!insertmacro AGRunner "un."
 
-!include "${__FILEDIR__}\setup-replace.nsh"
+; What a later setup has to recognize. See installer.mjs.
+!ifdef AGUNINSTALLER
+  !uninstfinalize 'cmd /d /c copy /y /b "%1" "${AGUNINSTALLER}" >nul' = 0
+!endif
 
+; A silent setup is a trial: a new folder, without shortcut or registration.
 Section
-  !include "${FILELIST}"
-  !define AG_PHASE Prepare
-  !include "${__FILEDIR__}\setup-phase.nsh"
-  SetShellVarContext current
-  SetRegView 64
-  ; The destination limit applies even when Windows long paths are enabled.
+  ; The length limit applies even where Windows allows long paths.
   StrLen $0 $INSTDIR
-  StrCpy $1 ${AGMAXINSTDIR}
-  IntCmp $0 $1 fits fits
+  IntCmp $0 ${AGMAXINSTDIR} fits fits
   MessageBox MB_ICONSTOP|MB_OK "$AGUI_AGTooLong" /SD IDOK
-  SetErrorLevel 2
-  Abort
-
+  Goto stop
   fits:
-  IfFileExists "$INSTDIR\*.*" occupied
-  Call AGAvailable
-  IfErrors occupied
-  Goto empty
-  occupied:
-  IfSilent refused
-  Call AGPrepareReplace
-  IfErrors replaceFailed
-  Goto reserved
+  StrCpy $AGStep 1
+  StrCpy $AGPart 0
+  Call AGReport
+  InitPluginsDir
+  SetOutPath "$PLUGINSDIR"
+  ClearErrors
+  File "/oname=ag-setup.exe" "${AGINSTALL}"
+  SetCompress off
+  File "/oname=payload.bin" "${AGPAYLOAD}"
+  SetCompress auto
+  WriteUninstaller "$PLUGINSDIR\Uninstall.exe"
+  IfErrors failed
+  StrCpy $AGCommand 'install "$INSTDIR" "$PLUGINSDIR\Uninstall.exe"'
+  IfSilent 0 +2
+  StrCpy $AGCommand 'trial "$INSTDIR" "$PLUGINSDIR\Uninstall.exe"'
+  Call AGRun
+  Delete "$PLUGINSDIR\payload.bin"
+  StrCmp $AGResult 0 done
+  StrCmp $AGResult 2 refused
+  StrCmp $AGResult 3 busy
+  StrCmp $AGResult 4 0 failed
+  MessageBox MB_ICONSTOP|MB_OK "$AGUI_AGIncomplete" /SD IDOK
+  Goto stop
   refused:
   MessageBox MB_ICONSTOP|MB_OK "${AG_OCCUPIED}" /SD IDOK
-  SetErrorLevel 2
-  Abort
-
-  empty:
-  Call AGStart
-  IfErrors writeFailed
-  reserved:
-  Call AGRoot
-  IfErrors writeFailed
-  !insertmacro AGDirectories "" writeFailed
-  SetOverwrite off
-  !define AG_PHASE Copy
-  !include "${__FILEDIR__}\setup-phase.nsh"
-  !insertmacro AGExtract
-  ; File can silently skip entries. Hold verified bytes through publication.
-  !define AG_PHASE Verify
-  !include "${__FILEDIR__}\setup-phase.nsh"
-  !insertmacro AGVerify "" writeFailed
-  !define AG_PHASE Finalize
-  !include "${__FILEDIR__}\setup-phase.nsh"
-  ClearErrors
-  SetOutPath "$INSTDIR"
-  IfErrors writeFailed
-  InitPluginsDir
-  IfErrors writeFailed
-  WriteUninstaller "$PLUGINSDIR\Uninstall.exe"
-  IfErrors writeFailed
-  StrCpy $0 "$PLUGINSDIR\Uninstall.exe"
-  StrCpy $1 "$INSTDIR\Uninstall.exe"
-  Call AGPublish
-  IfErrors writeFailed
-  IfSilent done
-  !define AG_PHASE Register
-  !include "${__FILEDIR__}\setup-phase.nsh"
-  StrCmp $AGOriginal "" fresh
-  Call AGCommitReplace
-  IfErrors replaceFailed
-  Goto registered
-  fresh:
-  ; Create the reference in private storage. AGRegister owns the new
-  ; public link by exclusive handle until registration has been verified.
-  CreateShortCut "$PLUGINSDIR\${AGEDITION}.lnk" "$INSTDIR\${AGEDITION}.exe" "" "$INSTDIR\${AGEDITION}.exe" 0 SW_SHOWNORMAL "" "AG_>"
-  IfErrors shellFailed
-  Call AGRegister
-  IfErrors shellFailed
-  registered:
-  !define AG_PHASE Release
-  !include "${__FILEDIR__}\setup-phase.nsh"
-  Goto done
-
-  replaceFailed:
-  StrCmp $AGReplaceResult 4 incomplete
-  StrCmp $AGIncomplete 1 incomplete
-  StrCmp $AGReplaceResult 3 0 refused
+  Goto stop
+  busy:
   MessageBox MB_ICONSTOP|MB_OK "$AGUI_AGBusy" /SD IDOK
   Goto stop
-  shellFailed:
-  Call AGFinish
-  StrCmp $AGIncomplete 1 incomplete
-  MessageBox MB_ICONSTOP|MB_OK "$AGUI_AGShellFailed" /SD IDOK
-  Goto stop
-  writeFailed:
-  Call AGFinish
-  StrCmp $AGIncomplete 1 incomplete
+  failed:
   MessageBox MB_ICONSTOP|MB_OK "$AGUI_AGWriteFailed" /SD IDOK
-  Goto stop
-  incomplete:
-  MessageBox MB_ICONSTOP|MB_OK "$AGUI_AGIncomplete" /SD IDOK
   stop:
+  Call AGLeave
   SetErrorLevel 2
   Abort
   done:
-  Call AGFinish
-  StrCmp $AGIncomplete 1 incomplete
-  !define AG_PHASE Complete
-  !include "${__FILEDIR__}\setup-phase.nsh"
+  ; The finish page opens the app from here, not from the temporary folder.
+  SetOutPath "$INSTDIR"
 SectionEnd
 
 Section "Uninstall"
-  SetShellVarContext current
-  SetRegView 64
-  StrLen $0 $INSTDIR
-  IntCmp $0 ${AGMAXINSTDIR} fits fits failed
-  fits:
-  Call un.AGStart
+  SetDetailsPrint none
+  ShowWindow $mui.InstFilesPage.Text ${SW_HIDE}
+  InitPluginsDir
+  ; Also leaves the program folder, which cannot be moved while it is current.
+  SetOutPath "$PLUGINSDIR"
+  ClearErrors
+  File "/oname=ag-setup.exe" "${AGREMOVE}"
   IfErrors failed
-  Call un.AGOwnership
-  IfErrors failed
-  Call un.AGRoot
-  IfErrors failed
-  !insertmacro AGDirectories "un." failed
-  ; Compare the installed recovery executable to NSIS's running temporary copy.
-  StrCpy $0 $EXEPATH
-  Call un.AGReference
-  IfErrors failed
-  StrCpy $0 "$INSTDIR\Uninstall.exe"
-  Call un.AGFile
-  IfErrors failed
-  !ifdef AGLOG
-    ; Reserve the sole mutable name before the long payload walk. Never
-    ; pick up a file that appeared after the initial absent result.
-    StrCpy $0 "$INSTDIR\${AGLOG}"
-    Call un.AGDiagnostic
-    IfErrors failed
-  !endif
-  !insertmacro AGVerify "un." failed
-
-  ; No file disposition is changed until every handle and owner is checked.
-  Call un.AGRevalidate
-  IfErrors failed
-  StrCpy $0 1
-  Call un.AGDisposition
-  IfErrors rollback
-  Call un.AGRevalidate
-  IfErrors rollback
-  StrCmp $AGRegistered 1 0 commit
-  ; Delete only the held key. Never reopen a replacement by name.
-  System::Call 'ntdll::NtDeleteKey(p $AGKey)i.r0'
-  StrCmp $0 0 commit
-  rollback:
-  StrCpy $0 0
-  Call un.AGDisposition
-  Goto failed
-  commit:
-  Call un.AGCloseKey
-  Call un.AGCloseFiles
-  ; First sweep with every parent pinned. The second sweep uses the
-  ; retained pins and stops at the first pruned component of each branch.
-  StrCpy $AGNext "*"
-  Call un.AGReadback
-  Push ""
-  StrCpy $AGKept 0
-  !insertmacro AGPrune
-  StrCpy $0 $INSTDIR
-  Call un.AGPruneFolder
-  Pop $AGNext
-  Call un.AGWatchRetained
-  Call un.AGReadback
-  drain:
-  StrCmp $AGNext "" checked
-  StrCpy $AGIncomplete 1
-  Pop $AGNext
-  Goto drain
-  checked:
-  Call un.AGReleaseKept
-  StrCmp $AGRegistered 1 0 finish
-  Call un.AGAbsent
-  IfErrors 0 finish
-  StrCpy $AGIncomplete 1
-  finish:
-  Call un.AGConfirmNames
-  Call un.AGFinish
-  StrCmp $AGIncomplete 1 incomplete
-  Goto done
-  failed:
-  Call un.AGCloseKey
-  Call un.AGFinish
-  StrCmp $AGIncomplete 1 incomplete
-  MessageBox MB_ICONSTOP|MB_OK "$(un.AGClose)" /SD IDOK
-  Goto stop
-  incomplete:
+  StrCpy $AGCommand 'remove "$INSTDIR" "$EXEPATH"'
+  Call un.AGRun
+  StrCmp $AGResult 0 done
+  StrCmp $AGResult 4 0 failed
   MessageBox MB_ICONSTOP|MB_OK "$(un.AGIncomplete)" /SD IDOK
+  Goto stop
+  failed:
+  MessageBox MB_ICONSTOP|MB_OK "$(un.AGClose)" /SD IDOK
   stop:
+  Call un.AGLeave
   SetErrorLevel 2
   Abort
   done:
+  Call un.AGLeave
 SectionEnd
-
-Function un.AGReadback
-  !insertmacro AGReadback
-  Call un.AGConfirmPrivate
-  StrCmp $AGRegistered 1 0 done
-  StrCpy $0 "$SMPROGRAMS\${AGEDITION}.lnk"
-  Call un.AGCheckGone
-  done:
-FunctionEnd
-
-!include "${__FILEDIR__}\setup-guard.nsh"
