@@ -1,7 +1,7 @@
 import { defineProperty, isNullable } from '@deepseek-ai/cosmokit'
 import { Context } from './context.ts'
 import { locate } from './reflect.ts'
-import { createCallable, joinPrototype, symbols, type Tracker } from './utils.ts'
+import { createCallable, joinPrototype, normalizeServiceName, symbols, type Tracker } from './utils.ts'
 
 /**
  * Base class for services that expose a named API on `ctx`.
@@ -35,7 +35,7 @@ export abstract class Service<out T = never> {
   /**
    * Register this instance as `name` in the current context.
    *
-   * Calls `ctx.reflect.provide(name, this, this[Service.check])`, so the
+   * Calls `ctx[Context.services].provide(name, this, this[Service.check])`, so the
    * service is unregistered automatically when the owning fiber unloads.
    * Services with a `[Service.invoke]` body return a callable instance.
    *
@@ -44,6 +44,7 @@ export abstract class Service<out T = never> {
    */
   constructor(protected ctx: Context, name: string) {
     name ??= this.constructor['provide'] as string
+    if (typeof name === 'string') name = normalizeServiceName(name)
 
     let self = this
     const tracker: Tracker = {
@@ -57,7 +58,7 @@ export abstract class Service<out T = never> {
     self.name = name
     defineProperty(self, symbols.tracker, tracker)
 
-    self.ctx.reflect.provide(name, self, this[symbols.check])
+    self.ctx[Context.services].provide(name, self, this[symbols.check])
     return self
   }
 

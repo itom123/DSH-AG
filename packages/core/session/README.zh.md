@@ -39,7 +39,7 @@ kind: "package-library"
 
 | 入口 | 导出 | 导入方 |
 |---|---|---|
-| `@deepseek-ai/dsh-session` | `/types` 导出的全部内容；`interface Session` 与 `interface SessionStore`；`Context.sessions`、四个 `session/*` 事件与 Typert `session` lookup 的声明；`adoptSessionEvent`、`snapshotSessionEvent`、`checkSessionLog`、`buildSessionHeader` 与 `needsInheritedSeedMarker`；`buildForkSeed` 与 `SessionForkError`；`interruptedTurnClosers`、`ToolCallRecovery`、`TOOL_NOT_STARTED` 与 `TOOL_OUTCOME_UNKNOWN`；`encodeSeqRanges` 与 `decodeSeqRanges`；`KNOWN_SESSION_EVENT_TYPES` 与 `MESSAGE_PROJECTION_EVENT_TYPES` | Host 代码 |
+| `@deepseek-ai/dsh-session` | `/types` 导出的全部内容；`interface Session` 与 `interface SessionStore`；`Context.sessions`、五个 `session/*` 事件与 Typert `session` lookup 的声明；`adoptSessionEvent`、`snapshotSessionEvent`、`checkSessionLog`、`buildSessionHeader` 与 `needsInheritedSeedMarker`；`buildForkSeed` 与 `SessionForkError`；`interruptedTurnClosers`、`ToolCallRecovery`、`TOOL_NOT_STARTED` 与 `TOOL_OUTCOME_UNKNOWN`；`encodeSeqRanges` 与 `decodeSeqRanges`；`KNOWN_SESSION_EVENT_TYPES` 与 `MESSAGE_PROJECTION_EVENT_TYPES` | Host 代码 |
 | `@deepseek-ai/dsh-session/types` | 事件、头部与 surface 类型；`SESSION_FORMAT_VERSION`；构造函数 `SessionId`、`SessionSeq` 与 `SessionLogOffset`；四个类型守卫；`deriveEventMessage`；`validateSessionEventData`、`validateSurfaceMetadata` 与 `assertSourceEventReferences` | Client 代码；只需要这些导出的 Host 文件 |
 
 包根入口以 Host 类型声明 `Context.sessions`，Client 则在 [session-controller](../../api/session-controller/src/client/index.ts) 中以自己的类型声明同一个属性。TypeScript 不允许同一个程序中对同一属性有两个类型不同的声明，因此 Client 代码从不导入包根入口。此外 `/types` 不加载任何 `node:` 模块，而包根入口为校验头部导入了 `node:path`。
@@ -133,7 +133,7 @@ surface 事件（`system/message`、`developer/message`、`user/message`、`assi
 
 ### 构建 fork 种子
 
-`buildForkSeed(events, boundary)` 在复制事件之后放置继承标记，仅为开放步骤补缺失的错误工具结果，并以 `forked` 原因关闭步骤和轮次。已关闭的步骤与轮次保持原样，包括历史缺失结果。该函数不检查 `boundary`：调用方传入的是一条从零开始连续的日志中某个已有事件的序列号。返回的数组先是源事件对象本身，然后是新的标记与结束事件。`SessionData.fork(childId, { at, meta? })` 通过 `buildForkCreation` 与已挂载的 `sessionData` provider 构建子数据。
+`buildForkSeed(events, boundary)` 在复制事件之后放置继承标记，仅为开放步骤补缺失的错误工具结果，并以 `forked` 原因关闭步骤和轮次。已关闭的步骤与轮次保持原样，包括历史缺失结果。该函数不检查 `boundary`：调用方传入的是一条从零开始连续的日志中某个已有事件的序列号。返回的数组先是源事件对象本身，然后是新的标记与结束事件。`SessionData.fork(childId, { at, meta?, signal? })` 通过 `buildForkCreation` 与已挂载的 `sessionData` provider 构建子数据。该 provider 将 `signal` 传给存储后端。
 
 <a id="close-an-interrupted-turn"></a>
 

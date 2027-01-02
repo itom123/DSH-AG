@@ -3,7 +3,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import deviceHubRemote from '@deepseek-ai/dsh-device-hub/remote'
 import type {} from '@deepseek-ai/dsh-api-remotes/client'
 import type {} from '@deepseek-ai/dsh-api-remote-access/client'
-import type { ConnectionHandle } from '@deepseek-ai/dsh-client-connection/client'
+import type {} from '@deepseek-ai/dsh-client-connection/client'
 import type { JsonValue } from '@deepseek-ai/dsh-util-values'
 import { followBrowserDetails } from './browser-details.ts'
 import { browserProfileKey } from './browser-profile.ts'
@@ -76,9 +76,9 @@ async function* openPresence(ctx: Context, signal: AbortSignal) {
  */
 export async function apply(ctx: Context): Promise<void> {
   await ctx.remote.$mount(deviceHubRemote)
-  ctx.inject(['remote.deviceHub'], (scope) => {
+  ctx.inject(['remote:deviceHub'], (scope) => {
     const remote = scope.remote.deviceHub
-    const connection = scope.get('connection') as ConnectionHandle
+    const connection = scope.connection
     if (connection.interactions === 'answer') {
       scope.inject(['deviceRecognition'], async (collector) => {
         const request = collector.deviceRecognition

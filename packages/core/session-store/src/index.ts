@@ -383,7 +383,7 @@ export class Session implements SessionInterface {
    * Validate and publish consecutive events together. Observers see the complete log.
    * @param inputs - event payloads and surface intents in commit order.
    * @returns immutable committed events in the same order.
-   * @throws before changing the log if any candidate or synchronous dispatch validation fails.
+   * @throws before changing the log if any candidate or synchronous before-append check fails.
    */
   #appendEvents(inputs: readonly SessionEventInput[]): readonly SessionEvent[] {
     this.publicationEntry()
@@ -401,6 +401,9 @@ export class Session implements SessionInterface {
     const acceptSurface = this.surfaceManager.prepareBatch(events)
     if (entry !== undefined) entry.appending = true
     try {
+      if (entry !== undefined) {
+        for (const event of events) this.admitAppend(event, entry)
+      }
       const publications = entry === undefined ? [] : events.map((event) => {
         const args: unknown[] = [this, event]
         const callbacks = collectSessionCallbacks(entry.emitCtx, [entry.carrier, 'session/event', ...args])
@@ -483,6 +486,7 @@ export class Session implements SessionInterface {
 
     if (entry !== undefined) entry.appending = true
     try {
+      if (entry !== undefined) this.admitAppend(event, entry)
       const callbackArgs: unknown[] = [this, event]
       const callbacks = entry === undefined
         ? undefined
@@ -500,6 +504,29 @@ export class Session implements SessionInterface {
     }
   }
 
+  /**
+   * Run synchronous pre-append admission for one frozen candidate.
+   * @param event - the candidate at the current log length.
+   * @param entry - the attachment that owns the carrier and emitting context.
+   * @throws the listener's returned rejection or unexpected thrown value.
+   */
+  private admitAppend(event: SessionEvent, entry: SessionEntry): void {
+    const rejection = entry.emitCtx.bail(entry.carrier, 'session/before-append', this, event)
+    if (rejection !== undefined) throw rejection
+  }
+
+  /**
+   * Read the latest canonical request header without opening a live Session.
+   * @param data - the Session data whose registered state holds the header.
+   * @returns a borrowed read-only header, null before the first request, or undefined when the state is unavailable.
+   * @throws The recorded failure if the header state could not be restored or updated.
+   */
+  static readRequestHeader(data: ReadonlySessionData): Readonly<EpochHeader> | null | undefined {
+    const entry = data.getState(requestHeaderStateDefinition.key)
+    if (entry?.meta.error) throw entry.error
+    return entry?.value as EpochHeader | null | undefined
+  }
+
   /** Header {@link requestHeader} froze last; the same object is not frozen again. */
   private frozenHeader: EpochHeader | undefined
 
@@ -511,9 +538,7 @@ export class Session implements SessionInterface {
    * @returns the immutable header, or undefined when no header event exists yet.
    */
   requestHeader(): EpochHeader | undefined {
-    const entry = this.data.getState(requestHeaderStateDefinition.key)
-    if (entry?.meta.error) throw entry.error
-    const header = (entry?.value as EpochHeader | null | undefined) ?? undefined
+    const header = Session.readRequestHeader(this.data) ?? undefined
     // Frozen before it is returned: the header is session state exposed by
     // reference — a consumer mutating it in place (instead of building a
     // replacement) would desync every later comparison against the log, so

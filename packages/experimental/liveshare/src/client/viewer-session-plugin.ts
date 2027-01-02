@@ -12,7 +12,7 @@
 import type { Context as ClientContext } from '@deepseek-ai/cordis'
 import type { ComposerBlock } from '@deepseek-ai/dsh-client-ui-conversation/client'
 import type { HostObservable } from '@deepseek-ai/dsh-client-ui-slots/client'
-import type { ConnectionHandle } from '@deepseek-ai/dsh-client-connection/client'
+import type {} from '@deepseek-ai/dsh-client-connection/client'
 // Type-only: pulls the `remoteAccess` Client service merge.
 import type {} from '@deepseek-ai/dsh-api-remote-access/client'
 // Type-only: pulls the `locale` Client service merge.
@@ -187,13 +187,13 @@ export function apply(ctx: ClientContext): void {
     'liveshare: name an owner-only plugin route once',
   )
   ctx.effect(
-    () => installViewerRpcWarnings(ctx.get('connection') as ConnectionHandle, document, t),
+    () => installViewerRpcWarnings(ctx.connection, document, t),
     'liveshare: name an owner-only RPC route once',
   )
   // A Connection that lost its carrier cannot read the Session right now; the Connection layer
   // reconnects by itself, so the page states `offline` until a generation is connected again.
   ctx.effect(() => {
-    const state = (ctx.get('connection') as ConnectionHandle).state
+    const state = ctx.connection.state
     const note = (): void => {
       const current = state.getSnapshot()
       if (current === 'connected') noteViewerStatusFacts({ feedFailed: false })
@@ -239,9 +239,7 @@ export function apply(ctx: ClientContext): void {
   openSharedSession(ctx)
   const sessionId = target?.sessionId
   if (sessionId === undefined || sessionId === '') return
-  const sessions = ctx.get('sessions') as SessionsView | undefined
-  /* v8 ignore next -- `sessions` is in this plugin's inject list, so apply runs only once it exists. */
-  if (sessions === undefined) return
+  const sessions = ctx.sessions as SessionsView
   /**
    * Keep every composer on this page honest. Each Session states what this page holds for it: the
    * Sessions the page presents or created, plus whatever Session the reader has switched to, so a
@@ -334,10 +332,9 @@ function blockReason(
   // share that carried it. The page states that fork verdict — with the code the share named when it
   // named one — rather than the read-only note, which would claim a reach this Session no longer has.
   if (!isSource && isOwnFork) return viewerReasonText(t, reason ?? 'fork-not-permitted')
-  // The share grants writing this Session, and nothing above explains the blocked composer: the missing
-  // permission is not the reason, so the page states the narrower fact instead of claiming the share is
-  // read-only. The owner's own code for it — `source-write-unavailable` — is not published with the share
-  // answer, so this build names the state without it rather than inventing one.
-  if (isSource && page.mode === 'write') return t('viewer.writeUnavailableNote')
+  // A source Session whose composer is blocked has no prompt permission here. The access snapshot
+  // carries no per-Session refusal code, so state that sending is unavailable and ask for a reload
+  // rather than guessing whether the Host is still preparing or the page lost its access stream.
+  if (isSource) return t('viewer.driveUnavailableNote')
   return t('viewer.readonlyNote')
 }

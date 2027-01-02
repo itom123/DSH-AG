@@ -24,8 +24,8 @@ export const inject = ['cmdlineArgs', 'appReady', 'appExit', 'profileContext', '
 /** Connection policy configurable from the profile patch. */
 export interface Config {
   /**
-   * Who grants application and pointer consent for the connection's Agent: `allow` grants every request for
-   * this session without a human; `elicit` forwards each request to the MCP client as a form elicitation.
+   * `elicit` forwards requests for application access and system mouse or keyboard control to the MCP client.
+   * `allow` approves both kinds of requests automatically for this connection.
    */
   consent: ConsentMode
   /**
@@ -67,9 +67,9 @@ async function prepareWorkspace(workspace: string): Promise<void> {
  * @throws Error when the plugin runs outside the dsh profile launcher.
  */
 export function apply(ctx: Context, config: Config): void {
-  const ready = ctx.get('appReady')
-  const exit = ctx.get('appExit')
-  const profile = ctx.get('profileContext')
+  // Direct callers of apply can omit the launcher's injected services.
+  const launcher: Partial<Context> = ctx
+  const { appReady: ready, appExit: exit, profileContext: profile } = launcher
   if (ready === undefined || exit === undefined || profile === undefined) throw new Error('Computer Use MCP requires the dsh profile launcher')
   const commandName = `dsh --profile ${profile.name}`
   const program = new Command(commandName)
@@ -77,7 +77,7 @@ export function apply(ctx: Context, config: Config): void {
     .addHelpText('after', `
 Examples:
   ${commandName}                          serve one MCP client until it closes stdin
-  DSH_CUA_CONSENT=allow ${commandName}    grant application access without a human
+  DSH_CUA_CONSENT=allow ${commandName}    automatically approve app access and system mouse and keyboard control
   DSH_CUA_WORKSPACE=/work ${commandName}  start programs in /work and let them write there
 `)
   let accepted: true | undefined

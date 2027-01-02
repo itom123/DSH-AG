@@ -1,0 +1,43 @@
+# Bilingual-pair consistency record for README.md (docs/i18n/README.md): per heading
+# section, a hash of its English and Chinese blocks outside code blocks and generated regions.
+# After editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/client/ui-code-viewer/README.md
+/:
+  en: e2d4e72f61284e21
+  zh: a2ef39d5118b6764
+/deepseek-ai-dsh-client-ui-code-viewer:
+  en: 1655c6dfe7a55e27
+  zh: dec919295d54e742
+/deepseek-ai-dsh-client-ui-code-viewer/summary:
+  en: a1477ac55273724e
+  zh: b3e2bca2506e9100
+/deepseek-ai-dsh-client-ui-code-viewer/table-of-contents:
+  en: d152484eb41ac6b4
+  zh: 09388d293f9be9cb
+/deepseek-ai-dsh-client-ui-code-viewer/use-this-package:
+  en: 6abe3d07e72a3c1a
+  zh: 781af1a05a12dc8f
+/deepseek-ai-dsh-client-ui-code-viewer/use-this-package/editing:
+  en: 04c02624db0269cf
+  zh: 4cd23997c115c47a
+/deepseek-ai-dsh-client-ui-code-viewer/use-this-package/syntax-highlighting-diff-lines-search-and-copy:
+  en: b1ad8c4face300b9
+  zh: 803e73c84daa1230
+/deepseek-ai-dsh-client-ui-code-viewer/understand-the-implementation:
+  en: 9fc777113431fe59
+  zh: ca80750ab6946929
+/deepseek-ai-dsh-client-ui-code-viewer/further-exploration:
+  en: 1d9711d57c27c3cd
+  zh: 294cb1987cb01de0
+/deepseek-ai-dsh-client-ui-code-viewer/model-experience:
+  en: ca80097c41f2e7cd
+  zh: faa690ab3167d5f2
+/deepseek-ai-dsh-client-ui-code-viewer/model-experience/kv-cache-effect:
+  en: ca75c51c89c2c9b0
+  zh: f57cc48a1b5cbfa9
+/deepseek-ai-dsh-client-ui-code-viewer/known-limitations-and-deferred-work:
+  en: b9291ea38583bfa3
+  zh: 637d984f5b891337
+/deepseek-ai-dsh-client-ui-code-viewer/known-limitations-and-deferred-work/dev-note:
+  en: e67f633dc6fe7773
+  zh: 3bb0c20c93f16f98

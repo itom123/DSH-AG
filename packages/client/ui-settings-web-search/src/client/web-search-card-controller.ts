@@ -121,7 +121,7 @@ export interface WebProviderOption {
   missing: boolean
 }
 
-/** What the Search section shows for its selected provider. */
+/** What the Search section shows for its selected provider; automatic selection shows the DeepSeek Search API's controls. */
 export type WebSearchKind = 'deepseek' | 'legacy' | 'plugin' | 'none'
 /** What the Fetch section shows for its selected provider. */
 export type WebFetchKind = 'local' | 'deepseek' | 'plugin' | 'none'
@@ -158,13 +158,15 @@ export interface WebSearchCardState extends SettingsFormShell {
    * incomplete.
    */
   providersFailed: boolean
+  /** Both menus share the same pending provider read. */
+  providersRetrying: boolean
   /** The Search section. */
   search: WebProviderSectionState<WebSearchKind>
   /** The Fetch section. */
   fetch: WebProviderSectionState<WebFetchKind>
-  /** Search API results per search, shown in the Search section while it selects the DeepSeek Search API. */
+  /** Search API results per search, shown in the Search section while it shows the DeepSeek Search API's controls. */
   count: SettingsFieldState
-  /** Search API billing, present only while the Search section selects the DeepSeek Search API. */
+  /** Search API billing, present only while the Search section shows the DeepSeek Search API's controls. */
   searchBilling: WebBillingState | undefined
   /** Fetch API billing, present only while the Fetch section selects the DeepSeek Fetch API. */
   fetchBilling: WebBillingState | undefined
@@ -247,15 +249,16 @@ export class WebSearchCardController {
   private droppingDraft = false
   private providers: ProviderList | undefined
   private providersFailed = false
+  private providersRetrying = false
   private providerReadSequence = 0
   private selectionServed = false
   private disposed = false
 
   /**
    * @param scopes - the bound settings scopes for the page's namespaces.
-   * @param ctx - the page plugin's context, whose `remote.credentials` namespace
+   * @param ctx - the page plugin's context, whose `remote:credentials` namespace
    * answers for the credential the legacy key control references, and whose
-   * `remote.web` namespace lists the registered providers.
+   * `remote:web` namespace lists the registered providers.
    */
   constructor(
     private readonly scopes: WebSearchCardScopes,
@@ -355,8 +358,19 @@ export class WebSearchCardController {
     return this.providers === undefined || this.providers[capability].some(info => info.id === id)
   }
 
-  private searchKind(): WebSearchKind {
+  /**
+   * The search provider whose controls the section shows: the selected one, or under automatic selection the
+   * DeepSeek Search API, which the Host selects while that provider is usable.
+   */
+  private shownSearchProvider(): string {
     const id = this.selected('searchProvider')
+    if (id !== '' || !this.selection.shell().available) return id
+    const composed = (this.scopes.web.getSnapshot().base as WebProviderSelection | undefined)?.searchProvider
+    return composed === undefined ? PROVIDER_IDS.apiSearch : ''
+  }
+
+  private searchKind(): WebSearchKind {
+    const id = this.shownSearchProvider()
     if (id === '' || !this.registered('search', id)) return 'none'
     if (id === PROVIDER_IDS.apiSearch) return this.api.shell().available ? 'deepseek' : 'none'
     if (id === PROVIDER_IDS.legacySearch) return this.legacy.shell().available ? 'legacy' : 'none'
@@ -426,6 +440,7 @@ export class WebSearchCardController {
       ...shell,
       selectionBlocked: shell.invalid || shell.failed,
       providersFailed: this.providersFailed,
+      providersRetrying: this.providersRetrying,
       search: {
         selected: searchSelected,
         options: this.options('search', searchSelected),
@@ -468,10 +483,15 @@ export class WebSearchCardController {
   private async readProviders(): Promise<void> {
     if (this.disposed) return
     const sequence = ++this.providerReadSequence
+    if (this.providersFailed && !this.providersRetrying) {
+      this.providersRetrying = true
+      this.publish()
+    }
     const response = await this.ctx.remote.web.listProviders()
     // oxlint-disable-next-line typescript/no-unnecessary-condition -- dispose() can run during the await.
     if (this.disposed || sequence !== this.providerReadSequence) return
     if (response.ok) this.providers = response.value
+    this.providersRetrying = false
     this.providersFailed = !response.ok
     this.publish()
   }

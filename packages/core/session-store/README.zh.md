@@ -54,8 +54,8 @@ import PersistedSessionDataService from '@deepseek-ai/dsh-session-data-persisted
 import SessionStore from '@deepseek-ai/dsh-session-store'
 
 const ctx = new Context()
-await ctx.plugin(PersistedSessionDataService)
-await ctx.plugin(SessionStore)
+await ctx.use(PersistedSessionDataService)
+await ctx.use(SessionStore)
 const id = brandString<SessionId>('example')
 const data = await ctx.sessionData.create(buildSessionHeader(id))
 const session = ctx.sessions.prepare(data, { mode: 'create' })
@@ -67,12 +67,13 @@ const session = ctx.sessions.prepare(data, { mode: 'create' })
 
 | 导出 | 用途 |
 |---|---|
-| `SessionStore`（默认导出） | 组合行或 `ctx.plugin()` 加载的服务，提供 `ctx.sessions` |
+| `SessionStore`（默认导出） | 组合行或 `ctx.use()` 加载的服务，提供 `ctx.sessions` |
 | `Session` | 基于 Session 数据构建的 Session 类；`Session.fromData(data, options)` 是它的独立构造入口 |
 | `SessionPreparation`、`SessionPreparationOptions` | 包装单个未发布的 Session；对它执行 dispose（资源释放）时调用一次其选项中的 `release` 回调 |
 | `appendPluginRecord`、`pluginRecordOf` | [写入与读取实验性插件记录](#write-experimental-plugin-records) |
 | `foldSurface` | 在完整事件日志上回放 `surfaceOp` 标记与消息投影 |
 | `canonicalHeader`、`headerEquals` | 规范化并比较请求头 |
+| `Session.readRequestHeader(data)` | 从 Session 数据中读取最新的规范请求头。首次请求前返回 `null`，状态不可用时返回 `undefined`。 |
 | `validateSessionLog` | 不构造 Session 而[校验头部及其事件](#validate-a-log) |
 
 包内 `src/request-header.ts` 还声明 `Session.requestHeader()` 与 `Session.requestContext()` 按 key 读取的请求头状态定义与路由元数据状态定义，`src/tool-history.ts` 声明 `Session.toolHistory()` 按 key 读取的工具历史状态定义；Store 把三者都注册到 `sessionData`；它们不从包根导出。
@@ -116,7 +117,7 @@ export function detached(data: SessionData): SessionInterface {
 
 ### 追加与派生
 
-`session.append(type, data, opts?)` 提交一个类型化事件。它在读取载荷字段前拒绝只读实例，为有效 JSON 创建快照并冻结，再次检查写入权限后提交并通知观察者。`session.deriveMessages()` 把日志投影为模型看到的 `Message[]`，采用增量且有缓存的方式：
+`session.append(type, data, opts?)` 提交一个类型化事件。它在读取载荷字段前拒绝只读实例，为有效 JSON 创建快照并冻结，再次检查写入权限后提交并通知观察者。属于 Store 的 Session 会在写入前通过所有者 carrier 与冻结候选同步派发 `session/before-append` bail：第一个返回的 `Error` 以该值原样拒绝，意外 throw 原样传播，返回 `undefined` 接受。被拒绝的追加不会改变日志、派生状态或事件流。`session.deriveMessages()` 把日志投影为模型看到的 `Message[]`，采用增量且有缓存的方式：
 
 ```text
 session.append('user/message', { role: 'user', content: [{ type: 'text', text: 'hello' }], source: { kind: 'user' } },
@@ -126,7 +127,7 @@ session.deriveMessages()         // the derived model history
 
 插件用 `@messageProjection` 声明会改变内容的事件，并通过 `ctx.sessions.registerMessageProjection()` 登记纯定义。Session 在接受事件前调用该定义，并缓存其不可变消息更新。缺失定义会拒绝追加与恢复；卸载已被使用的定义也会阻止缓存读取。`Session.fromData(data, { projections })` 与 `foldSurface(events, projections)` 必须显式传入定义；`ctx.sessions.prepare` 使用已登记集合。重构方把折叠结果的 `projectedMessages` 传给 `deriveEventMessage()`；实时实例方法自动应用相同投影。[插件拥有的消息投影](../../../docs/subsystems/session.zh.md#plugin-owned-message-projections)说明所有权与离线组装。
 
-[日志格式](../session/README.zh.md#event-types-and-the-log-format)规定每种事件类型所需的 `surfaceOp` 与 `sourceEventSeqs`，违反格式的追加会抛出错误。被拒绝的追加不会改变日志、派生状态或事件流。
+[日志格式](../session/README.zh.md#event-types-and-the-log-format)规定每种事件类型所需的 `surfaceOp` 与 `sourceEventSeqs`，违反格式的追加会抛出错误。
 
 ### 读取日志
 
@@ -148,13 +149,13 @@ session.deriveMessages()         // the derived model history
 
 ### 派生会话的 fork
 
-`writable` 或只读 Session 数据上的 `data.fork(childId, { at, meta? })` 通过该数据上下文的 `sessionData` 服务创建可写子数据。`at` 是必填的包含端点源事件序号：子数据继承 `[0..at]`，获得带标记的继承事件，并以 fork 工具结果及 step/turn 结束事件关闭开放尾部。共享的父前缀止于 `at + 1`，即子数据的 `inheritedEventCount`；对只读数据，位于或超过 `persistedEventCount` 的切点未被存储，以 `SessionForkError`（错误码 `INVALID_BOUNDARY`）拒绝。
+`writable` 或只读 Session 数据上的 `data.fork(childId, { at, meta?, signal? })` 通过该数据上下文的 `sessionData` 服务创建可写子数据。`at` 是必填的包含端点源事件序号：子数据继承 `[0..at]`，获得带标记的继承事件，并以 fork 工具结果及 step/turn 结束事件关闭开放尾部。共享的父前缀止于 `at + 1`，即子数据的 `inheritedEventCount`；对只读数据，位于或超过 `persistedEventCount` 的切点未被存储，以 `SessionForkError`（错误码 `INVALID_BOUNDARY`）拒绝。
 
-把子数据交给 `ctx.agents.createFromData(child, options)`，或通过 `ctx.sessions.prepare(child, { mode: 'create' })`、`await child.flush()`、`enter` 与 `announce` 发布；数据归调用方所有，并在 teardown 后关闭。非法边界会从 `@deepseek-ai/dsh-session` 抛出错误码为 `INVALID_BOUNDARY` 的 `SessionForkError`；未实现 fork 的数组数据以 `SESSION_DATA_SERVICE_UNAVAILABLE` 拒绝。
+要启动 Agent，调用 `ctx.agents.createFromData(child, options)`。自行管理子会话时，通过 `ctx.sessions.prepare(child, { mode: 'create' })`、`await child.flush()`、`enter` 与 `announce` 发布；数据归调用方所有，并在 teardown 后关闭。非法边界会从 `@deepseek-ai/dsh-session` 抛出错误码为 `INVALID_BOUNDARY` 的 `SessionForkError`；未实现 fork 的数组数据以 `SESSION_DATA_SERVICE_UNAVAILABLE` 拒绝。
 
 `SessionHeader.isSeeded` 报告是否存在 fork 历史，而不暴露位置整数。`Session.inheritedEventCount` 保留精确校验过的 `SessionLogOffset`；`ownEvents()` 返回该切点及之后的事件，`isOwnSeq(seq)` 只接受实际存在的子级位置。
 
-`session.append(type, data, ...opts)` 追加一个事件并返回该事件。`session.append(inputs)` 接受位置参数元组 `[type, data, ...opts]`（`SessionEventInput`）的只读数组，并按输入顺序返回已提交事件；空数组不追加任何内容。数组准入会在改变日志或surface前验证所有候选和同步分发，因此观察者读取完整的已提交组。持久化监听器保留各自的持久性规则；仅数组准入不保证进程崩溃时整组存储的原子性。
+`session.append(type, data, ...opts)` 追加一个事件并返回该事件。`session.append(inputs)` 接受位置参数元组 `[type, data, ...opts]`（`SessionEventInput`）的只读数组，并按输入顺序返回已提交事件；空数组不追加任何内容。数组准入会在改变日志或 surface 前按顺序用 `session/before-append` 检查每个冻结候选并验证整组，因此观察者读取完整的已提交组。持久化监听器保留各自的持久性规则；仅数组准入不保证进程崩溃时整组存储的原子性。
 
 ### 刷新持久状态
 
@@ -259,7 +260,7 @@ session.deriveMessages()         // the derived model history
 
 这些限制说明会话存储何时需要特别留意。它们是当前包约束，不是任务积压。
 
-- **通过 Session 数据 fork** — fork 使用实时 Session 视图或只读数据上的 `data.fork(childId, { at, meta? })`，因此要求已挂载 `sessionData` 服务。Fork 只关闭开放尾部，不修复先前已关闭步骤中缺失的结果。
+- **通过 Session 数据 fork** — fork 使用实时 Session 视图或只读数据上的 `data.fork(childId, { at, meta?, signal? })`，因此要求已挂载 `sessionData` 服务。Fork 只关闭开放尾部，不修复先前已关闭步骤中缺失的结果。
 - **fork 之外没有会话树**：基于分支会话的 pi 风格条目树被推迟，除非消费方需要超越基于边界的 forking 的能力。
 - **`appendPluginRecord` 要求传入本包的类**：它的参数类型是 `interface Session`，却通过类的私有方法提交记录，且不做运行时类型检查，因此只实现该接口的对象会以 `TypeError` 失败。
 

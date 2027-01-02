@@ -17,7 +17,7 @@ describe('workspace-files client apply', () => {
     const controller = new AbortController()
     const pulls: Array<Promise<unknown>> = []
     ctx.provide('remote', remote as never)
-    ctx.provide('remote.workspaceFiles', remote.workspaceFiles as never)
+    ctx.provide('remote:workspaceFiles', remote.workspaceFiles as never)
     const registered: Array<ResourceProvider<'file'>> = []
     let released = 0
     ctx.provide('resources', {
@@ -32,13 +32,13 @@ describe('workspace-files client apply', () => {
         }
       },
     } as never)
-    const fiber = ctx.plugin({ inject: [...inject], apply })
+    const fiber = ctx.use({ inject: [...inject], apply })
     onTestFinished(async () => {
       await fiber.dispose()
       await remote.dispose()
       await Promise.all(pulls)
     })
-    await fiber.await()
+    await fiber
 
     expect(registered.map(provider => provider.protocol)).toEqual(['file'])
     const signal = controller.signal

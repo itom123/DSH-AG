@@ -5,13 +5,13 @@
  */
 
 import { randomUUID } from 'node:crypto'
-import { Context, Service } from '@deepseek-ai/cordis'
+import { Context, Service, type FiberState } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import { z as zod } from 'zod'
-import type { Agent } from '@deepseek-ai/dsh-agent'
+import { emitAgentEvent, type Agent, type AgentPauseId } from '@deepseek-ai/dsh-agent'
 import { createUserMessage, type ToolCallId } from '@deepseek-ai/dsh-llm'
 import type { ContextFormed } from '@deepseek-ai/dsh-llm'
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepseek-ai/dsh-llm/types' {
   interface MessageSourceMap {
     'user-approval': { kind: 'user-approval' } & ContextFormed
   }
@@ -21,6 +21,9 @@ import { scopeTarget } from '@deepseek-ai/dsh-scope'
 import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
 import type { ProjectionDefinition, ProjectionHandle } from '@deepseek-ai/dsh-session-projection'
 import type {} from '@deepseek-ai/dsh-system-prompt'
+
+/** Value mirror of the `FiberState.FAILED` const enum member, which has no runtime object to import. */
+const FIBER_FAILED = 3 as FiberState.FAILED
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
@@ -181,13 +184,14 @@ export class ApprovalService extends Service {
   protected async [Service.init](): Promise<void> {
     this.approvalProjectionHandle = await this.ctx.sessionProjections.register(approvalStateDefinition)
     // Registration can finish after an unload has started. Do not add effects then.
-    if (this.ctx.fiber.uid === null) return
+    if (this.ctx.fiber.isDisposed) return
 
     const effective = (agent: Agent): ApprovalPolicy => this.effectivePolicy(agent.session)
 
     // The complete current value travels after retained history, so switching
     // policy does not rewrite the stable system-prompt cache prefix.
-    await this.ctx.inject(['systemPrompt'], (scope: Context) => {
+    // `systemPrompt` is optional, so the prompt fiber may stay pending; only a failed registration rejects.
+    const prompt = this.ctx.inject(['systemPrompt'], (scope: Context) => {
       scope.systemPrompt.context({
         name: 'approval:policy',
         order: scope.systemPrompt.getContextOrder('APPROVAL_POLICY'),
@@ -200,6 +204,8 @@ export class ApprovalService extends Service {
         },
       })
     })
+    const settled = await prompt.settle()
+    if (settled.state === FIBER_FAILED) throw settled.reason
   }
 
   /**
@@ -300,37 +306,48 @@ export class ApprovalService extends Service {
     // documented promise that 'never' rejects deterministically regardless
     // of registration order — only the service's own request path can.
     if (this.effectivePolicy(session) === 'never') return 'rejected'
-    // Enter the promise chain BEFORE dispatching: a listener that throws
-    // SYNCHRONOUSLY (before its first await) must land in the same rejection
-    // path as an async one — `Promise.resolve(call())` would let it escape
-    // the containment into the caller.
-    const answer: Promise<ApprovalOutcome> = Promise.resolve().then(
-      () => this.ctx.waterfall(
-        scopeTarget(req.agent, req.agent), 'approval/request', req,
-        () => Promise.resolve<ApprovalOutcome>('unavailable'),
-      ),
-    ).then(
-      // Normalize a rogue (non-vocabulary) answerer return to the fail-closed
-      // outcome instead of leaking it into callers' closed-union switches.
-      outcome => OUTCOMES.includes(outcome) ? outcome : 'unavailable',
-      // A throwing answerer must fail the QUESTION closed, not the caller's
-      // tool call open — the seam contains its callbacks.
-      () => 'unavailable',
-    )
-    if (signal === undefined) return answer
-    return await new Promise<ApprovalOutcome>((resolve) => {
-      const onAbort = () => {
-        signal.removeEventListener('abort', onAbort)
-        resolve('cancelled')
-      }
-      signal.addEventListener('abort', onAbort, { once: true })
-      void answer.then((outcome) => {
-        signal.removeEventListener('abort', onAbort)
-        // After an abort won the race this resolve is a settled-promise no-op:
-        // the late answer is discarded by construction.
-        resolve(outcome)
+    const pauseId = brandString<AgentPauseId>(randomUUID())
+    emitAgentEvent(this.ctx, req.agent, 'agent/paused', { id: pauseId })
+    try {
+      // A listener of `agent/paused` may abort the signal before the waterfall starts.
+      if (signal?.aborted) return 'cancelled'
+      // Enter the promise chain BEFORE dispatching: a listener that throws
+      // SYNCHRONOUSLY (before its first await) must land in the same rejection
+      // path as an async one — `Promise.resolve(call())` would let it escape
+      // the containment into the caller.
+      const answer: Promise<ApprovalOutcome> = Promise.resolve().then(
+        () => this.ctx.waterfall(
+          scopeTarget(req.agent, req.agent), 'approval/request', req,
+          () => Promise.resolve<ApprovalOutcome>('unavailable'),
+        ),
+      ).then(
+        // Normalize a rogue (non-vocabulary) answerer return to the fail-closed
+        // outcome instead of leaking it into callers' closed-union switches.
+        outcome => OUTCOMES.includes(outcome) ? outcome : 'unavailable',
+        // A throwing answerer must fail the QUESTION closed, not the caller's
+        // tool call open — the seam contains its callbacks.
+        () => 'unavailable',
+      )
+      if (signal === undefined) return await answer
+      return await new Promise<ApprovalOutcome>((resolve) => {
+        const onAbort = () => {
+          signal.removeEventListener('abort', onAbort)
+          resolve('cancelled')
+        }
+        signal.addEventListener('abort', onAbort, { once: true })
+        void answer.then((outcome) => {
+          signal.removeEventListener('abort', onAbort)
+          // After an abort won the race this resolve is a settled-promise no-op:
+          // the late answer is discarded by construction.
+          resolve(outcome)
+        })
       })
-    })
+    } finally {
+      emitAgentEvent(this.ctx, req.agent, 'agent/resumed', {
+        id: pauseId,
+        ...(signal?.aborted ? { cancelled: true } : {}),
+      })
+    }
   }
 }
 

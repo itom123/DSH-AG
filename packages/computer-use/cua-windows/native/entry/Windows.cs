@@ -195,7 +195,7 @@ internal static class Windows
 
     internal static WindowState? Focused(AppState app, WindowState[] windows)
     {
-        var foreground = Win32.GetAncestor(Win32.GetForegroundWindow(), 2);
+        var foreground = Win32.GetAncestor(Win32.GetForegroundWindow(), Win32.GA_ROOT);
         var front = windows.FirstOrDefault(window => window.Handle == foreground);
         if (front is not null) return front;
         var roots = new HashSet<nint>();
@@ -204,7 +204,7 @@ internal static class Windows
             var info = new Win32.GuiThreadInfo { Size = (uint)Marshal.SizeOf<Win32.GuiThreadInfo>() };
             if (Win32.GetGUIThreadInfo(thread, ref info))
             {
-                var focused = Win32.GetAncestor(info.Focus != 0 ? info.Focus : info.Active, 2);
+                var focused = Win32.GetAncestor(info.Focus != 0 ? info.Focus : info.Active, Win32.GA_ROOT);
                 if (focused != 0) roots.Add(focused);
             }
         }
@@ -251,16 +251,49 @@ internal static class Windows
             foregroundChanged = before == 0 || after == 0 ? (bool?)null : before != after };
     }
 
-    internal static bool Activate(AppState app, WindowState target, RequestContext context)
+    /// <summary>Wait up to 100 ms for the requested window. A later input checks its own foreground target.</summary>
+    internal static async Task<(bool Requested, bool Confirmed)> Activate(AppState app, WindowState target, RequestContext context)
     {
         RequireControllable(app, target, context);
-        context.Check();
-        var restored = Win32.IsIconic(target.Handle) && Win32.ShowWindowAsync(target.Handle, 9);
-        if (Win32.GetForegroundWindow() == target.Handle) return restored;
-        if (!Win32.SetForegroundWindow(target.Handle))
-            throw new NativeFailure("FOREGROUND_DENIED", "Windows refused foreground access; ask the user to focus the target window");
-        return true;
+        var handle = target.Handle;
+        bool InFront() => Win32.GetForegroundWindow() == handle && WindowState.IsOnScreen(handle)
+            && Win32.MonitorFromWindow(handle, Win32.MONITOR_DEFAULTTONULL) != 0;
+
+        RequireActivationTarget(app, target, context);
+        if (InFront()) return (false, true);
+
+        var minimized = Win32.IsIconic(handle);
+        if (minimized || !Win32.IsWindowVisible(handle))
+        {
+            var command = minimized ? Win32.SW_RESTORE : Win32.SW_SHOWNA;
+            if (!Win32.ShowWindowAsync(handle, command)) throw ForegroundDenied();
+            RequireActivationTarget(app, target, context);
+        }
+
+        // A pending restore can still activate the window even if Windows refuses this request.
+        if (Win32.GetForegroundWindow() != handle) Win32.SetForegroundWindow(handle);
+
+        var deadline = context.Elapsed.TotalMilliseconds + 100;
+        while (true)
+        {
+            RequireActivationTarget(app, target, context);
+            if (InFront()) return (true, true);
+            var remaining = deadline - context.Elapsed.TotalMilliseconds;
+            if (remaining <= 0) return (true, false);
+            var delay = Math.Min(remaining, context.Config.PollIntervalMs);
+            await Task.Delay((int)Math.Ceiling(delay), context.Cancellation);
+        }
     }
+
+    private static void RequireActivationTarget(AppState app, WindowState target, RequestContext context)
+    {
+        target.RequireCurrent(app, context);
+        DesktopSession.RequireInteractive();
+        if (!Win32.IsWindowEnabled(target.Handle)) throw ForegroundDenied();
+    }
+
+    private static NativeFailure ForegroundDenied() => new("FOREGROUND_DENIED",
+        "Windows could not show or enable the target window. Check for an open dialog before sending input.");
 
     internal static void RequireForeground(AppState app, WindowState target, RequestContext context)
     {
@@ -268,7 +301,7 @@ internal static class Windows
         DesktopSession.RequireInteractive();
         target.Geometry(app, context);
         var foreground = Win32.GetForegroundWindow();
-        if (Win32.GetAncestor(foreground, 2) != target.Handle)
+        if (Win32.GetAncestor(foreground, Win32.GA_ROOT) != target.Handle)
             throw new NativeFailure("FOREGROUND_REQUIRED", "This input needs the target in front; explain why, explicitly activate or raise it, then observe again");
     }
 }

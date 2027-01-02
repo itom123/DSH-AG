@@ -16,6 +16,7 @@ import type { ContentBlock } from '@deepseek-ai/dsh-llm'
 import { delegationDepthOf } from '@deepseek-ai/dsh-subagent'
 import type {} from '@deepseek-ai/dsh-system-prompt'
 import { defineTool } from '@deepseek-ai/dsh-tools'
+import type {} from '@deepseek-ai/dsh-workspace'
 import type { GenericCallView, ToolRunContext } from '@deepseek-ai/dsh-tools'
 import {
   DEFAULT_LIST_LIMIT,
@@ -44,6 +45,7 @@ const SESSION_CREATE_SCHEMA = {
   type: 'object',
   additionalProperties: false,
   properties: {
+    workspaceId: { type: 'string' },
     cwd: { type: 'string' },
     agentPreset: { type: 'string' },
   },
@@ -106,6 +108,7 @@ const TASK_PROPERTIES = {
 } as const
 
 const TASK_SCHEMA = {
+  title: 'ScheduledTask',
   oneOf: [
     { ...TASK_PROPERTIES, properties: { ...TASK_PROPERTIES.properties, kind: { type: 'string', required: true, const: 'rrule' }, rrule: { type: 'string', required: true } } },
     { ...TASK_PROPERTIES, properties: { ...TASK_PROPERTIES.properties, kind: { type: 'string', required: true, const: 'cron' }, expression: { type: 'string', required: true }, timeZone: { type: 'string', required: true } } },
@@ -327,19 +330,22 @@ async function runForCaller<T, const C extends ScheduleToolError['code']>(
 /**
  * Resolve one model target choice to a delivery destination.
  *
- * A created Session uses the caller's working directory and current composed preset; a preset selection in an
- * empty Session changes that composition without rewriting the Session header.
+ * A created Session uses the caller's project, or the caller's starting directory when the caller belongs to no
+ * project, and the current composed preset; a preset selection in an empty Session changes that composition
+ * without rewriting the Session header.
  * @param agent - Calling root Agent.
  * @param target - Model target choice.
  * @returns Destination request for the Schedule service.
  */
 function targetFor(agent: Agent, target: typeof TARGET_CHOICES[number]): ScheduleTargetRequest {
   if (target === 'this_session') return { kind: 'session', sessionId: agent.session.id }
-  const cwd = agent.session.header.cwd
+  const workspaceId = agent.ctx.get('workspaceRegistry')?.resolveBySession(agent.session.id)?.id
+  const cwd = workspaceId === undefined ? agent.session.header.cwd : undefined
   const agentPreset = agent.ctx.get('agentPresets')?.composedPreset(agent.ctx)
   return {
     kind: target,
     create: {
+      ...(workspaceId === undefined ? {} : { workspaceId }),
       ...(cwd === undefined ? {} : { cwd }),
       ...(agentPreset === undefined ? {} : { agentPreset }),
     },

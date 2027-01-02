@@ -29,7 +29,7 @@ it('binds actions to the displayed session, serves registered bodies and removes
   hostApply()
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
-  await ctx.plugin(SlotRegistry)
+  await ctx.use(SlotRegistry)
   const slots = ctx.slots
   slots.register({ name: 'root', children: {
     'conversation.chat.turnTail': { kind: 'list', scope: 'session' },
@@ -37,11 +37,12 @@ it('binds actions to the displayed session, serves registered bodies and removes
   } }, (_props: { renderSlot?: unknown }) => null)
   const act = vi.fn().mockResolvedValue({ ok: true, value: { status: 'accepted' } })
   ctx.provide('remote', { actionCards: { act } })
-  ctx.provide('remote.actionCards', { act })
+  ctx.provide('remote:actionCards', { act })
   ctx.provide('configForms', settingsForms().service)
   const locale = new LocaleRuntime(ctx)
   ctx.provide('locale', locale)
-  const fiber = await ctx.plugin({ inject, apply })
+  const fiber = ctx.use({ inject, apply })
+  await fiber
   const entry = slots.entries('conversation.chat.turnTail')[0]!
   expect(slots.entries('conversation.chat.markdown.fence').map(item => [item.options.key, item.component]))
     .toEqual([['action-card', HiddenCardBlock]])
@@ -56,9 +57,10 @@ it('binds actions to the displayed session, serves registered bodies and removes
   expect(bound.bind('actionCards')('dismiss')).toBe('Not now')
   const changes = vi.fn()
   const unsubscribe = bound.hooks.bodies.subscribe(changes)
-  const kind = await ctx.plugin({ inject: ['actionCards'], apply: (inner: Context) => {
+  const kind = ctx.use({ inject: ['actionCards'], apply: (inner: Context) => {
     inner.effect(() => inner.actionCards.register({ action: 'test_action', locale: 'actionCards', Body }))
   } })
+  await kind
   expect([...bound.hooks.bodies.getSnapshot().keys()]).toEqual(['test_action'])
   const translate = (key: string) => key
   const element = bound.hooks.bodies.getSnapshot().get('test_action')!.render({ proposal: { cardId: brandString<ActionCardId>('card'), turn: 1,
@@ -80,8 +82,8 @@ it('binds actions to the displayed session, serves registered bodies and removes
   expect(slots.entries('conversation.chat.markdown.fence')).toHaveLength(0)
   expect(ctx.get('actionCards')).toBeUndefined()
   vi.spyOn(locale, 'register').mockImplementation(() => { throw new Error('registration failed') })
-  const failed = ctx.plugin({ inject, apply })
-  await expect(failed.await()).rejects.toThrow('registration failed')
+  const failed = ctx.use({ inject, apply })
+  await expect(failed).rejects.toThrow('registration failed')
   await failed.dispose()
   expect(ctx.get('actionCards')).toBeUndefined()
 })
@@ -90,7 +92,7 @@ it('adds the card switch to General settings while the Host serves action-cards,
   hostApply()
   const ctx = new Context()
   onTestFinished(() => ctx.fiber.dispose())
-  await ctx.plugin(SlotRegistry)
+  await ctx.use(SlotRegistry)
   const slots = ctx.slots
   slots.register({ name: 'root', children: {
     'conversation.chat.turnTail': { kind: 'list', scope: 'session' },
@@ -98,11 +100,12 @@ it('adds the card switch to General settings while the Host serves action-cards,
     'settings.general.group.display.item': { kind: 'list', scope: 'root' },
   } }, (_props: { renderSlot?: unknown }) => null)
   ctx.provide('remote', { actionCards: { act: vi.fn() } })
-  ctx.provide('remote.actionCards', { act: vi.fn() })
+  ctx.provide('remote:actionCards', { act: vi.fn() })
   ctx.provide('locale', new LocaleRuntime(ctx))
   const { form, service: configForms } = settingsForms()
   ctx.provide('configForms', configForms)
-  const fiber = await ctx.plugin({ inject, apply })
+  const fiber = ctx.use({ inject, apply })
+  await fiber
   expect(configForms.get).toHaveBeenCalledWith('action-cards')
   expect(configForms.whileServed).toHaveBeenCalledWith(['action-cards'], expect.any(Function))
   const entry = slots.entries('settings.general.group.display.item')[0]!

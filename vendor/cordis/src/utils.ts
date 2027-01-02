@@ -64,6 +64,8 @@ export const symbols = {
   filter: Symbol.for('cordis.filter') as typeof Context.filter,
   isolate: Symbol.for('cordis.isolate') as typeof Context.isolate,
   intercept: Symbol.for('cordis.intercept') as typeof Context.intercept,
+  services: Symbol.for('cordis.services') as typeof Context.services,
+  components: Symbol.for('cordis.components') as typeof Context.components,
 
   // service symbols
   init: Symbol.for('cordis.init') as typeof Service.init,
@@ -74,22 +76,6 @@ export const symbols = {
   tracker: Symbol.for('cordis.tracker') as typeof Service.tracker,
   mergeIntercept: Symbol.for('cordis.mergeIntercept') as typeof Service.mergeIntercept,
   resolveIntercept: Symbol.for('cordis.resolveIntercept') as typeof Service.resolveIntercept,
-}
-
-const GeneratorFunction = function* () {}.constructor
-const AsyncGeneratorFunction = async function* () {}.constructor
-
-/** Return true when a plugin callback should be constructed with `new`. */
-export function isConstructor(func: any): func is new (...args: any) => any {
-  // async function or arrow function
-  if (!func.prototype) return false
-  // generator function or malformed definition
-  // we cannot use below check because `mock.fn()` is proxied
-  // if (func.prototype.constructor !== func) return false
-  if (func instanceof GeneratorFunction) return false
-  // polyfilled AsyncGeneratorFunction === Function
-  if (AsyncGeneratorFunction !== Function && func instanceof AsyncGeneratorFunction) return false
-  return true
 }
 
 /** Merge two prototype chains while preserving descriptors from `proto1`. */
@@ -181,10 +167,13 @@ function createTraceable(ctx: Context, value: any, tracker: Tracker) {
       if (typeof prop === 'symbol') {
         return Reflect.get(target, prop, receiver)
       }
-      // `ctx` rather than `useSite`, so that `ctx.foo.bar` and `ctx['foo.bar']` are
-      // governed by the same def site
-      if (tracker.associate && useSite.reflect.props[`${tracker.associate}.${prop}`]) {
-        return Reflect.get(ctx, `${tracker.associate}.${prop}`, withProp(ctx, symbols.receiver, receiver))
+      // `ctx` rather than `useSite`, so that `ctx.foo.bar` and `ctx['foo:bar']` are
+      // governed by the same def site. The composed key normalizes like every other
+      // service-key surface, so a hand-written tracker whose `associate` still
+      // contains `.` reaches the entry `provide()` stored under `:` (P19).
+      const associated = tracker.associate && normalizeServiceName(`${tracker.associate}:${prop}`)
+      if (associated && useSite[symbols.services].props[associated]) {
+        return Reflect.get(ctx, associated, withProp(ctx, symbols.receiver, receiver))
       }
       let shadow: any, innerValue: any
       const desc = getPropertyDescriptor(target, prop)
@@ -211,8 +200,9 @@ function createTraceable(ctx: Context, value: any, tracker: Tracker) {
       if (typeof prop === 'symbol') {
         return Reflect.set(target, prop, value, receiver)
       }
-      if (tracker.associate && useSite.reflect.props[`${tracker.associate}.${prop}`]) {
-        return Reflect.set(ctx, `${tracker.associate}.${prop}`, value, withProp(ctx, symbols.receiver, receiver))
+      const associated = tracker.associate && normalizeServiceName(`${tracker.associate}:${prop}`)
+      if (associated && useSite[symbols.services].props[associated]) {
+        return Reflect.set(ctx, associated, value, withProp(ctx, symbols.receiver, receiver))
       }
       const shadow = createShadow(useSite, target, tracker.property, receiver)
       return Reflect.set(target, prop, value, shadow)
@@ -248,18 +238,11 @@ interface StackInfo {
 }
 
 function handleError(info: StackInfo, reason: any, getOuterStack: () => string[]): never {
-  const innerLines = info.error.stack!.split('\n')
-
-  // malformed error
-  if (typeof reason?.stack !== 'string') {
-    const outerError = new Error(reason)
-    const lines = outerError.stack!.split('\n')
-    lines.splice(1, Infinity, ...getOuterStack())
-    outerError.stack = lines.join('\n')
-    throw outerError
-  }
+  // a value without a stack is thrown as it is; use `formatError()` when logging it
+  if (typeof reason?.stack !== 'string') throw reason
 
   // long stack trace
+  const innerLines = info.error.stack!.split('\n')
   const lines: string[] = reason.stack.split('\n')
   let index = lines.indexOf(innerLines[2])
   if (index === -1) throw reason
@@ -290,8 +273,43 @@ export function composeError<T>(callback: (info: StackInfo) => T, getOuterStack 
   }
 }
 
+/**
+ * Convert a thrown value into an Error for logging without changing the value a fiber retains.
+ * A value that cannot be converted to a string, or whose `stack` getter throws, becomes an Error with `<unprintable thrown value>`.
+ *
+ * @param reason — the thrown value.
+ * @param getStack — supplies the call-site frames appended to a wrapped value.
+ * @returns the original value when it has a string stack, otherwise an Error carrying it.
+ * @internal
+ */
+export function formatError(reason: unknown, getStack: () => string[]) {
+  let error: Error
+  try {
+    if (typeof (reason as any)?.stack === 'string') return reason
+    // `new Error()` cannot convert a symbol or an object without a prototype
+    error = new Error(typeof reason === 'symbol' ? reason.toString() : reason as any)
+  } catch {
+    error = new Error('<unprintable thrown value>')
+  }
+  const lines = error.stack!.split('\n')
+  lines.splice(1, Infinity, ...getStack())
+  error.stack = lines.join('\n')
+  return error
+}
+
 /** Capture a lazy stack-frame supplier for later error composition. */
 export function buildOuterStack(offset = 0) {
   const outerError = new Error()
   return () => outerError.stack!.split('\n').slice(3 + offset)
+}
+
+/**
+ * Normalize legacy dot-separated associated service names to colon-separated
+ * names (P19 transition compatibility).
+ * @param name - Service or context property name.
+ * @returns Normalized name using `:` as the associated service separator.
+ * @internal
+ */
+export function normalizeServiceName(name: string): string {
+  return name.includes('.') ? name.replaceAll('.', ':') : name
 }

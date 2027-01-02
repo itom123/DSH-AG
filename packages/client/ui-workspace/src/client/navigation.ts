@@ -22,7 +22,7 @@ import type {
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
 import type {} from '@deepseek-ai/dsh-client-ui-layout/client'
 import type { DraftInitializationOptions } from '@deepseek-ai/dsh-client-ui-conversation/client'
-import type { RowToast } from './contract/slots.ts'
+import type { RowToast, SessionDeleteConfirmRequest } from './contract/slots.ts'
 import { pinOrderAccounts, pinOrderSource } from './pin-order.ts'
 import { RecentSessionViews } from './recent-views.ts'
 import type { WorkspaceViewStoreActions } from './stores.ts'
@@ -61,6 +61,11 @@ export interface UiWorkspace {
     options?: Pick<StartSessionOptions, 'agentPreset'>,
   ): Promise<void>
   /**
+   * Open the Edit workspace dialog of one Workspace: its name and its folders.
+   * @param workspaceId - Workspace to edit; one the current Peer may not rename opens nothing.
+   */
+  editProject(workspaceId: WorkspaceId): void
+  /**
    * Fork a Session without changing the current selection.
    * @param sessionId - source Session.
    * @param onCreated - observer before the optional child-title update.
@@ -92,7 +97,7 @@ export interface UiWorkspace {
    */
   startSession(workspaceId?: WorkspaceId, options?: StartSessionOptions): void
   /**
-   * Archive a Session and clear it when it is the current selection.
+   * Archive a Session; when it is the current selection, the main view opens its Workspace's blank Session.
    * @param sessionId - Session to archive.
    * @param options - `stopActivity` asks the Host to stop the Session's running work instead of refusing.
    */
@@ -102,6 +107,22 @@ export interface UiWorkspace {
    * @param sessionId - Session to unarchive.
    */
   unarchiveSession(sessionId: SessionId): Promise<void>
+  /**
+   * Permanently delete a Session with its subagents and side conversations;
+   * when the deletion removed the current selection, the main view opens its Workspace's blank Session.
+   * @param sessionId - Session to delete.
+   * @returns every Session the deletion removed.
+   * @throws {WorkspaceSessionDeleteError} when the Host refuses or the deletion fails.
+   */
+  deleteSession(sessionId: SessionId): Promise<readonly SessionId[]>
+  /**
+   * Ask the user to confirm the permanent deletion of a Session in the
+   * Workspace delete confirmation; a confirmed deletion runs
+   * {@link deleteSession} and reports its outcome in a Workspace notice.
+   * A later request replaces one the user has not answered.
+   * @param sessionId - Session to delete with its subagents and side conversations.
+   */
+  requestSessionDelete(sessionId: SessionId): void
   /**
    * Pin a Session on the Host, then lead it in its accounts' saved orders
    * (its Workspace group or Ungrouped, and the flat list). The order write
@@ -116,8 +137,8 @@ export interface UiWorkspace {
    */
   unpinSession(sessionId: SessionId): Promise<void>
   /**
-   * Archive every unarchived Session of one Workspace and clear the current
-   * selection when it is among them. Archives nothing while any of them runs.
+   * Archive every unarchived Session of one Workspace; when the current selection is among them, the
+   * main view opens the Workspace's blank Session. Archives nothing while any of them runs.
    * @param workspaceId - Workspace whose Sessions are archived.
    * @returns the Sessions this call archived, in Workspace order.
    */
@@ -182,7 +203,10 @@ class UiWorkspaceService extends Service implements UiWorkspace {
   private readonly selection = createSnapshotStore<MainSelection>(
     {}, { persist: { name: 'dsh.sessions.current' } },
   )
+  /** The deletion awaiting the user's confirmation; the delete confirmation dialog reads and settles it. */
+  readonly deleteRequest = createSnapshotStore<SessionDeleteConfirmRequest | null>(null)
   private mainReference: SessionReference | undefined
+  private mainWatcher: (() => void) | undefined
   private readonly recentViews: RecentSessionViews
   private restorationNavigation: AbortSignal | undefined
 
@@ -195,6 +219,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
    * @param notify - show one notice through the Workspace notice channel.
    * @param recentViewLimit - Host-synced count of recently viewed Sessions needing no attention kept
    * besides the main-view Session; absent until a value arrives, and followed while it changes.
+   * @param openEditProject - ask the plugin's dialog entry for one Workspace's Edit workspace dialog.
    */
   constructor(
     ctx: Context,
@@ -204,6 +229,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
     private readonly view: Pick<WorkspaceViewStoreActions, 'pinSessionOrder' | 'placeForkOrder'>,
     private readonly notify: (toast: RowToast) => void,
     recentViewLimit: ObservableSnapshot<number | undefined>,
+    private readonly openEditProject: (workspaceId: WorkspaceId) => void,
   ) {
     super(ctx, 'uiWorkspace')
     this.recentViews = new RecentSessionViews(sessions, workspaces, ctx.uiSession.sessionStatus, recentViewLimit)
@@ -223,6 +249,38 @@ class UiWorkspaceService extends Service implements UiWorkspace {
 
   connectWorkspace(workspaceId: WorkspaceId, options: Pick<StartSessionOptions, 'agentPreset'> = {}): Promise<SessionId> {
     return this.connectBlank(workspaceId, options)
+  }
+
+  editProject(workspaceId: WorkspaceId): void {
+    this.openEditProject(workspaceId)
+  }
+
+  /**
+   * Keep the New Session page in a Workspace's main folder after its folder list changed. A blank
+   * Session's directory is fixed when it is created, so while the main view shows a blank member of the
+   * Workspace that was created in another directory, the page opens the Workspace's blank Session for
+   * the main folder, under the preset listed for the Session it replaces.
+   * @param workspaceId - Workspace whose environment got another folder list.
+   */
+  realignBlank(workspaceId: WorkspaceId): void {
+    const current = this.mainReference?.sessionId
+    const summary = current === undefined ? undefined : this.sessions.list.getSnapshot().byId[current]
+    const workspace = this.workspaces.list.getSnapshot().items.find(item => item.workspaceId === workspaceId)
+    if (summary === undefined || !summary.blank || workspace?.sessionIds.includes(summary.id) !== true) return
+    if (summary.cwd === this.mainFolder(workspace)) return
+    const listed = summary.projectionValues?.agentPreset
+    void this.openWorkspace(workspaceId, undefined, typeof listed === 'string' ? { agentPreset: listed } : {})
+      .catch((reason: unknown) => { console.warn('new session realignment failed:', reason) })
+  }
+
+  /**
+   * @returns the directory a new Session of the Workspace starts in: the main folder of its environment
+   * as the environment list holds it, which a folder change reaches before the Workspace row does, or
+   * the Workspace row's path while that list does not hold the environment.
+   */
+  private mainFolder(workspace: WorkspaceView): string {
+    const environment = this.workspaces.environments.getSnapshot().find(row => row.environmentId === workspace.defaultEnvironmentId)
+    return environment?.resources[0]?.path ?? workspace.path
   }
 
   /**
@@ -247,14 +305,18 @@ class UiWorkspaceService extends Service implements UiWorkspace {
     return attempt
   }
 
-  /** Name the first reusable member blank; a requested preset also skips blanks listing another preset. */
+  /**
+   * Name the first reusable member blank created in the Workspace's main folder; a requested preset also
+   * skips blanks listing another preset.
+   */
   private createInWorkspace(workspace: WorkspaceView, options: Pick<StartSessionOptions, 'agentPreset'>): Promise<SessionId> {
     const archived = this.workspaces.list.getSnapshot().archivedSessionIds
     const sessions = this.sessions.list.getSnapshot()
+    const start = this.mainFolder(workspace)
     const blank = sessions.ids.find((id) => {
       const summary = sessions.byId[id]
       const listed = summary?.projectionValues?.agentPreset
-      return summary !== undefined && summary.blank && summary.cwd === workspace.path
+      return summary !== undefined && summary.blank && summary.cwd === start
         && workspace.sessionIds.includes(id) && !archived.includes(id)
         && (options.agentPreset === undefined || typeof listed !== 'string' || listed === options.agentPreset)
     })
@@ -417,17 +479,34 @@ class UiWorkspaceService extends Service implements UiWorkspace {
 
   async archiveSession(sessionId: SessionId, options: { readonly stopActivity?: boolean } = {}): Promise<void> {
     await this.workspaces.archiveSession(sessionId, options)
-    if (this.mainReference?.sessionId === sessionId) this.clearMain()
+    if (this.mainReference?.sessionId === sessionId) this.leaveMain(sessionId)
   }
 
   async unarchiveSession(sessionId: SessionId): Promise<void> {
     await this.workspaces.unarchiveSession(sessionId)
   }
 
+  async deleteSession(sessionId: SessionId): Promise<readonly SessionId[]> {
+    const deleted = await this.workspaces.deleteSession(sessionId)
+    const current = this.mainReference?.sessionId
+    if (current !== undefined && deleted.includes(current)) this.leaveMain(current)
+    return deleted
+  }
+
+  requestSessionDelete(sessionId: SessionId): void {
+    const summary = this.sessions.list.getSnapshot().byId[sessionId]
+    this.deleteRequest.set({
+      sessionId,
+      title: summary?.title?.trim() ?? '',
+      blank: summary?.blank ?? false,
+      sideConversation: summary?.origin === 'side',
+    })
+  }
+
   async archiveAllSessions(workspaceId: WorkspaceId): Promise<readonly SessionId[]> {
     const archived = await this.workspaces.archiveAllSessions(workspaceId)
     const current = this.mainReference?.sessionId
-    if (current !== undefined && archived.includes(current)) this.clearMain()
+    if (current !== undefined && archived.includes(current)) this.leaveMain(current)
     return archived
   }
 
@@ -475,7 +554,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
     let initial: 'waiting' | 'connecting' | 'done' = 'waiting'
     const reconcile = (): void => {
       if (this.lifetime.signal.aborted) return
-      if (this.clearArchivedCurrent()) return
+      if (this.clearHiddenCurrent()) return
       if (initial !== 'waiting' || this.restorationNavigation?.aborted === true) return
       const workspace = this.workspaces.list.getSnapshot()
       const sessions = this.sessions.list.getSnapshot()
@@ -521,7 +600,7 @@ class UiWorkspaceService extends Service implements UiWorkspace {
     const navigation = AbortSignal.any([this.ctx.layout.beginNavigation(), this.lifetime.signal])
     this.restorationNavigation = navigation
     let sessionId: SessionId | undefined
-    if (summary !== undefined && workspace !== undefined && summary.cwd === workspace.path
+    if (summary !== undefined && workspace !== undefined && summary.cwd === this.mainFolder(workspace)
       && !workspaces.archivedSessionIds.includes(summary.id)) {
       sessionId = await this.restoreBlank(workspace.workspaceId, summary.id)
     }
@@ -546,18 +625,55 @@ class UiWorkspaceService extends Service implements UiWorkspace {
     }
   }
 
-  /** @returns true when an archived current selection was cleared. */
-  private clearArchivedCurrent(): boolean {
+  /**
+   * Leave a main view whose Session is archived or being permanently deleted.
+   * A deletion set contains the subagents of its roots, so a subagent view
+   * inside a deleted Session is left too.
+   * @returns true when the current selection was left.
+   */
+  private clearHiddenCurrent(): boolean {
     const current = this.mainReference?.sessionId
-    if (current === undefined
-      || !this.workspaces.list.getSnapshot().archivedSessionIds.includes(current)) return false
-    this.clearMain()
+    if (current === undefined) return false
+    const { archivedSessionIds, deletingSessionIds } = this.workspaces.list.getSnapshot()
+    if (!archivedSessionIds.includes(current) && !deletingSessionIds.includes(current)) return false
+    this.leaveMain(current)
     return true
+  }
+
+  /**
+   * Clear the main view once its Session reports that the Host no longer has
+   * it. A deletion that completes while the client is disconnected leaves no
+   * list frame to reconcile against, so the open attempt's failure is the
+   * signal that the stored history is gone.
+   * @param reference - the main-view retention the report belongs to.
+   */
+  private clearMissingMain(reference: SessionReference): void {
+    if (this.mainReference !== reference) return
+    const snapshot = reference.binding.session.getSnapshot()
+    if (snapshot.openState !== 'error' || snapshot.openError?.code !== 'session/not-found') return
+    this.leaveMain(reference.sessionId)
+  }
+
+  /**
+   * Leave the main view's Session after it was archived, deleted, or found missing: clear it, then open the blank
+   * Session of the Workspace that lists it. The main view stays empty when no Workspace lists it; a failed opening
+   * is reported through the Workspace notice.
+   * @param current - the main view's Session.
+   */
+  private leaveMain(current: SessionId): void {
+    const workspaceId = this.workspaces.list.getSnapshot().items.find(item => item.sessionIds.includes(current))?.workspaceId
+    this.clearMain()
+    if (workspaceId === undefined) return
+    void this.openWorkspace(workspaceId).catch((reason: unknown) => {
+      console.warn('opening the Workspace after leaving a Session failed:', reason)
+    })
   }
 
   private clearMain(): void {
     const previous = this.mainReference
     this.mainReference = undefined
+    this.mainWatcher?.()
+    this.mainWatcher = undefined
     this.selection.set({})
     this.recentViews.show(undefined)
     previous?.release()
@@ -592,6 +708,8 @@ class UiWorkspaceService extends Service implements UiWorkspace {
     }
     const previous = this.mainReference
     this.mainReference = reference
+    this.mainWatcher?.()
+    this.mainWatcher = reference.binding.session.subscribe(() => { this.clearMissingMain(reference) })
     // Both main references are held here, so the previous Session moves to the recent views without a gap.
     this.recentViews.show(reference.sessionId)
     previous?.release()
